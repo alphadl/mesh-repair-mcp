@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import argparse
 import base64
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, suppress
 import inspect
 import json
 import math
@@ -109,6 +109,18 @@ def _dispatch(
     return reply
 
 
+def _signal_worker_group(process, sig):
+    with suppress(ProcessLookupError):
+        try:
+            os.killpg(process.pid, sig)
+        except PermissionError:
+            # macOS can report EPERM for a group containing only a zombie.
+            # Reap an exited worker, then retry in case it left descendants.
+            if process.poll() is None:
+                raise
+            os.killpg(process.pid, sig)
+
+
 def _kill_process(process):
     if os.name != "posix":
         if process.poll() is None:
@@ -116,16 +128,13 @@ def _kill_process(process):
             process.wait()
         return
     try:
-        os.killpg(process.pid, signal.SIGTERM)
+        _signal_worker_group(process, signal.SIGTERM)
         process.wait(timeout=1)
-    except (ProcessLookupError, subprocess.TimeoutExpired):
+    except subprocess.TimeoutExpired:
         pass
     finally:
         # Descendants may ignore SIGTERM or outlive their group leader.
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        _signal_worker_group(process, signal.SIGKILL)
         process.wait()
 
 
@@ -205,10 +214,7 @@ def _isolated_dispatch(
             if not terminated and process.poll() is None:
                 _kill_process(process)
             elif not terminated and os.name == "posix":
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
+                _signal_worker_group(process, signal.SIGKILL)
         stderr.seek(0, os.SEEK_END)
         length = stderr.tell()
         stderr.seek(max(0, length - 8192))

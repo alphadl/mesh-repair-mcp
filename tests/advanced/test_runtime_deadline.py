@@ -7,13 +7,14 @@ import os
 from pathlib import Path
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 import unittest
 from unittest.mock import patch
 
-from mesh_repair_advanced.mcp_server import _isolated_dispatch
+from mesh_repair_advanced.mcp_server import _isolated_dispatch, _kill_process
 from mesh_repair_advanced.runtime import BlenderRunner, LiveBlenderClient
 from mesh_repair_advanced.runtime.deadline import DEADLINE_ENV
 
@@ -40,6 +41,19 @@ class ProcessDeadlineTests(unittest.TestCase):
             check=False,
         ).stdout.strip()
         return bool(state) and not state.startswith("Z")
+
+    def test_timeout_cleanup_reaps_an_already_exited_worker(self):
+        with subprocess.Popen(
+            [sys.executable, "-c", "pass"], start_new_session=True
+        ) as worker:
+            # Observe exit without wait() or poll(), which would reap the worker.
+            deadline = time.monotonic() + 10
+            while self.alive(worker.pid):
+                self.assertLess(
+                    time.monotonic(), deadline, "fixture worker did not exit"
+                )
+            _kill_process(worker)
+            self.assertEqual(worker.returncode, 0)
 
     def test_server_timeout_stops_worker_and_nested_grandchild(self):
         self.executable_script(
