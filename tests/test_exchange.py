@@ -41,6 +41,20 @@ class ExchangeContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Blender"):
             load_mesh(source)
 
+    def test_invalid_npz_reports_file_error_before_creating_a_session(self):
+        source = self.directory / "part.npz"
+        output = self.directory / "review"
+        with source.open("wb") as stream:
+            np.save(stream, np.array([1, 2, 3]))
+        from agentic_mesh.workflow import run_file
+
+        with self.assertRaisesRegex(ValueError, "Expected an NPZ archive"):
+            run_file(source, output)
+        source.write_bytes(b"PK\x03\x04truncated")
+        with self.assertRaisesRegex(ValueError, "corrupt NPZ"):
+            run_file(source, output)
+        self.assertFalse(output.exists())
+
     def test_geometry_only_legacy_archive_and_metadata_loss_refusal(self):
         source = self.directory / "transfer.npz"
         geometry = {"vertices": self.mesh.points, "faces": self.mesh.triangles}

@@ -46,6 +46,46 @@ class WorkspaceContracts(unittest.TestCase):
             )
         )
 
+    def test_cleanup_can_reveal_a_preexisting_winding_conflict(self):
+        # The third face is the reverse-wound duplicate of the first. Its
+        # presence masks the shared-edge conflict between the two unique faces.
+        mesh = Surface(
+            [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)],
+            [(0, 1, 2), (0, 3, 2), (0, 2, 1)],
+        )
+        session = self.store.open(mesh)
+        cleaned = self.store.propose(session, "clean")
+        self.assertTrue(cleaned["admissible"], cleaned["reasons"])
+        state = self.store.accept(session, cleaned["candidate_id"])
+        self.assertEqual(state["current"]["winding_conflicts"], 1)
+        oriented = self.store.propose(session, "orient")
+        final = self.store.accept(session, oriented["candidate_id"])
+        self.assertEqual(final["current"]["winding_conflicts"], 0)
+        self.assertEqual(final["current"]["triangles"], 2)
+        self.assertEqual(self.store.undo(session)["digest"], state["digest"])
+
+    def test_cleanup_must_not_introduce_a_new_winding_conflict(self):
+        points = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]
+        original = Surface(points, [(0, 1, 2), (0, 2, 3), (0, 2, 1)])
+        damaged = Surface(points, [(0, 1, 2), (0, 3, 2)])
+        session = self.store.open(original)
+        with patch("agentic_mesh.workspace.edit_surface", return_value=damaged):
+            proposed = self.store.propose(session, "clean")
+        self.assertFalse(proposed["admissible"])
+        with self.assertRaises(WorkspaceError) as denied:
+            self.store.accept(session, proposed["candidate_id"])
+        self.assertEqual(denied.exception.code, "policy_refused")
+        self.assertEqual(self.store.surface(session).digest, original.digest)
+
+    def test_snapshot_only_returns_the_requested_revision(self):
+        stored = self.store.propose(self.session, "compact")
+        self.store.accept(self.session, stored["candidate_id"])
+        with self.assertRaises(WorkspaceError) as denied:
+            self.store.snapshot(self.session, expected_version=0)
+        self.assertEqual(denied.exception.code, "stale_version")
+        mesh, report = self.store.snapshot(self.session, expected_version=1)
+        self.assertEqual(mesh.digest, report["digest"])
+
     def test_undo_and_branch_never_make_an_old_proposal_applicable(self):
         old = self.store.propose(self.session, "compact")
         edit = self.store.propose(self.session, "compact")

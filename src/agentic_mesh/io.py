@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import struct
 import tempfile
+from zipfile import BadZipFile
 
 import numpy as np
 
@@ -103,31 +104,46 @@ def _stl(data: bytes) -> Surface:
     return Surface(list(positions), triangles)
 
 
+def _load_npz(source: Path) -> Surface:
+    try:
+        with source.open("rb") as stream:
+            archive = np.load(stream, allow_pickle=False)
+            if not isinstance(archive, np.lib.npyio.NpzFile):
+                raise ValueError(
+                    "Expected an NPZ archive containing vertices and faces"
+                )
+            with archive as arrays:
+                names = set(arrays.files)
+                if len(names) != len(arrays.files):
+                    raise ValueError("Repeated array names in NPZ")
+                if names not in (
+                    {"vertices", "faces"},
+                    {"vertices", "faces", "metadata_json"},
+                ):
+                    raise ValueError(
+                        "Expected a geometry-only NPZ containing vertices and faces; review extra channels first."
+                    )
+                if "metadata_json" in names:
+                    raw = arrays["metadata_json"]
+                    if raw.shape != () or raw.dtype.kind not in {"U", "S"}:
+                        raise ValueError("metadata_json must be scalar JSON text")
+                    metadata = json.loads(raw.item())
+                    if type(metadata) is not dict or metadata != {}:
+                        raise ValueError(
+                            "NPZ contains metadata this geometry-only reader cannot retain. Use the original runtime."
+                        )
+                return Surface(arrays["vertices"], arrays["faces"])
+    except (BadZipFile, EOFError) as exc:
+        raise ValueError(
+            "Incomplete or corrupt NPZ archive; re-export the geometry file"
+        ) from exc
+
+
 def load_mesh(path) -> Surface:
     source = Path(path).expanduser()
     kind = source.suffix.lower()
     if kind == ".npz":
-        with np.load(source, allow_pickle=False) as arrays:
-            names = set(arrays.files)
-            if len(names) != len(arrays.files):
-                raise ValueError("Repeated array names in NPZ")
-            if names not in (
-                {"vertices", "faces"},
-                {"vertices", "faces", "metadata_json"},
-            ):
-                raise ValueError(
-                    "Expected a geometry-only NPZ containing vertices and faces; review extra channels first."
-                )
-            if "metadata_json" in names:
-                raw = arrays["metadata_json"]
-                if raw.shape != () or raw.dtype.kind not in {"U", "S"}:
-                    raise ValueError("metadata_json must be scalar JSON text")
-                metadata = json.loads(raw.item())
-                if type(metadata) is not dict or metadata != {}:
-                    raise ValueError(
-                        "NPZ contains metadata this geometry-only reader cannot retain. Use the original runtime."
-                    )
-            return Surface(arrays["vertices"], arrays["faces"])
+        return _load_npz(source)
     if kind == ".obj":
         return _obj(source.read_text(encoding="utf-8"))
     if kind == ".stl":

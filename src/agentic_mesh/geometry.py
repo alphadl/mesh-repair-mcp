@@ -204,6 +204,24 @@ def _incidence(surface):
     return valid, edges, links
 
 
+def _distinct_valid_faces(surface):
+    seen = set()
+    for face in surface.triangles:
+        key = tuple(sorted(face))
+        if key not in seen and _has_area(surface.points, face):
+            seen.add(key)
+            yield face
+
+
+def winding_after_deduplication(surface: Surface) -> int:
+    """Count conflicts on surviving input triangles before compacting their indices."""
+    uses = defaultdict(list)
+    for a, b, c in _distinct_valid_faces(surface):
+        for u, v in ((a, b), (b, c), (c, a)):
+            uses[min(u, v), max(u, v)].append(u < v)
+    return sum(len(sides) == 2 and sides[0] == sides[1] for sides in uses.values())
+
+
 def _neighbors(edges):
     graph = defaultdict(list)
     open_faces = set()
@@ -341,16 +359,10 @@ def apply(surface: Surface, action: str) -> Surface:
     if action == "compact":
         return _compact(surface, surface.triangles)
     if action == "clean":
-        seen = set()
-        keep = []
-        for face in surface.triangles:
-            key = tuple(sorted(face))
-            if key not in seen and _has_area(surface.points, face):
-                keep.append(face)
-                seen.add(key)
+        keep = tuple(_distinct_valid_faces(surface))
         if not keep:
             raise ValueError("Cleanup would leave no triangles")
-        return _compact(surface, tuple(keep))
+        return _compact(surface, keep)
     if action == "orient":
         analysis = _Analysis(surface)
         if analysis.limits:

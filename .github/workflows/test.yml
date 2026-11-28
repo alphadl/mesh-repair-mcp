@@ -1,4 +1,4 @@
-name: Verify workbench
+name: Verify Mesh Repair MCP
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -33,4 +33,4 @@ jobs:
           echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
           tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
           echo "AGENTIC_MESH_BLENDER=$RUNNER_TEMP/blender-4.3.2-linux-x64/blender" >> "$GITHUB_ENV"
-      - run: python -m unittest discover -s tests -p test_cases.py -v
+      - run: python -m unittest discover -s tests -v

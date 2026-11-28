@@ -7,14 +7,19 @@ seen digest. A proposal can therefore never be accepted against a later edit.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 import json
 from pathlib import Path
 import sqlite3
 from uuid import uuid4
 
-from .geometry import Surface, apply as edit_surface, inspect as diagnose
+from .geometry import (
+    Surface,
+    apply as edit_surface,
+    inspect as diagnose,
+    winding_after_deduplication,
+)
 
 
 class WorkspaceError(ValueError):
@@ -90,7 +95,9 @@ def _review(metrics: dict) -> tuple[str, list[str]]:
     return ("needs_review" if reasons else "ready"), reasons
 
 
-def _regressions(before: dict, after: dict) -> list[str]:
+def _regressions(
+    before: dict, after: dict, action: str, load_source: Callable[[], Surface]
+) -> list[str]:
     """Guard topology for the default surface profile (open boundaries allowed)."""
     checks = [
         "degenerate_faces",
@@ -100,6 +107,17 @@ def _regressions(before: dict, after: dict) -> list[str]:
         "nonmanifold_vertices",
         "winding_conflicts",
     ]
+    # A third incident triangle masks winding on an otherwise two-sided edge.
+    # Compare the surviving input faces only when cleanup reveals a conflict.
+    if (
+        action == "clean"
+        and before["duplicate_faces"] > after["duplicate_faces"]
+        and after["winding_conflicts"] > before["winding_conflicts"]
+    ):
+        before = {
+            **before,
+            "winding_conflicts": winding_after_deduplication(load_source()),
+        }
     # Removing duplicate triangles may expose a legitimate open boundary.
     # Compare boundaries only when the original face incidence was reliable.
     if not before["duplicate_faces"] and not before["degenerate_faces"]:
@@ -242,10 +260,13 @@ class Workspace:
         with self._transaction() as db:
             return self._report(session, self._state(db, session))
 
-    def snapshot(self, session: str) -> tuple[Surface, dict]:
+    def snapshot(
+        self, session: str, *, expected_version: int | None = None
+    ) -> tuple[Surface, dict]:
         """Read geometry and diagnostics from the same database snapshot."""
         with self._transaction() as db:
             state = self._state(db, session)
+            _check_version(state["version"], expected_version)
             return self._load(db, state["digest"]), self._report(session, state)
 
     def surface(self, session: str) -> Surface:
@@ -259,7 +280,7 @@ class Workspace:
         _check_version(report["version"], expected_version)
         candidate = edit_surface(source, action)
         preview = diagnose(candidate)
-        reasons = _regressions(report["current"], preview)
+        reasons = _regressions(report["current"], preview, action, lambda: source)
         digest = candidate.digest
         candidate_id = uuid4().hex
         payload = _json([candidate.points, candidate.triangles])
@@ -317,7 +338,10 @@ class Workspace:
             version, digest = state["version"], state["digest"]
             if accepting:
                 reasons = _regressions(
-                    json.loads(state["current"]), json.loads(proposal["diagnostics"])
+                    json.loads(state["current"]),
+                    json.loads(proposal["diagnostics"]),
+                    proposal["action"],
+                    lambda: self._load(db, state["digest"]),
                 )
                 if reasons:
                     raise WorkspaceError("policy_refused", "; ".join(reasons))

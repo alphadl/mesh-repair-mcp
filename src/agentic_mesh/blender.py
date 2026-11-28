@@ -73,10 +73,16 @@ def import_object(workspace, blend_file, object_name):
 
 
 def export_object(
-    workspace, session_id, output, accept_review=False, geometry_only=False
+    workspace,
+    session_id,
+    output,
+    accept_review=False,
+    geometry_only=False,
+    *,
+    expected_version=None,
 ):
     """Write a new scene with a distinct object; preserve the pinned source."""
-    mesh, state = workspace.snapshot(session_id)
+    mesh, state = workspace.snapshot(session_id, expected_version=expected_version)
     if type(accept_review) is not bool or type(geometry_only) is not bool:
         raise ValueError("Review and geometry-only options must be booleans")
     if state["status"] != "ready" and not accept_review:

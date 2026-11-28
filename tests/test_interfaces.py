@@ -105,6 +105,69 @@ class InterfaceTests(unittest.TestCase):
             self.assertTrue(replies[6]["result"]["isError"])
             self.assertTrue(replies[7]["result"]["isError"])
 
+    def test_export_can_bind_approval_to_the_revision_that_was_inspected(self):
+        with tempfile.TemporaryDirectory() as place:
+            root = Path(place)
+            report = self.run_cli("demo", "--out-dir", root / "first")
+            sid = report["session_id"]
+            config = self.run_cli("mcp-config", "--workspace", report["workspace"])[
+                "mcpServers"
+            ]["mesh-repair-mcp"]
+
+            def client(*calls):
+                requests = [HELLO, INITIALIZED, *calls]
+                reply = subprocess.run(
+                    [config["command"], *config["args"]],
+                    check=True,
+                    timeout=25,
+                    input="".join(json.dumps(request) + "\n" for request in requests),
+                    capture_output=True,
+                    text=True,
+                )
+                return [
+                    json.loads(line)["result"] for line in reply.stdout.splitlines()
+                ][1:]
+
+            (seen,) = client(_call(2, "mesh_inspect", session_id=sid))
+            version = seen["structuredContent"]["version"]
+            (changed,) = client(
+                _call(2, "mesh_undo", session_id=sid, expected_version=version)
+            )
+            fresh = changed["structuredContent"]
+            output = root / "stale-review.obj"
+            stale, wrong_type, valid = client(
+                _call(
+                    2,
+                    "mesh_export",
+                    session_id=sid,
+                    output=str(output),
+                    accept_review=True,
+                    expected_version=version,
+                ),
+                _call(
+                    3,
+                    "mesh_export",
+                    session_id=sid,
+                    output=str(output),
+                    accept_review=True,
+                    expected_version=True,
+                ),
+                _call(
+                    4,
+                    "mesh_export",
+                    session_id=sid,
+                    output=str(root / "approved.obj"),
+                    accept_review=True,
+                    expected_version=fresh["version"],
+                ),
+            )
+            self.assertEqual(stale["structuredContent"]["code"], "stale_version")
+            self.assertIn("mesh_inspect", stale["structuredContent"]["next_step"])
+            self.assertTrue(wrong_type["isError"])
+            self.assertFalse(output.exists())
+            self.assertEqual(valid["structuredContent"]["digest"], fresh["digest"])
+            self.assertEqual(load_mesh(root / "approved.obj").digest, fresh["digest"])
+
     def test_candidate_decisions_and_schema_errors(self):
         with tempfile.TemporaryDirectory() as place:
             ws = Workspace(place)

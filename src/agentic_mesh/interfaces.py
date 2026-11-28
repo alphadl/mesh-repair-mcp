@@ -28,10 +28,13 @@ def mesh_inspect(ws: Workspace, session_id: str) -> dict:
 
 
 def mesh_propose(
-    ws: Workspace, session_id: str, action: Literal["compact", "clean", "orient"]
+    ws: Workspace,
+    session_id: str,
+    action: Literal["compact", "clean", "orient"],
+    expected_version: int | None = None,
 ) -> dict:
-    """Preview one operation and bind its candidate ID to the current version."""
-    return ws.propose(session_id, action)
+    """Preview an operation against the inspected revision. Pass expected_version to detect a stale inspection."""
+    return ws.propose(session_id, action, expected_version=expected_version)
 
 
 def mesh_accept(ws: Workspace, session_id: str, candidate_id: str) -> dict:
@@ -55,10 +58,14 @@ def mesh_trace(ws: Workspace, session_id: str) -> dict:
 
 
 def mesh_export(
-    ws: Workspace, session_id: str, output: str, accept_review: bool = False
+    ws: Workspace,
+    session_id: str,
+    output: str,
+    accept_review: bool = False,
+    expected_version: int | None = None,
 ) -> dict:
-    """Write the current triangles to a new file. Review-only geometry needs explicit acceptance."""
-    surface, state = ws.snapshot(session_id)
+    """Export triangles to a new file. Pass the approved expected_version; review-only geometry also requires accept_review."""
+    surface, state = ws.snapshot(session_id, expected_version=expected_version)
     status = state["status"]
     if status != "ready" and not (status == "needs_review" and accept_review):
         raise ValueError(
@@ -85,12 +92,18 @@ def blender_copy(
     output: str,
     accept_review: bool = False,
     geometry_only: bool = False,
+    expected_version: int | None = None,
 ) -> dict:
-    """Write a new Blender scene from an object's session; geometry_only permits attribute loss."""
+    """Write a separate Blender scene. Pass the approved expected_version. geometry_only permits attribute loss."""
     from .blender import export_object
 
     return export_object(
-        ws, session_id, output, accept_review=accept_review, geometry_only=geometry_only
+        ws,
+        session_id,
+        output,
+        accept_review=accept_review,
+        geometry_only=geometry_only,
+        expected_version=expected_version,
     )
 
 
@@ -117,6 +130,8 @@ class Tool:
                 rule = {"type": "string", "minLength": 1}
             elif hint is int:
                 rule = {"type": "integer", "minimum": 0}
+            elif hint == (int | None):
+                rule = {"type": ["integer", "null"], "minimum": 0}
             elif hint is bool:
                 rule = {"type": "boolean"}
             else:
@@ -149,7 +164,11 @@ class Tool:
             kind = rule["type"]
             if kind == "string" and (not isinstance(value, str) or not value):
                 raise ValueError(f"{key} must be a non-empty string")
-            if kind == "integer" and (type(value) is not int or value < 0):
+            if kind == ["integer", "null"] and value is None:
+                continue
+            if kind in ("integer", ["integer", "null"]) and (
+                type(value) is not int or value < 0
+            ):
                 raise ValueError(f"{key} must be a nonnegative integer")
             if kind == "boolean" and type(value) is not bool:
                 raise ValueError(f"{key} must be a boolean")
@@ -276,13 +295,15 @@ class StdioSession:
                 sqlite3.Error,
                 KeyError,
             ) as error:
-                result = _tool_result(
-                    {
-                        "code": getattr(error, "code", "tool_error"),
-                        "message": str(error),
-                    },
-                    failed=True,
-                )
+                failure = {
+                    "code": getattr(error, "code", "tool_error"),
+                    "message": str(error),
+                }
+                if failure["code"] in {"stale_candidate", "stale_version"}:
+                    failure["next_step"] = (
+                        "Call mesh_inspect, review the current geometry, and retry only if that revision is intended."
+                    )
+                result = _tool_result(failure, failed=True)
         else:
             return _rpc_error(request_id, -32601, "Unknown method")
         return {"jsonrpc": "2.0", "id": request_id, "result": result}
@@ -325,7 +346,11 @@ def _summary(report):
             f"Session: {report['session_id']}",
             f"Workspace: {report['workspace']}",
             f"Report: {Path(report['workspace']).parent / 'report.json'}",
-            *([f"Candidate: {report['output']}"] if report["output"] else []),
+            (
+                f"Candidate: {report['output']}"
+                if report["output"]
+                else "Candidate retained in the workspace. Use mesh_export to write a reviewed file."
+            ),
         ]
     )
 

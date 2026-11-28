@@ -1,6 +1,6 @@
 # Mesh Repair MCP
 
-Mesh Repair MCP is a local [Model Context Protocol](https://modelcontextprotocol.io/) server for repairing 3D triangle meshes. Give an AI agent a Blender object, STL or OBJ file and it can find duplicate faces, remove unused vertices and correct face winding. Each proposed edit has a before-and-after inspection. You can accept it, reject it or undo it.
+Mesh Repair MCP is a local [Model Context Protocol](https://modelcontextprotocol.io/) server for repairing 3D triangle meshes. Give an AI agent a Blender object, STL or OBJ file and it can find duplicate faces, remove unused vertices and correct face winding. Each proposed edit has a before-and-after inspection. Accept or reject the proposal; undo an accepted edit to restore the previous geometry.
 
 ![The same mesh before and after cleanup. A duplicate triangle is hatched and an unused vertex is circled. Both disappear from the candidate.](docs/images/first-repair.svg)
 
@@ -8,7 +8,7 @@ Mesh Repair MCP is a local [Model Context Protocol](https://modelcontextprotocol
 
 ## Run your first repair
 
-From a checkout, with Python 3.10 or newer:
+In the project folder (the directory containing `pyproject.toml`), use Python 3.10 or newer. On macOS or Linux:
 
 ```sh
 python -m venv .venv
@@ -17,13 +17,22 @@ python -m pip install .
 mesh-repair demo --out-dir first-repair
 ```
 
-Open `first-repair/candidate.obj` in a mesh viewer. Read `first-repair/report.json` for the original diagnostics, accepted edits and outstanding checks. The demo runs without Blender or a model API key.
+On Windows PowerShell, create the environment with `py -m venv .venv`, install with `.\.venv\Scripts\python.exe -m pip install .`, then run `.\.venv\Scripts\mesh-repair.exe demo --out-dir first-repair`.
+
+A successful demo creates revision 2 with 4 vertices and 4 triangles. Open `first-repair/candidate.obj` in a mesh viewer. Read `first-repair/report.json` for the original diagnostics, accepted edits and outstanding checks. The demo runs without Blender or a model API key.
 
 To try your own STL or geometry-only OBJ, use a new output directory:
 
 ```sh
 mesh-repair run part.stl --out-dir part-review --save-candidate
 ```
+
+This command writes `part-review/candidate.obj` and `part-review/report.json`. Without `--save-candidate`, the geometry stays in the session for review. An existing output directory is refused. Choose a new name for a second run, or omit `--out-dir` to create one automatically.
+
+| Your input | How to open it | Available output |
+| --- | --- | --- |
+| STL, plain indexed triangle OBJ, geometry NPZ or mesh JSON | CLI or `mesh_open` | `run --save-candidate` writes OBJ. The `mesh_export` tool also writes NPZ and mesh JSON. STL is input-only. |
+| Saved Blender scene with UVs, materials or multiple objects | `blender_open` with a local `.blend` path and a mesh object name | `blender_copy` writes a new `.blend`. For a textured OBJ or GLB, first import it into Blender and save the scene. |
 
 ## Connect a Blender or mesh agent
 
