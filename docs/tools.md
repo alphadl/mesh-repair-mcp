@@ -16,16 +16,16 @@ Start here when you want a small edit that a person or another agent can approve
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`mesh_open`](../README.md#demo-mesh-open) | `path` | Session ID and initial inspection for STL, triangle OBJ, geometry NPZ or mesh JSON. |
-| [`blender_open`](../README.md#demo-blender-open) | `blend_file`, `object_name` | Session for the selected mesh in an on-disk scene. |
-| [`mesh_inspect`](../README.md#demo-mesh-inspect) | `session_id` | Version, digest, original and current diagnostics and review reasons. |
-| [`mesh_propose`](../README.md#demo-mesh-propose) | `session_id`, `action` | Candidate, preview and admissibility for `compact`, `clean` or `orient`. |
-| [`mesh_accept`](../README.md#demo-mesh-accept) | `session_id`, `candidate_id` | Commits an admissible candidate if the base revision is still current. |
-| [`mesh_reject`](../README.md#demo-mesh-reject) | `session_id`, `candidate_id` | Records the decision and retains the current revision. |
-| [`mesh_trace`](../README.md#demo-mesh-trace) | `session_id` | Chronological events and decisions. |
-| [`mesh_undo`](../README.md#demo-mesh-undo) | `session_id`, `expected_version` | Restores the previous geometry as a new revision. |
-| [`mesh_export`](../README.md#demo-mesh-export) | `session_id`, `output` | Writes the committed geometry to a new OBJ, NPZ or mesh JSON file. |
-| [`blender_copy`](../README.md#demo-blender-copy) | `session_id`, `output` | Writes a separate .blend with both the original and the candidate from `blender_open`. |
+| [`mesh_open`](../README.md#user-content-demo-mesh-open) | `path` | Session ID and initial inspection for STL, triangle OBJ, geometry NPZ or mesh JSON. |
+| [`blender_open`](../README.md#user-content-demo-blender-open) | `blend_file`, `object_name` | Session for the selected mesh in an on-disk scene. |
+| [`mesh_inspect`](../README.md#user-content-demo-mesh-inspect) | `session_id` | Version, digest, original and current diagnostics and review reasons. |
+| [`mesh_propose`](../README.md#user-content-demo-mesh-propose) | `session_id`, `action` | Candidate, preview and admissibility for `compact`, `clean` or `orient`. |
+| [`mesh_accept`](../README.md#user-content-demo-mesh-accept) | `session_id`, `candidate_id` | Commits an admissible candidate if the base revision is still current. |
+| [`mesh_reject`](../README.md#user-content-demo-mesh-reject) | `session_id`, `candidate_id` | Records the decision and retains the current revision. |
+| [`mesh_trace`](../README.md#user-content-demo-mesh-trace) | `session_id` | Chronological events and decisions. |
+| [`mesh_undo`](../README.md#user-content-demo-mesh-undo) | `session_id`, `expected_version` | Restores the previous geometry as a new revision. |
+| [`mesh_export`](../README.md#user-content-demo-mesh-export) | `session_id`, `output` | Writes the committed geometry to a new OBJ, NPZ or mesh JSON file. |
+| [`blender_copy`](../README.md#user-content-demo-blender-copy) | `session_id`, `output` | Writes a separate .blend with both the original and the candidate from `blender_open`. |
 
 To export a review copy, pass `accept_review: true` and the inspected `expected_version` to the export tool. A stale-version error means the session changed after inspection. Reinspect before deciding again. Geometry-only Blender writeback requires explicit acknowledgment when correspondence for attributes is lost.
 
@@ -35,38 +35,38 @@ Use `mesh_file_inspect` or `mesh_repair` for a single file. For several edits, o
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`mesh_file_inspect`](../README.md#demo-mesh-file-inspect) | `input_path` | One-shot inspection of the geometry view of an asset. |
-| [`mesh_capabilities`](../README.md#demo-mesh-capabilities) | None | Lists operations and availability for the selected `backend`. |
-| [`mesh_repair`](../README.md#demo-mesh-repair) | `input_path`, `output_path` | One-shot repair and report under a profile or explicit operation list. Can write a review candidate. |
-| [`mesh_session_open`](../README.md#demo-mesh-session-open) | `input_path` | Persistent session, initial result and version. A multi-object Blender import can return `selection_required` and object names. |
-| [`mesh_session_inspect`](../README.md#demo-mesh-session-inspect) | `session_id` | Diagnostics, localized defects, fingerprint, policy, backend capabilities and remaining actions. |
-| [`mesh_elements`](../README.md#demo-mesh-elements) | `session_id` | Paged vertex, edge, face or boundary-loop records. Use the returned fingerprint with region selections. |
-| [`mesh_apply`](../README.md#demo-mesh-apply) | `session_id`, `operation` | Runs a permitted edit on a copy, reinspects it and returns the event and result. |
-| [`mesh_apply_batch`](../README.md#demo-mesh-apply-batch) | `session_id`, `operations` | Commits or rolls back the whole sequence after checking the final geometry. Child attempts consume budget. |
-| [`mesh_explore`](../README.md#demo-mesh-explore) | `session_id` | Runs bounded rule-based exploration or a caller-supplied sequence of [structured decisions](planner-decisions.md). |
+| [`mesh_file_inspect`](../README.md#user-content-demo-mesh-file-inspect) | `input_path` | One-shot inspection of the geometry view of an asset. |
+| [`mesh_capabilities`](../README.md#user-content-demo-mesh-capabilities) | None | Lists operations and availability for the selected `backend`. |
+| [`mesh_repair`](../README.md#user-content-demo-mesh-repair) | `input_path`, `output_path` | One-shot repair and report under a profile or explicit operation list. Can write a review candidate. |
+| [`mesh_session_open`](../README.md#user-content-demo-mesh-session-open) | `input_path` | Persistent session, initial result and version. A multi-object Blender import can return `selection_required` and object names. |
+| [`mesh_session_inspect`](../README.md#user-content-demo-mesh-session-inspect) | `session_id` | Diagnostics, localized defects, fingerprint, policy, backend capabilities and remaining actions. |
+| [`mesh_elements`](../README.md#user-content-demo-mesh-elements) | `session_id` | Paged vertex, edge, face or boundary-loop records. Use the returned fingerprint with region selections. |
+| [`mesh_apply`](../README.md#user-content-demo-mesh-apply) | `session_id`, `operation` | Runs a permitted edit on a copy, reinspects it and returns the event and result. |
+| [`mesh_apply_batch`](../README.md#user-content-demo-mesh-apply-batch) | `session_id`, `operations` | Commits or rolls back the whole sequence after checking the final geometry. Child attempts consume budget. |
+| [`mesh_explore`](../README.md#user-content-demo-mesh-explore) | `session_id` | Runs bounded rule-based exploration or a caller-supplied sequence of [structured decisions](planner-decisions.md). |
 
 ### Versions and recovery
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`mesh_set_backend`](../README.md#demo-mesh-set-backend) | `session_id`, `backend` | Reinspects the candidate using another installed kernel. |
-| [`mesh_branch`](../README.md#demo-mesh-branch) | `session_id` | Forks a version and returns the child session ID. Branches share the task's action budget. |
-| [`mesh_compare`](../README.md#demo-mesh-compare) | `session_ids` | Compares measured defects across two to sixteen candidates. |
-| [`mesh_restore`](../README.md#demo-mesh-restore) | `session_id`, `version` | Restores the selected version as the latest candidate and retains history. |
-| [`mesh_sessions_list`](../README.md#demo-mesh-sessions-list) | None | Lists sessions, current versions and parent relationships. |
-| [`mesh_operation_status`](../README.md#demo-mesh-operation-status) | `operation_id` | Recovers the original result of a keyed advanced edit or reports a pending or unknown operation. See [edit recovery](operation-recovery.md). |
+| [`mesh_set_backend`](../README.md#user-content-demo-mesh-set-backend) | `session_id`, `backend` | Reinspects the candidate using another installed kernel. |
+| [`mesh_branch`](../README.md#user-content-demo-mesh-branch) | `session_id` | Forks a version and returns the child session ID. Branches share the task's action budget. |
+| [`mesh_compare`](../README.md#user-content-demo-mesh-compare) | `session_ids` | Compares measured defects across two to sixteen candidates. |
+| [`mesh_restore`](../README.md#user-content-demo-mesh-restore) | `session_id`, `version` | Restores the selected version as the latest candidate and retains history. |
+| [`mesh_sessions_list`](../README.md#user-content-demo-mesh-sessions-list) | None | Lists sessions, current versions and parent relationships. |
+| [`mesh_operation_status`](../README.md#user-content-demo-mesh-operation-status) | `operation_id` | Recovers the original result of a keyed advanced edit or reports a pending or unknown operation. See [edit recovery](operation-recovery.md). |
 
 ### Observation, checks and export
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`mesh_finalize`](../README.md#demo-mesh-finalize) | `session_id` | Evaluates the original task, saves revision-bound evidence and returns a [delivery verdict](delivery.md). |
-| [`mesh_verify`](../README.md#demo-mesh-verify) | `session_id` | Independent, budgeted intersection and fidelity checks plus requested constraints. Read the coverage and verification status. |
-| [`mesh_observe`](../README.md#demo-mesh-observe) | `session_id` | Renders calibrated PNG views with optional defect overlays through Blender. |
-| [`mesh_review`](../README.md#demo-mesh-review) | `session_id`, `accepted`, `note` | Records the caller's appearance or design judgment at the current version. |
-| [`mesh_benchmark`](../README.md#demo-mesh-benchmark) | None | Runs synthetic cases on a selected backend. Each case has a goal and explicit invariants. |
-| [`mesh_session_export`](../README.md#demo-mesh-session-export) | `session_id`, `output_path` | Exports an advanced candidate. A review verdict requires `accept_needs_review: true`. |
-| [`mesh_export_trajectory`](../README.md#demo-mesh-export-trajectory) | `session_id`, `output_path` | Exports events and lineage as JSON or a ZIP with snapshots. |
+| [`mesh_finalize`](../README.md#user-content-demo-mesh-finalize) | `session_id` | Evaluates the original task, saves revision-bound evidence and returns a [delivery verdict](delivery.md). |
+| [`mesh_verify`](../README.md#user-content-demo-mesh-verify) | `session_id` | Independent, budgeted intersection and fidelity checks plus requested constraints. Read the coverage and verification status. |
+| [`mesh_observe`](../README.md#user-content-demo-mesh-observe) | `session_id` | Renders calibrated PNG views with optional defect overlays through Blender. |
+| [`mesh_review`](../README.md#user-content-demo-mesh-review) | `session_id`, `accepted`, `note` | Records the caller's appearance or design judgment at the current version. |
+| [`mesh_benchmark`](../README.md#user-content-demo-mesh-benchmark) | None | Runs synthetic cases on a selected backend. Each case has a goal and explicit invariants. |
+| [`mesh_session_export`](../README.md#user-content-demo-mesh-session-export) | `session_id`, `output_path` | Exports an advanced candidate. A review verdict requires `accept_needs_review: true`. |
+| [`mesh_export_trajectory`](../README.md#user-content-demo-mesh-export-trajectory) | `session_id`, `output_path` | Exports events and lineage as JSON or a ZIP with snapshots. |
 
 ## Cap one opening
 
@@ -82,18 +82,18 @@ This walkthrough selects one boundary to patch, so other openings can stay open.
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`blender_scene_info`](../README.md#demo-blender-scene-info) | A `blend_path` or configured `live: true` | Lists scene objects, materials and modifiers. |
-| [`blender_open_object`](../README.md#demo-blender-open-object) | A `blend_path` or configured `live: true` and an unambiguous object selection | Starts an advanced session from a snapshot and records the source for writeback. |
-| [`blender_import_asset`](../README.md#demo-blender-import-asset) | `input_path` | Imports GLB/glTF, OBJ, PLY or STL to a new .blend using Blender's importer. |
-| [`blender_apply_candidate`](../README.md#demo-blender-apply-candidate) | `session_id`, `output_blend` | Writes a new object alongside its source. A session opened from the configured live scene can also add the copy there. |
-| [`blender_inspect_interactions`](../README.md#demo-blender-inspect-interactions) | A scene source | Locates possible cross-object intersections in world coordinates. |
-| [`blender_combine_objects`](../README.md#demo-blender-combine-objects) | A scene source, `object_names`, `output_blend` | Joins copies or runs boolean union, difference or intersection on explicit operands. Boolean modes require `geometry_only: true`. |
-| [`blender_audit_attributes`](../README.md#demo-blender-audit-attributes) | A scene source and mesh object | Inspects UV charts, materials and object attribute channels. See the [attribute audit](attribute-audit.md). |
-| [`blender_transfer_attributes`](../README.md#demo-blender-transfer-attributes) | A scene source, `source_object`, `target_object`, `output_blend` | Transfers chosen UV, material, normal, color, vertex group or shape-key channels onto a target copy. Inspect the mapping diagnostics. |
-| [`blender_live_result`](../README.md#demo-blender-live-result) | `request_id` and a configured live bridge | Retrieves or checks a pending live result after timeout. |
-| [`mesh_builds_list`](../README.md#demo-mesh-builds-list) | None | Lists audited modeling builds and parent revisions, including failed builds. |
-| [`mesh_read_build`](../README.md#demo-mesh-read-build) | `build_id` | Reads the recorded build source in pages. |
-| [`mesh_build_from_code`](../README.md#demo-mesh-build-from-code) | `code` and server option `--allow-code-execution` | Executes trusted Blender Python and records a new build or revision. The child process has the local user's access. |
+| [`blender_scene_info`](../README.md#user-content-demo-blender-scene-info) | A `blend_path` or configured `live: true` | Lists scene objects, materials and modifiers. |
+| [`blender_open_object`](../README.md#user-content-demo-blender-open-object) | A `blend_path` or configured `live: true` and an unambiguous object selection | Starts an advanced session from a snapshot and records the source for writeback. |
+| [`blender_import_asset`](../README.md#user-content-demo-blender-import-asset) | `input_path` | Imports GLB/glTF, OBJ, PLY or STL to a new .blend using Blender's importer. |
+| [`blender_apply_candidate`](../README.md#user-content-demo-blender-apply-candidate) | `session_id`, `output_blend` | Writes a new object alongside its source. A session opened from the configured live scene can also add the copy there. |
+| [`blender_inspect_interactions`](../README.md#user-content-demo-blender-inspect-interactions) | A scene source | Locates possible cross-object intersections in world coordinates. |
+| [`blender_combine_objects`](../README.md#user-content-demo-blender-combine-objects) | A scene source, `object_names`, `output_blend` | Joins copies or runs boolean union, difference or intersection on explicit operands. Boolean modes require `geometry_only: true`. |
+| [`blender_audit_attributes`](../README.md#user-content-demo-blender-audit-attributes) | A scene source and mesh object | Inspects UV charts, materials and object attribute channels. See the [attribute audit](attribute-audit.md). |
+| [`blender_transfer_attributes`](../README.md#user-content-demo-blender-transfer-attributes) | A scene source, `source_object`, `target_object`, `output_blend` | Transfers chosen UV, material, normal, color, vertex group or shape-key channels onto a target copy. Inspect the mapping diagnostics. |
+| [`blender_live_result`](../README.md#user-content-demo-blender-live-result) | `request_id` and a configured live bridge | Retrieves or checks a pending live result after timeout. |
+| [`mesh_builds_list`](../README.md#user-content-demo-mesh-builds-list) | None | Lists audited modeling builds and parent revisions, including failed builds. |
+| [`mesh_read_build`](../README.md#user-content-demo-mesh-read-build) | `build_id` | Reads the recorded build source in pages. |
+| [`mesh_build_from_code`](../README.md#user-content-demo-mesh-build-from-code) | `code` and server option `--allow-code-execution` | Executes trusted Blender Python and records a new build or revision. The child process has the local user's access. |
 
 A scene source is a local `blend_path` or `live: true` with a live bridge. For live mode, run the [bridge setup](../examples/advanced/start_live_bridge.py) inside Blender and set the same `--live-directory` in the server configuration. Offline operations on saved scenes can use a background Blender process.
 

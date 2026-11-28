@@ -93,7 +93,10 @@ class UnifiedServerTests(unittest.TestCase):
         )
         self.assertCountEqual([name for name, anchor in links], advertised)
         for name, anchor in links:
-            self.assertIn(f'<a name="{anchor}" id="{anchor}"></a>', tool_cells[name])
+            # GitHub prefixes an element's ID. A name alias also supports raw Markdown previews.
+            source_id = "demo-" + name.replace("_", "-")
+            self.assertEqual(anchor, "user-content-" + source_id)
+            self.assertIn(f'<a id="{source_id}" name="{anchor}"></a>', tool_cells[name])
         operations = (repo / "docs/advanced-operations.md").read_text(encoding="utf-8")
         for name in OPERATIONS:
             self.assertIn("`" + name + "`", operations)

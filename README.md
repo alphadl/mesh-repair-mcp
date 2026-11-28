@@ -1,6 +1,6 @@
 # Mesh Repair MCP
 
-Inspect a triangle mesh, try a repair on a copy, then compare it with the original. Mesh Repair MCP runs locally from an MCP client, the command line or Python. The base installation handles OBJ and STL geometry. Connect Blender to work with scene objects, UV maps and materials.
+Inspect a triangle mesh, try a repair on a copy, then compare it with the original. Run it locally from the command line, from Python, or through a client that supports the Model Context Protocol (MCP). The base installation handles OBJ and STL geometry. Connect Blender to work with scene objects, UV maps and materials.
 
 [Run the demo](#run-your-first-repair) · [Connect your MCP client](#connect-an-mcp-client) · [See the repairs](#before-and-after) · [Browse the tools](#mcp-tools)
 
@@ -97,16 +97,16 @@ The mesh examples use the [duplicate-face fixture](examples/meshes/inverted-tetr
 
 | Tool | Before | After |
 | --- | --- | --- |
-| `mesh_open`<a name="demo-mesh-open" id="demo-mesh-open"></a> | A local OBJ contains 5 vertices and 5 triangles. | The returned session ID opens the baseline at revision 0. |
-| `mesh_inspect`<a name="demo-mesh-inspect" id="demo-mesh-inspect"></a> | The mesh looks like a closed tetrahedron. | The report identifies 1 duplicate triangle and 3 non-manifold edges. |
-| `mesh_propose`<a name="demo-mesh-propose" id="demo-mesh-propose"></a> | The committed mesh has 5 triangles. Preview `clean`. | The candidate has 4 vertices and 4 triangles. Revision 0 still has all 5 triangles. [See the edit](docs/images/first-repair.svg) |
-| `mesh_reject`<a name="demo-mesh-reject" id="demo-mesh-reject"></a> | A cleanup proposal is pending. | The rejection is recorded. Revision 0 retains its original geometry fingerprint. |
-| `mesh_accept`<a name="demo-mesh-accept" id="demo-mesh-accept"></a> | A fresh cleanup proposal is pending on revision 0. | Revision 1 contains 4 triangles and 0 duplicates. |
-| `mesh_export`<a name="demo-mesh-export" id="demo-mesh-export"></a> | The accepted revision is in the workspace. Approve a review copy. | Reopening the new OBJ yields the same geometry fingerprint as revision 1. |
-| `mesh_undo`<a name="demo-mesh-undo" id="demo-mesh-undo"></a> | Revision 1 contains the cleaned mesh. | Revision 2 restores all 5 original triangles and their original fingerprint. |
-| `mesh_trace`<a name="demo-mesh-trace" id="demo-mesh-trace"></a> | A second client opens the session after undo. | The history shows `open → propose → reject → propose → accept → undo`. |
-| `blender_open`<a name="demo-blender-open" id="demo-blender-open"></a> | A saved scene contains a mesh named `Inspection part`. | The selected object has a preview session at revision 0. Inspection finds 1 inward-facing shell. |
-| `blender_copy`<a name="demo-blender-copy" id="demo-blender-copy"></a> | The original part faces inward. Its reviewed candidate faces outward. | The new .blend contains both objects, with 1 and 0 inward-facing shells respectively. The copy keeps the UV layer and both material slots. |
+| `mesh_open`<a id="demo-mesh-open" name="user-content-demo-mesh-open"></a> | A local OBJ contains 5 vertices and 5 triangles. | The returned session ID opens the baseline at revision 0. |
+| `mesh_inspect`<a id="demo-mesh-inspect" name="user-content-demo-mesh-inspect"></a> | The mesh looks like a closed tetrahedron. | The report identifies 1 duplicate triangle and 3 non-manifold edges. |
+| `mesh_propose`<a id="demo-mesh-propose" name="user-content-demo-mesh-propose"></a> | The committed mesh has 5 triangles. Preview `clean`. | The candidate has 4 vertices and 4 triangles. Revision 0 still has all 5 triangles. [See the edit](docs/images/first-repair.svg) |
+| `mesh_reject`<a id="demo-mesh-reject" name="user-content-demo-mesh-reject"></a> | A cleanup proposal is pending. | The rejection is recorded. Revision 0 retains its original geometry fingerprint. |
+| `mesh_accept`<a id="demo-mesh-accept" name="user-content-demo-mesh-accept"></a> | A fresh cleanup proposal is pending on revision 0. | Revision 1 contains 4 triangles and 0 duplicates. |
+| `mesh_export`<a id="demo-mesh-export" name="user-content-demo-mesh-export"></a> | The accepted revision is in the workspace. Approve a review copy. | Reopening the new OBJ yields the same geometry fingerprint as revision 1. |
+| `mesh_undo`<a id="demo-mesh-undo" name="user-content-demo-mesh-undo"></a> | Revision 1 contains the cleaned mesh. | Revision 2 restores all 5 original triangles and their original fingerprint. |
+| `mesh_trace`<a id="demo-mesh-trace" name="user-content-demo-mesh-trace"></a> | A second client opens the session after undo. | The history shows `open → propose → reject → propose → accept → undo`. |
+| `blender_open`<a id="demo-blender-open" name="user-content-demo-blender-open"></a> | A saved scene contains a mesh named `Inspection part`. | The selected object has a preview session at revision 0. Inspection finds 1 inward-facing shell. |
+| `blender_copy`<a id="demo-blender-copy" name="user-content-demo-blender-copy"></a> | The original part faces inward. Its reviewed candidate faces outward. | The new .blend contains both objects, with 1 and 0 inward-facing shells respectively. The copy keeps the UV layer and both material slots. |
 
 
 <a name="inspect-and-repair-a-mesh"></a>
@@ -117,15 +117,15 @@ The one-shot examples use a mesh with a duplicate face. The session examples fol
 
 | Tool | Before | After |
 | --- | --- | --- |
-| `mesh_file_inspect`<a name="demo-mesh-file-inspect" id="demo-mesh-file-inspect"></a> | A NumPy input has 5 triangle rows, including one repeated row. | The file report identifies 1 duplicate face and 3 non-manifold edges. |
-| `mesh_capabilities`<a name="demo-mesh-capabilities" id="demo-mesh-capabilities"></a> | An agent needs to know which edits NumPy can run. | The catalog gives parameter definitions for its three edits, `clean`, `orient` and `remove_loose_geometry`. |
-| `mesh_repair`<a name="demo-mesh-repair" id="demo-mesh-repair"></a> | A geometry file has 5 faces including a duplicate. Request cleanup. | The output file contains 4 faces and 0 duplicates. Its status is `needs_review`. |
-| `mesh_session_open`<a name="demo-mesh-session-open" id="demo-mesh-session-open"></a> | An NPZ file holds a tetrahedron with one face missing. | A new session starts at revision 0 with 3 faces and 3 open boundary edges. |
-| `mesh_session_inspect`<a name="demo-mesh-session-inspect" id="demo-mesh-session-inspect"></a> | The agent has the parent session ID and needs an edit budget. | The report shows revision 0, 3 open boundary edges and 8 attempts remaining. |
-| `mesh_elements`<a name="demo-mesh-elements" id="demo-mesh-elements"></a> | The opening is visible, but the agent needs its vertex indices. | The boundary query returns one complete loop, ordered `[0, 2, 3]` for this fixture. |
-| `mesh_apply`<a name="demo-mesh-apply" id="demo-mesh-apply"></a> | The Blender branch has 3 faces and 3 open edges. Run `fill_holes`. | The candidate has 4 faces and 0 open edges. [Run the MCP example](examples/repair_triangular_hole.py) |
-| `mesh_apply_batch`<a name="demo-mesh-apply-batch" id="demo-mesh-apply-batch"></a> | The restored shell is open at revision 4. Submit `fill_holes` and `orient` together. | Both edits commit in one revision (4 → 5). The open-edge count drops from 3 to 0. [See another batch on a hollow collar](#reconnect-a-hollow-collar) |
-| `mesh_explore`<a name="demo-mesh-explore" id="demo-mesh-explore"></a> | The shell has been patched. Give the planner two decisions, `verify` and `request_review`. | The recorded run stops after 2 iterations with reason `request_review`. |
+| `mesh_file_inspect`<a id="demo-mesh-file-inspect" name="user-content-demo-mesh-file-inspect"></a> | A NumPy input has 5 triangle rows, including one repeated row. | The file report identifies 1 duplicate face and 3 non-manifold edges. |
+| `mesh_capabilities`<a id="demo-mesh-capabilities" name="user-content-demo-mesh-capabilities"></a> | An agent needs to know which edits NumPy can run. | The catalog gives parameter definitions for its three edits, `clean`, `orient` and `remove_loose_geometry`. |
+| `mesh_repair`<a id="demo-mesh-repair" name="user-content-demo-mesh-repair"></a> | A geometry file has 5 faces including a duplicate. Request cleanup. | The output file contains 4 faces and 0 duplicates. Its status is `needs_review`. |
+| `mesh_session_open`<a id="demo-mesh-session-open" name="user-content-demo-mesh-session-open"></a> | An NPZ file holds a tetrahedron with one face missing. | A new session starts at revision 0 with 3 faces and 3 open boundary edges. |
+| `mesh_session_inspect`<a id="demo-mesh-session-inspect" name="user-content-demo-mesh-session-inspect"></a> | The agent has the parent session ID and needs an edit budget. | The report shows revision 0, 3 open boundary edges and 8 attempts remaining. |
+| `mesh_elements`<a id="demo-mesh-elements" name="user-content-demo-mesh-elements"></a> | The opening is visible, but the agent needs its vertex indices. | The boundary query returns one complete loop, ordered `[0, 2, 3]` for this fixture. |
+| `mesh_apply`<a id="demo-mesh-apply" name="user-content-demo-mesh-apply"></a> | The Blender branch has 3 faces and 3 open edges. Run `fill_holes`. | The candidate has 4 faces and 0 open edges. [Run the MCP example](examples/repair_triangular_hole.py) |
+| `mesh_apply_batch`<a id="demo-mesh-apply-batch" name="user-content-demo-mesh-apply-batch"></a> | The restored shell is open at revision 4. Submit `fill_holes` and `orient` together. | Both edits commit in one revision (4 → 5). The open-edge count drops from 3 to 0. [See another batch on a hollow collar](#reconnect-a-hollow-collar) |
+| `mesh_explore`<a id="demo-mesh-explore" name="user-content-demo-mesh-explore"></a> | The shell has been patched. Give the planner two decisions, `verify` and `request_review`. | The recorded run stops after 2 iterations with reason `request_review`. |
 
 
 <a name="track-versions-and-recover-edits"></a>
@@ -134,12 +134,12 @@ The one-shot examples use a mesh with a duplicate face. The session examples fol
 
 | Tool | Before | After |
 | --- | --- | --- |
-| `mesh_branch`<a name="demo-mesh-branch" id="demo-mesh-branch"></a> | Only the parent holds the open shell at revision 0. | A child starts at revision 0 with the same geometry and a shared action budget. The parent remains available. |
-| `mesh_compare`<a name="demo-mesh-compare" id="demo-mesh-compare"></a> | The parent and the patched branch each have their own inspection. | One comparison shows 3 open edges on the parent and 0 on the branch. Its geometric ranking favors the branch. |
-| `mesh_restore`<a name="demo-mesh-restore" id="demo-mesh-restore"></a> | The child is closed at revision 2. Select its open revision 0. | Revision 3 restores the opening. The history retains the intervening repair. |
-| `mesh_set_backend`<a name="demo-mesh-set-backend" id="demo-mesh-set-backend"></a> | The child uses NumPy at revision 0. Select Blender. | Blender reinspects the mesh at revision 1. The shared edit budget carries over. |
-| `mesh_sessions_list`<a name="demo-mesh-sessions-list" id="demo-mesh-sessions-list"></a> | A new client connects to the workspace after the fork. | Two entries identify the parent and child, their relationship and their current revisions. |
-| `mesh_operation_status`<a name="demo-mesh-operation-status" id="demo-mesh-operation-status"></a> | Lookup of a fresh operation ID returns `unknown`. Submit a keyed edit. | Looking up the same ID now returns `completed` and the stored revision-2 response. [Recovery example](docs/operation-recovery.md) |
+| `mesh_branch`<a id="demo-mesh-branch" name="user-content-demo-mesh-branch"></a> | Only the parent holds the open shell at revision 0. | A child starts at revision 0 with the same geometry and a shared action budget. The parent remains available. |
+| `mesh_compare`<a id="demo-mesh-compare" name="user-content-demo-mesh-compare"></a> | The parent and the patched branch each have their own inspection. | One comparison shows 3 open edges on the parent and 0 on the branch. Its geometric ranking favors the branch. |
+| `mesh_restore`<a id="demo-mesh-restore" name="user-content-demo-mesh-restore"></a> | The child is closed at revision 2. Select its open revision 0. | Revision 3 restores the opening. The history retains the intervening repair. |
+| `mesh_set_backend`<a id="demo-mesh-set-backend" name="user-content-demo-mesh-set-backend"></a> | The child uses NumPy at revision 0. Select Blender. | Blender reinspects the mesh at revision 1. The shared edit budget carries over. |
+| `mesh_sessions_list`<a id="demo-mesh-sessions-list" name="user-content-demo-mesh-sessions-list"></a> | A new client connects to the workspace after the fork. | Two entries identify the parent and child, their relationship and their current revisions. |
+| `mesh_operation_status`<a id="demo-mesh-operation-status" name="user-content-demo-mesh-operation-status"></a> | Lookup of a fresh operation ID returns `unknown`. Submit a keyed edit. | Looking up the same ID now returns `completed` and the stored revision-2 response. [Recovery example](docs/operation-recovery.md) |
 
 
 <a name="observe-verify-and-deliver"></a>
@@ -148,13 +148,13 @@ The one-shot examples use a mesh with a duplicate face. The session examples fol
 
 | Tool | Before | After |
 | --- | --- | --- |
-| `mesh_observe`<a name="demo-mesh-observe" id="demo-mesh-observe"></a> | The open shell has 3 boundary edges. A three-quarter view highlights 3 polygons.<br>[<img src="docs/images/tool-examples/open-shell-overlay.png" width="135" alt="Open shell with three polygons highlighted">](docs/images/tool-examples/open-shell-overlay.png) | After patching, the same camera and overlay highlight 0 polygons.<br>[<img src="docs/images/tool-examples/patched-shell-overlay.png" width="135" alt="Patched shell with no highlighted polygons">](docs/images/tool-examples/patched-shell-overlay.png) |
-| `mesh_verify`<a name="demo-mesh-verify" id="demo-mesh-verify"></a> | Closure is required. The parent is open and the patched branch looks closed. | The independent closure check fails on the parent (3 boundary edges) and passes on the branch (0). |
-| `mesh_review`<a name="demo-mesh-review" id="demo-mesh-review"></a> | Revision 2 has no recorded reviewer judgment. Submit approval with a note. | The decision is attached to revision 2. The geometry verdict keeps its previous value. |
-| `mesh_finalize`<a name="demo-mesh-finalize" id="demo-mesh-finalize"></a> | The fixed task requires a closed shell with 1 component. Finalize the patched branch. | Geometric verification passes. The delivery evidence still says `needs_review` because shape preservation was sampled. [How to read the verdict](docs/delivery.md) |
-| `mesh_session_export`<a name="demo-mesh-session-export" id="demo-mesh-session-export"></a> | The 4-face candidate is at revision 2. Approve a review export. | The new NPZ reopens with the same fingerprint. The export is marked `candidate_only`. |
-| `mesh_export_trajectory`<a name="demo-mesh-export-trajectory" id="demo-mesh-export-trajectory"></a> | The parent, branch, edits and observation exist inside the workspace. | The ZIP contains 2 sessions, 10 events, 2 geometry snapshots and the observation PNG. |
-| `mesh_benchmark`<a name="demo-mesh-benchmark" id="demo-mesh-benchmark"></a> | Run the `healthy_tetra` fixture on NumPy to check that valid geometry is preserved. | The fixture meets its expected behavior (1/1). The geometry verdict is `needs_review`. |
+| `mesh_observe`<a id="demo-mesh-observe" name="user-content-demo-mesh-observe"></a> | The open shell has 3 boundary edges. A three-quarter view highlights 3 polygons.<br>[<img src="docs/images/tool-examples/open-shell-overlay.png" width="135" alt="Open shell with three polygons highlighted">](docs/images/tool-examples/open-shell-overlay.png) | After patching, the same camera and overlay highlight 0 polygons.<br>[<img src="docs/images/tool-examples/patched-shell-overlay.png" width="135" alt="Patched shell with no highlighted polygons">](docs/images/tool-examples/patched-shell-overlay.png) |
+| `mesh_verify`<a id="demo-mesh-verify" name="user-content-demo-mesh-verify"></a> | Closure is required. The parent is open and the patched branch looks closed. | The independent closure check fails on the parent (3 boundary edges) and passes on the branch (0). |
+| `mesh_review`<a id="demo-mesh-review" name="user-content-demo-mesh-review"></a> | Revision 2 has no recorded reviewer judgment. Submit approval with a note. | The decision is attached to revision 2. The geometry verdict keeps its previous value. |
+| `mesh_finalize`<a id="demo-mesh-finalize" name="user-content-demo-mesh-finalize"></a> | The fixed task requires a closed shell with 1 component. Finalize the patched branch. | Geometric verification passes. The delivery evidence still says `needs_review` because shape preservation was sampled. [How to read the verdict](docs/delivery.md) |
+| `mesh_session_export`<a id="demo-mesh-session-export" name="user-content-demo-mesh-session-export"></a> | The 4-face candidate is at revision 2. Approve a review export. | The new NPZ reopens with the same fingerprint. The export is marked `candidate_only`. |
+| `mesh_export_trajectory`<a id="demo-mesh-export-trajectory" name="user-content-demo-mesh-export-trajectory"></a> | The parent, branch, edits and observation exist inside the workspace. | The ZIP contains 2 sessions, 10 events, 2 geometry snapshots and the observation PNG. |
+| `mesh_benchmark`<a id="demo-mesh-benchmark" name="user-content-demo-mesh-benchmark"></a> | Run the `healthy_tetra` fixture on NumPy to check that valid geometry is preserved. | The fixture meets its expected behavior (1/1). The geometry verdict is `needs_review`. |
 
 
 <a name="work-with-blender-scenes-and-builds"></a>
@@ -165,15 +165,15 @@ These examples use Blender 4.3.2 with a small test assembly, a pair of objects f
 
 | Tool | Before | After |
 | --- | --- | --- |
-| `blender_import_asset`<a name="demo-blender-import-asset" id="demo-blender-import-asset"></a> | The repaired hollow collar is a stand-alone OBJ. | A new .blend contains one mesh with 576 polygons. [Inspect the source OBJ](examples/meshes/repair-gallery/missing-collar/after.obj) |
-| `blender_scene_info`<a name="demo-blender-scene-info" id="demo-blender-scene-info"></a> | An assembly file is available, but the agent needs to identify its objects. | The report lists 5 mesh objects, including `ClosedCube` and `Cutter`. |
-| `blender_open_object`<a name="demo-blender-open-object" id="demo-blender-open-object"></a> | In the assembly, select `ClosedCube`, a Blender mesh with 6 quad faces. | Its advanced session starts at revision 0 with 8 vertices and 12 triangles. |
-| `blender_apply_candidate`<a name="demo-blender-apply-candidate" id="demo-blender-apply-candidate"></a> | The assembly has 5 mesh objects. Write back a reviewed cube snapshot. | The new scene has 6 mesh objects, including both `ClosedCube` and `ClosedCube_Repaired`. |
-| `blender_inspect_interactions`<a name="demo-blender-inspect-interactions" id="demo-blender-inspect-interactions"></a> | Two cube objects appear to overlap. Check the selected pair. | The report flags 1 object pair and 15 candidate triangle pairs for inspection. The intersections remain unverified. |
-| `blender_combine_objects`<a name="demo-blender-combine-objects" id="demo-blender-combine-objects"></a> | Select the overlapping cubes as operands for a geometry-only boolean difference. | A new scene contains the cut mesh `Notched` with 9 polygons, alongside the original objects. |
-| `blender_audit_attributes`<a name="demo-blender-audit-attributes" id="demo-blender-audit-attributes"></a> | Check the UV and material layout of `AttributeSource`. | The audit counts 6 UV charts on `SourceUV`, 12 UV-discontinuous manifold edges and 2 material slots. |
-| `blender_transfer_attributes`<a name="demo-blender-transfer-attributes" id="demo-blender-transfer-attributes"></a> | The target has 0 UV layers and 0 material slots. Transfer them from the source. | The copy gains `SourceUV` and 2 material slots. All 96 corners map, the geometry is preserved and the result requests review. [Attribute guide](docs/attribute-audit.md) |
-| `blender_live_result`<a name="demo-blender-live-result" id="demo-blender-live-result"></a> | The client has the request ID of a scene query submitted to a live bridge. | Looking up that ID recovers the original five-object scene result. |
-| `mesh_build_from_code` (opt-in)<a name="demo-mesh-build-from-code" id="demo-mesh-build-from-code"></a> | Enable `--allow-code-execution` and submit a trusted script that creates an assembly. | The build completes with a five-mesh .blend, a build ID and a source-code hash. |
-| `mesh_builds_list`<a name="demo-mesh-builds-list" id="demo-mesh-builds-list"></a> | A fresh workspace lists 0 builds. Run the assembly build. | Listing again shows 1 completed build and its ID. |
-| `mesh_read_build`<a name="demo-mesh-read-build" id="demo-mesh-read-build"></a> | Retrieve the script for a known assembly build ID. | The returned source matches all 1,886 characters of the submitted script. |
+| `blender_import_asset`<a id="demo-blender-import-asset" name="user-content-demo-blender-import-asset"></a> | The repaired hollow collar is a stand-alone OBJ. | A new .blend contains one mesh with 576 polygons. [Inspect the source OBJ](examples/meshes/repair-gallery/missing-collar/after.obj) |
+| `blender_scene_info`<a id="demo-blender-scene-info" name="user-content-demo-blender-scene-info"></a> | An assembly file is available, but the agent needs to identify its objects. | The report lists 5 mesh objects, including `ClosedCube` and `Cutter`. |
+| `blender_open_object`<a id="demo-blender-open-object" name="user-content-demo-blender-open-object"></a> | In the assembly, select `ClosedCube`, a Blender mesh with 6 quad faces. | Its advanced session starts at revision 0 with 8 vertices and 12 triangles. |
+| `blender_apply_candidate`<a id="demo-blender-apply-candidate" name="user-content-demo-blender-apply-candidate"></a> | The assembly has 5 mesh objects. Write back a reviewed cube snapshot. | The new scene has 6 mesh objects, including both `ClosedCube` and `ClosedCube_Repaired`. |
+| `blender_inspect_interactions`<a id="demo-blender-inspect-interactions" name="user-content-demo-blender-inspect-interactions"></a> | Two cube objects appear to overlap. Check the selected pair. | The report flags 1 object pair and 15 candidate triangle pairs for inspection. The intersections remain unverified. |
+| `blender_combine_objects`<a id="demo-blender-combine-objects" name="user-content-demo-blender-combine-objects"></a> | Select the overlapping cubes as operands for a geometry-only boolean difference. | A new scene contains the cut mesh `Notched` with 9 polygons, alongside the original objects. |
+| `blender_audit_attributes`<a id="demo-blender-audit-attributes" name="user-content-demo-blender-audit-attributes"></a> | Check the UV and material layout of `AttributeSource`. | The audit counts 6 UV charts on `SourceUV`, 12 UV-discontinuous manifold edges and 2 material slots. |
+| `blender_transfer_attributes`<a id="demo-blender-transfer-attributes" name="user-content-demo-blender-transfer-attributes"></a> | The target has 0 UV layers and 0 material slots. Transfer them from the source. | The copy gains `SourceUV` and 2 material slots. All 96 corners map, the geometry is preserved and the result requests review. [Attribute guide](docs/attribute-audit.md) |
+| `blender_live_result`<a id="demo-blender-live-result" name="user-content-demo-blender-live-result"></a> | The client has the request ID of a scene query submitted to a live bridge. | Looking up that ID recovers the original five-object scene result. |
+| `mesh_build_from_code` (opt-in)<a id="demo-mesh-build-from-code" name="user-content-demo-mesh-build-from-code"></a> | Enable `--allow-code-execution` and submit a trusted script that creates an assembly. | The build completes with a five-mesh .blend, a build ID and a source-code hash. |
+| `mesh_builds_list`<a id="demo-mesh-builds-list" name="user-content-demo-mesh-builds-list"></a> | A fresh workspace lists 0 builds. Run the assembly build. | Listing again shows 1 completed build and its ID. |
+| `mesh_read_build`<a id="demo-mesh-read-build" name="user-content-demo-mesh-read-build"></a> | Retrieve the script for a known assembly build ID. | The returned source matches all 1,886 characters of the submitted script. |

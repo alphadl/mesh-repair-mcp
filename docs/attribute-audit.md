@@ -1,6 +1,6 @@
 # Check UVs and attributes after retopology
 
-Use `blender_audit_attributes` to check which data a Blender mesh carries before repair. Run it again on the transferred copy to compare UV layers, charts and material slots. Use a saved scene or a configured live bridge with the object in Object Mode. [Example with measured results](../README.md#demo-blender-transfer-attributes)
+Use `blender_audit_attributes` to check which data a Blender mesh carries before repair. Run it again on the transferred copy to compare UV layers, charts and material slots. Use a saved scene or a configured live bridge with the object in Object Mode. [Example with measured results](../README.md#user-content-demo-blender-transfer-attributes)
 
 ```json
 {
