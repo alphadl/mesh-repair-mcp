@@ -93,7 +93,7 @@ class UnifiedServerTests(unittest.TestCase):
         )
         self.assertCountEqual([name for name, anchor in links], advertised)
         for name, anchor in links:
-            self.assertIn(f'<a name="{anchor}"></a>', tool_cells[name])
+            self.assertIn(f'<a name="{anchor}" id="{anchor}"></a>', tool_cells[name])
         operations = (repo / "docs/advanced-operations.md").read_text(encoding="utf-8")
         for name in OPERATIONS:
             self.assertIn("`" + name + "`", operations)
