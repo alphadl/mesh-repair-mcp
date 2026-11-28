@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "id": "missing-collar",
+      "title": "Bridge a missing band on a hollow collar",
+      "operation": "bridge_boundaries",
+      "before": {
+        "num_vertices": 288,
+        "num_faces": 480,
+        "num_components": 2,
+        "boundary_edges": 96,
+        "non_manifold_edges": 0
+      },
+      "after": {
+        "num_vertices": 288,
+        "num_faces": 576,
+        "num_components": 1,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0
+      },
+      "measurements": {
+        "added_band_faces": 96,
+        "original_faces_preserved": 480,
+        "through_bore_preserved": true
+      },
+      "geometry_status": "needs_review",
+      "verification": "unknown",
+      "verification_checks": {
+        "topology": "pass",
+        "self_intersections": "unknown",
+        "closed": "pass",
+        "components": "pass"
+      },
+      "obj_sha256": {
+        "before": "90346576f72802f2cad643cb5966881e783f26f083153c89aee2c9302f608d7f",
+        "after": "68c08a375fcdb1292edd506a4b66593475758e1fcb63d92972e86b7d0d5d775a"
+      },
+      "output_fingerprint": "78ca08bcbab56e3ad28b6672ddac2fbd1c51c439773681a9f648c7721efc91b7"
+    },
+    {
+      "id": "detached-fragments",
+      "title": "Remove three marked fragments from a mounting tab",
+      "operation": "remove_components",
+      "before": {
+        "num_vertices": 108,
+        "num_faces": 204,
+        "num_components": 4,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0
+      },
+      "after": {
+        "num_vertices": 96,
+        "num_faces": 192,
+        "num_components": 1,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0
+      },
+      "measurements": {
+        "plate_faces_preserved": 192,
+        "fragment_faces_removed": 12,
+        "through_hole_preserved": true
+      },
+      "geometry_status": "needs_review",
+      "verification": "unknown",
+      "verification_checks": {
+        "topology": "pass",
+        "self_intersections": "unknown",
+        "closed": "pass",
+        "components": "pass"
+      },
+      "obj_sha256": {
+        "before": "7ac31eb6c39b7c33dcd3620f2614ef9dbbd172ef919589f0ef07d43d9b9663f3",
+        "after": "708a50f45ca0df14186ef8b3663f54f310ddd2e7950842a3b3b1d8f069fe776f"
+      },
+      "output_fingerprint": "07d5491add16de6e1e90f316f5c388c22c0999e204dbe89f89a69b5b5a8fe55b"
+    },
+    {
+      "id": "dented-panel",
+      "title": "Restore a dent against a known flat panel",
+      "operation": "project_to_reference",
+      "before": {
+        "num_vertices": 117,
+        "num_faces": 192,
+        "num_components": 1,
+        "boundary_edges": 40,
+        "non_manifold_edges": 0
+      },
+      "after": {
+        "num_vertices": 117,
+        "num_faces": 192,
+        "num_components": 1,
+        "boundary_edges": 40,
+        "non_manifold_edges": 0
+      },
+      "measurements": {
+        "max_depth_before": 0.42,
+        "max_depth_after": 0.0,
+        "vertices_projected": 47,
+        "untouched_vertices": 70
+      },
+      "geometry_status": "needs_review",
+      "verification": "pass",
+      "verification_checks": {
+        "topology": "pass",
+        "self_intersections": "pass",
+        "components": "pass"
+      },
+      "obj_sha256": {
+        "before": "a41814aab96ac3aa2f38cc9a7a3a40390ceab51fc4f1abaebdc564c668e657bb",
+        "after": "087d871ac8253ff18ddba15675e0320cb7e968af536c80e1937f3a5c847f4ebc"
+      },
+      "output_fingerprint": "cf18a57985729fdabe6acd3e02c807219ee451b08b03ad03613c4beab22ac7ea"
+    }
+  ],
+  "units": "Fixture coordinates; no physical unit is assumed."
+}

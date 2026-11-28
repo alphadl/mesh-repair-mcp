@@ -1,0 +1,16 @@
+{
+  "asset": "Avocado",
+  "credit": "Microsoft",
+  "license": "CC0-1.0",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/0b4f3a5862f3037c7092206e75c6f2a31a504ca5/Models/Avocado",
+  "source_sha256": "ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4",
+  "operation": "orient",
+  "damage": "deliberately reversed triangle winding",
+  "faces_reversed": 88,
+  "triangles": 682,
+  "winding_conflicts_before": 29,
+  "winding_conflicts_after": 0,
+  "status": "needs_review",
+  "reopened_sha256": "ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4",
+  "byte_identical_to_source": true
+}

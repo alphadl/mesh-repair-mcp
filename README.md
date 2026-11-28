@@ -2,7 +2,7 @@
 
 Give your AI agent a local 3D model and ask it to **show the defect, try a repair and save a candidate you can inspect in Blender**. Mesh Repair MCP exposes geometry diagnostics, triangle editing, multi-view observation and versioned repair sessions through the Model Context Protocol (MCP). You can run the same workflows from Python or the command line.
 
-[Try the demo](#run-your-first-repair) · [Browse the MCP tools](#mcp-tools) · [Choose a geometry operation](docs/advanced-operations.md) · [Connect Blender](#connect-a-blender-or-mesh-agent)
+[See before and after](#before-and-after) · [Try the demo](#run-your-first-repair) · [Browse the MCP tools](#mcp-tools) · [Choose a geometry operation](docs/advanced-operations.md) · [Connect Blender](#connect-a-blender-or-mesh-agent)
 
 ![A duplicate triangle and an unused vertex on the input tetrahedron disappear in the candidate.](docs/images/first-repair.svg)
 
@@ -28,6 +28,46 @@ For your own STL or geometry-only triangle OBJ, choose a new output directory. A
 ```sh
 mesh-repair run part.stl --out-dir part-review --save-candidate
 ```
+
+## Before and after
+
+### Recover a missing-looking patch on a textured avocado
+
+![With back-facing triangles hidden, a horizontal band around the pit appears missing. After winding repair the painted flesh and pit are visible again.](docs/images/repair-gallery/asset-winding.png)
+
+We deliberately reversed 88 of the 682 triangles on Microsoft's **Avocado** model. With back-face culling enabled, part of the cut surface disappeared. The `orient` operation brought winding conflicts from **29 to 0**. The example writes only the repaired triangle indices back into this GLB. The reopened file matched the pristine GLB byte for byte, including its textures and materials. [Source model and CC0 credit](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/0b4f3a5862f3037c7092206e75c6f2a31a504ca5/Models/Avocado/README.md) · [Measured result](examples/meshes/repair-gallery/avocado.json) · [Rendering script](scripts/draw_avocado_case.py)
+
+Download the [pinned Avocado.glb](https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/0b4f3a5862f3037c7092206e75c6f2a31a504ca5/Models/Avocado/glTF-Binary/Avocado.glb), then run the example from the checkout. It writes `before.glb`, `after.glb` and a JSON report to a new folder.
+
+```sh
+python examples/repair_asset_case.py Avocado.glb avocado-review
+```
+
+### Reconnect a hollow collar
+
+![Side-by-side views of the collar. A gap separates the two halves in the input. New triangles join both walls in the candidate, leaving the bore open.](docs/images/repair-gallery/missing-collar.png)
+
+A missing band split this hollow collar in two. Two `bridge_boundaries` edits added 96 triangles across the inner and outer walls. Open boundary edges fell from **96 to 0**. All 480 original triangles and the through-bore were preserved. [Before OBJ](examples/meshes/repair-gallery/missing-collar/before.obj) · [After OBJ](examples/meshes/repair-gallery/missing-collar/after.obj)
+
+### Remove three loose fragments beside a mounting tab
+
+![A mounting tab has three detached fragments before repair. The candidate keeps the tab and its mounting hole.](docs/images/repair-gallery/detached-fragments.png)
+
+The fixture marks three detached pieces as debris. `remove_components` removed their 12 triangles, taking the mesh from **4 connected components to 1**. All 192 triangles of the mounting tab, including the wall of its hole, stayed in place. [Before OBJ](examples/meshes/repair-gallery/detached-fragments/before.obj) · [After OBJ](examples/meshes/repair-gallery/detached-fragments/after.obj)
+
+### Restore a dented panel to its reference surface
+
+![A dent is visible in the input panel. The repaired mesh follows the flat reference surface with the same triangle layout.](docs/images/repair-gallery/dented-panel.png)
+
+Given the undamaged panel as a flat reference, `project_to_reference` moved 47 vertices. The deepest dent went from **0.42 to 0 model units**. The other 70 vertices and all 192 triangle indices stayed the same. [Before OBJ](examples/meshes/repair-gallery/dented-panel/before.obj) · [After OBJ](examples/meshes/repair-gallery/dented-panel/after.obj)
+
+These three synthetic repairs produced review candidates. Independent checks confirmed closure and connectedness for the collar and tab, while self-intersection remained undetermined for both. The panel passed its requested geometric checks. To regenerate the mesh pairs and measurements with Blender, use a fresh output directory.
+
+```sh
+python examples/repair_gallery.py gallery-run --blender /absolute/path/to/blender
+```
+
+[Measured results](examples/meshes/repair-gallery/manifest.json) · [Case generator](examples/repair_gallery.py) · [Image renderer](scripts/draw_repair_gallery.py)
 
 ## Connect a Blender or mesh agent
 

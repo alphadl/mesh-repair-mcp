@@ -40,3 +40,5 @@ jobs:
       - run: blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python tests/advanced/run_blender_suite.py
       - run: blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python tests/advanced/run_blender_benchmark.py -- --output-dir "$RUNNER_TEMP/mesh-benchmark"
       - run: python examples/repair_triangular_hole.py "$RUNNER_TEMP/mesh-hole-review" --blender "$AGENTIC_MESH_BLENDER"
+      - name: Reproduce the README repair gallery
+        run: python examples/repair_gallery.py "$RUNNER_TEMP/repair-gallery" --blender "$AGENTIC_MESH_BLENDER"
