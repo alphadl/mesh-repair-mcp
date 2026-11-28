@@ -2,9 +2,44 @@
 
 Mesh Repair MCP is a local [Model Context Protocol](https://modelcontextprotocol.io/) server for repairing 3D triangle meshes. Give an AI agent a Blender object, STL or OBJ file and it can find duplicate faces, remove unused vertices and correct face winding. Each proposed edit has a before-and-after inspection. Accept or reject the proposal; undo an accepted edit to restore the previous geometry.
 
+[MCP tools](#mcp-tools) · [Which mesh problems can it fix?](#repair-coverage) · [Quick start](#run-your-first-repair) · [Blender setup](#connect-a-blender-or-mesh-agent)
+
 ![The same mesh before and after cleanup. A duplicate triangle is hatched and an unused vertex is circled. Both disappear from the candidate.](docs/images/first-repair.svg)
 
 **One extra triangle made three edges look non-manifold.** In the pictured example, cleanup removed the duplicate and exposed a closed, inside-out shell. A second edit turned the shell outward. The exported OBJ reopened with four triangles, zero non-manifold edges and the same geometry digest as the accepted revision. Its report still says `needs_review`: the kernel did not check for self-intersection.
+
+## MCP tools
+
+The server has **10 callable tools**. One of them, `mesh_propose`, previews one of **three geometry edits**. The other nine handle inspection, review, history and file exchange.
+
+| Tool | When to call it |
+| --- | --- |
+| `mesh_open` | Open a supported geometry file and get a session ID and initial inspection. |
+| `blender_open` | Start a session from a named mesh object in a saved `.blend` file. |
+| `mesh_inspect` | Compare original and current diagnostics and read the version and review reasons. |
+| `mesh_propose` | Preview `compact`, `clean` or `orient`. The current mesh stays unchanged while the candidate is pending. |
+| `mesh_accept` | Commit an admissible candidate if its base revision is still current. |
+| `mesh_reject` | Discard a pending candidate and keep the current geometry. |
+| `mesh_trace` | Read the sequence of proposals and decisions for a session. |
+| `mesh_undo` | Restore the previous geometry as a new revision. |
+| `mesh_export` | Write a reviewed revision to a new OBJ, NPZ or mesh JSON file. |
+| `blender_copy` | Write a new Blender scene containing the original object and a separate candidate. |
+
+For example, when an OBJ has repeated triangles, call `mesh_open`, preview `clean` with `mesh_propose`, and compare the face counts. Use the candidate ID to accept or reject the edit. Before exporting, inspect the committed revision and pass its version to `mesh_export`.
+
+[Tool arguments and review workflow](docs/tools.md) · [Python API](docs/api.md). Run `mesh-repair tools` for the live JSON schemas.
+
+## Repair coverage
+
+| What is wrong with the mesh? | What v0.1.0 can do |
+| --- | --- |
+| Unused vertices | `compact` removes unreferenced vertex slots while retaining distinct seam vertices. |
+| Duplicate indexed triangles or zero-area triangles | `clean` removes them, then compacts unused vertices. It refuses a cleanup that would erase every triangle. |
+| Inconsistent face winding or an inside-out closed shell | `orient` reconciles neighboring faces and orients unambiguous closed shells outward. It can refuse ambiguous shell configurations. |
+| Open boundaries or non-manifold edges and vertices | Inspection reports counts. Removing a duplicate face can resolve a symptom; there is no general hole-filling, stitching or non-manifold reconstruction operation. |
+| Self-intersections, missing surfaces, damaged textures or a mesh needing remeshing | Self-intersections are unchecked. The release has no operations to resolve intersecting surfaces, reconstruct missing geometry, rebuild UVs or remesh. |
+
+An edit can pass its local checks and still return `needs_review`. Even a clean tetrahedron receives this verdict because self-intersection remains unchecked. For a review copy, pass `accept_review: true` and the inspected `expected_version` to the export tool. The three [reproducible cases](#three-reproducible-cases) demonstrate specific behaviors; a success rate across arbitrary meshes has not been established.
 
 ## Run your first repair
 
@@ -68,17 +103,6 @@ AGENTIC_MESH_BLENDER=/path/to/blender python examples/cases.py case-results-blen
 
 Each command expects a new directory. The [case generator](examples/cases.py) and [measured results](docs/cases.json) describe synthetic fixtures. Real-asset success rates and model-specific planning quality have not been measured.
 
-## What an agent can do
-
-| Task | MCP tools |
-| --- | --- |
-| Inspect a file or Blender object | `mesh_open`, `blender_open`, `mesh_inspect` |
-| Preview and decide on an edit | `mesh_propose`, `mesh_accept`, `mesh_reject` |
-| Review history or restore geometry | `mesh_trace`, `mesh_undo` |
-| Write a reviewed result | `mesh_export`, `blender_copy` |
-
-The server exposes **10 tools** and **3 geometry operations**: `compact` removes unused vertices, `clean` also removes degenerate or duplicate indexed faces, and `orient` fixes winding where the kernel can establish a consistent orientation. Direct file input supports plain triangle OBJ, STL, geometry NPZ and mesh JSON. Hole filling, remeshing and self-intersection certification are outside this release’s scope.
-
-Run `mesh-repair tools` for machine-readable schemas. See the [tool reference](docs/tools.md), [Python API](docs/api.md), [architecture](docs/architecture.md), [migration guide](docs/migration.md) and [release checks](docs/release.md).
+[Architecture](docs/architecture.md) · [Migration guide](docs/migration.md) · [Release checks](docs/release.md)
 
 MIT licensed. [License](LICENSE) · [Project lineage](PROVENANCE.md).
