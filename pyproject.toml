@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-mesh-workbench"
+version = "0.1.0"
+description = "Reviewable triangle-mesh edits for humans, Blender and MCP agents"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "PROVENANCE.md"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.scripts]
+agentic-mesh = "agentic_mesh.interfaces:main"
+mesh-repair = "mesh_repair.cli:main"
+mesh-repair-mcp = "mesh_repair.cli:mcp"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,92 @@
+"""Exercise an installed wheel from outside the source tree."""
+
+from importlib.metadata import distribution
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from agentic_mesh.io import load_mesh
+
+
+def main():
+    release = distribution("agentic-mesh-workbench")
+    assert (
+        release.version == "0.1.0" and release.metadata["License-Expression"] == "MIT"
+    )
+    assert {"LICENSE", "PROVENANCE.md"} <= {p.name for p in release.files}
+    with tempfile.TemporaryDirectory() as temp:
+        directory = Path(temp) / "demo"
+        run = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-m",
+                "agentic_mesh",
+                "demo",
+                "--out-dir",
+                str(directory),
+            ],
+            cwd=temp,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        report = json.loads(run.stdout)
+        assert report["digest"] == load_mesh(report["output"]).digest
+        config = subprocess.check_output(
+            [
+                sys.executable,
+                "-I",
+                "-m",
+                "agentic_mesh",
+                "mcp-config",
+                "--workspace",
+                report["workspace"],
+            ],
+            cwd=temp,
+            text=True,
+        )
+        server = next(iter(json.loads(config)["mcpServers"].values()))
+        requests = [
+            {
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-06-18",
+                    "capabilities": {},
+                    "clientInfo": {"name": "release", "version": "1"},
+                },
+            },
+            {"method": "notifications/initialized"},
+            {
+                "id": 2,
+                "method": "tools/call",
+                "params": {
+                    "name": "mesh_inspect",
+                    "arguments": {"session_id": report["session_id"]},
+                },
+            },
+        ]
+        server_run = subprocess.run(
+            [server["command"], *server["args"]],
+            cwd=temp,
+            check=True,
+            timeout=30,
+            input="".join(json.dumps({"jsonrpc": "2.0", **r}) + "\n" for r in requests),
+            text=True,
+            capture_output=True,
+        )
+        result = json.loads(server_run.stdout.splitlines()[-1])["result"]
+        assert not result.get("isError")
+        inspected = json.loads(result["content"][0]["text"])
+        assert (
+            inspected["status"] == report["status"]
+            and inspected["digest"] == report["digest"]
+        )
+    print("Installed wheel, license, candidate export and MCP handoff verified.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,64 @@
+{
+  "cleanup": {
+    "before": {
+      "vertices": 5,
+      "triangles": 5,
+      "unused_vertices": 1,
+      "degenerate_faces": 0,
+      "duplicate_faces": 1,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 3,
+      "nonmanifold_vertices": 3,
+      "winding_conflicts": 0,
+      "components": 1,
+      "closed_shells": 0,
+      "inward_shells": 0,
+      "orientation_ambiguous": true,
+      "orientation_limits": [
+        "Clean degenerate and duplicate triangles before orienting",
+        "Surface does not admit a consistent manifold orientation"
+      ],
+      "self_intersection": null
+    },
+    "current": {
+      "vertices": 4,
+      "triangles": 4,
+      "unused_vertices": 0,
+      "degenerate_faces": 0,
+      "duplicate_faces": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "nonmanifold_vertices": 0,
+      "winding_conflicts": 0,
+      "components": 1,
+      "closed_shells": 1,
+      "inward_shells": 0,
+      "orientation_ambiguous": false,
+      "orientation_limits": [],
+      "self_intersection": null
+    },
+    "status": "needs_review",
+    "version": 2
+  },
+  "cavity": {
+    "action": "orient",
+    "reason": "Overlapping component bounds make shell orientation ambiguous",
+    "triangles": 8,
+    "unchanged": true,
+    "version": 0
+  },
+  "blender": {
+    "inward_before": 1,
+    "inward_after": 0,
+    "uv_layers": [
+      "Print layout"
+    ],
+    "materials": [
+      "Base coat",
+      "Marking"
+    ],
+    "original_sha256_unchanged": true,
+    "saved_objects_verified": 2,
+    "output_status": "needs_review"
+  }
+}

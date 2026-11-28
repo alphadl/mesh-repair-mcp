@@ -1,0 +1,438 @@
+"""Command line, tool discovery, and an MCP stdio adapter over the same workspace."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from inspect import Parameter, signature
+import json
+import os
+from pathlib import Path
+import sqlite3
+import sys
+from typing import Any, Callable, Literal, get_args, get_origin, get_type_hints
+
+from . import __version__
+from .io import load_mesh, save_mesh
+from .workspace import Workspace
+
+
+def mesh_open(ws: Workspace, path: str) -> dict:
+    """Import a local triangle mesh into a new session and return its first inspection."""
+    return ws.inspect(ws.open(load_mesh(path)))
+
+
+def mesh_inspect(ws: Workspace, session_id: str) -> dict:
+    """Read the baseline and current diagnostics, review reasons and committed version."""
+    return ws.inspect(session_id)
+
+
+def mesh_propose(
+    ws: Workspace, session_id: str, action: Literal["compact", "clean", "orient"]
+) -> dict:
+    """Preview one operation and bind its candidate ID to the current version."""
+    return ws.propose(session_id, action)
+
+
+def mesh_accept(ws: Workspace, session_id: str, candidate_id: str) -> dict:
+    """Commit an admissible candidate if the session still matches its base version."""
+    return ws.accept(session_id, candidate_id)
+
+
+def mesh_reject(ws: Workspace, session_id: str, candidate_id: str) -> dict:
+    """Discard a pending candidate and keep the current triangles."""
+    return ws.reject(session_id, candidate_id)
+
+
+def mesh_undo(ws: Workspace, session_id: str, expected_version: int) -> dict:
+    """Restore the previous geometry if the inspected version is still current."""
+    return ws.undo(session_id, expected_version=expected_version)
+
+
+def mesh_trace(ws: Workspace, session_id: str) -> dict:
+    """Read the chronological record of repair decisions for one session."""
+    return {"events": ws.trace(session_id)}
+
+
+def mesh_export(
+    ws: Workspace, session_id: str, output: str, accept_review: bool = False
+) -> dict:
+    """Write the current triangles to a new file. Review-only geometry needs explicit acceptance."""
+    surface, state = ws.snapshot(session_id)
+    status = state["status"]
+    if status != "ready" and not (status == "needs_review" and accept_review):
+        raise ValueError(
+            f"Export refused for status {status!r}. Inspect review reasons before accepting a candidate."
+        )
+    return {
+        "path": str(save_mesh(surface, output)),
+        "version": state["version"],
+        "digest": surface.digest,
+        "status": status,
+    }
+
+
+def blender_open(ws: Workspace, blend_file: str, object_name: str) -> dict:
+    """Read a named mesh object from a local Blender scene into a new session."""
+    from .blender import import_object
+
+    return import_object(ws, blend_file, object_name)
+
+
+def blender_copy(
+    ws: Workspace,
+    session_id: str,
+    output: str,
+    accept_review: bool = False,
+    geometry_only: bool = False,
+) -> dict:
+    """Write a new Blender scene from an object's session; geometry_only permits attribute loss."""
+    from .blender import export_object
+
+    return export_object(
+        ws, session_id, output, accept_review=accept_review, geometry_only=geometry_only
+    )
+
+
+@dataclass(frozen=True)
+class Tool:
+    """Derive the discovery schema and validate calls from one handler signature."""
+
+    family: str
+    handler: Callable[..., dict]
+
+    @property
+    def name(self) -> str:
+        return self.handler.__name__
+
+    def schema(self) -> dict:
+        hints = get_type_hints(self.handler)
+        properties = {}
+        required = []
+        for name, param in list(signature(self.handler).parameters.items())[1:]:
+            hint = hints[name]
+            if get_origin(hint) is Literal:
+                rule = {"type": "string", "enum": list(get_args(hint))}
+            elif hint is str:
+                rule = {"type": "string", "minLength": 1}
+            elif hint is int:
+                rule = {"type": "integer", "minimum": 0}
+            elif hint is bool:
+                rule = {"type": "boolean"}
+            else:
+                raise TypeError(f"Unsupported tool parameter {name!r}")
+            if param.default is Parameter.empty:
+                required.append(name)
+            else:
+                rule["default"] = param.default
+            properties[name] = rule
+        return {
+            "type": "object",
+            "properties": properties,
+            "required": required,
+            "additionalProperties": False,
+        }
+
+    def describe(self) -> dict:
+        return {
+            "name": self.name,
+            "description": self.handler.__doc__,
+            "inputSchema": self.schema(),
+            "_meta": {"agentic-mesh/family": self.family},
+        }
+
+    def invoke(self, ws: Workspace, arguments: dict) -> dict:
+        schema = self.schema()
+        signature(self.handler).bind(ws, **arguments)
+        for key, value in arguments.items():
+            rule = schema["properties"][key]
+            kind = rule["type"]
+            if kind == "string" and (not isinstance(value, str) or not value):
+                raise ValueError(f"{key} must be a non-empty string")
+            if kind == "integer" and (type(value) is not int or value < 0):
+                raise ValueError(f"{key} must be a nonnegative integer")
+            if kind == "boolean" and type(value) is not bool:
+                raise ValueError(f"{key} must be a boolean")
+            if "enum" in rule and value not in rule["enum"]:
+                raise ValueError(f"{key} must be one of {rule['enum']}")
+        return self.handler(ws, **arguments)
+
+
+TOOLS = {
+    tool.name: tool
+    for tool in (
+        Tool("inspection", mesh_open),
+        Tool("inspection", mesh_inspect),
+        Tool("repair", mesh_propose),
+        Tool("review", mesh_accept),
+        Tool("review", mesh_reject),
+        Tool("review", mesh_undo),
+        Tool("review", mesh_trace),
+        Tool("delivery", mesh_export),
+        Tool("blender", blender_open),
+        Tool("blender", blender_copy),
+    )
+}
+
+
+def tool_catalog() -> list[dict]:
+    return [tool.describe() for tool in TOOLS.values()]
+
+
+def _rpc_error(request_id, code: int, message: str) -> dict:
+    return {
+        "jsonrpc": "2.0",
+        "id": request_id,
+        "error": {"code": code, "message": message},
+    }
+
+
+def _tool_result(value: dict, failed: bool = False) -> dict:
+    return {
+        "content": [
+            {
+                "type": "text",
+                "text": json.dumps(value, allow_nan=False, ensure_ascii=True),
+            }
+        ],
+        "structuredContent": value,
+        "isError": failed,
+    }
+
+
+class StdioSession:
+    """One client connection, negotiating the 2025-06-18 MCP tools protocol."""
+
+    def __init__(self, workspace: Workspace):
+        self.workspace = workspace
+        self.phase = "new"
+
+    def handle(self, request: Any) -> dict | None:
+        if (
+            not isinstance(request, dict)
+            or request.get("jsonrpc") != "2.0"
+            or not isinstance(request.get("method"), str)
+        ):
+            return _rpc_error(None, -32600, "Invalid JSON-RPC request")
+        method = request["method"]
+        if "id" not in request:
+            if method == "notifications/initialized" and self.phase == "negotiated":
+                self.phase = "ready"
+            return None
+        request_id = request["id"]
+        if type(request_id) not in (int, str):
+            return _rpc_error(None, -32600, "Invalid request ID")
+        params = request.get("params", {})
+        if not isinstance(params, dict):
+            return _rpc_error(request_id, -32602, "params must be an object")
+        if method == "ping":
+            result = {}
+        elif method == "initialize" and self.phase == "new":
+            info = params.get("clientInfo")
+            if not (
+                isinstance(params.get("protocolVersion"), str)
+                and isinstance(params.get("capabilities"), dict)
+                and isinstance(info, dict)
+                and all(isinstance(info.get(key), str) for key in ("name", "version"))
+            ):
+                return _rpc_error(
+                    request_id,
+                    -32602,
+                    "Expected protocolVersion, clientInfo and capabilities",
+                )
+            self.phase = "negotiated"
+            result = {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {
+                    "name": "agentic-mesh-workbench",
+                    "version": __version__,
+                },
+            }
+        elif self.phase != "ready":
+            return _rpc_error(
+                request_id,
+                -32002,
+                "Initialization and initialized notification required",
+            )
+        elif method == "tools/list":
+            if "cursor" in params:
+                return _rpc_error(request_id, -32602, "Unknown tool cursor")
+            result = {"tools": tool_catalog()}
+        elif method == "tools/call":
+            name = params.get("name")
+            if not isinstance(name, str) or name not in TOOLS:
+                return _rpc_error(request_id, -32602, "Unknown tool name")
+            arguments = params.get("arguments", {})
+            if not isinstance(arguments, dict):
+                return _rpc_error(request_id, -32602, "arguments must be an object")
+            try:
+                result = _tool_result(TOOLS[name].invoke(self.workspace, arguments))
+            except (
+                TypeError,
+                ValueError,
+                OSError,
+                RuntimeError,
+                sqlite3.Error,
+                KeyError,
+            ) as error:
+                result = _tool_result(
+                    {
+                        "code": getattr(error, "code", "tool_error"),
+                        "message": str(error),
+                    },
+                    failed=True,
+                )
+        else:
+            return _rpc_error(request_id, -32601, "Unknown method")
+        return {"jsonrpc": "2.0", "id": request_id, "result": result}
+
+
+def _reject_nonfinite(token):
+    raise ValueError(f"Unsupported JSON number {token}")
+
+
+def serve(workspace: Workspace) -> None:
+    session = StdioSession(workspace)
+    for line in sys.stdin.buffer:
+        try:
+            request = json.loads(line.decode("utf-8"), parse_constant=_reject_nonfinite)
+        except (ValueError, RecursionError):
+            response = _rpc_error(None, -32700, "Invalid UTF-8 JSON message")
+        else:
+            try:
+                response = session.handle(request)
+            except Exception as error:
+                print(f"MCP handler failed: {error}", file=sys.stderr)
+                response = _rpc_error(
+                    request.get("id") if isinstance(request, dict) else None,
+                    -32603,
+                    "Internal error",
+                )
+        if response is not None:
+            print(json.dumps(response, allow_nan=False), flush=True)
+
+
+def _summary(report):
+    before = report["before"]
+    current = report["current"]
+    return "\n".join(
+        [
+            f"Revision {report['version']} | {report['status']}",
+            f"Vertices: {before['vertices']} -> {current['vertices']}",
+            f"Triangles: {before['triangles']} -> {current['triangles']}",
+            *(f"Review: {reason}" for reason in report["review_reasons"]),
+            f"Session: {report['session_id']}",
+            f"Workspace: {report['workspace']}",
+            f"Report: {Path(report['workspace']).parent / 'report.json'}",
+            *([f"Candidate: {report['output']}"] if report["output"] else []),
+        ]
+    )
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="agentic-mesh",
+        description="Inspect a triangle mesh and review proposed repairs.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    demo_parser = commands.add_parser(
+        "demo", help="Run a complete review on a generated tetrahedron"
+    )
+    demo_parser.add_argument(
+        "--out-dir",
+        type=Path,
+        help="New directory for the session, candidate and report",
+    )
+    run = commands.add_parser(
+        "run", help="Repair an input mesh and write a JSON report"
+    )
+    run.add_argument("input", type=Path)
+    run.add_argument(
+        "--out-dir",
+        type=Path,
+        help="New session directory (generated automatically if omitted)",
+    )
+    run.add_argument(
+        "--save-candidate",
+        action="store_true",
+        help="Also write the current geometry for review",
+    )
+    for name, help_text in (
+        ("mcp", "Serve tools over MCP stdio"),
+        ("mcp-config", "Print a client configuration for a workspace"),
+    ):
+        sub = commands.add_parser(name, help=help_text)
+        sub.add_argument(
+            "--workspace",
+            type=Path,
+            required=True,
+            help="Directory containing the session database",
+        )
+        if name == "mcp-config":
+            sub.add_argument(
+                "--blender",
+                type=Path,
+                help="Include a Blender executable in the generated client configuration",
+            )
+    for command in (demo_parser, run):
+        command.add_argument(
+            "--json",
+            action="store_true",
+            help="Print the complete machine-readable report",
+        )
+    commands.add_parser(
+        "tools", help="List callable tools and argument schemas as JSON"
+    )
+    options = parser.parse_args(argv)
+    try:
+        if options.command == "mcp":
+            serve(Workspace(options.workspace))
+            return 0
+        if options.command == "mcp-config":
+            workspace = str(options.workspace.expanduser().resolve())
+            config = {
+                "command": sys.executable,
+                "args": [
+                    "-m",
+                    "agentic_mesh.interfaces",
+                    "mcp",
+                    "--workspace",
+                    workspace,
+                ],
+            }
+            if options.blender:
+                executable = options.blender.expanduser().resolve(strict=True)
+                if not executable.is_file() or not os.access(executable, os.X_OK):
+                    raise ValueError("Select an executable Blender file")
+                config["env"] = {"AGENTIC_MESH_BLENDER": str(executable)}
+            result = {"mcpServers": {"agentic-mesh": config}}
+        elif options.command == "tools":
+            result = tool_catalog()
+        else:
+            from .workflow import demo, run_file
+
+            if options.command == "demo":
+                result = demo(options.out_dir)
+            else:
+                result = run_file(
+                    options.input,
+                    options.out_dir,
+                    save_candidate=options.save_candidate,
+                )
+        if (
+            options.command in {"demo", "run"}
+            and sys.stdout.isatty()
+            and not options.json
+        ):
+            print(_summary(result))
+        else:
+            print(json.dumps(result, allow_nan=False, ensure_ascii=True, indent=2))
+        return 0
+    except (OSError, ValueError, RuntimeError, sqlite3.Error) as error:
+        print(json.dumps({"error": str(error)}), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 398" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title description">
+  <title id="title">The first repair: input and selected candidate</title>
+  <desc id="description">Side-by-side orthographic views of the same tetrahedron. The hatched face occurs twice at the same coordinates in the input. The ring marks an unused vertex. Both are removed, leaving four vertices and four triangles. Self-intersection has not been tested.</desc>
+  <defs>
+    <pattern id="repeated" patternUnits="userSpaceOnUse" width="8" height="8">
+      <path d="M-2 2L2 -2 M0 8L8 0 M6 10L10 6" stroke="#8E492E" stroke-width="1.25" fill="none" />
+    </pattern>
+  </defs>
+  <rect width="820" height="398" rx="10" fill="#F7FAF8" />
+  <line x1="410" x2="410" y1="21" y2="308" stroke="#BBCCCA" />
+  <g transform="translate(0 0)">
+    <text x="26" y="43" font-size="24" fill="#203F45" font-weight="650">Input surface</text>
+    <text x="26" y="70" font-size="17" fill="#203F45" font-weight="400">5 vertices   /   5 triangles</text>
+    <polygon points="48.00,199.00 96.30,256.73 48.00,112.41" fill="#7AB2B3" stroke="#274C51" stroke-width="2.2" stroke-linejoin="round" />
+    <polygon points="241.20,141.27 96.30,256.73 48.00,112.41" fill="#7AB2B3" stroke="#274C51" stroke-width="2.2" stroke-linejoin="round" />
+    <polygon points="48.00,199.00 241.20,141.27 96.30,256.73" fill="#CEF0E7" stroke="#274C51" stroke-width="2.2" stroke-linejoin="round" />
+    <polygon points="48.00,199.00 241.20,141.27 96.30,256.73" fill="url(#repeated)" />
+    <polygon points="48.00,199.00 241.20,141.27 48.00,112.41" fill="#7AB2B3" stroke="#274C51" stroke-width="2.2" stroke-linejoin="round" />
+    <circle cx="48.00" cy="199.00" r="3.2" fill="#234D53" />
+    <circle cx="241.20" cy="141.27" r="3.2" fill="#234D53" />
+    <circle cx="96.30" cy="256.73" r="3.2" fill="#234D53" />
+    <circle cx="48.00" cy="112.41" r="3.2" fill="#234D53" />
+    <circle cx="337.79" cy="83.54" r="8.5" stroke="#A04928" fill="none" stroke-width="1.8" />
+    <circle cx="337.79" cy="83.54" r="3" fill="#A04928" />
+    <text x="26" y="296" font-size="16" fill="#203F45" font-weight="400">Duplicate triangles: 1     Unused vertices: 1</text>
+  </g>
+  <g transform="translate(410 0)">
+    <text x="26" y="43" font-size="24" fill="#203F45" font-weight="650">Selected candidate</text>
+    <text x="26" y="70" font-size="17" fill="#203F45" font-weight="400">4 vertices   /   4 triangles</text>
+    <polygon points="48.00,199.00 96.30,256.73 48.00,112.41" fill="#7AB2B3" stroke="#274C51" stroke-width="2.2" stroke-linejoin="round" />
+    <polygon points="241.20,141.27 96.30,256.73 48.00,112.41" fill="#7AB2B3" stroke="#274C51" stroke-width="2.2" stroke-linejoin="round" />
+    <polygon points="48.00,199.00 241.20,141.27 96.30,256.73" fill="#CEF0E7" stroke="#274C51" stroke-width="2.2" stroke-linejoin="round" />
+    <polygon points="48.00,199.00 241.20,141.27 48.00,112.41" fill="#7AB2B3" stroke="#274C51" stroke-width="2.2" stroke-linejoin="round" />
+    <circle cx="48.00" cy="199.00" r="3.2" fill="#234D53" />
+    <circle cx="241.20" cy="141.27" r="3.2" fill="#234D53" />
+    <circle cx="96.30" cy="256.73" r="3.2" fill="#234D53" />
+    <circle cx="48.00" cy="112.41" r="3.2" fill="#234D53" />
+    <text x="26" y="296" font-size="16" fill="#203F45" font-weight="400">Duplicate triangles: 0     Unused vertices: 0</text>
+  </g>
+  <line x1="26" x2="794" y1="320" y2="320" stroke="#BBCCCA" />
+  <text x="26" y="349" font-size="16" fill="#203F45" font-weight="400">Hatching marks a duplicate at identical coordinates. The ring marks an unused vertex.</text>
+  <text x="26" y="375" font-size="16" fill="#4E6568" font-weight="400">Both views use the same projection and scale. Self-intersection remains unverified.</text>
+</svg>
