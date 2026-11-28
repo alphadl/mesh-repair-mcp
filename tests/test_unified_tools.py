@@ -1,0 +1,161 @@
+"""Exercise the old and new tool contracts through the unified server."""
+
+import json
+import re
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+from agentic_mesh.advanced import PUBLIC_NAMES
+from agentic_mesh.interfaces import StdioSession, TOOLS, tool_catalog
+from agentic_mesh.workspace import Workspace
+from mesh_repair_advanced.agent_tools import list_agent_tools
+
+
+class UnifiedServerTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.client = StdioSession(Workspace(self.root / "work"))
+        self.request(
+            "initialize",
+            {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "test", "version": "1"},
+            },
+        )
+        self.client.handle({"jsonrpc": "2.0", "method": "notifications/initialized"})
+
+    def request(self, method, params):
+        return self.client.handle(
+            {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+        )
+
+    def call(self, name, **arguments):
+        reply = self.request("tools/call", {"name": name, "arguments": arguments})
+        self.assertNotIn("error", reply)
+        value = reply["result"]
+        self.assertFalse(value["isError"], value["structuredContent"])
+        return value["structuredContent"]
+
+    def test_discovery_matches_both_implementations(self):
+        for trusted in (False, True):
+            actual = tool_catalog(trusted)
+            advertised = {spec["name"]: spec for spec in actual}
+            legacy = list_agent_tools(allow_code_execution=trusted)
+            self.assertEqual(len(actual), len(advertised))
+            self.assertEqual(len(actual), len(TOOLS) + len(legacy))
+            self.assertEqual("mesh_build_from_code" in advertised, trusted)
+            for original in legacy:
+                name = PUBLIC_NAMES.get(original["name"], original["name"])
+                self.assertEqual(
+                    advertised[name]["inputSchema"], original["parameters"]
+                )
+                self.assertTrue(advertised[name]["_meta"]["agentic-mesh/family"])
+        default = self.request("tools/list", {})["result"]["tools"]
+        self.assertEqual(default, tool_catalog())
+        default[-1]["inputSchema"]["properties"].clear()
+        self.assertEqual(
+            self.request("tools/list", {})["result"]["tools"], tool_catalog()
+        )
+        blocked = self.request(
+            "tools/call", {"name": "mesh_build_from_code", "arguments": {"code": ""}}
+        )
+        self.assertEqual(blocked["error"]["code"], -32602)
+
+    def test_documentation_covers_live_catalog(self):
+        from mesh_repair_advanced.operations import OPERATIONS
+
+        repo = Path(__file__).resolve().parents[1]
+        advertised = {item["name"] for item in tool_catalog(True)}
+        for filename in ("README.md", "docs/tools.md"):
+            contents = (repo / filename).read_text(encoding="utf-8")
+            mentioned = set(re.findall(r"`((?:mesh|blender)_[a-z_]+)`", contents))
+            self.assertFalse(
+                advertised - mentioned, (filename, sorted(advertised - mentioned))
+            )
+        operations = (repo / "docs/advanced-operations.md").read_text(encoding="utf-8")
+        for name in OPERATIONS:
+            self.assertIn("`" + name + "`", operations)
+        self.assertIn(
+            f"**{len(tool_catalog())} tools**",
+            (repo / "README.md").read_text(encoding="utf-8"),
+        )
+
+    def test_geometry_handoff_and_export_aliases(self):
+        source = self.root / "source.npz"
+        np.savez(
+            source, vertices=[[0.0, 0, 0], [1.0, 0, 0], [0.0, 1, 0]], faces=[[0, 1, 2]]
+        )
+        simple = self.call("mesh_open", path=str(source))
+        old_view = self.call("mesh_inspect", session_id=simple["session_id"])
+        handoff = self.root / "handoff.npz"
+        self.call(
+            "mesh_export",
+            session_id=simple["session_id"],
+            expected_version=old_view["version"],
+            accept_review=True,
+            output=str(handoff),
+        )
+        self.call("mesh_file_inspect", input_path=str(handoff), backend="numpy")
+        advanced = self.call(
+            "mesh_session_open", input_path=str(handoff), backend="numpy"
+        )
+        sid = advanced["session_id"]
+        before = self.call("mesh_session_inspect", session_id=sid)
+        self.assertEqual(before["diagnostics"]["boundary_edges"], 3)
+        branch = self.call("mesh_branch", session_id=sid)
+        self.assertNotEqual(branch["session_id"], sid)
+        checked = self.call(
+            "mesh_verify", session_id=sid, options={"require_closed": True}
+        )
+        self.assertEqual(checked["verification"]["status"], "fail")
+        exported = self.root / "advanced-review.npz"
+        self.call(
+            "mesh_session_export",
+            session_id=sid,
+            expected_version=before["version"],
+            accept_needs_review=True,
+            output_path=str(exported),
+        )
+        with np.load(exported, allow_pickle=False) as arrays:
+            np.testing.assert_array_equal(arrays["faces"], [[0, 1, 2]])
+        self.assertEqual(
+            self.call("mesh_inspect", session_id=simple["session_id"])["digest"],
+            simple["digest"],
+        )
+
+    def test_advanced_cli_preserves_wire_names_and_configuration(self):
+        def cli(*args):
+            return json.loads(
+                subprocess.check_output(
+                    [sys.executable, "-m", "agentic_mesh", *args], text=True, timeout=15
+                )
+            )
+
+        original = cli("advanced", "agent-tools")
+        self.assertEqual(original, list_agent_tools())
+        self.assertEqual(cli("tools", "--allow-code-execution"), tool_catalog(True))
+        config = cli(
+            "mcp-config",
+            "--workspace",
+            str(self.root),
+            "--allow-code-execution",
+            "--timeout",
+            "12",
+            "--live-directory",
+            str(self.root / "live"),
+        )
+        args = config["mcpServers"]["mesh-repair-mcp"]["args"]
+        self.assertIn("--allow-code-execution", args)
+        self.assertEqual(args[args.index("--timeout") + 1], "12.0")
+        self.assertEqual(
+            args[args.index("--live-directory") + 1],
+            str((self.root / "live").resolve()),
+        )

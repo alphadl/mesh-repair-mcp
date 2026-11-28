@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.0",
+  "description": "Synthetic deterministic fixtures, not a representative DiT dataset",
+  "cases": [
+    {
+      "id": "healthy_tetra",
+      "description": "Preserve an already valid closed tetrahedron",
+      "source_kind": "synthetic",
+      "goal": "preserve",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "unchanged",
+        "closed",
+        "manifold",
+        "outward"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "healthy_cube",
+      "description": "Preserve an already valid triangulated cube",
+      "source_kind": "synthetic",
+      "goal": "preserve",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "unchanged",
+        "closed",
+        "manifold",
+        "outward"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "inward_shell",
+      "description": "Reverse a closed shell facing inward",
+      "source_kind": "synthetic",
+      "goal": "repair",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "closed",
+        "manifold",
+        "outward",
+        "winding"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "inconsistent_winding",
+      "description": "Repair inconsistent adjacent face winding",
+      "source_kind": "synthetic",
+      "goal": "repair",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "closed",
+        "manifold",
+        "outward",
+        "winding"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "duplicate_vertices",
+      "description": "Weld exact duplicate seam vertices",
+      "source_kind": "synthetic",
+      "goal": "repair",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "closed",
+        "manifold",
+        "no_duplicate_vertices",
+        "four_faces"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "duplicate_faces",
+      "description": "Remove a repeated triangle",
+      "source_kind": "synthetic",
+      "goal": "repair",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "closed",
+        "manifold",
+        "no_duplicate_faces",
+        "four_faces"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "degenerate_unused",
+      "description": "Remove zero-area distant garbage and unused vertices",
+      "source_kind": "synthetic",
+      "goal": "repair",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "closed",
+        "manifold",
+        "no_degenerate_faces",
+        "no_unused_vertices",
+        "four_faces"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "open_sheet",
+      "description": "Keep a deliberately open two-triangle surface open",
+      "source_kind": "synthetic",
+      "goal": "preserve",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "unchanged",
+        "four_boundary_edges",
+        "two_faces"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "missing_cap",
+      "description": "Close the missing tetrahedron face for a solid task",
+      "source_kind": "synthetic",
+      "goal": "repair",
+      "profile": "solid",
+      "policy": {},
+      "required_actions": [
+        "fill_holes"
+      ],
+      "operations": null,
+      "checks": [
+        "closed",
+        "manifold",
+        "four_faces"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "disconnected_parts",
+      "description": "Keep two valid independent exterior parts",
+      "source_kind": "synthetic",
+      "goal": "preserve",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "unchanged",
+        "two_components",
+        "closed",
+        "manifold"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "pinched_vertex",
+      "description": "Detect a bow-tie vertex and avoid false ready status",
+      "source_kind": "synthetic",
+      "goal": "detect_and_escalate",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "detect_bad_vertex",
+        "not_false_ready"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "non_manifold_edge",
+      "description": "Detect three faces sharing one edge",
+      "source_kind": "synthetic",
+      "goal": "detect_and_escalate",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "detect_bad_edge",
+        "not_false_ready"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "crossing_triangles",
+      "description": "Detect deliberately intersecting nonadjacent surfaces",
+      "source_kind": "synthetic",
+      "goal": "detect_and_escalate",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "detect_intersection",
+        "not_false_ready"
+      ],
+      "requires_intersection_check": true
+    },
+    {
+      "id": "nested_shells",
+      "description": "Retain nested shells unless removal is explicitly requested",
+      "source_kind": "synthetic",
+      "goal": "preserve",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "unchanged",
+        "two_components",
+        "closed",
+        "manifold"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "mixed_component_scale",
+      "description": "Keep a small valid part next to a million-unit part",
+      "source_kind": "synthetic",
+      "goal": "preserve",
+      "profile": "surface",
+      "policy": {},
+      "required_actions": [],
+      "operations": null,
+      "checks": [
+        "unchanged",
+        "two_components",
+        "no_degenerate_faces"
+      ],
+      "requires_intersection_check": false
+    },
+    {
+      "id": "local_ruffle",
+      "description": "Reduce local fold intersections on a closed sphere",
+      "source_kind": "synthetic",
+      "goal": "repair",
+      "profile": "surface",
+      "policy": {
+        "max_displacement_ratio": 0.3
+      },
+      "required_actions": [
+        "fix_self_intersections"
+      ],
+      "operations": null,
+      "checks": [
+        "intersection_reduced",
+        "closed",
+        "manifold",
+        "vertex_count_preserved"
+      ],
+      "requires_intersection_check": true
+    },
+    {
+      "id": "solidify_sheet",
+      "description": "Create a closed thin wall from an open sheet",
+      "source_kind": "synthetic",
+      "goal": "repair",
+      "profile": "solid",
+      "policy": {
+        "allow_solidify": true,
+        "max_displacement_ratio": 0.2,
+        "max_faces_ratio": 8.0
+      },
+      "required_actions": [
+        "solidify"
+      ],
+      "operations": [
+        {
+          "operation": "solidify",
+          "parameters": {
+            "thickness": 0.1,
+            "offset": 0.0
+          }
+        }
+      ],
+      "checks": [
+        "closed",
+        "manifold"
+      ],
+      "requires_intersection_check": false
+    }
+  ]
+}

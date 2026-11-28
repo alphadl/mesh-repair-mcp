@@ -1,0 +1,262 @@
+"""Local asset adapters. The SDK operates on geometry; attribute loss is explicit.
+
+NPZ is dependency-light and never uses pickle. Other formats use trimesh lazily.
+A Scene is flattened by geometry *instances*, applying each node's world transform.
+Use the Blender adapter for live objects and .blend files.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .models import MeshData
+
+_FORMATS = {".npz", ".glb", ".gltf", ".obj", ".ply", ".stl"}
+
+
+class AssetIOError(ValueError):
+    code = "asset_io_error"
+
+
+def _path(value: str | Path) -> Path:
+    if not isinstance(value, (str, Path)) or not str(value):
+        raise AssetIOError("Asset path must be a non-empty local path")
+    if "://" in str(value):
+        raise AssetIOError(
+            "Provide a local asset path; URL fetching is not part of the SDK adapter"
+        )
+    path = Path(value).expanduser().resolve()
+    if path.suffix.lower() == ".blend":
+        raise AssetIOError(
+            "For .blend assets run Blender and use mesh_repair_advanced.adapters.blender.from_object; loading an arbitrary .blend is not performed automatically"
+        )
+    if path.suffix.lower() not in _FORMATS:
+        raise AssetIOError("Supported formats: " + ", ".join(sorted(_FORMATS)))
+    return path
+
+
+def _arrays(vertices: Any, faces: Any) -> tuple[np.ndarray, np.ndarray]:
+    vertices = np.asarray(vertices)
+    faces = np.asarray(faces)
+    if vertices.ndim != 2 or vertices.shape[1:] != (3,) or not len(vertices):
+        raise AssetIOError("vertices must have non-empty shape (N, 3)")
+    if faces.ndim != 2 or faces.shape[1:] != (3,) or not len(faces):
+        raise AssetIOError("faces must have non-empty shape (M, 3)")
+    if (
+        not np.issubdtype(vertices.dtype, np.number)
+        or np.iscomplexobj(vertices)
+        or not np.isfinite(vertices).all()
+    ):
+        raise AssetIOError("vertices must contain finite real coordinates")
+    if (
+        not np.issubdtype(faces.dtype, np.integer)
+        or faces.min() < 0
+        or faces.max() >= len(vertices)
+    ):
+        raise AssetIOError("faces must contain valid integer vertex indices")
+    return np.array(vertices, dtype=np.float64, order="C", copy=True), np.array(
+        faces, dtype=np.int64, order="C", copy=True
+    )
+
+
+def _trimesh():
+    try:
+        import trimesh
+    except ImportError as exc:
+        raise AssetIOError(
+            "Install trimesh for GLB/glTF/OBJ/PLY/STL files, or use geometry NPZ / the Blender adapter"
+        ) from exc
+    return trimesh
+
+
+def load_mesh(path: str | Path, *, geometry_only: bool = False) -> MeshData:
+    """Load a local triangle asset without modifying its source.
+
+    Attribute-bearing exchange assets require geometry_only=True, acknowledging
+    that this geometry-only adapter will not preserve UV/material/color channels.
+    Metadata records object ranges and transforms but is not a scene round-trip.
+    """
+    if not isinstance(geometry_only, bool):
+        raise AssetIOError("geometry_only must be boolean")
+    source = _path(path)
+    if not source.is_file():
+        raise AssetIOError(f"Input asset does not exist: {source}")
+    if source.suffix.lower() == ".npz":
+        try:
+            with np.load(source, allow_pickle=False) as data:
+                vertices, faces = _arrays(data["vertices"], data["faces"])
+                metadata = (
+                    json.loads(str(data["metadata_json"].item()))
+                    if "metadata_json" in data
+                    else {}
+                )
+                extra_channels = sorted(
+                    set(data.files) - {"vertices", "faces", "metadata_json"}
+                )
+        except (KeyError, ValueError, OSError, TypeError, EOFError) as exc:
+            raise AssetIOError(f"Invalid geometry NPZ: {exc}") from exc
+        if not isinstance(metadata, dict):
+            raise AssetIOError("metadata_json must contain a JSON object")
+        if extra_channels and not geometry_only:
+            raise AssetIOError(
+                "NPZ has additional channels ("
+                + ", ".join(extra_channels)
+                + "). Set geometry_only=True to explicitly omit them"
+            )
+        metadata = dict(metadata)
+        if extra_channels:
+            metadata["source_attributes"] = extra_channels
+            metadata["geometry_only"] = True
+        metadata["source_path"] = str(source)
+        return MeshData(vertices=vertices, faces=faces, metadata=metadata)
+    trimesh = _trimesh()
+    try:
+        loaded = trimesh.load(str(source), process=False)
+    except Exception as exc:
+        raise AssetIOError(f"Cannot load {source.name}: {exc}") from exc
+    if isinstance(loaded, trimesh.Trimesh):
+        instances = [(source.stem, loaded, np.eye(4))]
+    elif isinstance(loaded, trimesh.Scene):
+        instances = []
+        for node in sorted(loaded.graph.nodes_geometry):
+            transform, geometry_name = loaded.graph[node]
+            geometry = loaded.geometry[geometry_name]
+            if isinstance(geometry, trimesh.Trimesh) and len(geometry.faces):
+                instances.append((str(node), geometry, np.asarray(transform)))
+    else:
+        raise AssetIOError("Asset does not contain triangle mesh geometry")
+    if not instances:
+        raise AssetIOError("Asset has no non-empty triangle mesh instances")
+    parts, triangles, ranges, attributes = [], [], [], set()
+    vertex_offset, face_offset = 0, 0
+    for name, geometry, transform in instances:
+        v, f = _arrays(geometry.vertices, geometry.faces)
+        v = trimesh.transform_points(v, transform)
+        # Reflections invert winding when positions are baked into world space.
+        if float(np.linalg.det(transform[:3, :3])) < 0:
+            f = f[:, ::-1]
+        visual_kind = getattr(getattr(geometry, "visual", None), "kind", None)
+        if visual_kind:
+            attributes.add(str(visual_kind))
+        if getattr(geometry, "vertex_attributes", {}):
+            attributes.add("vertex_attributes")
+        face_channels = dict(getattr(geometry, "face_attributes", {}))
+        # A zero binary-STL attribute word carries no per-face channel.
+        if (
+            source.suffix.lower() == ".stl"
+            and "stl" in face_channels
+            and not np.any(face_channels["stl"])
+        ):
+            del face_channels["stl"]
+        if face_channels:
+            attributes.add("face_attributes")
+        ranges.append(
+            {
+                "name": name,
+                "vertex_start": vertex_offset,
+                "vertex_count": len(v),
+                "face_start": face_offset,
+                "face_count": len(f),
+                "world_transform": transform.tolist(),
+            }
+        )
+        parts.append(v)
+        triangles.append(f + vertex_offset)
+        vertex_offset += len(v)
+        face_offset += len(f)
+    if (attributes or len(instances) > 1) and not geometry_only:
+        raise AssetIOError(
+            "Asset has attributes or multiple scene instances ("
+            + ", ".join(sorted(attributes))
+            + "). Use the Blender adapter to preserve supported attributes/objects, or explicitly set geometry_only=True"
+        )
+    metadata = {
+        "source_path": str(source),
+        "coordinate_space": "asset_world",
+        "geometry_only": True,
+        "source_attributes": sorted(attributes),
+        "source_objects": ranges,
+        "warnings": [
+            "Scene hierarchy and attribute channels are not retained by the geometry adapter"
+        ]
+        if attributes or len(instances) > 1
+        else [],
+    }
+    return MeshData(
+        vertices=np.concatenate(parts),
+        faces=np.concatenate(triangles),
+        metadata=metadata,
+    )
+
+
+def save_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool = False) -> Path:
+    """Atomically write a geometry result; never overwrite its recorded input."""
+    if not isinstance(overwrite, bool):
+        raise AssetIOError("overwrite must be boolean")
+    target = _path(path)
+    source = mesh.metadata.get("source_path")
+    if source and target == Path(source).expanduser().resolve():
+        raise AssetIOError("Output must differ from input, including symlink aliases")
+    if target.exists() and not overwrite:
+        raise AssetIOError(
+            f"Output already exists: {target}; set overwrite=True explicitly"
+        )
+    blender_source = mesh.metadata.get("blender_source", {})
+    if (
+        isinstance(blender_source, dict)
+        and (
+            blender_source.get("uv_layers") or any(blender_source.get("materials", []))
+        )
+        and mesh.metadata.get("geometry_only") is not True
+    ):
+        raise AssetIOError(
+            "Geometry export would discard Blender UV/material data. Use apply_to_object to preserve attributes, or explicitly set mesh.metadata['geometry_only']=True"
+        )
+    vertices, faces = _arrays(mesh.vertices, mesh.faces)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary = tempfile.mkstemp(
+        prefix=".mesh-repair-", suffix=target.suffix, dir=target.parent
+    )
+    os.close(descriptor)
+    temporary_path = Path(temporary)
+    try:
+        if target.suffix.lower() == ".npz":
+            with temporary_path.open("wb") as output:
+                np.savez_compressed(
+                    output,
+                    vertices=vertices,
+                    faces=faces,
+                    metadata_json=np.asarray(
+                        json.dumps(mesh.metadata, allow_nan=False)
+                    ),
+                )
+        elif target.suffix.lower() == ".gltf":
+            # trimesh exports glTF as multiple sidecar files. Atomic, self-contained
+            # GLB is supported instead; no partial directory writes are attempted.
+            raise AssetIOError(
+                "Export .glb rather than .gltf to produce a single self-contained output"
+            )
+        else:
+            trimesh = _trimesh()
+            trimesh.Trimesh(vertices=vertices, faces=faces, process=False).export(
+                str(temporary_path), file_type=target.suffix[1:].lower()
+            )
+        if overwrite:
+            os.replace(temporary_path, target)
+        else:
+            # Link creation fails atomically if another writer created the target.
+            os.link(temporary_path, target)
+            temporary_path.unlink()
+    except Exception as exc:
+        if isinstance(exc, AssetIOError):
+            raise
+        raise AssetIOError(f"Cannot write {target.name}: {exc}") from exc
+    finally:
+        temporary_path.unlink(missing_ok=True)
+    return target

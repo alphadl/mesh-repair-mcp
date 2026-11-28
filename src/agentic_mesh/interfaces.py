@@ -12,7 +12,8 @@ import sqlite3
 import sys
 from typing import Any, Callable, Literal, get_args, get_origin, get_type_hints
 
-from . import __version__
+from . import __version__, advanced
+from mesh_repair_advanced.mcp_server import ProtocolError
 from .io import load_mesh, save_mesh
 from .workspace import Workspace
 
@@ -194,8 +195,10 @@ TOOLS = {
 }
 
 
-def tool_catalog() -> list[dict]:
-    return [tool.describe() for tool in TOOLS.values()]
+def tool_catalog(allow_code_execution=False) -> list[dict]:
+    return [tool.describe() for tool in TOOLS.values()] + advanced.catalog(
+        allow_code_execution
+    )
 
 
 def _rpc_error(request_id, code: int, message: str) -> dict:
@@ -222,8 +225,23 @@ def _tool_result(value: dict, failed: bool = False) -> dict:
 class StdioSession:
     """One client connection, negotiating the 2025-06-18 MCP tools protocol."""
 
-    def __init__(self, workspace: Workspace):
+    def __init__(
+        self,
+        workspace: Workspace,
+        *,
+        allow_code_execution=False,
+        timeout=90,
+        live_directory=None,
+    ):
         self.workspace = workspace
+        self.allow_code_execution = allow_code_execution
+        self.advanced = advanced.AdvancedSession(
+            workspace.root / "advanced",
+            blender_executable=os.environ.get("AGENTIC_MESH_BLENDER"),
+            allow_code_execution=allow_code_execution,
+            timeout=timeout,
+            live_directory=live_directory,
+        )
         self.phase = "new"
 
     def handle(self, request: Any) -> dict | None:
@@ -277,16 +295,23 @@ class StdioSession:
         elif method == "tools/list":
             if "cursor" in params:
                 return _rpc_error(request_id, -32602, "Unknown tool cursor")
-            result = {"tools": tool_catalog()}
+            result = {"tools": tool_catalog(self.allow_code_execution)}
         elif method == "tools/call":
             name = params.get("name")
-            if not isinstance(name, str) or name not in TOOLS:
+            if not isinstance(name, str) or (
+                name not in TOOLS and name not in self.advanced.names
+            ):
                 return _rpc_error(request_id, -32602, "Unknown tool name")
             arguments = params.get("arguments", {})
             if not isinstance(arguments, dict):
                 return _rpc_error(request_id, -32602, "arguments must be an object")
             try:
-                result = _tool_result(TOOLS[name].invoke(self.workspace, arguments))
+                if name in TOOLS:
+                    result = _tool_result(TOOLS[name].invoke(self.workspace, arguments))
+                else:
+                    result = self.advanced.call(params)
+            except ProtocolError as error:
+                return _rpc_error(request_id, error.code, str(error))
             except (
                 TypeError,
                 ValueError,
@@ -313,8 +338,8 @@ def _reject_nonfinite(token):
     raise ValueError(f"Unsupported JSON number {token}")
 
 
-def serve(workspace: Workspace) -> None:
-    session = StdioSession(workspace)
+def serve(workspace: Workspace, **options) -> None:
+    session = StdioSession(workspace, **options)
     for line in sys.stdin.buffer:
         try:
             request = json.loads(line.decode("utf-8"), parse_constant=_reject_nonfinite)
@@ -356,11 +381,20 @@ def _summary(report):
 
 
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["advanced"]:
+        from mesh_repair_advanced.__main__ import main as advanced_cli
+
+        return advanced_cli(argv[1:])
     parser = argparse.ArgumentParser(
         prog="mesh-repair",
         description="Inspect a triangle mesh and review proposed repairs.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser(
+        "advanced",
+        help="Run the full repair toolkit and its original agent/CLI contracts",
+    )
     demo_parser = commands.add_parser(
         "demo", help="Run a complete review on a generated tetrahedron"
     )
@@ -394,25 +428,53 @@ def main(argv=None) -> int:
             required=True,
             help="Directory containing the session database",
         )
-        if name == "mcp-config":
-            sub.add_argument(
-                "--blender",
-                type=Path,
-                help="Include a Blender executable in the generated client configuration",
-            )
+        sub.add_argument(
+            "--allow-code-execution",
+            action="store_true",
+            help="Enable the trusted Blender Python build tool",
+        )
+        sub.add_argument(
+            "--timeout",
+            type=float,
+            default=90,
+            help="Time limit in seconds for each advanced call",
+        )
+        sub.add_argument(
+            "--live-directory",
+            type=Path,
+            help="Directory for an existing Blender live bridge",
+        )
+        sub.add_argument("--blender", type=Path, help="Path to a Blender executable")
     for command in (demo_parser, run):
         command.add_argument(
             "--json",
             action="store_true",
             help="Print the complete machine-readable report",
         )
-    commands.add_parser(
+    discovery = commands.add_parser(
         "tools", help="List callable tools and argument schemas as JSON"
+    )
+    discovery.add_argument(
+        "--allow-code-execution",
+        action="store_true",
+        help="Include the trusted build schema",
     )
     options = parser.parse_args(argv)
     try:
+        blender = getattr(options, "blender", None)
+        if blender is not None:
+            blender = blender.expanduser().resolve(strict=True)
+            if not blender.is_file() or not os.access(blender, os.X_OK):
+                raise ValueError("Select an executable Blender file")
         if options.command == "mcp":
-            serve(Workspace(options.workspace))
+            if blender is not None:
+                os.environ["AGENTIC_MESH_BLENDER"] = str(blender)
+            serve(
+                Workspace(options.workspace),
+                allow_code_execution=options.allow_code_execution,
+                timeout=options.timeout,
+                live_directory=options.live_directory,
+            )
             return 0
         if options.command == "mcp-config":
             workspace = str(options.workspace.expanduser().resolve())
@@ -426,14 +488,26 @@ def main(argv=None) -> int:
                     workspace,
                 ],
             }
-            if options.blender:
-                executable = options.blender.expanduser().resolve(strict=True)
-                if not executable.is_file() or not os.access(executable, os.X_OK):
-                    raise ValueError("Select an executable Blender file")
-                config["env"] = {"AGENTIC_MESH_BLENDER": str(executable)}
+            if options.allow_code_execution:
+                config["args"].append("--allow-code-execution")
+            if options.live_directory:
+                config["args"].extend(
+                    [
+                        "--live-directory",
+                        str(options.live_directory.expanduser().resolve()),
+                    ]
+                )
+            if options.timeout != 90:
+                import math
+
+                if not math.isfinite(options.timeout) or options.timeout <= 0:
+                    raise ValueError("timeout must be finite and positive")
+                config["args"].extend(["--timeout", str(options.timeout)])
+            if blender is not None:
+                config["env"] = {"AGENTIC_MESH_BLENDER": str(blender)}
             result = {"mcpServers": {"mesh-repair-mcp": config}}
         elif options.command == "tools":
-            result = tool_catalog()
+            result = tool_catalog(options.allow_code_execution)
         else:
             from .workflow import demo, run_file
 

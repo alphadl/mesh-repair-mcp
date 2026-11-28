@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "mesh-repair": {
+      "command": "/absolute/path/to/python3.10-or-newer",
+      "args": [
+        "-m", "mesh_repair_advanced.mcp_server",
+        "--workspace", "/absolute/path/to/mesh-repair-workspace",
+        "--blender", "/absolute/path/to/blender",
+        "--timeout", "120"
+      ]
+    }
+  }
+}

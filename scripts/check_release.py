@@ -13,8 +13,21 @@ from agentic_mesh.io import load_mesh
 def main():
     release = distribution("mesh-repair-mcp")
     assert (
-        release.version == "0.1.0" and release.metadata["License-Expression"] == "MIT"
+        release.version == "0.2.0" and release.metadata["License-Expression"] == "MIT"
     )
+    import agentic_mesh
+    import mesh_repair_advanced
+    from agentic_mesh.interfaces import tool_catalog
+
+    assert (
+        release.version == agentic_mesh.__version__ == mesh_repair_advanced.__version__
+    )
+    assert {
+        "mesh_session_open",
+        "mesh_finalize",
+        "mesh_operation_status",
+        "blender_audit_attributes",
+    } <= {item["name"] for item in tool_catalog()}
     assert {"LICENSE", "PROVENANCE.md"} <= {p.name for p in release.files}
     with tempfile.TemporaryDirectory() as temp:
         directory = Path(temp) / "demo"
@@ -85,7 +98,30 @@ def main():
             inspected["status"] == report["status"]
             and inspected["digest"] == report["digest"]
         )
-    print("Installed wheel, license, candidate export and MCP handoff verified.")
+        advanced = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-m",
+                "agentic_mesh",
+                "advanced",
+                "agent-request",
+                "--workspace",
+                str(Path(temp) / "advanced"),
+            ],
+            cwd=temp,
+            check=True,
+            text=True,
+            capture_output=True,
+            timeout=30,
+            input=json.dumps(
+                {"name": "mesh_capabilities", "arguments": {"backend": "numpy"}}
+            ),
+        )
+        assert json.loads(advanced.stdout)["ok"]
+    print(
+        "Installed wheel, license, candidate export, MCP handoff and advanced tools verified."
+    )
 
 
 if __name__ == "__main__":

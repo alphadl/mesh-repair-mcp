@@ -1,18 +1,23 @@
-# Candidate verification
+# Verifying a release
 
-This independent edition targets Python 3.10+ and ships as mesh-repair-mcp 0.1.0. Install in a separate environment from the earlier release.
+Use Python 3.10 or newer. From a clean checkout, build and install the wheel, then exercise both workspace implementations and their public tool interfaces.
 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install dist/*.whl
+python -m pip install dist/*.whl 'trimesh>=4' 'mcp>=1.12,<2'
 python -m unittest discover -s tests -v
+python -m unittest discover -s tests/advanced -v
 python scripts/check_release.py
+```
+
+Place Blender on PATH and set `AGENTIC_MESH_BLENDER` to its executable. The advanced in-process suite requires Blender's own Python runtime. Independent workers exercise import, scene copies, UV transfer, constrained edits and agent calls.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python tests/advanced/run_blender_suite.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python tests/advanced/run_blender_benchmark.py -- --output-dir benchmark-results
+python examples/repair_triangular_hole.py hole-review --blender "$AGENTIC_MESH_BLENDER"
 python examples/cases.py verification-cases --blender
 ```
 
-Set `AGENTIC_MESH_BLENDER` to the Blender executable before running the final command and tests. Set `AGENTIC_MESH_TEST_LEGACY_PYTHON` to the earlier candidate’s interpreter to include the optional legacy forwarding test. The release check expects an installed wheel, runs a demo outside the source tree and reconnects an MCP client to its workspace. Use `python scripts/draw_case.py` to regenerate the README illustration.
-
-Mac validation used Python 3.12.11, a separate Python 3.10.18 environment and Blender 4.3.2. All three README cases were executed. The tool server also completed initialize, tools/list and a session inspection with the official Python MCP SDK. The synthetic cases measure their stated checks. The kernel does not certify self-intersection, arbitrary shell containment, manufacturability or appearance on general assets.
-
-CI builds and tests the package on Linux and macOS, and runs the Blender cases in a dedicated Linux job. No remote publication or hosted CI run is part of this local build.
+Set `AGENTIC_MESH_TEST_LEGACY_PYTHON` to a separate legacy interpreter to exercise the optional forwarding test. Native integrations require separately installed compatible native libraries. The benchmark checks 17 programmatically generated fixtures with specific expected outcomes. A correctly escalated or rejected repair can satisfy a fixture. Default CI tests the wheel on Linux and macOS and uses Blender 4.3.2 in a dedicated Linux job.

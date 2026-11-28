@@ -1,0 +1,86 @@
+"""Expose persistent repair sessions beside the compact proposal workflow."""
+
+from pathlib import Path
+
+from mesh_repair_advanced.agent_tools import list_agent_tools
+from mesh_repair_advanced.mcp_server import MCPServer
+
+# The public workbench and the older file/session APIs each own these names.
+PUBLIC_NAMES = {
+    "mesh_inspect": "mesh_file_inspect",
+    "mesh_export": "mesh_session_export",
+}
+
+FAMILIES = {
+    "diagnostics": (
+        "mesh_inspect",
+        "mesh_capabilities",
+        "mesh_session_inspect",
+        "mesh_elements",
+    ),
+    "repair": (
+        "mesh_repair",
+        "mesh_apply",
+        "mesh_apply_batch",
+        "mesh_set_backend",
+        "mesh_explore",
+    ),
+    "workspace": (
+        "mesh_session_open",
+        "mesh_branch",
+        "mesh_restore",
+        "mesh_sessions_list",
+        "mesh_operation_status",
+    ),
+    "validation": (
+        "mesh_verify",
+        "mesh_finalize",
+        "mesh_compare",
+        "mesh_observe",
+        "mesh_review",
+        "mesh_benchmark",
+    ),
+    "delivery": ("mesh_export", "mesh_export_trajectory"),
+    "blender": (
+        "blender_scene_info",
+        "blender_live_result",
+        "blender_open_object",
+        "blender_import_asset",
+        "blender_apply_candidate",
+        "blender_inspect_interactions",
+        "blender_combine_objects",
+        "blender_transfer_attributes",
+        "blender_audit_attributes",
+    ),
+    "builds": ("mesh_read_build", "mesh_builds_list", "mesh_build_from_code"),
+}
+_FAMILY = {name: family for family, names in FAMILIES.items() for name in names}
+
+
+def catalog(allow_code_execution=False):
+    """Derive the unified catalog from the dispatcher's live schemas."""
+    return [
+        {
+            "name": PUBLIC_NAMES.get(spec["name"], spec["name"]),
+            "description": spec["description"],
+            "inputSchema": spec["parameters"],
+            "_meta": {"agentic-mesh/family": _FAMILY[spec["name"]]},
+        }
+        for spec in list_agent_tools(allow_code_execution=allow_code_execution)
+    ]
+
+
+class AdvancedSession:
+    """Adapt only tool names. The original dispatcher owns validation and execution."""
+
+    def __init__(self, root: Path, **options):
+        self.server = MCPServer(workspace_root=root, **options)
+        self.names = {
+            PUBLIC_NAMES.get(tool["name"], tool["name"]): tool["name"]
+            for tool in self.server.list_tools()
+        }
+
+    def call(self, params: dict) -> dict:
+        return self.server.call_tool(
+            {**params, "name": self.names[params["name"]]}, version="2025-06-18"
+        )

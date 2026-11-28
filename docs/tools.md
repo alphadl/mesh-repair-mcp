@@ -1,27 +1,80 @@
-# Agent tools
+# MCP tool reference
 
-Run `mesh-repair tools` to inspect the JSON Schema for every callable tool. Clients connected over MCP receive the same schemas from `tools/list`. The server uses the [MCP 2025-06-18 stdio protocol](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports). Implementation details and tool calls run locally.
+Run `mesh-repair tools` for the complete JSON schemas, or use MCP `tools/list`. The unified server exposes 43 tools by default and 44 with trusted code execution enabled. Use `mesh-repair mcp-config --workspace /absolute/path/to/workspace` to generate a client entry. Supply `--blender /absolute/path/to/blender` for background scene operations.
 
-Generate a client configuration with `mesh-repair mcp-config --workspace /absolute/path/to/workspace`. The command prints the active interpreter path and arguments. For a CLI demo, use the `workspace` and `session_id` fields in its JSON report to resume the same review. Add the generated entry to the client's existing `mcpServers` settings.
+## Preview and decide
 
-| Family | Tool | Arguments | Effect |
-| --- | --- | --- | --- |
-| Inspection | `mesh_open` | `path` | Start a session from a supported geometry file and inspect version zero. |
-| Inspection | `mesh_inspect` | `session_id` | Read the baseline, the latest committed diagnostics, its digest and the need for review. |
-| Repair | `mesh_propose` | `session_id`, `action`, optional `expected_version` | Preview `compact`, `clean` or `orient`. Read the preview and admissibility before choosing a decision. |
-| Review | `mesh_accept` | `session_id`, `candidate_id` | Commit an admissible proposal at its original base version. |
-| Review | `mesh_reject` | `session_id`, `candidate_id` | Record rejection and retain the current mesh. |
-| Review | `mesh_undo` | `session_id`, `expected_version` | Restore the previous geometry after checking the last version seen by the caller. |
-| Review | `mesh_trace` | `session_id` | Read session events in chronological order. |
-| Delivery | `mesh_export` | `session_id`, `output`, optional `accept_review`, `expected_version` | Export a single committed snapshot. A review-only candidate requires explicit acceptance. |
-| Blender | `blender_open` | `blend_file`, `object_name` | Import a named object from a trusted local Blender scene and return its session. |
-| Blender | `blender_copy` | `session_id`, `output`, optional `accept_review`, `geometry_only`, `expected_version` | Write a separate scene for a session created with `blender_open`. Setting `geometry_only` permits loss of attributes. |
+Start here when you want a small edit that a person or another agent can approve. Each candidate is bound to the base revision that produced it.
 
-## Reviewing a proposal
+| Tool | Required arguments | Result |
+| --- | --- | --- |
+| `mesh_open` | `path` | Session ID and initial inspection for STL, triangle OBJ, geometry NPZ or mesh JSON. |
+| `blender_open` | `blend_file`, `object_name` | Session for the selected mesh in an on-disk scene. |
+| `mesh_inspect` | `session_id` | Version, digest, original and current diagnostics and review reasons. |
+| `mesh_propose` | `session_id`, `action` | Candidate, preview and admissibility for `compact`, `clean` or `orient`. |
+| `mesh_accept` | `session_id`, `candidate_id` | Commits an admissible candidate if the base revision is still current. |
+| `mesh_reject` | `session_id`, `candidate_id` | Records the decision and retains the current revision. |
+| `mesh_trace` | `session_id` | Chronological events and decisions. |
+| `mesh_undo` | `session_id`, `expected_version` | Restores the previous geometry as a new revision. |
+| `mesh_export` | `session_id`, `output` | Writes the committed geometry to a new OBJ, NPZ or mesh JSON file. |
+| `blender_copy` | `session_id`, `output` | Writes a separate .blend with both the original and the candidate from `blender_open`. |
 
-1. Call `mesh_inspect`. Record the session version and choose one measured defect to address.
-2. Pass the inspected `version` as `expected_version` to `mesh_propose` and compare the preview with the current diagnostics. Use its candidate ID to accept or reject.
-3. Reinspect the committed geometry after acceptance. A successful operation can still leave `status: "needs_review"` when an inspection is incomplete.
-4. When you approve a revision for export, pass its `version` as `expected_version` to `mesh_export` or `blender_copy`. Keep the returned digest with the file. A `stale_version` error means another client changed the session. Inspect the current revision and renew approval before exporting. Omitting `expected_version` exports the latest revision at the time the server takes its snapshot.
+Inspect, propose and compare the preview, accept or reject, then inspect again. For an approved review copy, pass `accept_review: true` and the inspected `expected_version` to the export tool. A stale-version error means the session changed after inspection. Reinspect before deciding again. Geometry-only Blender writeback requires explicit acknowledgment when correspondence for attributes is lost.
 
-MCP tool results contain the JSON payload in both `structuredContent` and the text content block. Clients should check `isError` before reading a payload. A successful tool call returns the requested data; the geometry verdict is the `status` field inside the inspection. Blender tools require an accessible Blender executable and operate on the local filesystem.
+## Advanced repair and measurement
+
+Use `mesh_session_open` or `blender_open_object` to create an advanced session. Keep its ID for the tools in this section. Advanced sessions use versioned snapshots and can apply edits directly after checking the result. To try an alternative and keep the baseline available for side-by-side inspection, open a branch.
+
+| Tool | Required arguments | Result |
+| --- | --- | --- |
+| `mesh_file_inspect` | `input_path` | One-shot inspection of the geometry view of an asset. |
+| `mesh_capabilities` | None | Lists operations and availability for the selected `backend`. |
+| `mesh_repair` | `input_path`, `output_path` | One-shot repair and report under a profile or explicit operation list. Can write a review candidate. |
+| `mesh_session_open` | `input_path` | Persistent session, initial result and version. A multi-object Blender import can return `selection_required` and object names. |
+| `mesh_session_inspect` | `session_id` | Diagnostics, localized defects, fingerprint, policy, backend capabilities and remaining actions. |
+| `mesh_elements` | `session_id` | Paged vertex, edge, face or boundary-loop records. Use the returned fingerprint with region selections. |
+| `mesh_apply` | `session_id`, `operation` | Runs a permitted edit on a copy, reinspects it and returns the event and result. |
+| `mesh_apply_batch` | `session_id`, `operations` | Commits or rolls back the whole sequence after checking the final geometry. Child attempts consume budget. |
+| `mesh_set_backend` | `session_id`, `backend` | Reinspects the candidate using another installed kernel. |
+| `mesh_branch` | `session_id` | Forks a version and returns the child session ID. Branches share the task's action budget. |
+| `mesh_restore` | `session_id`, `version` | Restores the selected version as the latest candidate and retains history. |
+| `mesh_sessions_list` | None | Lists sessions, current versions and parent relationships. |
+| `mesh_operation_status` | `operation_id` | Recovers the original result of a keyed advanced edit or reports a pending or unknown operation. See [edit recovery](operation-recovery.md). |
+| `mesh_explore` | `session_id` | Runs bounded rule-based exploration or a caller-supplied sequence of [structured decisions](planner-decisions.md). |
+| `mesh_finalize` | `session_id` | Evaluates the original task, saves revision-bound evidence and returns a [delivery verdict](delivery.md). |
+| `mesh_verify` | `session_id` | Independent, budgeted intersection and fidelity checks plus requested constraints. Read the coverage and verification status. |
+| `mesh_compare` | `session_ids` | Compares measured defects across two to sixteen candidates. |
+| `mesh_observe` | `session_id` | Renders calibrated PNG views with optional defect overlays through Blender. |
+| `mesh_review` | `session_id`, `accepted`, `note` | Records the caller's appearance or design judgment at the current version. |
+| `mesh_benchmark` | None | Runs synthetic cases on a selected backend. Each case has a goal and explicit invariants. |
+| `mesh_session_export` | `session_id`, `output_path` | Exports an advanced candidate. A review verdict requires `accept_needs_review: true`. |
+| `mesh_export_trajectory` | `session_id`, `output_path` | Exports events and lineage as JSON or a ZIP with snapshots. |
+
+### Cap one opening
+
+1. Call `mesh_session_open` with your input path, `backend: "blender"` and `policy: {"allow_topology_change": true, "allow_fill_holes": true}`. Use `blender_open_object` with the same policy for a named object in a .blend file.
+2. Call `mesh_branch` on the session. On the returned branch ID, call `mesh_elements` with `kind: "boundary_loops"` and inspect the ordered vertices. Choose only the intended opening.
+3. Call `mesh_apply` on the branch with `operation: "fill_patch"`, `parameters: {"loop": [i, j, k]}` and `expected_version` from the element read. Replace the example indices with the actual complete ordered loop.
+4. Read the returned event and revision. Call `mesh_session_inspect` and `mesh_verify`. Include `options: {"require_closed": true}` when closing the entire part is the objective. Use `mesh_observe` to review shape. If the edit was rejected or the result is undesirable, retain the baseline or use `mesh_restore`.
+5. Record the decision with `mesh_review`. Export the reviewed branch with `mesh_session_export`, or use `blender_apply_candidate` for supported scene writeback. Pass the inspected `expected_version`. Changes to topology on attributed geometry can require a separate transfer or an explicitly geometry-only session.
+
+## Blender scene and build tools
+
+| Tool | Required arguments | Result |
+| --- | --- | --- |
+| `blender_scene_info` | A `blend_path` or configured `live: true` | Lists scene objects, materials and modifiers. |
+| `blender_open_object` | A `blend_path` or configured `live: true` and an unambiguous object selection | Starts an advanced session from a snapshot and records the source for writeback. |
+| `blender_import_asset` | `input_path` | Imports GLB/glTF, OBJ, PLY or STL to a new .blend using Blender's importer. |
+| `blender_apply_candidate` | `session_id`, `output_blend` | Writes a new object alongside its source. A session opened from the configured live scene can also add the copy there. |
+| `blender_inspect_interactions` | A scene source | Locates possible cross-object intersections in world coordinates. |
+| `blender_combine_objects` | A scene source, `object_names`, `output_blend` | Joins copies or runs boolean union, difference or intersection on explicit operands. Boolean modes require `geometry_only: true`. |
+| `blender_audit_attributes` | A scene source and mesh object | Inspects UV charts, materials and object attribute channels. See the [attribute audit](attribute-audit.md). |
+| `blender_transfer_attributes` | A scene source, `source_object`, `target_object`, `output_blend` | Transfers chosen UV, material, normal, color, vertex group or shape-key channels onto a target copy. Inspect the mapping diagnostics. |
+| `blender_live_result` | `request_id` and a configured live bridge | Retrieves or checks a pending live result after timeout. |
+| `mesh_builds_list` | None | Lists audited modeling builds and parent revisions, including failed builds. |
+| `mesh_read_build` | `build_id` | Reads the recorded build source in pages. |
+| `mesh_build_from_code` | `code` and server option `--allow-code-execution` | Executes trusted Blender Python and records a new build or revision. The child process has the local user's access. |
+
+A scene source is a local `blend_path` or `live: true` with a live bridge. For live mode, run the [bridge setup](../examples/advanced/start_live_bridge.py) inside Blender and set the same `--live-directory` in the server configuration. Offline operations on saved scenes can use a background Blender process.
+
+Check MCP `isError` before reading the payload. Tool execution can succeed while a geometry verdict is `failed` or an edit is rejected. Inspect the operation event, candidate status and independent verification coverage before deciding to export. The [geometry catalog](advanced-operations.md) describes the underlying operations and backend limits.

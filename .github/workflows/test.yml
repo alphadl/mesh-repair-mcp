@@ -16,8 +16,9 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install build
       - run: python -m build
-      - run: python -m pip install dist/*.whl
+      - run: python -m pip install dist/*.whl "trimesh>=4"
       - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s tests/advanced -v
       - run: python scripts/check_release.py
   blender:
     runs-on: ubuntu-22.04
@@ -26,11 +27,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install .
+      - run: python -m pip install ".[assets]" "mcp>=1.12,<2"
       - name: Verify Blender download
         run: |
           curl -fLsS --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
           echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
           tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
           echo "AGENTIC_MESH_BLENDER=$RUNNER_TEMP/blender-4.3.2-linux-x64/blender" >> "$GITHUB_ENV"
       - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s tests/advanced -v
+      - run: blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python tests/advanced/run_blender_suite.py
+      - run: blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python tests/advanced/run_blender_benchmark.py -- --output-dir "$RUNNER_TEMP/mesh-benchmark"
+      - run: python examples/repair_triangular_hole.py "$RUNNER_TEMP/mesh-hole-review" --blender "$AGENTIC_MESH_BLENDER"
