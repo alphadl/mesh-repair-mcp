@@ -1,15 +1,25 @@
-"""Run inside Blender's Python Console or Text Editor (add the checkout's src directory to sys.path).
+"""Open this file in Blender's Text Editor, select a mesh, and choose Run Script.
 
-The input object's transform and materials remain on the repaired copy.
-Original geometry/visibility is never changed. Floating-point BVH inspection
-can produce needs_review; review the report before explicit writeback.
+Read the inspection and repair results in Blender's console. The final two
+commented lines create a copy if you choose to keep the candidate.
 """
 
+from pathlib import Path
+import sys
+
 import bpy
+
+source = Path(__file__).resolve().parents[2] / "src"
+if str(source) not in sys.path:
+    sys.path.insert(0, str(source))
+
 from mesh_repair_advanced import RepairPolicy, RepairSession
 from mesh_repair_advanced.adapters.blender import from_object, apply_to_object
 
 original = bpy.context.active_object
+if original is None or original.type != "MESH":
+    raise ValueError("Select a mesh object before running this example")
+
 session = RepairSession(
     from_object(original, evaluated=False),
     backend="blender",

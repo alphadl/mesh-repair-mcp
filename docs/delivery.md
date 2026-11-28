@@ -1,6 +1,6 @@
 # Delivery evidence
 
-For an advanced session, pin the geometric requirements when opening the asset. Here is a contract for a solid whose extents in snapshot coordinates should be one unit on each axis.
+Set `acceptance` when opening an advanced session to make its geometric requirements apply at export. This example asks for a closed solid with one component and a bounding box one unit long on each axis.
 
 ```json
 {
@@ -18,14 +18,22 @@ For an advanced session, pin the geometric requirements when opening the asset. 
 }
 ```
 
-Pass the returned session ID and current `expected_version` to `mesh_finalize`. Its evidence records the version, backend, current and original geometry fingerprints, tolerances, search budgets, verification coverage and delivery verdict. The evidence ID identifies a JSON record under `advanced/evidence/<session_id>/` in the unified workspace. Creating a branch, restoring a snapshot, switching a backend or committing an edit binds the next evaluation to a different session or revision.
+## Read the verdict
 
-- **Ready** means the fixed geometric checks passed and the remaining repair diagnostics permit delivery.
-- **Needs review** covers incomplete evidence, including sampled global distance or thickness bounds and outstanding appearance review. A review export requires `accept_needs_review: true`.
-- **Failed** records a violated requirement or failed edit. Repair the mesh or restore an earlier revision before exporting it through the contracted session.
+Call `mesh_finalize` with the session ID and the `expected_version` you inspected. Read `delivery.status` and, if it asks for review, `delivery.review_reasons` and `verification.checks`.
 
-Closing a surface and measuring its bounding box says little about aesthetics, UV layout, material behavior or printer settings. Treat those as separate requirements. Dimensions use the snapshot's own coordinate system and units. A geometric extent check measures the axis-aligned bounding box of the triangle surface in those coordinates. Unreferenced vertices do not contribute. For Blender object snapshots the evidence also records the object transform and scene scale. The numerical extents are in object-local units.
+| `delivery.status` | What to do |
+| --- | --- |
+| `ready` | The fixed geometry checks passed and the repair diagnostics permit delivery. Export the reviewed revision. |
+| `needs_review` | Check the reasons and search coverage. A sampled distance or thickness bound can leave uncertainty. Use `accept_needs_review: true` to export a review copy. |
+| `failed` | A required check or the repair session failed. Repair the mesh or restore an earlier revision before exporting. |
 
-`mesh_verify` remains available for exploratory checks. Changing its options cannot change a session's contract. `mesh_session_export` and `blender_apply_candidate` re-evaluate a contracted revision before writing and return its evidence ID. The workspace export binds evidence to the inspected in-memory candidate. Scene and format conversions can affect representation, so reopen a delivered file when the output format or attributes affect your decision.
+The evidence record includes the backend, revision, original and current geometry fingerprints, tolerances and search budgets. Find it under `advanced/evidence/<session_id>/` in the unified workspace. Branching, restoring, switching backends or editing the mesh changes the session or revision used for the next evaluation.
+
+Dimensions are the extents of the axis-aligned bounding box in the snapshot's coordinates. Only vertices referenced by faces contribute. Blender snapshots use object-local units and also record the object transform and scene scale. Review UVs, materials and printer settings separately when they matter. [Blender attribute checks](attribute-audit.md)
+
+## Export the candidate
+
+`mesh_session_export` and `blender_apply_candidate` recheck the contracted revision before writing it and return its evidence ID. The evidence describes the inspected geometry. Reopen a delivered file to check the result of format or scene conversion. Use `mesh_verify` for exploratory checks with different options. The original acceptance requirements stay in force.
 
 Sessions opened without an `acceptance` object retain the v0.3 export rules. For those sessions `mesh_finalize` can record evidence using their profile's closure requirement and standard geometric checks. An explicit empty `acceptance: {}` opts into those checks at export.

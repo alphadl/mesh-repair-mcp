@@ -99,6 +99,27 @@ class UnifiedServerTests(unittest.TestCase):
             self.assertIn("`" + name + "`", operations)
         self.assertIn(f"**{len(tool_catalog())} tools**", readme)
 
+    def test_cli_lists_each_enabled_tool_under_its_registered_family(self):
+        for trusted in (False, True):
+            command = [sys.executable, "-m", "agentic_mesh", "tools", "--list"]
+            if trusted:
+                command.append("--allow-code-execution")
+            lines = subprocess.check_output(command, text=True, timeout=15).splitlines()
+            listed = []
+            family = None
+            for line in lines:
+                if line.startswith("  "):
+                    listed.append((family, line.strip()))
+                else:
+                    family = line.lower()
+            self.assertCountEqual(
+                listed,
+                [
+                    (tool["_meta"]["agentic-mesh/family"], tool["name"])
+                    for tool in tool_catalog(trusted)
+                ],
+            )
+
     def test_geometry_handoff_and_export_aliases(self):
         source = self.root / "source.npz"
         np.savez(

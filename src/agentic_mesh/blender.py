@@ -6,9 +6,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
+
+from mesh_repair_advanced.runtime.runner import resolve_blender_executable
 
 from .geometry import Surface
 
@@ -21,8 +22,13 @@ def _sha(path):
     return digest.hexdigest()
 
 
+def find_blender():
+    """Return the configured or locally installed Blender executable."""
+    return resolve_blender_executable(os.getenv("AGENTIC_MESH_BLENDER") or None)
+
+
 def _worker(request):
-    executable = os.getenv("AGENTIC_MESH_BLENDER") or shutil.which("blender")
+    executable = find_blender()
     if not executable:
         raise ValueError(
             "Set AGENTIC_MESH_BLENDER to your Blender executable or add blender to PATH"

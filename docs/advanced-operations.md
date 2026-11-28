@@ -1,6 +1,6 @@
 # Advanced geometry operations
 
-An advanced session accepts **28 distinct operation names** across three backends. The operation is an argument to `mesh_apply` or an entry in `mesh_apply_batch`. On the MCP server, call `mesh_capabilities` with `{"backend": "blender"}` (or `"numpy"` or `"native"`) to obtain the available names and parameter schemas. `mesh_session_inspect` shows the active kernel and policy for an existing session.
+Pass an operation name to `mesh_apply`, or send several operations together with `mesh_apply_batch`. The registry has **28 distinct operation names**. To see which ones your backend offers, call `mesh_capabilities` with `{"backend": "blender"}`, `{"backend": "numpy"}` or `{"backend": "native"}`. Each entry includes its parameters. For an open session, `mesh_session_inspect` gives its backend and edit policy.
 
 | Backend | Operations registered | What it needs |
 | --- | ---: | --- |
@@ -8,14 +8,14 @@ An advanced session accepts **28 distinct operation names** across three backend
 | Blender | 26 | A usable Blender installation. Configure its executable for sessions or run the Blender backend inside Blender's Python. Ordinary inspection's BVH search excludes pairs with shared vertices. |
 | Native | 8 | Compatible `pymeshutils` and MeshLib binaries for the same platform and Python ABI. The `native` extra installs MeshLib. Users must supply a compatible `pymeshutils` separately. |
 
-Counts overlap. Blender and NumPy have runtime regressions. Native registration and contract checks do not establish native execution on machines lacking compatible binaries.
+Some operations appear in more than one backend. The regular test suite exercises NumPy and Blender. Running the native operations requires both native libraries.
 
 ## Cleaning, shells and reconstruction
 
 | Operation | Backend | Intended effect and limits |
 | --- | --- | --- |
 | `clean` | NumPy, Blender, native | Removes duplicate or degenerate faces and unused vertices, and can merge exactly coincident vertices. This advanced operation can join coincident seams. |
-| `orient` | NumPy, Blender, native | Reconciles face winding. Choose a closed-shell policy for intentional cavities and independent parts as described below. |
+| `orient` | NumPy, Blender, native | Reconciles face winding. Choose the [shell mode](#orienting-hollow-models) to match the intended cavities or independent parts. |
 | `fill_holes` | Blender, native | Fills boundaries under `allow_fill_holes`. Blender can filter by loop size and region. Native fills all loops and accepts only `max_edges: 0`. |
 | `fix_self_intersections` | Blender, native | Attempts a repair. Blender uses local smoothing around detected intersections and may soften detail. Native uses its kernel on cleaned, manifold, orientable input. |
 | `voxel_remesh` | Blender, native | Reconstructs geometry under `allow_voxel_remesh`. Blender takes `voxel_size`. Native takes `max_voxel_num`. Thin walls, detail and cavities require inspection. |
@@ -45,10 +45,12 @@ Each operation below uses the Blender backend. Lengths are in mesh coordinates. 
 | `bridge_boundaries` | Builds faces between two disjoint, ordered complete loops of equal length. |
 | `stitch_boundaries` | Welds two ordered complete loops of equal length within `max_distance`. Review pairing and `twist_offset`. |
 | `fill_patch` | Fills one ordered complete boundary loop. Requires topology-change and hole-filling permissions. |
-| `remesh_region` | Refines selected triangles with subdivision, constrained smoothing and optional projection. Set `max_edge_edits` (default 0, maximum 128) to collapse legal short interior edges and flip edges that improve the lower of the two triangle quality scores on planar patches. The edit report records compacted vertex indices. Region rims, sharp features and open boundaries are protected during this pass. Requires topology-change and shape-edit permissions. |
+| `remesh_region` | Subdivides and smooths selected triangles with optional projection. Set `max_edge_edits` to enable limited interior collapses and quality-improving edge flips on planar patches (default 0, maximum 128). This pass protects the rim, sharp features and open boundaries. Requires topology-change and shape-edit permissions. |
 | `project_to_reference` | Projects selected existing vertices toward an explicit local NPZ triangle reference subject to `max_distance` and optional `blend`. |
 | `repair_thin_walls` | Attempts local thickening within a displacement bound using sampled opposing surfaces. Inspect both local geometry and thickness coverage. |
 | `cut_intersections` | Splits non-coplanar crossings into per-sheet edges and propagates cut points to neighboring triangles on consistently wound, indexed manifold edges. The report lists each split edge and its incident faces. Ambiguous contacts, coplanar overlaps and incomplete searches are rejected. The crossing surfaces remain separate for subsequent repair. |
+
+## Select a region or loop
 
 Use `mesh_elements` to obtain current indices. Edge IDs refer to the lexicographically sorted unique undirected vertex pairs in that snapshot. Use complete `boundary_loops` records, check their `complete` field and pass the ordered vertices without repeating the first vertex. Pin edits to the observed `expected_version`. For region arguments, include the fingerprint and exactly one selector from `vertex_indices`, `face_indices`, `bounds` or `component`.
 
@@ -56,8 +58,7 @@ Use `mesh_elements` to obtain current indices. Edge IDs refer to the lexicograph
 
 Read the returned `event` and `result` after each edit. Constraints and a before-and-after inspection can reject a candidate. A batch can evaluate a multi-step edit as one transaction. Branches share the action budget and restoring a version retains the history.
 
-For delivery, run `mesh_verify` on the reviewed revision. It examines shared-index intersections with floating-point tolerances and can check sampled surface deviation, normal differences, wall thickness and explicit bounds or closure. A finite sample or exhausted budget limits what that result supports. Report the geometry verdict, verification coverage and appearance review separately. See the [complete workflow](tools.md#cap-one-opening).
-
+For delivery, run `mesh_verify` on the reviewed revision. It examines shared-index intersections with floating-point tolerances and can check sampled surface deviation, normal differences, wall thickness and explicit bounds or closure. A finite sample or exhausted budget limits what that result supports. Report the geometry verdict, verification coverage and appearance review separately. [Cap one opening](tools.md#cap-one-opening) · [Read the delivery verdict](delivery.md)
 
 ## Orienting hollow models
 

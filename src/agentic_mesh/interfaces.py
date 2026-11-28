@@ -393,7 +393,7 @@ def main(argv=None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser(
         "advanced",
-        help="Run the full repair toolkit and its original agent/CLI contracts",
+        help="Inspect files, edit sessions and run geometry benchmarks",
     )
     demo_parser = commands.add_parser(
         "demo", help="Run a complete review on a generated tetrahedron"
@@ -452,7 +452,12 @@ def main(argv=None) -> int:
             help="Print the complete machine-readable report",
         )
     discovery = commands.add_parser(
-        "tools", help="List callable tools and argument schemas as JSON"
+        "tools", help="Browse MCP tools by family or print their JSON schemas"
+    )
+    discovery.add_argument(
+        "--list",
+        action="store_true",
+        help="Show tool names grouped by family (default: full JSON schemas)",
     )
     discovery.add_argument(
         "--allow-code-execution",
@@ -508,6 +513,16 @@ def main(argv=None) -> int:
             result = {"mcpServers": {"mesh-repair-mcp": config}}
         elif options.command == "tools":
             result = tool_catalog(options.allow_code_execution)
+            if options.list:
+                families: dict[str, list[str]] = {}
+                for tool in result:
+                    family = tool["_meta"]["agentic-mesh/family"]
+                    families.setdefault(family, []).append(tool["name"])
+                for family, names in sorted(families.items()):
+                    print(family.capitalize())
+                    for name in sorted(names):
+                        print(f"  {name}")
+                return 0
         else:
             from .workflow import demo, run_file
 

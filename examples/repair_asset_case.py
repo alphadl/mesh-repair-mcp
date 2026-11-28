@@ -1,6 +1,6 @@
 """Repair deliberately reversed triangles on Microsoft's CC0 Avocado sample.
 
-Download the pinned GLB in the README, then run
+Download the pinned GLB from docs/gallery.md, then run
 python examples/repair_asset_case.py Avocado.glb avocado-review
 """
 
@@ -27,7 +27,7 @@ class Avocado:
     def __init__(self, path, *, expected_sha256=None):
         self.data = Path(path).read_bytes()
         if expected_sha256 and hashlib.sha256(self.data).hexdigest() != expected_sha256:
-            raise ValueError("Use the pinned Avocado.glb in the README")
+            raise ValueError("Use the pinned Avocado.glb linked in docs/gallery.md")
         json_length = struct.unpack_from("<I", self.data, 12)[0]
         self.model = json.loads(self.data[20 : 20 + json_length])
         self.binary_offset = 28 + json_length

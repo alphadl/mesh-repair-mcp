@@ -1,8 +1,8 @@
 # Structured repair plans
 
-Call `mesh_explore` with an advanced session ID and a list of structured decisions to try a plan without a model connection. A Python planner can instead implement `propose(observation)` and choose each decision from the current diagnostics, remaining actions and recent feedback. The default rule planner still works when `decisions` is omitted.
+Use `mesh_explore` when you want an advanced session to follow a plan. Pass a list in `decisions` to replay specific steps, or omit it to use the built-in rule planner. A Python planner can implement `propose(observation)` to choose each step from diagnostics, remaining actions and recent feedback. [External planner example](../examples/advanced/external_planner.py)
 
-Here is a plan for a mesh with duplicate triangles. Supply the session ID returned by `mesh_session_open`. This plan needs four planner iterations and two geometry actions.
+Pass these arguments to `mesh_explore` for a mesh with duplicate triangles. Replace the example ID with the one returned by `mesh_session_open`. The run needs four planner iterations and two geometry actions.
 
 ```json
 {
@@ -25,7 +25,9 @@ Here is a plan for a mesh with duplicate triangles. Supply the session ID return
 | `branch` | Continue exploration on a child at the observed version, or an explicitly supplied historical `version`. An optional `label` identifies the child. |
 | `restore` | Set an earlier `version` of the active session as the starting point for subsequent decisions. Restoring retains the action history and budget. |
 | `verify` | Use the independent verifier on the observed version. Accepts its existing `options` and an optional `reference` of `initial` or `none`. |
-| `finish`, `request_review` | Stop the loop and return its actual geometry verdict and history. These decisions do not approve delivery or certify a repair. |
+| `finish`, `request_review` | Stop the loop and return its actual geometry verdict and history. For delivery, check the reviewed revision with `mesh_finalize`. |
+
+## Find the resulting candidate
 
 Inspect the returned `start_session_id` and `session_id`. After a branch, `session_id` identifies the active child to review or export. Verification feedback in the trajectory includes its session ID, revision, geometry fingerprint, coverage and checks. The independent verdict can pass while the session still needs review. An explicit branch or restore starts a new baseline for the loop's final candidate selection.
 

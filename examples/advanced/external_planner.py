@@ -1,19 +1,18 @@
-"""A tiny executable planner protocol example, NOT an LLM.
+"""Read one observation from stdin and return a review request on stdout.
 
-Configure ExternalCommandPlanner([sys.executable, 'examples/advanced/external_planner.py']).
-Replace the decision below with any model/agent integration; keep stdout one JSON.
+Pass [sys.executable, "examples/advanced/external_planner.py"] to
+ExternalCommandPlanner. Replace the fixed decision below with your planner.
 """
 
 import json
 import sys
 
-observation = json.loads(sys.stdin.readline())
-# This example deliberately defers to review instead of inventing repair success.
+json.loads(sys.stdin.readline())
 print(
     json.dumps(
         {
             "action": "request_review",
-            "reason": "Example planner received an observation; connect a model to choose an allowed repair action.",
+            "reason": "This example delegates the repair decision to the reviewer.",
         }
     )
 )

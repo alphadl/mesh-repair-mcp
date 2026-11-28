@@ -7,3 +7,7 @@ dist/
 .ruff_cache/
 mesh-demo*/
 mesh-run*/
+/first-repair/
+/part-review/
+/mesh-work/
+/outputs/live_bridge/

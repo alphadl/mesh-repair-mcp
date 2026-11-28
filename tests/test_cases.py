@@ -1,13 +1,11 @@
 """Executable README cases and Blender file-level acceptance checks."""
 
 import hashlib
-import os
 from pathlib import Path
-import shutil
 import tempfile
 import unittest
 
-from agentic_mesh.blender import export_object, import_object
+from agentic_mesh.blender import export_object, find_blender, import_object
 from agentic_mesh.io import load_mesh
 from agentic_mesh.workflow import demo
 from agentic_mesh.workspace import Workspace
@@ -40,7 +38,7 @@ class CaseTests(unittest.TestCase):
             self.assertEqual(result["version"], 0)
 
     @unittest.skipUnless(
-        os.getenv("AGENTIC_MESH_BLENDER") or shutil.which("blender"),
+        find_blender(),
         "requires Blender executable",
     )
     def test_new_scene_and_stale_source_refusal(self):

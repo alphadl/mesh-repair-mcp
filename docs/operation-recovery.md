@@ -1,6 +1,6 @@
 # Recover a lost edit response
 
-Give an advanced `mesh_apply` or `mesh_apply_batch` request an `operation_id` before sending it. Generate a new UUID as 32 lowercase hex characters, for example with `uuid.uuid4().hex` in Python. Keep the ID and request arguments together. Also pass the last inspected `expected_version` to guard against another client changing the input revision.
+For advanced sessions, send an `operation_id` with `mesh_apply` or `mesh_apply_batch`. Save the ID and the request before sending it. Use 32 lowercase hexadecimal characters, for example `uuid.uuid4().hex` in Python. Pass the version you inspected as `expected_version`.
 
 ```json
 {
@@ -14,18 +14,27 @@ Give an advanced `mesh_apply` or `mesh_apply_batch` request an `operation_id` be
 }
 ```
 
-After a timeout, dropped connection or server restart, call `mesh_operation_status` with that ID against the **same advanced workspace**. A workspace-wide ID identifies one request, including its session, method, arguments and requested revision.
+If the response is lost, reconnect to the same workspace and ask for the saved result.
 
-| Status | What the client should do |
+```json
+{
+  "name": "mesh_operation_status",
+  "arguments": {"operation_id": "7e80dd904e5c430fbe91c94c3766c401"}
+}
+```
+
+| Status | Next step |
 | --- | --- |
-| `completed` | Read `result`. It is the original edit response including its event, geometry verdict and version. A completed request can contain a rejected edit. |
-| `pending` | A worker reserved the request, but the expected version has no committed marker for this ID. The worker may still be running or may have exited after consuming budget. Recheck status and inspect the session. Pending operations are never re-executed automatically. |
-| `unknown` | The workspace has no persisted reservation yet. Check the workspace path. Retrying the identical request with the same ID is safe even if the original worker is still waiting to start. |
+| `completed` | Read `result`. It contains the original response with its event, verdict and revision. A completed request can contain a rejected edit. |
+| `pending` | Recheck the status and inspect the session. The worker reserved the ID and may still be running, or it may have stopped after consuming budget. A retry with the same ID will leave the reservation in place. |
+| `unknown` | Check the workspace path. Retry the identical request with the same ID. This also handles an original worker that has yet to reserve the request. |
 
-Repeating a completed request with identical arguments returns its original result even if the session has advanced. Changing the payload, including the expected version, while reusing the ID raises an error. A new ID with a stale expected version is refused before reserving the ID or consuming budget. For an intentional new edit, re-inspect the session and use a fresh ID.
+Repeating a completed request returns the original result even after the session has advanced. Reusing its ID with a different request, including a different expected version, raises an error. For an intentional new edit, inspect the session and generate a new ID. The server rejects a stale expected version before it reserves a new ID or spends budget.
 
-Receipts live in the advanced workspace's `operations/` directory. A receipt is reserved before an edit can spend budget. The result is staged before the session publishes its version with the matching operation ID. This lets a later worker distinguish a committed result from an interrupted attempt after process restart. Keep the entire workspace when moving sessions.
+## What survives a restart
 
-This edit receipt covers the two advanced geometry mutation tools. For the Blender live bridge use its own request ID and `blender_live_result`. A timed-out live call can still finish in the open scene. Read the `request_id` from the error (or its nested `details`) and look up the result before issuing another edit.
+The advanced workspace keeps receipts in `operations/`. The worker reserves its receipt before spending budget and stages the reply before it publishes the version. A lookup returns `completed` only when the saved reply points to a committed version marked with the same operation ID. Copy the entire workspace when moving these sessions.
 
-The standard isolated MCP worker and its nested Blender calls share one absolute deadline, including time spent in earlier steps of the same call. On POSIX the outer supervisor terminates the worker's process group on timeout, including headless Blender descendants that remain in that group. The interactive Blender application belongs to the user and can finish an already-started live request. The process-group guarantee applies to POSIX. Compatibility with the v0.4.x wire contract remains unverified.
+The isolated worker and its nested Blender calls share a deadline. On POSIX a timeout stops the worker's process group, including headless Blender processes still in that group.
+
+An operation sent to a live Blender window can finish after the client times out. Look up the live bridge's own `request_id` using `blender_live_result` before attempting another scene edit. The error contains the ID, sometimes under `details`.

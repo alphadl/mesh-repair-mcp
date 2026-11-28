@@ -1,0 +1,16 @@
+# Documentation
+
+To try Mesh Repair MCP on a small mesh, start with the [project README](../README.md). The [repair gallery](gallery.md) shows the defects and what changed in each case. The [examples directory](../examples/README.md) has the commands to reproduce them.
+
+| I want to… | Read |
+| --- | --- |
+| Call a tool from an MCP client | [MCP tool reference](tools.md) for arguments, results and working examples |
+| Choose an edit for a hole, seam, intersection or other defect | [Geometry operations](advanced-operations.md) for backend support, parameters and limits |
+| Open a session and try a repair in Python | [Python API](api.md) |
+| Check a candidate against my delivery requirements | [Delivery checks](delivery.md) |
+| Compare UV charts or transfer attributes to a repaired object | [Blender attribute guide](attribute-audit.md) |
+| Run a bounded repair plan with an external planner | [Planner decisions](planner-decisions.md) |
+| Recover an edit after a timeout | [Edit recovery](operation-recovery.md) |
+| Evaluate a collection of my own meshes | [Asset manifests](asset-evaluation.md) |
+
+For the code layout and on-disk formats, see [Architecture](architecture.md). For an existing integration, see [Migrating a client](migration.md). Maintainers can reproduce the wheel and Blender checks with the [release guide](release.md).

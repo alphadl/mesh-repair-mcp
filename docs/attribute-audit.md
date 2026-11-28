@@ -1,6 +1,6 @@
 # Check UVs and attributes after retopology
 
-Use `blender_audit_attributes` to check which data a Blender mesh carries before repair. Run it on the candidate after transfer to compare the two. It reads an object in Object Mode from a saved scene or an explicitly configured live bridge.
+Use `blender_audit_attributes` to check which data a Blender mesh carries before repair. Run it again on the transferred copy to compare UV layers, charts and material slots. Use a saved scene or a configured live bridge with the object in Object Mode. [Example with measured results](../README.md#demo-blender-transfer-attributes)
 
 ```json
 {
@@ -16,7 +16,13 @@ Use `blender_audit_attributes` to check which data a Blender mesh carries before
 
 A chart is a group of polygons connected across mesh edges that have two incident polygons. To connect two polygons, the UVs at both shared endpoints must agree within the tolerance in each UV coordinate. Blender's marked seam flag is counted separately. Two marked neighbors can still have continuous UVs. Disconnected geometry stays in separate charts even when the UV coordinates overlap.
 
-For each UV set, the report gives the chart count, largest chart sizes in polygons, discontinuous and indeterminate shared edges, nonfinite UVs, and clockwise, counterclockwise and collapsed UV triangles. A triangle counts as collapsed when its absolute double area is at most the squared tolerance. A clockwise UV island can be intentional. The inventory includes material slots, generic and color attribute names with Blender data types and domains, vertex groups and shape keys. The audit reads the base mesh, supports up to one million polygon corners, and returns up to 256 inventory entries per category. `max_charts` limits the list of chart sizes. Texture pixels, packing overlap, skin deformation and evaluated modifiers require separate inspection.
+| Audit result | How to read it |
+| --- | --- |
+| Chart count, largest chart sizes, discontinuous or indeterminate shared edges | Compare the counts per UV layer. `max_charts` limits the list of chart sizes. |
+| Clockwise, counterclockwise and collapsed UV triangles, nonfinite UVs | Mirrored UV islands can be intentional. A triangle counts as collapsed when its absolute double area is at most the squared tolerance. |
+| Materials, color and generic attributes, vertex groups and shape keys | Check names, and for attributes check their data types and domains. |
+
+The audit reads the base mesh. It accepts up to one million polygon corners and returns up to 256 inventory entries per category. Review the texture pixels, packing overlap, deformed skin and evaluated modifiers in Blender.
 
 ## Transferring a channel onto a new mesh copy
 

@@ -50,6 +50,18 @@ def _terminate(process, shared_group=False):
     process.wait(timeout=5)
 
 
+def resolve_blender_executable(executable=None):
+    """Find Blender and follow launcher symlinks to its bundled resources."""
+    if executable is None:
+        executable = shutil.which("blender")
+        if executable is None:
+            app = Path("/Applications/Blender.app/Contents/MacOS/Blender")
+            return str(app.resolve()) if app.is_file() else None
+    elif os.path.basename(executable) == os.fspath(executable):
+        executable = shutil.which(executable) or executable
+    return str(Path(executable).expanduser().resolve()) if executable else None
+
+
 class BlenderRunner:
     def __init__(
         self,
@@ -73,16 +85,7 @@ class BlenderRunner:
         self.live_directory = (
             Path(live_directory).expanduser().resolve() if live_directory else None
         )
-        if executable is None:
-            executable = shutil.which("blender")
-            if (
-                executable is None
-                and Path("/Applications/Blender.app/Contents/MacOS/Blender").is_file()
-            ):
-                executable = "/Applications/Blender.app/Contents/MacOS/Blender"
-        self.executable = (
-            str(Path(executable).expanduser().resolve()) if executable else None
-        )
+        self.executable = resolve_blender_executable(executable)
 
     def call(self, command, arguments=None):
         deadline = deadline_after(self.timeout)

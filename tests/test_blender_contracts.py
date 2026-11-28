@@ -3,16 +3,16 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from agentic_mesh.blender import export_object, import_object
+from agentic_mesh.blender import export_object, find_blender, import_object
 from agentic_mesh.workspace import Workspace, WorkspaceError
 
 
-BLENDER = os.environ.get("AGENTIC_MESH_BLENDER") or shutil.which("blender")
+BLENDER = find_blender()
 
 SET_UP_SCENE = """
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -69,6 +69,23 @@ def run_scene_script(script, path):
         text=True,
         timeout=30,
     )
+
+
+class BlenderDiscoveryTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "executable symlink fixture")
+    def test_path_and_configured_launchers_resolve_to_bundle_binary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "Blender.app/Contents/MacOS/Blender"
+            binary.parent.mkdir(parents=True)
+            binary.touch(mode=0o755)
+            launcher = root / "blender"
+            launcher.symlink_to(binary)
+            for configured in ("", str(launcher), "blender"):
+                with self.subTest(configured=configured), patch.dict(
+                    os.environ, {"PATH": directory, "AGENTIC_MESH_BLENDER": configured}
+                ):
+                    self.assertEqual(find_blender(), str(binary.resolve()))
 
 
 @unittest.skipUnless(BLENDER, "requires a Blender executable")

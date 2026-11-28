@@ -1,8 +1,14 @@
 # MCP tool reference
 
-Run `mesh-repair tools` for the complete JSON schemas, or use MCP `tools/list`. The unified server exposes 43 tools by default and 44 with trusted code execution enabled. Use `mesh-repair mcp-config --workspace /absolute/path/to/workspace` to generate a client entry. Supply `--blender /absolute/path/to/blender` for background scene operations.
+Use `mesh-repair tools --list` for names by family and `mesh-repair tools` for the full JSON schemas. In a connected client, use MCP `tools/list`. Select any tool name below to see its worked example.
 
-Select a tool name in the tables below to see its [before-and-after example](../README.md#mcp-tools).
+| If you want to… | Start with | Then use |
+| --- | --- | --- |
+| Preview cleanup or winding changes before accepting them | `mesh_open` for a file or `blender_open` for a scene object | [Preview and decide](#preview-and-decide) |
+| Fill a particular hole, measure a candidate or compare alternatives | `mesh_session_open` for a file or `blender_open_object` for a scene object | [Advanced repair](#advanced-repair-and-measurement) or the [hole repair walkthrough](#cap-one-opening) |
+| Inspect an assembly, transfer UVs or combine objects | `blender_scene_info` on a saved scene or live bridge | [Blender scene and build tools](#blender-scene-and-build-tools) |
+
+The preview and advanced workflows store their sessions separately. Keep using the tools for the workflow that opened the session. To move geometry between them, export a reviewed copy and open that file in the other workflow. [Connect a client](../README.md#connect-an-mcp-client) · [Session migration](migration.md)
 
 ## Preview and decide
 
@@ -21,11 +27,11 @@ Start here when you want a small edit that a person or another agent can approve
 | [`mesh_export`](../README.md#demo-mesh-export) | `session_id`, `output` | Writes the committed geometry to a new OBJ, NPZ or mesh JSON file. |
 | [`blender_copy`](../README.md#demo-blender-copy) | `session_id`, `output` | Writes a separate .blend with both the original and the candidate from `blender_open`. |
 
-Inspect, propose and compare the preview, accept or reject, then inspect again. For an approved review copy, pass `accept_review: true` and the inspected `expected_version` to the export tool. A stale-version error means the session changed after inspection. Reinspect before deciding again. Geometry-only Blender writeback requires explicit acknowledgment when correspondence for attributes is lost.
+To export a review copy, pass `accept_review: true` and the inspected `expected_version` to the export tool. A stale-version error means the session changed after inspection. Reinspect before deciding again. Geometry-only Blender writeback requires explicit acknowledgment when correspondence for attributes is lost.
 
 ## Advanced repair and measurement
 
-Use `mesh_session_open` or `blender_open_object` to create an advanced session. Keep its ID for the tools in this section. Advanced sessions use versioned snapshots and can apply edits directly after checking the result. To try an alternative and keep the baseline available for side-by-side inspection, open a branch.
+Use `mesh_file_inspect` or `mesh_repair` for a single file. For several edits, open a session and keep its ID. Branch before trying a repair you want to compare with the original.
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
@@ -37,22 +43,34 @@ Use `mesh_session_open` or `blender_open_object` to create an advanced session. 
 | [`mesh_elements`](../README.md#demo-mesh-elements) | `session_id` | Paged vertex, edge, face or boundary-loop records. Use the returned fingerprint with region selections. |
 | [`mesh_apply`](../README.md#demo-mesh-apply) | `session_id`, `operation` | Runs a permitted edit on a copy, reinspects it and returns the event and result. |
 | [`mesh_apply_batch`](../README.md#demo-mesh-apply-batch) | `session_id`, `operations` | Commits or rolls back the whole sequence after checking the final geometry. Child attempts consume budget. |
+| [`mesh_explore`](../README.md#demo-mesh-explore) | `session_id` | Runs bounded rule-based exploration or a caller-supplied sequence of [structured decisions](planner-decisions.md). |
+
+### Versions and recovery
+
+| Tool | Required arguments | Result |
+| --- | --- | --- |
 | [`mesh_set_backend`](../README.md#demo-mesh-set-backend) | `session_id`, `backend` | Reinspects the candidate using another installed kernel. |
 | [`mesh_branch`](../README.md#demo-mesh-branch) | `session_id` | Forks a version and returns the child session ID. Branches share the task's action budget. |
+| [`mesh_compare`](../README.md#demo-mesh-compare) | `session_ids` | Compares measured defects across two to sixteen candidates. |
 | [`mesh_restore`](../README.md#demo-mesh-restore) | `session_id`, `version` | Restores the selected version as the latest candidate and retains history. |
 | [`mesh_sessions_list`](../README.md#demo-mesh-sessions-list) | None | Lists sessions, current versions and parent relationships. |
 | [`mesh_operation_status`](../README.md#demo-mesh-operation-status) | `operation_id` | Recovers the original result of a keyed advanced edit or reports a pending or unknown operation. See [edit recovery](operation-recovery.md). |
-| [`mesh_explore`](../README.md#demo-mesh-explore) | `session_id` | Runs bounded rule-based exploration or a caller-supplied sequence of [structured decisions](planner-decisions.md). |
+
+### Observation, checks and export
+
+| Tool | Required arguments | Result |
+| --- | --- | --- |
 | [`mesh_finalize`](../README.md#demo-mesh-finalize) | `session_id` | Evaluates the original task, saves revision-bound evidence and returns a [delivery verdict](delivery.md). |
 | [`mesh_verify`](../README.md#demo-mesh-verify) | `session_id` | Independent, budgeted intersection and fidelity checks plus requested constraints. Read the coverage and verification status. |
-| [`mesh_compare`](../README.md#demo-mesh-compare) | `session_ids` | Compares measured defects across two to sixteen candidates. |
 | [`mesh_observe`](../README.md#demo-mesh-observe) | `session_id` | Renders calibrated PNG views with optional defect overlays through Blender. |
 | [`mesh_review`](../README.md#demo-mesh-review) | `session_id`, `accepted`, `note` | Records the caller's appearance or design judgment at the current version. |
 | [`mesh_benchmark`](../README.md#demo-mesh-benchmark) | None | Runs synthetic cases on a selected backend. Each case has a goal and explicit invariants. |
 | [`mesh_session_export`](../README.md#demo-mesh-session-export) | `session_id`, `output_path` | Exports an advanced candidate. A review verdict requires `accept_needs_review: true`. |
 | [`mesh_export_trajectory`](../README.md#demo-mesh-export-trajectory) | `session_id`, `output_path` | Exports events and lineage as JSON or a ZIP with snapshots. |
 
-### Cap one opening
+## Cap one opening
+
+This walkthrough selects one boundary to patch, so other openings can stay open. The [runnable example](../examples/repair_triangular_hole.py) uses `fill_holes` on a fixture with a single opening and reopens the exported candidate.
 
 1. Call `mesh_session_open` with your input path, `backend: "blender"` and `policy: {"allow_topology_change": true, "allow_fill_holes": true}`. Use `blender_open_object` with the same policy for a named object in a .blend file.
 2. Call `mesh_branch` on the session. On the returned branch ID, call `mesh_elements` with `kind: "boundary_loops"` and inspect the ordered vertices. Choose only the intended opening.

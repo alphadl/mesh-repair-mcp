@@ -1,16 +1,14 @@
-"""Reproduce the README examples in a new directory and write a JSON evidence file."""
+"""Clean a tetrahedron and inspect a cavity. Save the results to evidence.json."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
-import shutil
 import subprocess
 
-from agentic_mesh.blender import export_object, import_object
+from agentic_mesh.blender import export_object, find_blender, import_object
 from agentic_mesh.geometry import Surface
 from agentic_mesh.workspace import Workspace
 from agentic_mesh.workflow import demo
@@ -49,7 +47,7 @@ def nested_case(folder):
 def scene_case(folder):
     folder.mkdir()
     source = folder / "input.blend"
-    exe = os.getenv("AGENTIC_MESH_BLENDER") or shutil.which("blender")
+    exe = find_blender()
     if not exe:
         raise ValueError("Set AGENTIC_MESH_BLENDER to the Blender executable")
     subprocess.run(
@@ -100,8 +98,12 @@ def scene_case(folder):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path)
-    parser.add_argument("--blender", action="store_true")
+    parser.add_argument("directory", type=Path, help="New output directory")
+    parser.add_argument(
+        "--blender",
+        action="store_true",
+        help="Also compare the objects in a saved Blender scene",
+    )
     args = parser.parse_args()
     root = args.directory
     root.mkdir(parents=True, exist_ok=False)
