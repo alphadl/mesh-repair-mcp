@@ -74,19 +74,30 @@ class UnifiedServerTests(unittest.TestCase):
 
         repo = Path(__file__).resolve().parents[1]
         advertised = {item["name"] for item in tool_catalog(True)}
-        for filename in ("README.md", "docs/tools.md"):
-            contents = (repo / filename).read_text(encoding="utf-8")
-            mentioned = set(re.findall(r"`((?:mesh|blender)_[a-z_]+)`", contents))
-            self.assertFalse(
-                advertised - mentioned, (filename, sorted(advertised - mentioned))
-            )
+        readme = (repo / "README.md").read_text(encoding="utf-8")
+        examples = readme.split("\n## MCP tools\n", 1)[1].split("\n## ", 1)[0]
+        tool_cells = {}
+        for row in examples.splitlines():
+            if row.startswith("| `"):
+                tool, before, after = (
+                    cell.strip() for cell in row.strip("|").split("|")
+                )
+                self.assertTrue(before and after, tool)
+                name = tool.split("`")[1]
+                self.assertNotIn(name, tool_cells)
+                tool_cells[name] = tool
+        self.assertEqual(set(tool_cells), advertised)
+        reference = (repo / "docs/tools.md").read_text(encoding="utf-8")
+        links = re.findall(
+            r"^\| \[`([a-z_]+)`\]\(\.\./README\.md#([^)]*)\)", reference, re.MULTILINE
+        )
+        self.assertCountEqual([name for name, anchor in links], advertised)
+        for name, anchor in links:
+            self.assertIn(f'<a name="{anchor}"></a>', tool_cells[name])
         operations = (repo / "docs/advanced-operations.md").read_text(encoding="utf-8")
         for name in OPERATIONS:
             self.assertIn("`" + name + "`", operations)
-        self.assertIn(
-            f"**{len(tool_catalog())} tools**",
-            (repo / "README.md").read_text(encoding="utf-8"),
-        )
+        self.assertIn(f"**{len(tool_catalog())} tools**", readme)
 
     def test_geometry_handoff_and_export_aliases(self):
         source = self.root / "source.npz"
