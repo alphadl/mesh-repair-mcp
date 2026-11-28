@@ -1,73 +1,75 @@
-# Agentic Mesh Workbench
+# Mesh Repair MCP
 
-Give a Blender or MCP agent a way to **try a mesh edit, inspect the result, and undo it**. Every proposal refers to a specific revision. A second agent can reopen the same workspace and see exactly which geometry was accepted.
+Mesh Repair MCP is a local [Model Context Protocol](https://modelcontextprotocol.io/) server for repairing 3D triangle meshes. Give an AI agent a Blender object, STL or OBJ file and it can find duplicate faces, remove unused vertices and correct face winding. Each proposed edit has a before-and-after inspection. You can accept it, reject it or undo it.
 
-## Try it
+![The same mesh before and after cleanup. A duplicate triangle is hatched and an unused vertex is circled. Both disappear from the candidate.](docs/images/first-repair.svg)
 
-From the checkout, with Python 3.10 or newer:
+**One extra triangle made three edges look non-manifold.** In the pictured example, cleanup removed the duplicate and exposed a closed, inside-out shell. A second edit turned the shell outward. The exported OBJ reopened with four triangles, zero non-manifold edges and the same geometry digest as the accepted revision. Its report still says `needs_review`: the kernel did not check for self-intersection.
+
+## Run your first repair
+
+From a checkout, with Python 3.10 or newer:
 
 ```sh
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install .
-agentic-mesh demo --out-dir first-repair
+mesh-repair demo --out-dir first-repair
 ```
 
-The terminal prints a short summary. Add `--json` for the entire report. Open `first-repair/report.json` for the diagnosis and decisions, or open `first-repair/candidate.obj` in your mesh viewer. To hand the same session to an agent:
+Open `first-repair/candidate.obj` in a mesh viewer. Read `first-repair/report.json` for the original diagnostics, accepted edits and outstanding checks. The demo runs without Blender or a model API key.
+
+To try your own STL or geometry-only OBJ, use a new output directory:
 
 ```sh
-agentic-mesh mcp-config --workspace first-repair/workspace
+mesh-repair run part.stl --out-dir part-review --save-candidate
 ```
 
-Paste the printed server entry into your MCP client. Ask it: **“Inspect session `<session_id from the report>`. What changed, and which checks are still open?”** The demo and portable tools run locally without a model key. To enable the Blender tools, add `--blender /absolute/path/to/blender` when generating the configuration.
+## Connect a Blender or mesh agent
 
-## Three cases you can reproduce
-
-### 1. Fix an inside-out part with a duplicate triangle
-
-An exported tetrahedron contains five triangle rows, one of them duplicated, and an unused vertex. The repeated face makes three edges appear non-manifold. First the planner removes the duplicate and compacts the indices. It can then identify the closed shell and turn it outward.
-
-![Projection of the demo mesh before and after repair](docs/images/first-repair.svg)
-
-| Measured property | Input | Reopened candidate |
-| --- | ---: | ---: |
-| Vertices / triangles | 5 / 5 | 4 / 4 |
-| Duplicate faces / unused vertices | 1 / 1 | 0 / 0 |
-| Non-manifold edges | 3 | 0 |
-| Closed shells | 0 | 1 |
-
-Two accepted edits produced the exported file. Its geometry digest matches the selected revision. The result says `needs_review` because self-intersection remains unverified. Try the [input OBJ](examples/meshes/inverted-tetrahedron.obj) with `agentic-mesh run examples/meshes/inverted-tetrahedron.obj --out-dir my-part --save-candidate`.
-
-### 2. Keep an inner cavity intact
-
-Two nested tetrahedral shells model an outer wall and the inner boundary of a cavity. Automatically orienting both shells outward could change the meaning of the inner wall. The bounds overlap, so `orient` refuses to choose a solid interpretation. All **8 triangles** survive, the geometry digest stays identical, and the session stays at **revision 0**. An agent can show the refusal to its user before trying a different modeling operation. The bounds test is conservative and can also flag separated surfaces with overlapping bounds.
-
-### 3. Repair winding on a Blender object with a UV layout
-
-A generated Blender part has one inward shell, two assigned materials and a named UV layer. The agent snapshots the object, proposes `orient` and accepts the edit. On explicit review export the adapter checks per-corner UV correspondence and per-face material assignments, then writes a separate scene containing both the original and the repaired object.
-
-In Blender **4.3.2**, reopening the new scene found **1 → 0 inward shells**, UV layer `Print layout`, and both `Base coat` and `Marking`. The original object's geometry digest and the source file’s SHA-256 were unchanged. A changed source file causes writeback to refuse the stale snapshot.
-
-Reproduce the first two cases with the first command below. The second runs all three with your installed Blender. Use a fresh output directory for each run.
+Generate an MCP stdio configuration pointing at the demo’s existing session:
 
 ```sh
-python examples/cases.py case-results
+mesh-repair mcp-config --workspace first-repair/workspace
+```
+
+Copy the generated server entry into your MCP client's configuration and reconnect. Give the client the session ID from the report and ask:
+
+> Inspect this mesh and tell me which defects were fixed. Show the before-and-after counts and explain why it still needs review.
+
+For a saved Blender scene, add `--blender /absolute/path/to/blender` when generating the configuration. Then try:
+
+> Open the object “Housing” in my local housing.blend file. Check its face winding. If an edit is needed, propose it and show me what it changes before accepting it.
+
+Replace the object name and file path with your own. The agent can read a named object, preview the edit and write a **new** scene containing both the original and the candidate. Blender writeback checks the source file fingerprint before saving. Operate on trusted local assets and use the Blender path when materials, UVs or object structure matter.
+
+## Three reproducible cases
+
+| Case | What happened | What was checked |
+| --- | --- | --- |
+| [Inside-out tetrahedron with a duplicate face](examples/meshes/inverted-tetrahedron.obj) | Two accepted edits reduced 5 vertices and 5 triangle rows to 4 of each. Non-manifold edges fell from 3 to 0. | The reopened OBJ matched the accepted geometry digest. |
+| Nested shells around a cavity | The bounds of two shells overlapped. The agent’s orientation proposal was refused because turning both shells outward could change the inner wall’s meaning. | All 8 triangles, the original digest and revision 0 were preserved. The conservative bounds check can also flag disjoint shells. |
+| [Blender part with UVs and two materials](examples/blender_fixture.py) | In Blender 4.3.2, the repaired copy had 0 inward shells, down from 1. It kept the UV layer `Print layout` and both material slots. | Per-corner UVs and per-face material assignments were checked during writeback. Both objects were reopened; the source file’s SHA-256 was unchanged. |
+
+Run the first two cases with `python examples/cases.py case-results`. To run all three:
+
+```sh
 AGENTIC_MESH_BLENDER=/path/to/blender python examples/cases.py case-results-blender --blender
 ```
 
-[Case generator](examples/cases.py) · [Measured JSON](docs/cases.json) · [Blender fixture](examples/blender_fixture.py). These are synthetic regression cases; real-asset repair rates and model-specific planning quality have not been measured.
+Each command expects a new directory. The [case generator](examples/cases.py) and [measured results](docs/cases.json) describe synthetic fixtures. Real-asset success rates and model-specific planning quality have not been measured.
 
-## Interfaces and scope
+## What an agent can do
 
-| Need | Entry point |
+| Task | MCP tools |
 | --- | --- |
-| Local geometry file | `agentic-mesh run INPUT --out-dir NEW_DIR`; add `--save-candidate` for a review OBJ |
-| Browse all tool schemas | `agentic-mesh tools` or [tool reference](docs/tools.md) |
-| Python session or agent integration | [Python API](docs/api.md) |
-| Architecture and persistent storage | [Design](docs/architecture.md) |
-| Continue a legacy deployment | [Migration and compatibility](docs/migration.md) |
-| Verify a build | [Release checks](docs/release.md) |
+| Inspect a file or Blender object | `mesh_open`, `blender_open`, `mesh_inspect` |
+| Preview and decide on an edit | `mesh_propose`, `mesh_accept`, `mesh_reject` |
+| Review history or restore geometry | `mesh_trace`, `mesh_undo` |
+| Write a reviewed result | `mesh_export`, `blender_copy` |
 
-The portable kernel implements three edits: compact unused vertices, clean degenerate or duplicate indexed faces, and orient manifold patches. The workbench accepts plain triangle OBJ, STL, geometry NPZ and mesh JSON. STL has no index table; import shares exact positions. Use Blender for object-aware scenes. An explicit geometry-only copy can drop attributes. Use the workspace and these local file tools with trusted assets and clients.
+The server exposes **10 tools** and **3 geometry operations**: `compact` removes unused vertices, `clean` also removes degenerate or duplicate indexed faces, and `orient` fixes winding where the kernel can establish a consistent orientation. Direct file input supports plain triangle OBJ, STL, geometry NPZ and mesh JSON. Hole filling, remeshing and self-intersection certification are outside this release’s scope.
+
+Run `mesh-repair tools` for machine-readable schemas. See the [tool reference](docs/tools.md), [Python API](docs/api.md), [architecture](docs/architecture.md), [migration guide](docs/migration.md) and [release checks](docs/release.md).
 
 MIT licensed. [License](LICENSE) · [Project lineage](PROVENANCE.md).

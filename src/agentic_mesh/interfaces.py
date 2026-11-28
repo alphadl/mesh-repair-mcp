@@ -245,7 +245,7 @@ class StdioSession:
                 "protocolVersion": "2025-06-18",
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {
-                    "name": "agentic-mesh-workbench",
+                    "name": "mesh-repair-mcp",
                     "version": __version__,
                 },
             }
@@ -332,7 +332,7 @@ def _summary(report):
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        prog="agentic-mesh",
+        prog="mesh-repair",
         description="Inspect a triangle mesh and review proposed repairs.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -406,7 +406,7 @@ def main(argv=None) -> int:
                 if not executable.is_file() or not os.access(executable, os.X_OK):
                     raise ValueError("Select an executable Blender file")
                 config["env"] = {"AGENTIC_MESH_BLENDER": str(executable)}
-            result = {"mcpServers": {"agentic-mesh": config}}
+            result = {"mcpServers": {"mesh-repair-mcp": config}}
         elif options.command == "tools":
             result = tool_catalog()
         else:

@@ -11,7 +11,7 @@ from agentic_mesh.io import load_mesh
 
 
 def main():
-    release = distribution("agentic-mesh-workbench")
+    release = distribution("mesh-repair-mcp")
     assert (
         release.version == "0.1.0" and release.metadata["License-Expression"] == "MIT"
     )

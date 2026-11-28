@@ -1,8 +1,8 @@
 # Agent tools
 
-Run `agentic-mesh tools` to inspect the JSON Schema for every callable tool. Clients connected over MCP receive the same schemas from `tools/list`. The server uses the [MCP 2025-06-18 stdio protocol](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports). Implementation details and tool calls run locally.
+Run `mesh-repair tools` to inspect the JSON Schema for every callable tool. Clients connected over MCP receive the same schemas from `tools/list`. The server uses the [MCP 2025-06-18 stdio protocol](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports). Implementation details and tool calls run locally.
 
-Generate a client configuration with `agentic-mesh mcp-config --workspace /absolute/path/to/workspace`. The command prints the active interpreter path and arguments. For a CLI demo, use the `workspace` and `session_id` fields in its JSON report to resume the same review. Add the generated entry to the client's existing `mcpServers` settings.
+Generate a client configuration with `mesh-repair mcp-config --workspace /absolute/path/to/workspace`. The command prints the active interpreter path and arguments. For a CLI demo, use the `workspace` and `session_id` fields in its JSON report to resume the same review. Add the generated entry to the client's existing `mcpServers` settings.
 
 | Family | Tool | Arguments | Effect |
 | --- | --- | --- | --- |

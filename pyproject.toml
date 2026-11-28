@@ -3,10 +3,11 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentic-mesh-workbench"
+name = "mesh-repair-mcp"
 version = "0.1.0"
-description = "Reviewable triangle-mesh edits for humans, Blender and MCP agents"
+description = "Local MCP server for Blender, STL and OBJ mesh repair with edit previews and undo"
 readme = "README.md"
+keywords = ["mesh-repair", "mcp-server", "blender", "triangle-mesh", "stl", "obj", "geometry-processing"]
 license = "MIT"
 license-files = ["LICENSE", "PROVENANCE.md"]
 requires-python = ">=3.10"

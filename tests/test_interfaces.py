@@ -51,7 +51,7 @@ class InterfaceTests(unittest.TestCase):
             ws_path = Path(report["workspace"])
             session = report["session_id"]
             config = self.run_cli("mcp-config", "--workspace", ws_path)["mcpServers"][
-                "agentic-mesh"
+                "mesh-repair-mcp"
             ]
             export = root / "agent candidate.obj"
             messages = [
@@ -147,7 +147,7 @@ class InterfaceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as place:
             path = Path(place) / "not created"
             config = self.run_cli("mcp-config", "--workspace", path)["mcpServers"][
-                "agentic-mesh"
+                "mesh-repair-mcp"
             ]
             self.assertEqual(config["command"], sys.executable)
             self.assertEqual(config["args"][-1], str(path.resolve()))

@@ -1,6 +1,6 @@
 # Candidate verification
 
-This independent edition targets Python 3.10+ and ships as agentic-mesh-workbench 0.1.0. Install in a separate environment from the earlier release.
+This independent edition targets Python 3.10+ and ships as mesh-repair-mcp 0.1.0. Install in a separate environment from the earlier release.
 
 ```sh
 python -m pip install build
