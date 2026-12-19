@@ -4,11 +4,15 @@
 
 **Catch CAD mistakes in the STL your agent actually exported.** A mesh can be closed and still have a mounting hole in the wrong place. Check dimensions, bore centers, diameter and spacing locally. Preview repairs on copies and verify the saved STL before delivery.
 
-[Try the plate](#try-the-plate) · [Offline interactive demo](examples/plate_demo/README.md) · [Connect an agent](docs/cad.md#use-a-local-agent) · [build123d and OpenSCAD](examples/integrations/README.md) · [Blender gallery](#before-and-after) · [Tool reference](docs/tools.md) · [中文指南](docs/cad-zh.md)
+**[Try the interactive demo](https://liamding.cc/mesh-repair-mcp/)** · [15-second video](https://liamding.cc/mesh-repair-mcp/mesh-repair-cad.mp4) · [Download the four STLs and offline demo](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip) · [中文演示](https://liamding.cc/mesh-repair-mcp/?lang=zh)
+
+[Run locally](#try-the-plate) · [Connect an agent](docs/cad.md#use-a-local-agent) · [build123d and OpenSCAD](examples/integrations/README.md) · [Blender gallery](#before-and-after) · [Tool reference](docs/tools.md) · [中文指南](docs/cad-zh.md)
 
 ![Illustrated CAD workflow. A plate has 40.50 mm hole spacing. Correcting the source parameter removes a 0.50 mm offset and the next STL check measures 40.00 mm.](docs/images/cad-plate.gif)
 
 ## Try the plate
+
+The [browser demo](https://liamding.cc/mesh-repair-mcp/) shows recorded results. Compare **Offset by 0.5 mm** with **As drawn**, or [build the example offline](examples/plate_demo/README.md). No model upload is needed.
 
 Run this in a terminal with [uv](https://docs.astral.sh/uv/) and Git. Use a new output directory.
 

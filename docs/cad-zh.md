@@ -4,6 +4,8 @@
 
 ## 一条命令试用
 
+也可以直接打开[中文在线演示](https://liamding.cc/mesh-repair-mcp/?lang=zh)，在“右移 0.5 mm”和“符合图纸”之间切换，观察孔距和验收结论。页面展示四份样例的预先计算结果。也可[下载离线包](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip)，解压后打开 `open-me.html`。
+
 已安装 uv 和 Git 时，在终端执行以下命令。每次运行请使用新的输出目录。
 
 ```sh

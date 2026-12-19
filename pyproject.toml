@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "mesh-repair-mcp"
 version = "0.3.0"
 description = "Check CAD exports, verify through-holes and repair 3D meshes from the CLI, Python or MCP"
-readme = "README.md"
+readme = "PYPI.md"
 keywords = ["mesh-repair", "mcp-server", "blender", "triangle-mesh", "stl", "obj", "geometry-processing", "cad", "openscad", "build123d", "3d-printing"]
 license = "MIT"
 license-files = ["LICENSE", "PROVENANCE.md"]
@@ -14,6 +14,7 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
 
 [project.urls]
+Homepage = "https://liamding.cc/mesh-repair-mcp/"
 Source = "https://github.com/alphadl/mesh-repair-mcp"
 Documentation = "https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/README.md"
 Issues = "https://github.com/alphadl/mesh-repair-mcp/issues"
