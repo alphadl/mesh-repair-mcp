@@ -7,7 +7,6 @@ this module does not issue exact geometry or global minimum-thickness certificat
 """
 
 from __future__ import annotations
-from collections import deque
 from dataclasses import dataclass
 import heapq
 import importlib.util
@@ -15,6 +14,8 @@ import math
 import numpy as np
 from .models import MeshData
 from .backends.numpy_backend import NumpyBackend, _valid_faces
+from .sampling import ordered_pair, sample_surface as _sample_surface
+from .topology import surface_invariants
 
 
 def verification_schema():
@@ -80,6 +81,15 @@ def verification_schema():
                 },
             },
             "expected_components": {"type": "integer", "minimum": 1},
+            "expected_euler_characteristic": {
+                "type": "integer",
+                "description": "V - E + F across all manifold components, excluding unused vertices.",
+            },
+            "expected_genus": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Sum of genera of closed orientable components. Unknown if any surface is open or invalid.",
+            },
             "require_closed": {"type": "boolean", "default": False},
             "min_thickness": {"type": "number", "exclusiveMinimum": 0},
         },
@@ -548,69 +558,6 @@ def triangle_intersections(
     }
 
 
-def _sample_surface(mesh, count):
-    if count <= 0:
-        return []
-    valid_ids = np.flatnonzero(_valid_faces(mesh))
-    faces = mesh.faces[valid_ids]
-    if not len(faces):
-        return []
-    triangles = mesh.vertices[faces]
-    normals = np.cross(
-        triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]
-    )
-    areas = np.linalg.norm(normals, axis=1)
-    finite = np.isfinite(areas) & (areas > 0)
-    if not finite.any():
-        return []
-    triangles = triangles[finite]
-    normals = normals[finite]
-    areas = areas[finite]
-    faces = faces[finite]
-    valid_ids = valid_ids[finite]
-    normals = normals / areas[:, None]
-    used = np.unique(faces)
-    vertex_count = min(len(used), count // 2)
-    samples = []
-    if vertex_count:
-        ids = used[np.linspace(0, len(used) - 1, vertex_count, dtype=int)]
-        samples.extend((mesh.vertices[i], None, None) for i in ids)
-    face_count = count - len(samples)
-    cumulative = np.cumsum(areas)
-    total = float(cumulative[-1])
-
-    def halton(index, base):
-        value = 0.0
-        fraction = 1.0
-        while index:
-            fraction /= base
-            value += fraction * (index % base)
-            index //= base
-        return value
-
-    for i in range(face_count):
-        index = min(
-            int(np.searchsorted(cumulative, (i + 0.5) * total / face_count)),
-            len(faces) - 1,
-        )
-        u, v = math.sqrt(halton(i + 1, 2)), halton(i + 1, 3)
-        bary = np.asarray([1 - u, u * (1 - v), u * v])
-        samples.append((bary @ triangles[index], normals[index], int(valid_ids[index])))
-    # Distribute early samples across the vertex and face lists. A partial
-    # budget can then observe face normals and different parts of the mesh.
-    ordered = []
-    intervals = deque([(0, len(samples))])
-    while intervals:
-        first, end = intervals.popleft()
-        middle = (first + end) // 2
-        ordered.append(samples[middle])
-        if first < middle:
-            intervals.append((first, middle))
-        if middle + 1 < end:
-            intervals.append((middle + 1, end))
-    return ordered
-
-
 @dataclass(frozen=True)
 class _SurfaceHit:
     squared_distance: float
@@ -758,6 +705,7 @@ def _surface_deviation(mesh, reference, samples, budget):
     results = []
     directions = []
     remaining = budget
+    mesh, reference = ordered_pair(mesh, reference)
     pairs = (
         ("candidate_to_reference", mesh, reference),
         ("reference_to_candidate", reference, mesh),
@@ -779,8 +727,13 @@ def _surface_deviation(mesh, reference, samples, budget):
                     continue
                 angle = None
                 if normal is not None:
+                    # atan2 is well conditioned even for coincident normals on
+                    # a tilted plane, where acos(dot) amplifies rounding noise.
                     angle = math.degrees(
-                        math.acos(float(np.clip(normal @ hit.normal, -1, 1)))
+                        math.atan2(
+                            float(np.linalg.norm(np.cross(normal, hit.normal))),
+                            float(normal @ hit.normal),
+                        )
                     )
                 results.append(
                     {
@@ -789,7 +742,7 @@ def _surface_deviation(mesh, reference, samples, budget):
                         "nearest_point": hit.point.tolist(),
                         "distance": math.sqrt(hit.squared_distance),
                         "source_face": source_face,
-                        "target_face": hit.face,
+                        "target_face": int(target.face_ids[hit.face]),
                         "normal_angle_degrees": angle,
                     }
                 )
@@ -838,6 +791,7 @@ def _surface_deviation(mesh, reference, samples, budget):
         ],
         "limitations": [
             "Distances use complete target triangles. The budget counts direct triangle evaluations.",
+            "Samples prioritize changed triangles, creases and open boundaries. The p95 is over probes, not surface area.",
             "Finite source-surface samples do not certify a global surface Hausdorff or normal-angle bound.",
             "Vertex samples do not contribute normal angles because edge/corner normals are ambiguous.",
         ],
@@ -956,10 +910,15 @@ def verify_mesh(mesh, reference=None, options=None):
         raise ValueError("require_closed must be boolean")
     if "expected_components" in settings:
         _integer(settings["expected_components"], "expected_components", 1, 8000000)
+    for key in ("expected_euler_characteristic", "expected_genus"):
+        if key in settings and type(settings[key]) is not int:
+            raise ValueError(f"{key} must be an integer")
+    if settings.get("expected_genus", 0) < 0:
+        raise ValueError("expected_genus must be non-negative")
     diagnostics = NumpyBackend().inspect(mesh)
+    diagnostics.update(surface_invariants(mesh, diagnostics))
     checks = {}
     metrics = {"topology": diagnostics}
-    limitations = []
     invalid = (
         diagnostics["degenerate_faces"]
         + diagnostics["duplicate_faces"]
@@ -1007,6 +966,30 @@ def verify_mesh(mesh, reference=None, options=None):
             "actual": diagnostics["num_components"],
             "coverage": "combinatorial",
         }
+    for name, scope in (
+        (
+            "euler_characteristic",
+            "Requires a manifold triangle surface without duplicate or degenerate faces.",
+        ),
+        (
+            "genus",
+            "Requires all components to be closed orientable manifold surfaces without duplicate or degenerate faces.",
+        ),
+    ):
+        key = "expected_" + name
+        if key in settings:
+            actual = diagnostics[name]
+            checks[name] = {
+                "status": "unknown"
+                if actual is None
+                else "pass"
+                if actual == settings[key]
+                else "fail",
+                "expected": settings[key],
+                "actual": actual,
+                "coverage": "unavailable" if actual is None else "combinatorial",
+                "details": scope,
+            }
     if "bounds" in settings:
         from .localization import _bounds
 
