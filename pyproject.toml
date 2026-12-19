@@ -14,6 +14,7 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
 
 [project.urls]
+Homepage = "https://liamding.cc/mesh-repair-mcp/"
 Source = "https://github.com/alphadl/mesh-repair-mcp"
 Documentation = "https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/README.md"
 Issues = "https://github.com/alphadl/mesh-repair-mcp/issues"

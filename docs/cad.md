@@ -1,5 +1,9 @@
 # Check a CAD export
 
+[Compare the four examples in your browser](https://liamding.cc/mesh-repair-mcp/) or
+[download the demo and STL files](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip).
+The page shows recorded results. To check a new export, run the CLI locally.
+
 Use a local STL path readable by the process running Mesh Repair MCP. All coordinates,
 dimensions and tolerances must use the same units. STL does not encode a unit.
 Choose a fresh demo directory. The generated plate is centered on X and Y and spans
