@@ -80,7 +80,7 @@ assembly, a manufacturing process, or the accuracy of the original CAD program.
 
 ## Use a local agent
 
-Run one configuration command in a stable Python environment. Paste the output
+Run one configuration command from the directory containing your CAD files. Paste the output
 into the client's corresponding local MCP settings, merging existing entries.
 Use an absolute workspace outside the source tree for long-lived projects.
 
@@ -97,7 +97,14 @@ reconnect the server and look for four tools. For a command-based setup use
 and CAD exporter must have access to the same files. Leave trusted Python
 execution disabled for this workflow.
 
-> Check the exported STL against plate.json. Read the file and pass the JSON object as acceptance. If a hole is misplaced, explain the measured error and correct the parameter in the CAD source. Export a new file and check again. Do not overwrite my original or infer design dimensions from the faulty mesh.
+Starting with 0.3.1, generated CAD configurations capture the project directory.
+Set `--project-dir` to override it. The workspace stores sessions separately.
+Choose `--launcher uvx` to generate a version-pinned launcher that survives
+eviction of the temporary Python environment. Regenerate old configurations.
+If you launch the server manually or use 0.3.0, always use absolute file paths.
+A relative filename may exist in several projects with different contents.
+
+> Resolve the exported STL and plate.json to absolute paths in this project. Check the STL against plate.json. Read the file and pass the JSON object as acceptance. If a hole is misplaced, explain the measured error and correct the parameter in the CAD source. Export a new file and check again. Do not overwrite my original or infer design dimensions from the faulty mesh.
 
 For a topology issue, call `mesh_fix` with the same requirements. The tool
 keeps the baseline and tries cleanup and orientation on a separate branch.

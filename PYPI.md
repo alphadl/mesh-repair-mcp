@@ -41,6 +41,8 @@ For dimensional checks, adapt the [drawing requirements](https://github.com/alph
 mesh-repair mcp-config --cad --client codex --workspace mesh-work
 ```
 
+Run this from your CAD project directory. With uvx, add `--launcher uvx` for a version-pinned launch command. Regenerate older configurations and give the agent absolute paths to exported files.
+
 Choose `codex`, `claude`, `cursor` or `vscode`. Add the generated settings to your client and reconnect. The focused server exposes `mesh_check`, `mesh_fix`, `mesh_compare` and `mesh_deliver`. Omit `--cad` for the full catalog.
 
 Hole measurements cover straight circular through-bores along Z on a single flat plate. Correct misplaced holes in the CAD source and export again. A passing result covers the specified checks only. Assembly, materials and print settings require separate review.

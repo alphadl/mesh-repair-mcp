@@ -6,10 +6,10 @@
 
 也可以直接打开[中文在线演示](https://liamding.cc/mesh-repair-mcp/?lang=zh)，在“右移 0.5 mm”和“符合图纸”之间切换，观察孔距和验收结论。页面展示四份样例的预先计算结果。也可[下载离线包](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip)，解压后打开 `open-me.html`。
 
-已安装 uv 和 Git 时，在终端执行以下命令。每次运行请使用新的输出目录。
+已安装 [uv](https://docs.astral.sh/uv/) 时，在终端执行以下命令。每次运行请使用新的输出目录。
 
 ```sh
-uvx --from git+https://github.com/alphadl/mesh-repair-mcp.git mesh-repair cad-demo --out plate-demo
+uvx --from mesh-repair-mcp mesh-repair cad-demo --out plate-demo
 ```
 
 演示会生成四份 STL、图纸要求 `plate.json` 和验收结果 `report.json`。图纸要求安装板外形为 60 × 40 × 6 mm，两个直径 5 mm 的通孔相距 40 mm。
@@ -28,7 +28,7 @@ uvx --from git+https://github.com/alphadl/mesh-repair-mcp.git mesh-repair cad-de
 在 Python 3.10 或更新版本的虚拟环境中安装后执行以下命令。
 
 ```sh
-python -m pip install git+https://github.com/alphadl/mesh-repair-mcp.git
+python -m pip install mesh-repair-mcp
 mesh-repair doctor
 mesh-repair check part.stl --json
 mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
@@ -45,13 +45,17 @@ mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
 
 ## 接入建模助手
 
+可在 [PyPI](https://pypi.org/project/mesh-repair-mcp/) 或 [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) 查找本项目。在 CAD 项目目录下执行以下命令。
+
 ```sh
 mesh-repair mcp-config --cad --client codex --workspace mesh-work
 ```
 
 将 `codex` 换成 `claude`、`cursor` 或 `vscode` 可生成对应配置。把输出合并到客户端已有设置，重新连接。服务器应能访问导出文件。可以直接让助手执行下面的任务。
 
-> 读取 plate-demo/plate.json，把里面的 JSON 对象作为 acceptance，调用 mesh_check 检查 plate-demo/offset.stl。告诉我孔距差了多少，哪个参数需要修改。保留原始文件。
+从 0.3.1 开始，生成的 CAD 配置会把当前目录记作项目根目录。可用 `--project-dir` 指定其他目录。`--workspace` 是保存会话的可写目录。它不会改变模型路径的解析方式。若通过 uvx 启动，可显式加上 `--launcher uvx` 生成固定版本的启动命令。已有配置请重新生成。使用旧版本或手动配置时，建议始终传入服务器可见的绝对路径。
+
+> 在当前项目中找到 plate-demo/plate.json 和 plate-demo/offset.stl，确认两者的绝对路径。读取 JSON 对象作为 acceptance，调用 mesh_check 检查该 STL 的绝对路径。告诉我孔距差了多少，哪个参数需要修改。保留原始文件。
 
 `mesh_fix` 在分支上尝试清理网格和统一朝向。用 `mesh_compare` 对照原件，再用 `mesh_deliver` 将已经通过验收的版本导出到新路径。STL 会在发布前重读并再次验收。
 

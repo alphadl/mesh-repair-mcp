@@ -13,7 +13,7 @@ from agentic_mesh.io import load_mesh
 def main():
     release = distribution("mesh-repair-mcp")
     assert (
-        release.version == "0.3.0" and release.metadata["License-Expression"] == "MIT"
+        release.version == "0.3.1" and release.metadata["License-Expression"] == "MIT"
     )
     manifest = json.loads(
         (Path(__file__).resolve().parents[1] / "server.json").read_text()
