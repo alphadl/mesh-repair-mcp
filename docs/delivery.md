@@ -78,6 +78,51 @@ revision fingerprint used to guard edits.
 
 ## Export the candidate
 
-`mesh_session_export` and `blender_apply_candidate` recheck the contracted revision before writing it and return its evidence ID. The evidence describes the inspected geometry. Reopen a delivered file to check the result of format or scene conversion. Use `mesh_verify` for exploratory checks with different options. The original acceptance requirements stay in force.
+`mesh_session_export` and `blender_apply_candidate` recheck the contracted revision before writing it and return its evidence ID. The evidence describes the inspected geometry. For formats other than STL, reopen the delivered file to check the result of format or scene conversion. Use `mesh_verify` for exploratory checks with different options. The original acceptance requirements stay in force.
 
-Sessions opened without an `acceptance` object retain the v0.3 export rules. For those sessions `mesh_finalize` can record evidence using their profile's closure requirement and standard geometric checks. An explicit empty `acceptance: {}` opts into those checks at export.
+Outside STL, sessions opened without an `acceptance` object retain the v0.3 export rules. For those sessions `mesh_finalize` can record evidence using their profile's closure requirement and standard geometric checks. An explicit empty `acceptance: {}` opts into those checks at export.
+
+## STL import and export
+
+STL stores triangle corners without vertex indices or units. Preview and advanced
+geometry readers share indices only for exactly equal coordinates in the same
+solid. They keep the original face order, winding and small gaps. Two distinct
+vertices at identical coordinates within one solid cannot be distinguished.
+Use NPZ when this distinction matters. Use the same units for coordinates,
+dimensions and tolerances.
+
+Ordinary `auto` sessions use this reader even when Blender is installed.
+Choose `backend="blender"` for the native scene importer. The preview rejects
+multiple ASCII solids and binary attributes. Advanced geometry import requires
+`geometry_only=true` for these inputs and keeps each solid separately indexed.
+This discards color and material channels.
+
+For example, a part measuring 30 × 20 × 10 with one closed shell and no
+through-holes can use the following `mesh_session_open` arguments.
+
+```json
+{
+  "input_path": "/path/to/part.stl",
+  "profile": "solid",
+  "acceptance": {
+    "expected_dimensions": [30, 20, 10],
+    "dimension_tolerance": 0.001,
+    "expected_components": 1,
+    "expected_genus": 0
+  }
+}
+```
+
+Use `mesh_session_export` with the session ID, inspected version and a distinct
+STL path. Binary STL rounds coordinates to float32. The writer reopens the
+temporary file and checks triangle coordinates, shared vertices and winding.
+Unused vertices are omitted. Session export repeats the original acceptance
+checks on this geometry with the original reference. Without a contract, it
+still checks topology, self-intersections and the profile's closure requirement.
+
+A failed check leaves the destination untouched, even with `overwrite=true`
+or `accept_needs_review=true`. Incomplete verification requires review.
+A successful readback cannot clear an earlier review requirement.
+The receipt's `evidence_id`, when present, identifies the session snapshot.
+`readback.fingerprint` identifies the decoded geometry and may differ after
+rounding or reindexing. Inspect `readback.checks` for the individual verdicts.

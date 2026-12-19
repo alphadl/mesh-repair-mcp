@@ -242,7 +242,8 @@ def main(argv=None):
         "run", help="Run the built-in repair agent on a local geometry file"
     )
     run.add_argument(
-        "input", help="Input NPZ, or an exchange asset with the assets extra installed"
+        "input",
+        help="Input NPZ or STL. Other exchange formats require the assets extra.",
     )
     run.add_argument(
         "--out-dir",

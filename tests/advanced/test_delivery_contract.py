@@ -216,6 +216,23 @@ bpy.context.scene.unit_settings.scale_length = 0.01
         self.assertEqual(load_mesh(npz).fingerprint(), evidence["fingerprint"])
         self.assertEqual(exported["evidence_id"], evidence["evidence_id"])
         self.assertFalse(exported["candidate_only"])
+        stl = self.directory / "ready.stl"
+        receipt = invoke(
+            "mesh_export", session_id=ready, output_path=str(stl), expected_version=0
+        )
+        self.assertEqual(receipt["evidence_id"], evidence["evidence_id"])
+        self.assertEqual(receipt["readback"]["status"], "ready")
+        fingerprint = load_mesh(stl).fingerprint()
+        self.assertEqual(receipt["readback"]["fingerprint"], fingerprint)
+        reopened_stl = invoke(
+            "mesh_session_open",
+            input_path=str(stl),
+            profile="solid",
+            acceptance={"expected_components": 1, "expected_genus": 0},
+        )
+        checked = invoke("mesh_finalize", session_id=reopened_stl["session_id"])
+        self.assertEqual(checked["fingerprint"], fingerprint)
+        self.assertEqual(checked["delivery"]["status"], "ready")
         output = self.directory / "ready.blend"
         written = invoke(
             "blender_apply_candidate",

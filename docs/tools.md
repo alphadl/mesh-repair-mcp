@@ -65,7 +65,7 @@ Use `mesh_file_inspect` or `mesh_repair` for a single file. For several edits, o
 | [`mesh_observe`](../README.md#user-content-demo-mesh-observe) | `session_id` | Renders calibrated PNG views with optional defect overlays through Blender. |
 | [`mesh_review`](../README.md#user-content-demo-mesh-review) | `session_id`, `accepted`, `note` | Records the caller's appearance or design judgment at the current version. |
 | [`mesh_benchmark`](../README.md#user-content-demo-mesh-benchmark) | None | Runs synthetic cases on a selected backend. Each case has a goal and explicit invariants. |
-| [`mesh_session_export`](../README.md#user-content-demo-mesh-session-export) | `session_id`, `output_path` | Exports an advanced candidate. A review verdict requires `accept_needs_review: true`. |
+| [`mesh_session_export`](../README.md#user-content-demo-mesh-session-export) | `session_id`, `output_path` | Exports an advanced candidate. [STL readback](delivery.md#stl-import-and-export) checks the staged file. A review verdict requires `accept_needs_review: true`. |
 | [`mesh_export_trajectory`](../README.md#user-content-demo-mesh-export-trajectory) | `session_id`, `output_path` | Exports events and lineage as JSON or a ZIP with snapshots. |
 
 ## Cap one opening

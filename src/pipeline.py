@@ -588,7 +588,11 @@ if __name__ == "__main__":
 
     import os
     import tempfile
-    import trimesh
+    from mesh_repair_advanced.io import load_mesh, save_mesh
+    from mesh_repair_advanced.models import MeshData
+
+    if input_format != "stl" or output_format != "stl":
+        import trimesh
 
     def publish(path, write):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -608,11 +612,14 @@ if __name__ == "__main__":
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
     print(f"Loading mesh: {input_path}", flush=True)
-    loaded = trimesh.load(input_path, process=False)
-    if isinstance(loaded, trimesh.Scene):
-        loaded = loaded.to_mesh()
-    if not isinstance(loaded, trimesh.Trimesh) or loaded.is_empty:
-        raise ValueError(f"{input_path} does not contain a non-empty triangle mesh")
+    if input_format == "stl":
+        loaded = load_mesh(input_path)
+    else:
+        loaded = trimesh.load(input_path, process=False)
+        if isinstance(loaded, trimesh.Scene):
+            loaded = loaded.to_mesh()
+        if not isinstance(loaded, trimesh.Trimesh) or loaded.is_empty:
+            raise ValueError(f"{input_path} does not contain a non-empty triangle mesh")
     vertices = np.ascontiguousarray(loaded.vertices, dtype=np.float64)
     faces = np.ascontiguousarray(loaded.faces, dtype=np.int64)
     if vertices.ndim != 2 or vertices.shape[1] != 3:
@@ -632,10 +639,18 @@ if __name__ == "__main__":
     out_vertices = convert_vertices_for_output_axis_in_place(
         out_vertices, input_format, output_format
     )
-    output_mesh = trimesh.Trimesh(vertices=out_vertices, faces=out_faces, process=False)
-    publish(
-        output_path, lambda staged: output_mesh.export(staged, file_type=output_format)
-    )
+    if output_format == "stl":
+        save_mesh(
+            MeshData(out_vertices, out_faces), output_path, overwrite=args.overwrite
+        )
+    else:
+        output_mesh = trimesh.Trimesh(
+            vertices=out_vertices, faces=out_faces, process=False
+        )
+        publish(
+            output_path,
+            lambda staged: output_mesh.export(staged, file_type=output_format),
+        )
 
     result = {
         "input_model": str(input_path),

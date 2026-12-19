@@ -67,7 +67,7 @@ def list_agent_tools(*, allow_code_execution=False):
     result += [
         tool(
             "mesh_session_open",
-            "Open an asset into a persistent repair session. Blender imports retain object/material structure; ambiguous assets return selection_required.",
+            "Open a persistent repair session. Auto reads STL by exact position. Use backend='blender' for scene imports with object selection.",
             {
                 "input_path": text,
                 "backend": backend,
@@ -243,7 +243,7 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_export",
-            "Export an accepted geometric candidate to a distinct asset path; needs_review export requires explicit flag.",
+            "Export to a distinct asset path. STL is reloaded and checked before publication. A needs_review export requires explicit approval.",
             {
                 "session_id": sid,
                 "output_path": text,
@@ -586,7 +586,18 @@ def _open_asset(
             label=label,
             **intent,
         )
-    if source.suffix.lower() != ".npz" and backend in ("auto", "blender"):
+    # Read ordinary STL with the same exact indexing on every host. Blender
+    # can still run repairs without first importing the file into a scene.
+    direct_stl = (
+        source.suffix.lower() == ".stl"
+        and backend == "auto"
+        and object_name is None
+        and not normalize_seams
+    )
+    if direct_stl:
+        if _runner(manager).executable:
+            backend = "blender"
+    elif source.suffix.lower() != ".npz" and backend in ("auto", "blender"):
         runtime = _runner(manager)
         if runtime.executable:
             imported = _import_asset(
@@ -639,7 +650,8 @@ def _build(manager, code, parent_build_id=None, label=None):
             raise ValueError("unknown parent build")
     build_id = uuid.uuid4().hex
     folder = manager.root / "builds" / build_id
-    import hashlib, time
+    import hashlib
+    import time
 
     digest = hashlib.sha256(code.encode()).hexdigest()
     folder.mkdir(parents=True, exist_ok=False)
