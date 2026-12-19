@@ -166,6 +166,49 @@ class UnifiedServerTests(unittest.TestCase):
             simple["digest"],
         )
 
+    def test_topology_contract_survives_exploratory_verification(self):
+        source = self.root / "closed.npz"
+        np.savez(
+            source,
+            vertices=[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+            faces=[[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]],
+        )
+        opened = self.call(
+            "mesh_session_open",
+            input_path=str(source),
+            backend="numpy",
+            profile="solid",
+            acceptance={"expected_euler_characteristic": 0, "expected_genus": 1},
+        )
+        sid = opened["session_id"]
+        inspected = self.call(
+            "mesh_verify",
+            session_id=sid,
+            options={"expected_euler_characteristic": 2, "expected_genus": 0},
+        )
+        self.assertEqual(inspected["verification"]["status"], "pass")
+        finalized = self.call("mesh_finalize", session_id=sid, expected_version=0)
+        self.assertEqual(finalized["delivery"]["status"], "failed")
+        for name in ("euler_characteristic", "genus"):
+            self.assertEqual(
+                finalized["verification"]["checks"][name]["status"], "fail"
+            )
+        dest = self.root / "blocked.npz"
+        reply = self.request(
+            "tools/call",
+            {
+                "name": "mesh_session_export",
+                "arguments": {
+                    "session_id": sid,
+                    "output_path": str(dest),
+                    "expected_version": 0,
+                    "accept_needs_review": True,
+                },
+            },
+        )
+        self.assertTrue(reply["result"]["isError"])
+        self.assertFalse(dest.exists())
+
     def test_advanced_cli_preserves_wire_names_and_configuration(self):
         def cli(*args):
             return json.loads(

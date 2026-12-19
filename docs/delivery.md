@@ -32,6 +32,50 @@ The evidence record includes the backend, revision, original and current geometr
 
 Dimensions are the extents of the axis-aligned bounding box in the snapshot's coordinates. Only vertices referenced by faces contribute. Blender snapshots use object-local units and also record the object transform and scene scale. Review UVs, materials and printer settings separately when they matter. [Blender attribute checks](attribute-audit.md)
 
+## Check the surface topology
+
+For a single closed collar with one through-bore, use the following object as
+`mesh_verify.options` for inspection or as `acceptance` when opening the session.
+
+```json
+{
+  "require_closed": true,
+  "expected_components": 1,
+  "expected_genus": 1,
+  "expected_euler_characteristic": 0
+}
+```
+
+Read both measurements under `verification.metrics.topology`. Only requested
+targets add checks. A mismatch fails verification. If the measurement is
+undefined, the check is `unknown` and other failures still apply.
+
+- `expected_euler_characteristic` accepts a signed integer. The verifier counts
+  referenced vertices minus unique edges plus triangles on a manifold surface,
+  including open surfaces. Duplicate or degenerate faces invalidate the count.
+- `expected_genus` accepts a nonnegative integer. For closed orientable manifold
+  surfaces the total genus is (2 × component count − Euler characteristic) / 2.
+  An open or invalid component makes this measurement unavailable.
+
+Use the intended result as the target. The damaged input may have a different
+topology. Two blind recesses in the collar give genus 0, even with the same
+outer dimensions. Genus alone cannot locate a particular bore or check its
+diameter. Winding and self-intersections are checked independently.
+
+## Interpret surface samples
+
+Each direction keeps its own `surface_samples` allowance (default 128). The
+verifier orders triangles by coordinates while retaining winding and original
+face IDs. It prioritizes changed vertices and triangles, both sides of sharp
+edges (normal angle above 35°) and open boundaries alongside global probes.
+Exact coordinate differences guide sampling, including after retriangulation.
+The distance is still measured to the full target triangles.
+
+The 95th percentile describes the selected probes. Finite samples can miss
+defects, so a sampled bound with no detected violation remains `unknown`.
+Equivalent subdivisions can change the probes. Reindexing still changes the
+revision fingerprint used to guard edits.
+
 ## Export the candidate
 
 `mesh_session_export` and `blender_apply_candidate` recheck the contracted revision before writing it and return its evidence ID. The evidence describes the inspected geometry. Reopen a delivered file to check the result of format or scene conversion. Use `mesh_verify` for exploratory checks with different options. The original acceptance requirements stay in force.

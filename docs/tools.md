@@ -61,7 +61,7 @@ Use `mesh_file_inspect` or `mesh_repair` for a single file. For several edits, o
 | Tool | Required arguments | Result |
 | --- | --- | --- |
 | [`mesh_finalize`](../README.md#user-content-demo-mesh-finalize) | `session_id` | Evaluates the original task, saves revision-bound evidence and returns a [delivery verdict](delivery.md). |
-| [`mesh_verify`](../README.md#user-content-demo-mesh-verify) | `session_id` | Independent, budgeted intersection and fidelity checks plus requested constraints. Read the coverage and verification status. |
+| [`mesh_verify`](../README.md#user-content-demo-mesh-verify) | `session_id` | Use `options.expected_euler_characteristic` or `options.expected_genus` for [topology checks](delivery.md#check-the-surface-topology). For surface comparisons set `reference` to `initial` and adjust `options.surface_samples` per direction. Use the same constraints in the session's `acceptance` to enforce them at export. |
 | [`mesh_observe`](../README.md#user-content-demo-mesh-observe) | `session_id` | Renders calibrated PNG views with optional defect overlays through Blender. |
 | [`mesh_review`](../README.md#user-content-demo-mesh-review) | `session_id`, `accepted`, `note` | Records the caller's appearance or design judgment at the current version. |
 | [`mesh_benchmark`](../README.md#user-content-demo-mesh-benchmark) | None | Runs synthetic cases on a selected backend. Each case has a goal and explicit invariants. |
