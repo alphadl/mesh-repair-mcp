@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The two-hole plate · Mesh Repair MCP</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; color:#102e3b; background:#f5f7f7; font:16px/1.5 system-ui,sans-serif}
+main {max-width:1130px; margin:auto; padding:22px clamp(16px,4vw,48px)}
+header, .row, .links {display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+header {padding-bottom:16px; border-bottom:1px solid #c9d6d9}
+header strong {font-size:17px}
+header strong::before {content:"◩"; color:#008578; margin-right:8px}
+h1 {font-size:clamp(27px,4.2vw,44px); letter-spacing:-.04em; line-height:1.14; margin:25px 0 10px}
+p {margin:0; color:#405a65}
+a, button {color:inherit; font:inherit; font-weight:600; font-size:14px}
+button, .links a {background:white; border:1px solid #bed0d5; border-radius:9px; padding:11px 14px; cursor:pointer; text-decoration:none}
+header button {padding:4px 10px}
+button:hover, .links a:hover {border-color:#008578; color:#006158}
+nav {display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:22px 0 14px}
+nav button {text-align:left; display:flex; align-items:center; gap:9px}
+nav button::before {content:attr(data-index); font:12px monospace; color:#56727a}
+button[aria-pressed=true] {background:#103341; color:white; border-color:#103341}
+button[aria-pressed=true]::before {color:#7be9d7}
+section {display:grid; grid-template-columns:1.7fr 1fr; gap:14px}
+figure, article {margin:0; border-radius:16px; overflow:hidden}
+figure {display:flex; flex-direction:column; justify-content:space-between; color:#f0f7fc; background:#102f40}
+figure .row {padding:17px 20px; font-size:14px}
+figure b {font:15px monospace}
+input {accent-color:#56dfbf}
+svg {display:block; width:100%}
+text {font:18px ui-monospace,monospace; fill:#e6f4fb; text-anchor:middle}
+#rims, #zoom {fill:#102f40; stroke:#61f1ce; stroke-width:2.5; stroke-linejoin:round}
+#expected {fill:none; stroke:#ffc57a; stroke-width:2.5; stroke-dasharray:6 5}
+figcaption {padding:13px 20px 17px; display:flex; gap:20px; flex-wrap:wrap; font-size:13px}
+figcaption span::before {content:""; display:inline-block; width:18px; margin-right:8px; border-top:3px solid #61f1ce; vertical-align:middle}
+figcaption span+span::before {border-top:3px dashed #ffc57a}
+article {background:white; border:1px solid #d4e0e3; padding:20px}
+#verdict {padding:3px 9px; border-radius:7px; font:bold 14px monospace; color:#a0381b; background:#ffefe9}
+#verdict.ready {color:#00664c; background:#d6f8ec}
+#reason {min-height:3.3em; font-weight:600; margin:12px 0; line-height:1.37; color:#102e3b}
+table {width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums}
+td, th {padding:8px 0; text-align:right; border-bottom:1px solid #dae5e7}
+th {color:#4a626d; font-weight:500}
+th:first-child, td:first-child {text-align:left}
+.bad {color:#b23411; font-weight:700}
+small {display:block; margin-top:12px; color:#506975}
+footer {margin:18px 0 0}
+.links {justify-content:start; gap:8px}
+.links a:first-child {background:#00675c; border-color:#00675c; color:white}
+footer p {margin-top:15px; font-size:14px}
+@media(max-width:810px) {
+  section {grid-template-columns:1fr}
+  nav {grid-template-columns:1fr 1fr}
+  nav button {padding:10px; gap:5px}
+  #reason {min-height:0}
+  .links a {padding:9px 10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <strong>Mesh Repair MCP</strong>
+  <div class="row">
+    <button id="language" type="button">中文</button>
+    <a href="https://github.com/alphadl/mesh-repair-mcp" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
+</header>
+<h1 data-zh="模型完全闭合，螺丝孔就一定对吗？">Watertight. But do the holes line up?</h1>
+<p data-zh="四块安装板均已闭合。选择一块，查看实际 STL 与双孔图纸的差异。">All four plates are closed. Pick a part to compare its STL with the same two-hole drawing.</p>
+<nav>
+  <button data-index="01" data-id="nominal" data-zh="符合图纸">As drawn</button>
+  <button data-index="02" data-id="missing" data-zh="缺少右孔">Missing hole</button>
+  <button data-index="03" data-id="offset" data-zh="右移 0.5 mm">Offset by 0.5 mm</button>
+  <button data-index="04" data-id="undersized" data-zh="孔径过小">Undersized hole</button>
+</nav>
+<section>
+  <figure>
+    <div class="row">
+      <b id="filename"></b>
+      <label><input type="checkbox" id="overlay" checked> <span data-zh="叠加图纸">Overlay drawing</span></label>
+    </div>
+    <svg viewBox="0 0 740 366" role="img" aria-labelledby="drawing-title">
+      <title id="drawing-title" data-zh="安装板俯视图及右孔放大图">Plate plan and enlarged right bore</title>
+      <defs>
+        <pattern id="grid" width="35" height="35" patternUnits="userSpaceOnUse" x="17" y="8">
+          <path d="M35 0H0V35" stroke="#29505f" fill="none"/>
+        </pattern>
+      </defs>
+      <rect width="740" height="366" fill="url(#grid)"/>
+      <rect x="52" y="43" width="420" height="280" fill="#37596a" stroke="#c4e4ed" stroke-width="2"/>
+      <circle cx="614" cy="183" r="97" fill="#37596a" stroke="#c4e4ed" stroke-width="2"/>
+      <g stroke="#c4e4ed" fill="none">
+        <path d="M52 35V16M52 25H237M287 25H472M472 35V16M44 43H19M30 43V159M30 207V323M44 323H19"/>
+        <path d="M439 164L485 96H569" stroke-dasharray="4 4"/>
+        <circle cx="402" cy="183" r="42" stroke-dasharray="4 4"/>
+      </g>
+      <g id="rims"><polygon/><polygon/></g>
+      <polygon id="zoom"/>
+      <path d="M60 183H461M122 142V224M402 142V224M526 183H702M614 95V271" stroke="#b1d4e3" stroke-dasharray="6 6" opacity=".7"/>
+      <g id="expected">
+        <circle cx="122" cy="183" r="17.5"/><circle cx="402" cy="183" r="17.5"/>
+        <circle cx="614" cy="183" r="62.5"/>
+      </g>
+      <text x="262" y="31">60</text>
+      <text x="30" y="189">40</text>
+      <text x="262" y="352" data-zh="俯视图 · 厚度 6 mm">Plan · 6 mm thick</text>
+      <text x="614" y="65" data-zh="右孔放大图">Right bore</text>
+      <text x="614" y="313" id="diameter"></text>
+    </svg>
+    <figcaption>
+      <span data-zh="STL 孔口轮廓">STL rim</span>
+      <span id="legend" data-zh="图纸要求">Drawing</span>
+    </figcaption>
+  </figure>
+  <article aria-live="polite">
+    <div class="row"><strong data-zh="验收结果">Delivery check</strong><span id="verdict"></span></div>
+    <p id="reason"></p>
+    <table>
+      <thead><tr><th data-zh="检查项">Feature</th><th data-zh="图纸">Target</th><th data-zh="实测">Measured</th></tr></thead>
+      <tbody id="measurements"></tbody>
+    </table>
+    <small data-zh="长度单位为毫米。孔径、中心偏差和孔距的公差均为 0.05 mm。">Dimensions in mm. Diameter, centre and spacing tolerances are 0.05 mm.</small>
+  </article>
+</section>
+<footer>
+  <div class="links">
+    <a id="mesh" data-zh="下载 STL">Download STL</a>
+    <a id="drawing" data-zh="图纸 JSON">Drawing JSON</a>
+    <a id="report" data-zh="验收报告 JSON">Check report</a>
+  </div>
+  <p data-zh="此处展示四个合成件的预先计算结果，无需上传文件。孔径由孔口顶点拟合，不能据此确定最小装配间隙或可打印性。">Recorded checks for four synthetic parts. No upload or live analysis. Diameters are fitted to rim vertices. Minimum clearance and printability need separate checks.</p>
+</footer>
+</main>
+<script type="application/json" id="data"><!--PLATE_DATA--></script>
+<script>
+const el = id => document.getElementById(id);
+const {contract, samples} = JSON.parse(el("data").textContent);
+const buttons = document.querySelectorAll("button[data-id]");
+const labels = document.querySelectorAll("[data-zh]");
+labels.forEach(node => node.dataset.en = node.textContent);
+let selected = "offset";
+let language = "en";
+const local = (en, zh) => language === "en" ? en : zh;
+const number = x => x == null ? "—" : x.toFixed(2);
+const explanations = {
+  nominal: ["Both through-holes match the drawing.", "两个通孔均符合图纸要求。"],
+  missing: ["The right bore is missing. Only one through-hole remains.", "缺少右侧通孔，只剩一个通孔。"],
+  offset: ["The right bore is 0.50 mm too far right. Its diameter is correct.", "右孔向右偏了 0.50 mm，孔径正确。"],
+  undersized: ["The right bore is 1.00 mm too narrow. Its centre is correct.", "右孔直径小了 1.00 mm，孔心位置正确。"]
+};
+
+function jsonLink(id, name, value) {
+  el(id).href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(value, null, 2));
+  el(id).download = name;
+}
+
+function showCase() {
+  const sample = samples[selected];
+  const {file, status, checks} = sample.report;
+  const holes = checks.holes;
+  const right = holes.measurements?.find(h => h.expected_index === 1);
+  const target = contract.expected_holes[1];
+  buttons.forEach(button => button.setAttribute("aria-pressed", button.dataset.id === selected));
+  el("filename").textContent = file;
+  el("verdict").textContent = status;
+  el("verdict").className = status;
+  el("reason").textContent = local(...explanations[selected]);
+  el("diameter").textContent = right ? "Ø " + number(right.diameter) + " mm" : local("Missing", "无孔");
+  const points = (rim, x, scale, center = 0) =>
+    rim.map(([u,v]) => [x + (u-center)*scale, 183 - v*scale].join(",")).join(" ");
+  sample.rims.forEach((rim,i) => el("rims").children[i].setAttribute("points",points(rim,262,7)));
+  el("zoom").setAttribute("points",points(sample.rims[1],614,25,20));
+  const rows = [
+    [local("Bores","孔数"),holes.expected_count,holes.actual_count,holes.expected_count !== holes.actual_count],
+    [local("Right Ø","右孔直径"),number(target.diameter),number(right?.diameter),right?.diameter_error > target.tolerance],
+    [local("Right X","右孔 X"),number(target.center[0]),number(right?.center[0]),right?.center_error > target.tolerance],
+    [local("Spacing","孔距"),number(contract.expected_hole_spacing.distance),number(holes.measured_spacing),holes.spacing_status === "fail"],
+    [local("Genus","拓扑亏格"),contract.expected_genus,checks.genus.actual,checks.genus.status === "fail"]
+  ];
+  el("measurements").replaceChildren();
+  for (const [title,expected,actual,failed] of rows) {
+    const row = el("measurements").insertRow();
+    row.insertCell().textContent = title;
+    row.insertCell().textContent = expected;
+    const value = row.insertCell();
+    value.textContent = actual;
+    if (failed) value.className = "bad";
+  }
+  el("mesh").href = "data:model/stl;base64," + sample.stl;
+  el("mesh").download = file;
+  jsonLink("report", selected + "-report.json", sample.report);
+}
+
+buttons.forEach(button => button.onclick = () => { selected = button.dataset.id; showCase(); });
+el("overlay").onchange = event => {
+  el("expected").style.display = event.target.checked ? "" : "none";
+  el("legend").hidden = !event.target.checked;
+};
+el("language").onclick = () => {
+  language = local("zh","en");
+  document.documentElement.lang = language;
+  labels.forEach(node => node.textContent = node.dataset[language]);
+  el("language").textContent = local("中文","English");
+  showCase();
+};
+jsonLink("drawing","plate.json",contract);
+showCase();
+</script>
+</html>

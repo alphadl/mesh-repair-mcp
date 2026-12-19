@@ -195,10 +195,11 @@ TOOLS = {
 }
 
 
-def tool_catalog(allow_code_execution=False) -> list[dict]:
-    return [tool.describe() for tool in TOOLS.values()] + advanced.catalog(
-        allow_code_execution
-    )
+def tool_catalog(allow_code_execution=False, *, cad=False) -> list[dict]:
+    tools = advanced.catalog(allow_code_execution)
+    if cad:
+        return [tool for tool in tools if tool["name"] in advanced.CAD_TOOLS]
+    return [tool.describe() for tool in TOOLS.values()] + tools
 
 
 def _rpc_error(request_id, code: int, message: str) -> dict:
@@ -229,11 +230,13 @@ class StdioSession:
         self,
         workspace: Workspace,
         *,
+        cad=False,
         allow_code_execution=False,
         timeout=90,
         live_directory=None,
     ):
         self.workspace = workspace
+        self.cad = cad
         self.allow_code_execution = allow_code_execution
         self.advanced = advanced.AdvancedSession(
             workspace.root / "advanced",
@@ -295,11 +298,13 @@ class StdioSession:
         elif method == "tools/list":
             if "cursor" in params:
                 return _rpc_error(request_id, -32602, "Unknown tool cursor")
-            result = {"tools": tool_catalog(self.allow_code_execution)}
+            result = {"tools": tool_catalog(self.allow_code_execution, cad=self.cad)}
         elif method == "tools/call":
             name = params.get("name")
-            if not isinstance(name, str) or (
-                name not in TOOLS and name not in self.advanced.names
+            if (
+                not isinstance(name, str)
+                or (self.cad and name not in advanced.CAD_TOOLS)
+                or (name not in TOOLS and name not in self.advanced.names)
             ):
                 return _rpc_error(request_id, -32602, "Unknown tool name")
             arguments = params.get("arguments", {})
@@ -310,6 +315,18 @@ class StdioSession:
                     result = _tool_result(TOOLS[name].invoke(self.workspace, arguments))
                 else:
                     result = self.advanced.call(params)
+                    if result["isError"]:
+                        error = result["structuredContent"]["error"]
+                        if (
+                            error.get("message")
+                            == "unknown session_id in this workspace"
+                        ):
+                            error["next_step"] = (
+                                "Use session_id from mesh_fix in this workspace."
+                                if self.cad
+                                else "Use an advanced session from mesh_session_open or mesh_fix. For mesh_open preview IDs, call mesh_inspect."
+                            )
+                            result = _tool_result({"error": error}, failed=True)
             except ProtocolError as error:
                 return _rpc_error(request_id, error.code, str(error))
             except (
@@ -327,6 +344,10 @@ class StdioSession:
                 if failure["code"] in {"stale_candidate", "stale_version"}:
                     failure["next_step"] = (
                         "Call mesh_inspect, review the current geometry, and retry only if that revision is intended."
+                    )
+                elif failure["code"] == "unknown_session":
+                    failure["next_step"] = (
+                        "Use a preview session from mesh_open. For mesh_session_open or mesh_fix IDs, call mesh_session_inspect."
                     )
                 result = _tool_result(failure, failed=True)
         else:
@@ -380,12 +401,84 @@ def _summary(report):
     )
 
 
+def _unique_keys(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"Repeated contract key {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _check_file(options):
+    from zipfile import BadZipFile
+
+    from mesh_repair_advanced.cad import mesh_check
+
+    try:
+        acceptance = {}
+        if options.contract is not None:
+            acceptance = json.loads(
+                options.contract.expanduser().read_text(encoding="utf-8-sig"),
+                object_pairs_hook=_unique_keys,
+                parse_constant=_reject_nonfinite,
+            )
+            if not isinstance(acceptance, dict):
+                raise ValueError("A contract must be a JSON object")
+        report = mesh_check(
+            options.input,
+            profile=options.profile,
+            acceptance=acceptance,
+            reference_path=options.reference,
+        )
+        code = {"ready": 0, "failed": 1, "needs_review": 3}[report["status"]]
+        if options.json or not sys.stdout.isatty():
+            print(json.dumps(report, allow_nan=False, indent=2))
+        else:
+            print(f"{report['status']} | {report['input_path']}")
+            for key, check in report["checks"].items():
+                print(f"  {check['status']}  {key}")
+            for reason in report["review_reasons"]:
+                print(f"  {reason}")
+            print(report["next_step"])
+        return code
+    except (
+        ValueError,
+        TypeError,
+        OSError,
+        RuntimeError,
+        OverflowError,
+        BadZipFile,
+    ) as exc:
+        print(json.dumps({"status": "error", "error": str(exc)}))
+        return 2
+
+
+def _codex_config(config):
+    # These TOML fields are strings and arrays of strings. JSON string escaping
+    # also handles quotes, newlines and backslashes in absolute paths.
+    def encode(value):
+        return json.dumps(value, ensure_ascii=False).replace(chr(127), "\\u007f")
+
+    print("[mcp_servers.mesh-repair-mcp]")
+    print("command =", encode(config["command"]))
+    print("args =", encode(config["args"]))
+    if "env" in config:
+        print("\n[mcp_servers.mesh-repair-mcp.env]")
+        for key, value in config["env"].items():
+            print(key, "=", encode(value))
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["advanced"]:
         from mesh_repair_advanced.__main__ import main as advanced_cli
 
         return advanced_cli(argv[1:])
+    if argv[:1] == ["cad-demo"]:
+        from .plate_demo import main as demo_plates
+
+        return demo_plates(argv[1:])
     parser = argparse.ArgumentParser(
         prog="mesh-repair",
         description="Inspect a triangle mesh and review proposed repairs.",
@@ -395,6 +488,26 @@ def main(argv=None) -> int:
         "advanced",
         help="Inspect files, edit sessions and run geometry benchmarks",
     )
+    commands.add_parser("cad-demo", help="Generate and check four CAD plate fixtures")
+    check = commands.add_parser(
+        "check", help="Check a local mesh against a CAD contract without writing files"
+    )
+    check.add_argument("input", type=Path)
+    check.add_argument(
+        "--contract", type=Path, help="JSON object of acceptance criteria"
+    )
+    check.add_argument("--profile", choices=("solid", "surface"), default="solid")
+    check.add_argument(
+        "--reference", type=Path, help="Reference mesh for deviation checks"
+    )
+    check.add_argument(
+        "--json", action="store_true", help="Print a machine-readable verdict"
+    )
+    health = commands.add_parser("doctor", help="Check the local installation")
+    health.add_argument(
+        "--json", action="store_true", help="Print machine-readable checks"
+    )
+    health.add_argument("--blender", type=Path, help="Path to a Blender executable")
     demo_parser = commands.add_parser(
         "demo", help="Run a complete review on a generated tetrahedron"
     )
@@ -422,11 +535,23 @@ def main(argv=None) -> int:
         ("mcp-config", "Print a client configuration for a workspace"),
     ):
         sub = commands.add_parser(name, help=help_text)
+        if name == "mcp-config":
+            sub.add_argument(
+                "--client",
+                choices=("generic", "claude", "cursor", "vscode", "codex"),
+                default="generic",
+                help="Generate JSON or a Codex TOML entry",
+            )
         sub.add_argument(
             "--workspace",
             type=Path,
-            required=True,
-            help="Directory containing the session database",
+            default=Path(".mesh-repair-workspace"),
+            help="Directory containing the session database (default: .mesh-repair-workspace)",
+        )
+        sub.add_argument(
+            "--cad",
+            action="store_true",
+            help="Expose only check, fix, compare and deliver",
         )
         sub.add_argument(
             "--allow-code-execution",
@@ -455,6 +580,9 @@ def main(argv=None) -> int:
         "tools", help="Browse MCP tools by family or print their JSON schemas"
     )
     discovery.add_argument(
+        "--cad", action="store_true", help="Show only the four CAD tools"
+    )
+    discovery.add_argument(
         "--list",
         action="store_true",
         help="Show tool names grouped by family (default: full JSON schemas)",
@@ -465,6 +593,12 @@ def main(argv=None) -> int:
         help="Include the trusted build schema",
     )
     options = parser.parse_args(argv)
+    if options.command == "doctor":
+        from .doctor import doctor
+
+        return doctor(blender=options.blender, as_json=options.json)
+    if options.command == "check":
+        return _check_file(options)
     try:
         blender = getattr(options, "blender", None)
         if blender is not None:
@@ -476,6 +610,7 @@ def main(argv=None) -> int:
                 os.environ["AGENTIC_MESH_BLENDER"] = str(blender)
             serve(
                 Workspace(options.workspace),
+                cad=options.cad,
                 allow_code_execution=options.allow_code_execution,
                 timeout=options.timeout,
                 live_directory=options.live_directory,
@@ -493,6 +628,8 @@ def main(argv=None) -> int:
                     workspace,
                 ],
             }
+            if options.cad:
+                config["args"].append("--cad")
             if options.allow_code_execution:
                 config["args"].append("--allow-code-execution")
             if options.live_directory:
@@ -510,9 +647,15 @@ def main(argv=None) -> int:
                 config["args"].extend(["--timeout", str(options.timeout)])
             if blender is not None:
                 config["env"] = {"AGENTIC_MESH_BLENDER": str(blender)}
-            result = {"mcpServers": {"mesh-repair-mcp": config}}
+            if options.client == "codex":
+                _codex_config(config)
+                return 0
+            if options.client == "vscode":
+                result = {"servers": {"mesh-repair-mcp": {"type": "stdio", **config}}}
+            else:
+                result = {"mcpServers": {"mesh-repair-mcp": config}}
         elif options.command == "tools":
-            result = tool_catalog(options.allow_code_execution)
+            result = tool_catalog(options.allow_code_execution, cad=options.cad)
             if options.list:
                 families: dict[str, list[str]] = {}
                 for tool in result:

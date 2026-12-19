@@ -13,8 +13,15 @@ from agentic_mesh.io import load_mesh
 def main():
     release = distribution("mesh-repair-mcp")
     assert (
-        release.version == "0.2.0" and release.metadata["License-Expression"] == "MIT"
+        release.version == "0.3.0" and release.metadata["License-Expression"] == "MIT"
     )
+    manifest = json.loads(
+        (Path(__file__).resolve().parents[1] / "server.json").read_text()
+    )
+    (package,) = manifest["packages"]
+    assert manifest["version"] == package["version"] == release.version
+    assert package["identifier"] == release.metadata["Name"]
+    assert "mcp-name: " + manifest["name"] in release.read_text("METADATA")
     import agentic_mesh
     import mesh_repair_advanced
     from agentic_mesh.interfaces import tool_catalog
@@ -23,6 +30,9 @@ def main():
         release.version == agentic_mesh.__version__ == mesh_repair_advanced.__version__
     )
     assert {
+        "mesh_check",
+        "mesh_fix",
+        "mesh_deliver",
         "mesh_session_open",
         "mesh_finalize",
         "mesh_operation_status",

@@ -1,0 +1,125 @@
+# Check a CAD export
+
+Use a local STL path readable by the process running Mesh Repair MCP. All coordinates,
+dimensions and tolerances must use the same units. STL does not encode a unit.
+Choose a fresh demo directory. The generated plate is centered on X and Y and spans
+Z = 0 to 6 mm.
+
+```sh
+mesh-repair doctor
+mesh-repair cad-demo --out plate-demo
+mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
+```
+
+The demo succeeds when the four verdicts match the expected outcomes. Its
+`report.json` contains the measurements. A standalone check returns its own
+verdict. The next command should return exit code 1.
+
+```sh
+mesh-repair check plate-demo/offset.stl --contract plate-demo/plate.json --json
+```
+
+| Input | Expected result | Diagnostic |
+| --- | --- | --- |
+| nominal.stl | ready | Two Ø5 mm holes, centers 40 mm apart |
+| missing.stl | failed | One through-hole missing |
+| offset.stl | failed | Right hole shifted 0.5 mm, spacing 40.5 mm |
+| undersized.stl | failed | Right hole diameter 4 mm |
+
+The four fixtures isolate geometry checks. This is a small regression test.
+It gives no estimate of success on other CAD designs or real printer settings.
+
+## Check your own file
+
+```sh
+mesh-repair check part.stl --json
+mesh-repair check part.stl --contract requirements.json --json
+```
+
+The default solid profile checks closure. Choose `--profile surface` for an
+intentionally open surface. Dimensions, hole locations and design intent need
+explicit requirements. Use `--reference original.stl` for requested deviation
+checks. The tool reads the input without creating a session or writing a mesh.
+
+| Exit | Status | Action |
+| --- | --- | --- |
+| 0 | ready | Declared geometry checks passed. Verify any other engineering requirements separately. |
+| 1 | failed | Inspect `failed_checks`. Change the CAD source for a design mismatch, or try a guarded repair for a mesh defect. |
+| 2 | error | Correct the path, format, dependency or contract. |
+| 3 | needs_review | Inspect `unknown_checks`, `coverage` and `review_reasons`. Block unattended delivery. |
+
+### Express the design requirements
+
+Start with [plate.json](../examples/cad/plate.json). The same object works as a
+CLI contract, MCP `acceptance`, `mesh_verify.options` and the geometry
+`constraints` in a [manifest](asset-evaluation.md). Manifest budgets go in
+`budget`. Session exports honor the original contract on [STL readback](delivery.md#stl-import-and-export).
+
+- `expected_dimensions` checks the three extents of referenced vertices, aligned with X, Y and Z. `dimension_tolerance` is absolute.
+- `expected_holes` declares the complete set of round vertical through-holes. Matching is one-to-one and independent of input order. Each tolerance bounds both the XY center distance and absolute diameter error. The default is 0.05 in input units.
+- `expected_hole_spacing` checks the distance between exactly two centers independently of individual tolerances.
+- For a coaxial pin, include both `pin_diameter` and `min_radial_clearance` in an expected hole. The pin is centered at the requested XY position. The gap uses the closest polygon edge and the pin radius. The fitted diameter alone can overestimate usable space. Clearance has its own minimum without an extra tolerance.
+
+For example, the following entry in `expected_holes` requests a 4.5 mm pin
+with at least 0.15 mm radial clearance at the drawing position.
+
+```json
+{"center":[-20,0],"diameter":5,"tolerance":0.05,"pin_diameter":4.5,"min_radial_clearance":0.15}
+```
+
+**Measurement limits.** Use a single closed, outward-wound flat plate with two
+horizontal face levels and matching vertical walls. The rim fit needs at least
+12 samples with no angular gap above 36° and low radial residual. Blind holes,
+counterbores, chamfers, tilted walls or poor sampling can return `unknown`.
+The check covers the declared pin and bore geometry. It cannot certify a complete
+assembly, a manufacturing process, or the accuracy of the original CAD program.
+
+## Use a local agent
+
+Run one configuration command in a stable Python environment. Paste the output
+into the client's corresponding local MCP settings, merging existing entries.
+Use an absolute workspace outside the source tree for long-lived projects.
+
+```sh
+mesh-repair mcp-config --cad --workspace mesh-work --client claude
+mesh-repair mcp-config --cad --workspace mesh-work --client cursor
+mesh-repair mcp-config --cad --workspace mesh-work --client vscode
+mesh-repair mcp-config --cad --workspace mesh-work --client codex
+```
+
+Codex receives TOML. The other clients receive JSON. Restart the client or
+reconnect the server and look for four tools. For a command-based setup use
+`mesh-repair-mcp --cad --workspace /absolute/path/to/mesh-work`. The server
+and CAD exporter must have access to the same files. Leave trusted Python
+execution disabled for this workflow.
+
+> Check the exported STL against plate.json. Read the file and pass the JSON object as acceptance. If a hole is misplaced, explain the measured error and correct the parameter in the CAD source. Export a new file and check again. Do not overwrite my original or infer design dimensions from the faulty mesh.
+
+For a topology issue, call `mesh_fix` with the same requirements. The tool
+keeps the baseline and tries cleanup and orientation on a separate branch.
+Use `mesh_compare` with the returned `session_ids`. Compare the edit and read
+the candidate verdict. For a ready candidate, call `mesh_deliver` with its
+`session_id`, reviewed `expected_version` and a new STL or NPZ path.
+A review or failure blocks delivery. Correct misplaced holes in CAD source.
+For object-level Blender editing or manual review use the [full tool set](tools.md).
+
+## Use in CI
+
+Install the package in a separate step. Commit a requirements file with your
+CAD code. After the exporter succeeds, fail the job on any nonzero result.
+Keep the JSON report as an artifact even on failure.
+
+```yaml
+- name: Check exported geometry
+  run: mesh-repair check out/plate.stl --contract cad/plate.json --json > verdict.json
+- name: Keep verification evidence
+  if: always()
+  uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+  with:
+    name: cad-verdict
+    path: verdict.json
+```
+
+Reports may contain local paths. Review them before sharing. See the
+[build123d and OpenSCAD examples](../examples/integrations/README.md) for
+checks immediately after export.

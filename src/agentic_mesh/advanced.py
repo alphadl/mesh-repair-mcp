@@ -12,6 +12,7 @@ PUBLIC_NAMES = {
 }
 
 FAMILIES = {
+    "cad": ("mesh_check", "mesh_fix", "mesh_deliver"),
     "diagnostics": (
         "mesh_inspect",
         "mesh_capabilities",
@@ -55,11 +56,12 @@ FAMILIES = {
     "builds": ("mesh_read_build", "mesh_builds_list", "mesh_build_from_code"),
 }
 _FAMILY = {name: family for family, names in FAMILIES.items() for name in names}
+CAD_TOOLS = frozenset((*FAMILIES["cad"], "mesh_compare"))
 
 
 def catalog(allow_code_execution=False):
     """Derive the unified catalog from the dispatcher's live schemas."""
-    return [
+    tools = [
         {
             "name": PUBLIC_NAMES.get(spec["name"], spec["name"]),
             "description": spec["description"],
@@ -68,6 +70,10 @@ def catalog(allow_code_execution=False):
         }
         for spec in list_agent_tools(allow_code_execution=allow_code_execution)
     ]
+    for tool in tools:
+        if tool["name"] == "mesh_check":
+            tool["annotations"] = {"readOnlyHint": True, "idempotentHint": True}
+    return tools
 
 
 class AdvancedSession:

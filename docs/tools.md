@@ -10,6 +10,16 @@ Use `mesh-repair tools --list` for names by family and `mesh-repair tools` for t
 
 The preview and advanced workflows store their sessions separately. Keep using the tools for the workflow that opened the session. To move geometry between them, export a reviewed copy and open that file in the other workflow. [Connect a client](../README.md#connect-an-mcp-client) · [Session migration](migration.md)
 
+## CAD checks
+
+Use `--cad` for this group and [mesh_compare](../README.md#user-content-demo-mesh-compare). The full server includes all four. [Try a complete example](cad.md).
+
+| Tool | Required arguments | Result |
+| --- | --- | --- |
+| [`mesh_check`](../README.md#user-content-demo-mesh-check) | `input_path` | Read-only check of an export. Set `acceptance` and, for deviation checks, `reference_path`. Defaults to the solid profile. |
+| [`mesh_fix`](../README.md#user-content-demo-mesh-fix) | `input_path` | Try cleanup and orientation under the chosen requirements. Return the baseline and candidate IDs for `mesh_compare`. |
+| [`mesh_deliver`](../README.md#user-content-demo-mesh-deliver) | `session_id`, `expected_version`, `output_path` | Publish a ready candidate to a new STL or NPZ. Recheck staged STL geometry. |
+
 ## Preview and decide
 
 Start here when you want a small edit that a person or another agent can approve. Each candidate is bound to the base revision that produced it.

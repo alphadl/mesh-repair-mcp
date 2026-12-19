@@ -64,7 +64,30 @@ def list_agent_tools(*, allow_code_execution=False):
         }
 
     result = list_repair_tools()
+    cad_input = {
+        "input_path": text,
+        "acceptance": contract_schema(),
+        "profile": {"type": "string", "enum": ["solid", "surface"], "default": "solid"},
+    }
     result += [
+        tool(
+            "mesh_check",
+            "Check a local mesh against optional acceptance criteria without creating a session. Default solid requires closure. Use reference_path for deviation checks. Returns ready, failed or needs_review.",
+            {**cad_input, "reference_path": text},
+            ["input_path"],
+        ),
+        tool(
+            "mesh_fix",
+            "Try cleanup and orientation on a NumPy branch under fixed acceptance criteria. Leaves the input file unchanged. Pass the returned session_ids to mesh_compare.",
+            cad_input,
+            ["input_path"],
+        ),
+        tool(
+            "mesh_deliver",
+            "Export the ready mesh_fix candidate at its expected_version to a new STL or NPZ. STL is rechecked before publication.",
+            {"session_id": sid, "expected_version": integer, "output_path": text},
+            ["session_id", "expected_version", "output_path"],
+        ),
         tool(
             "mesh_session_open",
             "Open a persistent repair session. Auto reads STL by exact position. Use backend='blender' for scene imports with object selection.",
@@ -186,7 +209,7 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_compare",
-            "Compare measured geometric defects across candidate branches; never infers semantic acceptance.",
+            "Rank branches using geometry diagnostics. Pass session_ids from mesh_fix for independent delivery_status alongside raw status.",
             {
                 "session_ids": {
                     "type": "array",
@@ -719,6 +742,10 @@ def dispatch_agent_tool(
         schema = schemas[name]["parameters"]
         _validate(args, schema)
         json.dumps(args, allow_nan=False)
+        if name == "mesh_check":
+            from .cad import mesh_check
+
+            return {"id": request_id, "ok": True, "result": mesh_check(**args)}
         if name in {t["name"] for t in list_repair_tools()}:
             if name == "mesh_capabilities" and args.get("backend") == "blender":
                 root = workspace_root or str(Path.cwd() / "outputs" / "agent_workspace")
@@ -757,7 +784,6 @@ def dispatch_agent_tool(
             "mesh_verify": manager.verify,
             "mesh_finalize": manager.finalize,
             "mesh_restore": manager.restore,
-            "mesh_compare": manager.compare,
             "mesh_export": manager.export,
             "mesh_set_backend": manager.set_backend,
             "mesh_observe": manager.observe,
@@ -770,7 +796,19 @@ def dispatch_agent_tool(
             "blender_apply_candidate": manager.apply_to_blender,
             "mesh_build_from_code": lambda **kw: _build(manager, **kw),
         }
-        if name == "mesh_explore":
+        if name == "mesh_fix":
+            from .cad import mesh_fix
+
+            result = mesh_fix(manager, **args)
+        elif name == "mesh_compare":
+            from .cad import compare_candidates
+
+            result = compare_candidates(manager, **args)
+        elif name == "mesh_deliver":
+            from .cad import mesh_deliver
+
+            result = mesh_deliver(manager, **args)
+        elif name == "mesh_explore":
             decisions = args.pop("decisions", None)
             planner = None
             if decisions is not None:

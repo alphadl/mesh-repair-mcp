@@ -60,7 +60,7 @@ undefined, the check is `unknown` and other failures still apply.
 Use the intended result as the target. The damaged input may have a different
 topology. Two blind recesses in the collar give genus 0, even with the same
 outer dimensions. Genus alone cannot locate a particular bore or check its
-diameter. Winding and self-intersections are checked independently.
+diameter. Use [hole targets and pin clearance](cad.md#express-the-design-requirements) on supported plates. Winding and self-intersections are checked independently.
 
 ## Interpret surface samples
 
