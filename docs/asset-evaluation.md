@@ -47,7 +47,7 @@ Each case needs a unique `id`, a local `path` and a human-readable `source` labe
 
 - Geometry NPZ and STL work with the base install. The `assets` extra supports GLB/glTF, OBJ and PLY via trimesh. Evaluation uses the geometry-only view and applies scene instance transforms. For a .blend file, export the intended object's triangle geometry first.
 - Each SHA-256 covers the named file's bytes. Some file formats also use sidecar buffers or textures. Prefer a self-contained NPZ or GLB for byte-level reproducibility. The geometry fingerprint records the arrays actually evaluated. Materials, textures and animations are outside the scope of these checks.
-- `constraints` accepts `tolerance`, `require_closed`, `expected_components`, `bounds`, `max_surface_distance`, `max_normal_angle_degrees` and `min_thickness`. Distances use the input coordinate units. Supply a reference for deviation checks. Thickness measurement requires an available Blender BVH and suitable geometry.
+- `constraints` accepts `tolerance`, `require_closed`, `expected_components`, `expected_genus`, `expected_euler_characteristic`, [dimensions and hole constraints](cad.md#express-the-design-requirements), `bounds`, `max_surface_distance`, `max_normal_angle_degrees` and `min_thickness`. Distances use the input coordinate units. Supply a reference for deviation checks. Thickness measurement requires an available Blender BVH and suitable geometry.
 - `budget` accepts `max_pairs`, `max_tests`, `max_broadphase_tests`, `surface_samples` and `max_distance_tests`. Set these to limit the corresponding searches. Use process-level limits if you also need to cap total runtime or memory.
 
 ## Interpret the report

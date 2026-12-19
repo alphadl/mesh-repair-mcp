@@ -13,6 +13,8 @@ import importlib.util
 import math
 import numpy as np
 from .models import MeshData
+from .arguments import validate_arguments
+from .bores import bore_schema, evaluate_bores, spacing_schema, validate_bores
 from .backends.numpy_backend import NumpyBackend, _valid_faces
 from .sampling import ordered_pair, sample_surface as _sample_surface
 from .topology import surface_invariants
@@ -80,6 +82,15 @@ def verification_schema():
                     },
                 },
             },
+            "expected_dimensions": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": dict(number),
+            },
+            "dimension_tolerance": dict(number),
+            "expected_holes": bore_schema(),
+            "expected_hole_spacing": spacing_schema(),
             "expected_components": {"type": "integer", "minimum": 1},
             "expected_euler_characteristic": {
                 "type": "integer",
@@ -95,6 +106,16 @@ def verification_schema():
         },
         "description": "All distances use input coordinates. Shared-index contacts are checked; finite surface/thickness samples never certify a global bound.",
     }
+
+
+def validate_design_constraints(options):
+    """Check relationships not expressible by our JSON Schema subset."""
+    if "dimension_tolerance" in options and "expected_dimensions" not in options:
+        raise ValueError("dimension_tolerance requires expected_dimensions")
+    if "expected_hole_spacing" in options and "expected_holes" not in options:
+        raise ValueError("expected_hole_spacing requires expected_holes")
+    if "expected_holes" in options:
+        validate_bores(options["expected_holes"], options.get("expected_hole_spacing"))
 
 
 def _integer(value, name, minimum, maximum):
@@ -242,6 +263,32 @@ def _confined_to_shared(points, shared, tolerance):
     return True
 
 
+def _separated_on_edge_axis(first, second, na, nb, scale, tolerance):
+    """Only a resolved gap can disprove contact between the finite triangles."""
+    # Face normals were already tested. Also try edge-edge axes and in-plane
+    # edge normals, which remain useful for parallel faces. Any separating
+    # direction suffices, so ambiguous axes can safely be discarded.
+    a = (np.roll(first, -1, axis=0) - first) / scale
+    b = (np.roll(second, -1, axis=0) - second) / scale
+    axes = np.vstack(
+        (
+            np.cross(a[:, None], b[None, :]).reshape(-1, 3),
+            np.cross(a, na),
+            np.cross(b, nb),
+        )
+    )
+    padding = 64 * np.finfo(float).eps
+    lengths = np.linalg.norm(axes, axis=1)
+    keep = lengths > padding
+    directions = (axes[keep] / lengths[keep, None]).T
+    # Center both projections on one vertex so the roundoff margin depends
+    # on the pair's span. A gap at or near the specified tolerance is unknown.
+    u = (first - first[0]) @ directions
+    v = (second - first[0]) @ directions
+    gaps = np.maximum(u.min(axis=0) - v.max(axis=0), v.min(axis=0) - u.max(axis=0))
+    return np.any(gaps > tolerance + padding * scale)
+
+
 def _triangle_pair(first, second, shared, tolerance):
     first_normal = np.cross(first[1] - first[0], first[2] - first[0])
     second_normal = np.cross(second[1] - second[0], second[2] - second[0])
@@ -295,6 +342,10 @@ def _triangle_pair(first, second, shared, tolerance):
         or float(db.min()) > 0
         or float(db.max()) < 0
     ):
+        if not len(shared) and _separated_on_edge_axis(
+            first, second, na, nb, local_scale, tolerance
+        ):
+            return None
         return {
             "relation": "near_plane_contact",
             "uncertain": True,
@@ -915,6 +966,15 @@ def verify_mesh(mesh, reference=None, options=None):
             raise ValueError(f"{key} must be an integer")
     if settings.get("expected_genus", 0) < 0:
         raise ValueError("expected_genus must be non-negative")
+    for key in (
+        "expected_dimensions",
+        "dimension_tolerance",
+        "expected_holes",
+        "expected_hole_spacing",
+    ):
+        if key in settings:
+            validate_arguments(settings[key], schema[key], key)
+    validate_design_constraints(settings)
     diagnostics = NumpyBackend().inspect(mesh)
     diagnostics.update(surface_invariants(mesh, diagnostics))
     checks = {}
@@ -990,6 +1050,25 @@ def verify_mesh(mesh, reference=None, options=None):
                 "coverage": "unavailable" if actual is None else "combinatorial",
                 "details": scope,
             }
+    if "expected_dimensions" in settings:
+        expected = np.asarray(settings["expected_dimensions"], dtype=np.float64)
+        actual = np.ptp(mesh.vertices[np.unique(mesh.faces)], axis=0)
+        absolute = settings.get("dimension_tolerance", 1e-8)
+        passed = bool(np.all(np.abs(actual - expected) <= absolute))
+        checks["dimensions"] = {
+            "status": "pass" if passed else "fail",
+            "coverage": "vertices_referenced_by_faces",
+            "expected": expected.tolist(),
+            "actual": actual.tolist(),
+            "absolute_tolerance": absolute,
+        }
+    if "expected_holes" in settings:
+        checks["holes"] = evaluate_bores(
+            mesh,
+            settings["expected_holes"],
+            settings.get("expected_hole_spacing"),
+            topology=diagnostics,
+        )
     if "bounds" in settings:
         from .localization import _bounds
 

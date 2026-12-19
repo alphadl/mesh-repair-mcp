@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mesh-repair-mcp"
-version = "0.2.0"
-description = "Local MCP server for Blender, STL and OBJ mesh repair with edit previews and undo"
+version = "0.3.0"
+description = "Check CAD exports, verify through-holes and repair 3D meshes from the CLI, Python or MCP"
 readme = "README.md"
-keywords = ["mesh-repair", "mcp-server", "blender", "triangle-mesh", "stl", "obj", "geometry-processing"]
+keywords = ["mesh-repair", "mcp-server", "blender", "triangle-mesh", "stl", "obj", "geometry-processing", "cad", "openscad", "build123d", "3d-printing"]
 license = "MIT"
 license-files = ["LICENSE", "PROVENANCE.md"]
 requires-python = ">=3.10"

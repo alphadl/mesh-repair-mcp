@@ -1,14 +1,51 @@
 # Mesh Repair MCP
 
-Inspect a triangle mesh, try a repair on a copy, then compare it with the original. Run it locally from the command line, from Python, or through a client that supports the Model Context Protocol (MCP). The base installation handles OBJ and STL geometry. Connect Blender to work with scene objects, UV maps and materials.
+<!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[Run the demo](#run-your-first-repair) · [Connect your MCP client](#connect-an-mcp-client) · [See the repairs](#before-and-after) · [Browse the tools](#mcp-tools)
+**Catch CAD mistakes in the STL your agent actually exported.** A mesh can be closed and still have a mounting hole in the wrong place. Check dimensions, bore centers, diameter and spacing locally. Preview repairs on copies and verify the saved STL before delivery.
 
-<a name="recover-a-missing-looking-patch-on-a-textured-avocado"></a>
+[Try the plate](#try-the-plate) · [Offline interactive demo](examples/plate_demo/README.md) · [Connect an agent](docs/cad.md#use-a-local-agent) · [build123d and OpenSCAD](examples/integrations/README.md) · [Blender gallery](#before-and-after) · [Tool reference](docs/tools.md) · [中文指南](docs/cad-zh.md)
 
-![Two views of a textured avocado. A strip of the cut surface disappears when back faces are hidden. Correcting the triangle winding restores the strip.](docs/images/repair-gallery/asset-winding.png)
+![Illustrated CAD workflow. A plate has 40.50 mm hole spacing. Correcting the source parameter removes a 0.50 mm offset and the next STL check measures 40.00 mm.](docs/images/cad-plate.gif)
 
-**A winding error on a textured mesh.** We reversed 88 triangles on Microsoft's Avocado model and rendered it with back-face culling. Correcting their winding brought the conflicting edges from 29 to 0. Writing the corrected indices back into this particular GLB reproduced the original file byte for byte. [Reproduce the case and see the model credit](docs/gallery.md#recover-a-missing-looking-patch-on-a-textured-avocado)
+## Try the plate
+
+Run this in a terminal with [uv](https://docs.astral.sh/uv/) and Git. Use a new output directory.
+
+```sh
+uvx --from git+https://github.com/alphadl/mesh-repair-mcp.git mesh-repair cad-demo --out plate-demo
+```
+
+The demo generates four local STLs and checks them against the same drawing. Expect one `ready` and three `failed` verdicts. Open `plate-demo/report.json` for the measurements. The illustration shows a source edit. The checker leaves CAD files unchanged.
+
+| Export | What the checker finds |
+| --- | --- |
+| Nominal plate | Two Ø5 mm bores, 40 mm apart |
+| Missing hole | One through-hole instead of two |
+| Shifted hole | 40.5 mm spacing, 0.5 mm over target |
+| Undersized hole | Ø4 mm on the right, 1 mm below target |
+
+For your own file, install once in a Python 3.10+ environment. No Blender or API key is required for STL.
+
+```sh
+python -m pip install git+https://github.com/alphadl/mesh-repair-mcp.git
+mesh-repair doctor
+mesh-repair check part.stl --json
+```
+
+For the demo drawing, run `mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json`. For another part, change the requirements to match the drawing. The first bore check covers straight circular through-holes along Z on a single flat plate. Unsupported measurements can require review. [Limits and CI exit codes](docs/cad.md)
+
+## Give an agent four CAD tools
+
+```sh
+mesh-repair mcp-config --cad --client codex --workspace mesh-work
+```
+
+Choose `codex`, `claude`, `cursor` or `vscode` and add the generated entry to your client. The focused server exposes `mesh_check`, `mesh_fix`, `mesh_compare` and `mesh_deliver`. Try this prompt in the directory containing the demo.
+
+> Check plate-demo/offset.stl with mesh_check using the JSON in plate-demo/plate.json as acceptance. Report the actual spacing and identify which CAD parameter should change. Leave the file untouched.
+
+For full editing, GLB or scene workflows, use the [complete MCP setup](#connect-an-mcp-client). The base CLI also previews plain triangle OBJ files. Advanced OBJ, PLY and GLB import use the optional `assets` extra.
 
 ## Run your first repair
 
@@ -61,6 +98,12 @@ If your client uses a setup form, copy the printed Blender environment setting a
 
 ## Before and after
 
+<a name="recover-a-missing-looking-patch-on-a-textured-avocado"></a>
+
+![Two views of a textured avocado. A strip of the cut surface disappears when back faces are hidden. Correcting the triangle winding restores the strip.](docs/images/repair-gallery/asset-winding.png)
+
+**A winding error on a textured mesh.** We reversed 88 triangles on Microsoft's Avocado model and rendered it with back-face culling. Correcting their winding brought the conflicting edges from 29 to 0. Writing the corrected indices back into this particular GLB reproduced the original file byte for byte. [Reproduce the case and see the model credit](docs/gallery.md#recover-a-missing-looking-patch-on-a-textured-avocado)
+
 These three Blender fixtures isolate common repair decisions. Select an image for a closer look. The gallery includes the input and output OBJs, measurements and commands to reproduce them.
 
 | Before / after | What changed |
@@ -75,9 +118,11 @@ These three Blender fixtures isolate common repair decisions. Select an image fo
 
 For a geometry-only STL or triangle OBJ with duplicate faces, unused vertices or inconsistent winding, start with the CLI demo workflow. For a cap, seam, boolean or local surface edit, use a Blender session and select the affected region. For textured assets, start from the scene object so you can inspect its materials, UV seams and the repaired copy together. [Operation guide](docs/advanced-operations.md) · [Blender attribute guide](docs/attribute-audit.md)
 
-A closed mesh can still have the wrong shape. Set the checks you know, such as a target component count or [expected genus](docs/delivery.md#check-the-surface-topology). Inspect the location and dimensions of critical openings separately. Check the coverage of each measurement before exporting. The Blender benchmark recorded the expected behavior on all 17 synthetic fixtures. Its actual geometry verdicts were **14 `needs_review` and 3 `failed`**. Success rates on real asset collections are unmeasured. [Fixture definitions](examples/advanced/benchmark_cases.json) · [Evaluate your own assets](docs/asset-evaluation.md)
+A closed mesh can still have the wrong shape. Set the checks you know, such as a target component count or [expected genus](docs/delivery.md#check-the-surface-topology). For supported plates, [declare the hole dimensions](docs/cad.md#express-the-design-requirements) in the contract. Check the coverage of each measurement before exporting. The Blender benchmark recorded the expected behavior on all 17 synthetic fixtures. Its actual geometry verdicts were **14 `needs_review` and 3 `failed`**. Success rates on real asset collections are unmeasured. [Fixture definitions](examples/advanced/benchmark_cases.json) · [Evaluate your own assets](docs/asset-evaluation.md)
 
 ## Project guide
+
+Tried a real part? [Share an integration or report a failed check](https://github.com/alphadl/mesh-repair-mcp/issues/new/choose) with a synthetic example. Keep proprietary geometry and personal paths private.
 
 - [Documentation](docs/README.md) covers the Python API, Blender integration, verification and migration.
 - [Contributing](CONTRIBUTING.md) explains how to run the tests and report a reproducible mesh defect.
@@ -85,11 +130,19 @@ A closed mesh can still have the wrong shape. Set the checks you know, such as a
 
 ## MCP tools
 
-The server exposes **43 tools** by default. A 44th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Each row gives a worked example and the resulting mesh, measurement, file or session record.
+The server exposes **46 tools** by default. A 47th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Each row gives a worked example and the resulting mesh, measurement, file or session record.
 
 Use `mesh-repair tools --list` to find a tool in the terminal, or `mesh-repair tools` for the full JSON schemas. A tool can accept several geometry operations. For example, `mesh_apply` can run `fill_patch` on Blender. The advanced backends register 28 distinct operations in total. [Tool arguments](docs/tools.md) · [Geometry operations by backend](docs/advanced-operations.md)
 
 [Preview an edit](#preview-accept-and-undo-an-edit) · [Repair a mesh](#inspect-a-file-or-repair-a-mesh-in-a-session) · [Compare versions](#branch-compare-and-recover-work) · [Verify and export](#render-verify-and-export-a-candidate) · [Blender scenes](#work-with-blender-scenes-attributes-and-builds)
+
+### Check a CAD export
+
+| Tool | Before | After |
+| --- | --- | --- |
+| `mesh_check`<a id="demo-mesh-check" name="user-content-demo-mesh-check"></a> | A closed plate requires 40 mm spacing. | The exported STL measures 40.5 mm. The hole check fails and the file is unchanged. |
+| `mesh_fix`<a id="demo-mesh-fix" name="user-content-demo-mesh-fix"></a> | A solid has a reversed face. | A cleanup and orientation attempt creates a candidate branch with its own verdict. Keep both IDs for `mesh_compare`. |
+| `mesh_deliver`<a id="demo-mesh-deliver" name="user-content-demo-mesh-deliver"></a> | A corrected candidate has a ready verdict. | Export the reviewed version to a fresh STL path and read the decoded fingerprint. |
 
 <a name="preview-and-approve-an-edit"></a>
 

@@ -1,0 +1,119 @@
+name: Publish verified release
+on:
+  workflow_dispatch:
+    inputs:
+      destination:
+        description: "Run the dry run first, then GitHub, PyPI and MCP Registry in order"
+        type: choice
+        options: [verify, github, pypi, registry]
+        default: verify
+        required: true
+permissions:
+  actions: read
+  contents: read
+concurrency: mesh-repair-release
+jobs:
+  build:
+    if: github.repository == 'alphadl/mesh-repair-mcp' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.metadata.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Check release commit
+        id: metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESTINATION: ${{ inputs.destination }}
+        run: |
+          tag="v$(jq -er .version server.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$DESTINATION" != verify ]; then
+            gh run list --commit "$GITHUB_SHA" --event push --workflow test.yml --status success --json headSha --jq '.[].headSha' | grep -Fx "$GITHUB_SHA"
+          fi
+          if [[ "$DESTINATION" == pypi || "$DESTINATION" == registry ]]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          fi
+      - name: Build and smoke-test the wheel
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          python -m pip install dist/*.whl
+          python -I scripts/check_release.py
+          mesh-repair doctor --json
+          mesh-repair cad-demo --out "$RUNNER_TEMP/plate-demo"
+          python examples/plate_demo/build.py --out "$RUNNER_TEMP/plate-showcase"
+          cp "$RUNNER_TEMP/plate-showcase/space/index.html" plate-demo.html
+          (cd "$RUNNER_TEMP/plate-showcase/dataset" && zip -q -r "$GITHUB_WORKSPACE/plate-dataset.zip" .)
+          sha256sum dist/* plate-demo.html plate-dataset.zip > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-artifacts
+          path: |
+            dist/*
+            SHA256SUMS
+            plate-demo.html
+            plate-dataset.zip
+  github-release:
+    if: inputs.destination == 'github'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: verified-artifacts
+      - name: Publish this exact commit and the tested artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Mesh Repair MCP $TAG" --generate-notes \
+            --notes "Download plate-demo.html for a self-contained CAD example and plate-dataset.zip for the meshes, requirements and measured verdicts." \
+            dist/* SHA256SUMS plate-demo.html plate-dataset.zip
+  pypi:
+    if: inputs.destination == 'pypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Use the exact files published in the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY"
+          mkdir dist
+          mv *.whl *.tar.gz dist/
+          sha256sum --check SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+  registry:
+    if: inputs.destination == 'registry'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: mcp-registry
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Publish PyPI-backed server metadata using GitHub OIDC
+        run: |
+          bash scripts/get_mcp_publisher.sh
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

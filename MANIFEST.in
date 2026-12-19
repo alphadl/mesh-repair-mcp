@@ -1,5 +1,5 @@
-include CONTRIBUTING.md LICENSE PROVENANCE.md
-recursive-include docs *.md *.json *.svg *.png
-recursive-include examples *.md *.py *.json *.obj
+include CONTRIBUTING.md LICENSE PROVENANCE.md server.json CHANGELOG.md
+recursive-include docs *.md *.json *.svg *.png *.gif
+recursive-include examples *.md *.py *.json *.obj *.scad *.html *.js *.css
 recursive-include scripts *.py
 recursive-include tests *.py

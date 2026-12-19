@@ -1,0 +1,24 @@
+name: Report a CAD check or repair issue
+description: Share a minimal, non-sensitive example of an unexpected verdict.
+title: "[CAD] "
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Expected and observed behavior
+      description: Which feature must be preserved? Include the expected verdict and actual result.
+      placeholder: The two holes should be 40 mm apart. My exported model has a 0.5 mm offset.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Small reproduction
+      description: Include the command or MCP arguments, contract, and a synthetic example if possible. Remove private geometry, file paths, customer data and credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, CAD exporter, client and relevant output of mesh-repair doctor. Redact personal paths.

@@ -4,26 +4,13 @@ from copy import deepcopy
 import hashlib
 import json
 
-import numpy as np
-
 from .arguments import validate_arguments
 from .io import AssetIOError
-from .verification import verification_schema, verify_mesh
+from .verification import validate_design_constraints, verification_schema, verify_mesh
 
 
 def contract_schema():
     schema = verification_schema()
-    schema["properties"].update(
-        {
-            "expected_dimensions": {
-                "type": "array",
-                "minItems": 3,
-                "maxItems": 3,
-                "items": {"type": "number", "minimum": 0},
-            },
-            "dimension_tolerance": {"type": "number", "minimum": 0},
-        }
-    )
     schema["description"] = (
         "Fixed checks and budgets in the input mesh coordinate system, bound at session creation."
     )
@@ -47,8 +34,7 @@ def freeze_contract(options, policy):
         frozen["require_closed"] = True
     if frozen["tolerance"] <= 0 or frozen.get("min_thickness", 1) <= 0:
         raise ValueError("tolerance and any minimum thickness must be positive")
-    if "dimension_tolerance" in frozen and "expected_dimensions" not in frozen:
-        raise ValueError("dimension_tolerance requires expected_dimensions")
+    validate_design_constraints(frozen)
     if "expected_dimensions" in frozen:
         frozen.setdefault("dimension_tolerance", 1e-8)
     if "bounds" in frozen:
@@ -58,33 +44,9 @@ def freeze_contract(options, policy):
     return frozen
 
 
-def _verify_contract(mesh, reference, contract):
-    options = {
-        name: value
-        for name, value in contract.items()
-        if name not in {"expected_dimensions", "dimension_tolerance"}
-    }
-    report = verify_mesh(mesh, reference=reference, options=options)
-    if "expected_dimensions" in contract:
-        expected = np.array(contract["expected_dimensions"])
-        actual = np.ptp(mesh.vertices[np.unique(mesh.faces)], axis=0)
-        tolerance = contract["dimension_tolerance"]
-        passed = bool(np.all(np.abs(actual - expected) <= tolerance))
-        report["checks"]["dimensions"] = {
-            "status": "pass" if passed else "fail",
-            "coverage": "vertices_referenced_by_faces",
-            "expected": expected.tolist(),
-            "actual": actual.tolist(),
-            "absolute_tolerance": tolerance,
-        }
-        if not passed:
-            report["status"] = "fail"
-    return report
-
-
 def verify_stl_readback(mesh, status, contract, reference=None):
     """Recheck the staged STL without replacing the snapshot's evidence or verdict."""
-    report = _verify_contract(mesh, reference, contract)
+    report = verify_mesh(mesh, reference=reference, options=contract)
     checks = {key: item["status"] for key, item in report["checks"].items()}
     if report["status"] == "fail":
         failed = ", ".join(k for k, v in checks.items() if v == "fail")
@@ -107,7 +69,7 @@ def verify_stl_readback(mesh, status, contract, reference=None):
 
 def evaluate(session_id, version, session, reference, contract):
     mesh = session.mesh
-    report = _verify_contract(mesh, reference, contract)
+    report = verify_mesh(mesh, reference=reference, options=contract)
     geometry, _ = session.review_status()
     _, reasons = session.review_status(
         independent_intersection_pass=report["checks"]["self_intersections"]["status"]

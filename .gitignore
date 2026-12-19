@@ -11,3 +11,6 @@ mesh-run*/
 /part-review/
 /mesh-work/
 /outputs/live_bridge/
+.mesh-repair-workspace/
+/plate-demo/
+/mcp-publisher

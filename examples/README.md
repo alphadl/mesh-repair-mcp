@@ -1,5 +1,7 @@
 # Examples
 
+[Run the four-plate CAD demo](../docs/cad.md) · [Verify native CAD exports](integrations/README.md)
+
 Run these from the repository root after installing the package with `python -m pip install .` in a virtual environment. Give each run a new output directory so you can compare it with an earlier run.
 
 ## First repair

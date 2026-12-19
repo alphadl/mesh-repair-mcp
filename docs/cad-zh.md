@@ -1,0 +1,56 @@
+# 让建模助手检查导出的 STL
+
+一个零件可以完全闭合，同时把螺丝孔打偏 0.5 毫米。下面的例子检查导出的文件能否满足图纸中声明的尺寸和孔位要求。全程在本地完成，无须上传模型，也不需要 Blender 或模型 API。
+
+## 一条命令试用
+
+已安装 uv 和 Git 时，在终端执行以下命令。每次运行请使用新的输出目录。
+
+```sh
+uvx --from git+https://github.com/alphadl/mesh-repair-mcp.git mesh-repair cad-demo --out plate-demo
+```
+
+演示会生成四份 STL、图纸要求 `plate.json` 和验收结果 `report.json`。图纸要求安装板外形为 60 × 40 × 6 mm，两个直径 5 mm 的通孔相距 40 mm。
+
+| 文件 | 预期结果 | 原因 |
+| --- | --- | --- |
+| nominal.stl | ready | 满足声明的检查项 |
+| missing.stl | failed | 缺少一个通孔 |
+| offset.stl | failed | 右孔偏移 0.5 mm |
+| undersized.stl | failed | 右孔直径只有 4 mm |
+
+演示显示 4/4 表示四次判断都符合预期。若要切换中英文、对照图纸并下载模型，可[生成离线演示页](../examples/plate_demo/README.md)。
+
+## 检查自己的零件
+
+在 Python 3.10 或更新版本的虚拟环境中安装后执行以下命令。
+
+```sh
+python -m pip install git+https://github.com/alphadl/mesh-repair-mcp.git
+mesh-repair doctor
+mesh-repair check part.stl --json
+mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
+```
+
+检查其他零件时，先根据自己的图纸填写[约束文件](../examples/cad/plate.json)。STL 不记录单位。尺寸、位置和公差要采用导出时的坐标系和单位。没有图纸约束时，工具主要检查闭合性、拓扑和自相交，无法判断孔位是否符合设计。
+
+- `ready` 的退出码为 0，表示声明的几何检查通过。
+- `failed` 的退出码为 1，查看 `failed_checks`。孔位或孔径错误应回到 CAD 参数修改。
+- `error` 的退出码为 2，检查路径、依赖或约束格式。
+- `needs_review` 的退出码为 3，查看 `unknown_checks` 和 `review_reasons`，暂缓自动交付。
+
+**测量范围**仅包括单个平板上沿 Z 轴贯通的直圆孔。孔径来自轮廓顶点拟合。需要校验圆销时可以指定销直径和最小径向间隙。盲孔、斜孔、倒角或采样不足可能需要复核。这些检查不能替代完整装配验证、材料分析或打印工艺评估。
+
+## 接入建模助手
+
+```sh
+mesh-repair mcp-config --cad --client codex --workspace mesh-work
+```
+
+将 `codex` 换成 `claude`、`cursor` 或 `vscode` 可生成对应配置。把输出合并到客户端已有设置，重新连接。服务器应能访问导出文件。可以直接让助手执行下面的任务。
+
+> 读取 plate-demo/plate.json，把里面的 JSON 对象作为 acceptance，调用 mesh_check 检查 plate-demo/offset.stl。告诉我孔距差了多少，哪个参数需要修改。保留原始文件。
+
+`mesh_fix` 在分支上尝试清理网格和统一朝向。用 `mesh_compare` 对照原件，再用 `mesh_deliver` 将已经通过验收的版本导出到新路径。STL 会在发布前重读并再次验收。
+
+[完整参数与 CI 示例](cad.md) · [build123d 和 OpenSCAD 接入](../examples/integrations/README.md) · [报告使用体验](https://github.com/alphadl/mesh-repair-mcp/issues/new/choose)

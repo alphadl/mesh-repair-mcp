@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.3.0
+
+- Check a single STL with `mesh-repair check` or `mesh_check`. File checks require no persistent session. Use `mesh-repair cad-demo --out plate-demo` to reproduce four mounting plate verdicts.
+- Start a focused four-tool server with `--cad`. The full server keeps the previous preview, session and Blender tools. Use `doctor` for a local STL round trip and `mcp-config --client` for client-specific setup.
+- Verify nominal hole diameters, XY centers, paired spacing and optional round pin clearance on supported two-plane plates. Use the same dimensions and hole constraints for manifests, one-shot checks, sessions and STL readback. Unsupported measurements require review.
+- Exclude demonstrably separated triangle pairs from near-plane contact warnings. Retain ambiguous contacts and finite-search limits.
+- Share exact position indexing across STL readers. Reload staged binary STL and recheck delivery constraints before replacing a destination. Preserve topology targets and sample changed geometry during deviation checks.
+- Add optional build123d and OpenSCAD workflows. The core package still requires only NumPy.
+
+See the [CAD guide](docs/cad.md) for the contract, scope and exit codes.

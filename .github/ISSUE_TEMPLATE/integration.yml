@@ -1,0 +1,21 @@
+name: Share an integration
+description: Tell us which CAD workflow works or where setup breaks.
+title: "[Integration] "
+body:
+  - type: input
+    id: client
+    attributes:
+      label: CAD tool and agent or CI system
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Workflow and first outcome
+      description: What did you export? What did you expect? Which command worked or where did you get stuck? Remove personal paths and proprietary data.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Optional public example or repository
