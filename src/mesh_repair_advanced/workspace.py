@@ -3,7 +3,6 @@
 from __future__ import annotations
 from contextlib import contextmanager
 from copy import deepcopy
-from dataclasses import asdict
 import hashlib
 import importlib.util
 import json
@@ -14,8 +13,8 @@ import time
 import uuid
 
 from .models import MeshData, RepairPolicy, ExecutionError
-from .core import RepairSession, _shape_change
-from .io import load_mesh, save_mesh
+from .core import RepairSession
+from .io import AssetIOError, load_mesh, staged_mesh
 from .backends import get_backend
 
 
@@ -828,12 +827,30 @@ class WorkspaceManager:
             original = Path(m["origin"].get("input_path", "")).expanduser().resolve()
             if target == original:
                 raise ValueError("cannot overwrite original asset")
-            path = save_mesh(result.mesh, target, overwrite=overwrite)
-            delivery = {
-                "status": status,
-                "candidate_only": status != "ready",
-                "version": m["current_version"],
-            }
+            delivery = {"version": m["current_version"]}
+            with staged_mesh(result.mesh, target, overwrite=overwrite) as (
+                path,
+                decoded,
+            ):
+                if decoded is not None:
+                    from .acceptance import verify_stl_readback
+
+                    contract = m.get("acceptance")
+                    readback = verify_stl_readback(
+                        decoded,
+                        status,
+                        contract
+                        if contract is not None
+                        else {"require_closed": session.policy.require_closed},
+                        self._mesh(m["original"]) if contract is not None else None,
+                    )
+                    status = readback["status"]
+                    if status == "needs_review" and not accept_needs_review:
+                        raise AssetIOError(
+                            "STL readback needs review. Set accept_needs_review=True for a candidate."
+                        )
+                    delivery["readback"] = readback
+            delivery.update(status=status, candidate_only=status != "ready")
             if evidence:
                 delivery.update(
                     evidence_id=evidence["evidence_id"], geometry_status=result.status
@@ -906,7 +923,7 @@ class WorkspaceManager:
     def explore(
         self, session_id, *, max_iterations=8, planner=None, auto_observe=False
     ):
-        m = self._read(session_id)
+        self._read(session_id)
         # Planning runs in the caller; each Blender action is independently isolated.
         from .agent import explore
 

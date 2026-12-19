@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from . import BackendUnavailable, RepairPolicy, RepairSession
-from .io import AssetIOError, load_mesh, save_mesh
+from .io import AssetIOError, load_mesh, staged_mesh
 
 _PROFILES = ("surface", "solid", "aigc")
 _BACKENDS = ("auto", "numpy", "blender", "native")
@@ -125,7 +125,19 @@ def repair_mesh(
     report = result.to_dict()
     output = None
     if report.get("status") != "failed":
-        output = str(save_mesh(result.mesh, target, overwrite=overwrite))
+        with staged_mesh(result.mesh, target, overwrite=overwrite) as (path, decoded):
+            if decoded is not None:
+                from .acceptance import verify_stl_readback
+
+                readback = verify_stl_readback(
+                    decoded,
+                    report["status"],
+                    {"require_closed": selected_policy.require_closed},
+                )
+                if readback["status"] != report["status"]:
+                    report["review_reasons"].append("STL readback requires review")
+                report.update(status=readback["status"], readback=readback)
+            output = str(path)
     return {"input_path": str(source), "output_path": output, **report}
 
 

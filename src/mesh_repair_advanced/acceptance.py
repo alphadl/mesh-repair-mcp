@@ -7,6 +7,7 @@ import json
 import numpy as np
 
 from .arguments import validate_arguments
+from .io import AssetIOError
 from .verification import verification_schema, verify_mesh
 
 
@@ -57,13 +58,12 @@ def freeze_contract(options, policy):
     return frozen
 
 
-def evaluate(session_id, version, session, reference, contract):
+def _verify_contract(mesh, reference, contract):
     options = {
         name: value
         for name, value in contract.items()
         if name not in {"expected_dimensions", "dimension_tolerance"}
     }
-    mesh = session.mesh
     report = verify_mesh(mesh, reference=reference, options=options)
     if "expected_dimensions" in contract:
         expected = np.array(contract["expected_dimensions"])
@@ -79,6 +79,35 @@ def evaluate(session_id, version, session, reference, contract):
         }
         if not passed:
             report["status"] = "fail"
+    return report
+
+
+def verify_stl_readback(mesh, status, contract, reference=None):
+    """Recheck the staged STL without replacing the snapshot's evidence or verdict."""
+    report = _verify_contract(mesh, reference, contract)
+    checks = {key: item["status"] for key, item in report["checks"].items()}
+    if report["status"] == "fail":
+        failed = ", ".join(k for k, v in checks.items() if v == "fail")
+        raise AssetIOError(f"STL readback failed checks: {failed}")
+    topology = report["metrics"]["topology"]
+    # Quantization or a limited search can require further review. A clean
+    # readback cannot clear an existing review requirement on the source.
+    if report["status"] == "unknown" or topology["inward_components"]:
+        status = "needs_review"
+    return {
+        "status": status,
+        "fingerprint": report["fingerprint"],
+        "checks": checks,
+        "num_components": topology["num_components"],
+        "boundary_edges": topology["boundary_edges"],
+        "euler_characteristic": topology["euler_characteristic"],
+        "genus": topology["genus"],
+    }
+
+
+def evaluate(session_id, version, session, reference, contract):
+    mesh = session.mesh
+    report = _verify_contract(mesh, reference, contract)
     geometry, _ = session.review_status()
     _, reasons = session.review_status(
         independent_intersection_pass=report["checks"]["self_intersections"]["status"]

@@ -33,6 +33,8 @@ To try your own STL or geometry-only triangle OBJ, give the run a fresh output d
 mesh-repair run part.stl --out-dir part-review --save-candidate
 ```
 
+**Need a checked STL for CAD?** Open a `solid` session with `mesh_session_open`, set your expected dimensions and tolerances in `acceptance`, then use `mesh_session_export` with a new `.stl` path. The server reloads the staged file and checks the actual rounded geometry before publishing it. [Read the STL checks and limits](docs/delivery.md#stl-import-and-export)
+
 <a name="connect-a-blender-or-mesh-agent"></a>
 
 ## Connect an MCP client

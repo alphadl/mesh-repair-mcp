@@ -288,14 +288,31 @@ class AssetAndToolTests(unittest.TestCase):
         ):
             self.assertEqual(_worker(request, 1)["error"]["code"], "worker_failed")
 
-    @unittest.skipUnless(importlib.util.find_spec("trimesh"), "trimesh is optional")
     def test_real_stl_exchange(self):
         stl = self.root / "exchange.stl"
         save_mesh(self.mesh, stl)
         loaded = load_mesh(stl)
-        self.assertEqual(len(loaded.faces), 4)
+        self.assertEqual(len(loaded.vertices), 4)
+        np.testing.assert_array_equal(
+            loaded.vertices[loaded.faces], self.mesh.vertices[self.mesh.faces]
+        )
+        facts = inspect_mesh(str(stl), backend="numpy")["diagnostics"]
+        self.assertEqual(facts["num_components"], 1)
+        self.assertTrue(facts["is_closed"])
 
     @unittest.skipUnless(importlib.util.find_spec("trimesh"), "trimesh is optional")
+    def test_stl_export_interoperates_with_trimesh(self):
+        import trimesh
+
+        path = save_mesh(self.mesh, self.root / "exchange.stl")
+        third_party = trimesh.load(str(path), process=False)
+        np.testing.assert_array_equal(
+            third_party.triangles, self.mesh.vertices[self.mesh.faces]
+        )
+        np.testing.assert_allclose(
+            third_party.face_normals[-1], np.ones(3) / np.sqrt(3)
+        )
+
     def test_stl_with_per_face_data_requires_consent(self):
         stl = self.root / "tagged.stl"
         save_mesh(self.mesh, stl)

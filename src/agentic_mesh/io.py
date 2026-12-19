@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import struct
 import tempfile
 from zipfile import BadZipFile
 
@@ -48,60 +47,17 @@ def _obj(text: str) -> Surface:
 
 
 def _stl(data: bytes) -> Surface:
-    """STL omits vertex indexing. Share exactly equal input positions."""
-    positions = {}
-    triangles = []
+    from mesh_repair_advanced.stl import decode_stl
 
-    def triangle(corners):
-        triangles.append(
-            tuple(positions.setdefault(point, len(positions)) for point in corners)
+    solids, attributes = decode_stl(data)
+    if attributes:
+        raise ValueError("Binary STL has attributes. Use Blender for this asset.")
+    if len(solids) != 1:
+        raise ValueError(
+            "Multiple STL solids require an explicit scene import in Blender"
         )
-
-    count = struct.unpack_from("<I", data, 80)[0] if len(data) >= 84 else 0
-    if len(data) == 84 + 50 * count:
-        if b"COLOR=" in data[:80].upper() or b"MATERIAL=" in data[:80].upper():
-            raise ValueError(
-                "Binary STL declares color or material in its header. Use Blender for this asset."
-            )
-        for facet in struct.iter_unpack("<12fH", memoryview(data)[84:]):
-            if facet[-1]:
-                raise ValueError(
-                    "Binary STL has attribute bytes. Open it in Blender for review."
-                )
-            triangle([facet[3:6], facet[6:9], facet[9:12]])
-    else:
-        lines = iter(
-            line.strip().split()
-            for line in data.decode("ascii").splitlines()
-            if line.strip()
-        )
-        if next(lines, [])[:1] != ["solid"]:
-            raise ValueError("Invalid STL header")
-        for row in lines:
-            if row[0] == "endsolid":
-                if next(lines, None) is not None:
-                    raise ValueError(
-                        "Multiple STL solids require an explicit scene import"
-                    )
-                break
-            if (
-                row[:2] != ["facet", "normal"]
-                or len(row) != 5
-                or next(lines, None) != ["outer", "loop"]
-            ):
-                raise ValueError("Malformed STL facet")
-            corners = []
-            for _ in range(3):
-                vertex = next(lines, [])
-                if len(vertex) != 4 or vertex[0] != "vertex":
-                    raise ValueError("Malformed STL vertex")
-                corners.append(tuple(map(float, vertex[1:])))
-            if next(lines, None) != ["endloop"] or next(lines, None) != ["endfacet"]:
-                raise ValueError("Incomplete STL facet")
-            triangle(corners)
-        else:
-            raise ValueError("Incomplete STL solid")
-    return Surface(list(positions), triangles)
+    _, points, triangles = solids[0]
+    return Surface(points, triangles)
 
 
 def _load_npz(source: Path) -> Surface:

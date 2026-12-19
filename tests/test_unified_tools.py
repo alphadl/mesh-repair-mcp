@@ -166,6 +166,57 @@ class UnifiedServerTests(unittest.TestCase):
             simple["digest"],
         )
 
+    def test_stl_export_reopens_with_the_same_solid_contract(self):
+        source, target = self.root / "part.npz", self.root / "part.stl"
+        # 1.1 rounds in binary STL, so the file and snapshot fingerprints differ.
+        np.savez(
+            source,
+            vertices=[[0, 0, 0], [1.1, 0, 0], [0, 1, 0], [0, 0, 1]],
+            faces=[[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]],
+        )
+
+        def finalize(path):
+            opened = self.call(
+                "mesh_session_open",
+                input_path=str(path),
+                backend="numpy",
+                profile="solid",
+                acceptance={
+                    "expected_dimensions": [1.1, 1, 1],
+                    "dimension_tolerance": 1e-6,
+                    "expected_components": 1,
+                    "expected_genus": 0,
+                },
+            )
+            return self.call("mesh_finalize", session_id=opened["session_id"])
+
+        before = finalize(source)
+        self.assertEqual(before["delivery"]["status"], "ready")
+        exported = self.call(
+            "mesh_session_export",
+            session_id=before["session_id"],
+            expected_version=before["version"],
+            output_path=str(target),
+        )
+        self.assertEqual(exported["status"], "ready")
+        self.assertEqual(exported["evidence_id"], before["evidence_id"])
+        preview = self.call("mesh_open", path=str(target))["current"]
+        after = finalize(target)
+        self.assertEqual(after["delivery"]["status"], "ready")
+        topology = after["verification"]["metrics"]["topology"]
+        self.assertEqual(topology["genus"], 0)
+        for key, metric, expected in (
+            ("vertices", "num_vertices", 4),
+            ("triangles", "num_faces", 4),
+            ("components", "num_components", 1),
+            ("boundary_edges", "boundary_edges", 0),
+        ):
+            self.assertEqual(preview[key], expected)
+            self.assertEqual(topology[metric], expected)
+        self.assertNotEqual(before["fingerprint"], after["fingerprint"])
+        self.assertEqual(exported["readback"]["fingerprint"], after["fingerprint"])
+        self.assertEqual(exported["readback"]["status"], "ready")
+
     def test_topology_contract_survives_exploratory_verification(self):
         source = self.root / "closed.npz"
         np.savez(

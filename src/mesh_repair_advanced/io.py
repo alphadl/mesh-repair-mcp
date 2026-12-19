@@ -1,12 +1,13 @@
 """Local asset adapters. The SDK operates on geometry; attribute loss is explicit.
 
-NPZ is dependency-light and never uses pickle. Other formats use trimesh lazily.
+NPZ and STL need only NumPy. Other formats use trimesh lazily.
 A Scene is flattened by geometry *instances*, applying each node's world transform.
 Use the Blender adapter for live objects and .blend files.
 """
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import os
 import tempfile
@@ -16,6 +17,7 @@ from typing import Any
 import numpy as np
 
 from .models import MeshData
+from .stl import check_stl, decode_stl, write_stl
 
 _FORMATS = {".npz", ".glb", ".gltf", ".obj", ".ply", ".stl"}
 
@@ -70,9 +72,56 @@ def _trimesh():
         import trimesh
     except ImportError as exc:
         raise AssetIOError(
-            "Install trimesh for GLB/glTF/OBJ/PLY/STL files, or use geometry NPZ / the Blender adapter"
+            "Install trimesh for GLB/glTF/OBJ/PLY, or use STL, geometry NPZ or the Blender adapter"
         ) from exc
     return trimesh
+
+
+def _instances(source):
+    if source.suffix.lower() == ".stl":
+        try:
+            solids, attributes = decode_stl(source.read_bytes())
+        except (ValueError, OSError) as exc:
+            raise AssetIOError(f"Cannot load {source.name}: {exc}") from exc
+        for name, vertices, faces in solids:
+            v, f = _arrays(vertices, faces)
+            v[v == 0] = 0.0  # Canonicalize signed zero as in the preview Surface.
+            yield name or source.stem, v, f, np.eye(4), attributes
+        return
+
+    trimesh = _trimesh()
+    try:
+        loaded = trimesh.load(str(source), process=False)
+    except Exception as exc:
+        raise AssetIOError(f"Cannot load {source.name}: {exc}") from exc
+    if isinstance(loaded, trimesh.Trimesh):
+        instances = [(source.stem, loaded, np.eye(4))]
+    elif isinstance(loaded, trimesh.Scene):
+        instances = []
+        for node in sorted(loaded.graph.nodes_geometry):
+            transform, geometry_name = loaded.graph[node]
+            geometry = loaded.geometry[geometry_name]
+            if isinstance(geometry, trimesh.Trimesh) and len(geometry.faces):
+                instances.append((str(node), geometry, np.asarray(transform)))
+    else:
+        raise AssetIOError("Asset does not contain triangle mesh geometry")
+    if not instances:
+        raise AssetIOError("Asset has no non-empty triangle mesh instances")
+    for name, geometry, transform in instances:
+        v, f = _arrays(geometry.vertices, geometry.faces)
+        v = trimesh.transform_points(v, transform)
+        # Reflections invert winding when positions are baked into world space.
+        if float(np.linalg.det(transform[:3, :3])) < 0:
+            f = f[:, ::-1]
+        attributes = set()
+        visual_kind = getattr(getattr(geometry, "visual", None), "kind", None)
+        if visual_kind:
+            attributes.add(str(visual_kind))
+        if getattr(geometry, "vertex_attributes", {}):
+            attributes.add("vertex_attributes")
+        if getattr(geometry, "face_attributes", {}):
+            attributes.add("face_attributes")
+        yield name, v, f, transform, attributes
 
 
 def load_mesh(path: str | Path, *, geometry_only: bool = False) -> MeshData:
@@ -115,47 +164,10 @@ def load_mesh(path: str | Path, *, geometry_only: bool = False) -> MeshData:
             metadata["geometry_only"] = True
         metadata["source_path"] = str(source)
         return MeshData(vertices=vertices, faces=faces, metadata=metadata)
-    trimesh = _trimesh()
-    try:
-        loaded = trimesh.load(str(source), process=False)
-    except Exception as exc:
-        raise AssetIOError(f"Cannot load {source.name}: {exc}") from exc
-    if isinstance(loaded, trimesh.Trimesh):
-        instances = [(source.stem, loaded, np.eye(4))]
-    elif isinstance(loaded, trimesh.Scene):
-        instances = []
-        for node in sorted(loaded.graph.nodes_geometry):
-            transform, geometry_name = loaded.graph[node]
-            geometry = loaded.geometry[geometry_name]
-            if isinstance(geometry, trimesh.Trimesh) and len(geometry.faces):
-                instances.append((str(node), geometry, np.asarray(transform)))
-    else:
-        raise AssetIOError("Asset does not contain triangle mesh geometry")
-    if not instances:
-        raise AssetIOError("Asset has no non-empty triangle mesh instances")
     parts, triangles, ranges, attributes = [], [], [], set()
     vertex_offset, face_offset = 0, 0
-    for name, geometry, transform in instances:
-        v, f = _arrays(geometry.vertices, geometry.faces)
-        v = trimesh.transform_points(v, transform)
-        # Reflections invert winding when positions are baked into world space.
-        if float(np.linalg.det(transform[:3, :3])) < 0:
-            f = f[:, ::-1]
-        visual_kind = getattr(getattr(geometry, "visual", None), "kind", None)
-        if visual_kind:
-            attributes.add(str(visual_kind))
-        if getattr(geometry, "vertex_attributes", {}):
-            attributes.add("vertex_attributes")
-        face_channels = dict(getattr(geometry, "face_attributes", {}))
-        # A zero binary-STL attribute word carries no per-face channel.
-        if (
-            source.suffix.lower() == ".stl"
-            and "stl" in face_channels
-            and not np.any(face_channels["stl"])
-        ):
-            del face_channels["stl"]
-        if face_channels:
-            attributes.add("face_attributes")
+    for name, v, f, transform, channels in _instances(source):
+        attributes.update(channels)
         ranges.append(
             {
                 "name": name,
@@ -170,7 +182,11 @@ def load_mesh(path: str | Path, *, geometry_only: bool = False) -> MeshData:
         triangles.append(f + vertex_offset)
         vertex_offset += len(v)
         face_offset += len(f)
-    if (attributes or len(instances) > 1) and not geometry_only:
+    if source.suffix.lower() == ".stl" and len(ranges) > 1 and not geometry_only:
+        raise AssetIOError(
+            "Multiple STL solids require Blender or explicit geometry_only=True"
+        )
+    if (attributes or len(ranges) > 1) and not geometry_only:
         raise AssetIOError(
             "Asset has attributes or multiple scene instances ("
             + ", ".join(sorted(attributes))
@@ -185,7 +201,7 @@ def load_mesh(path: str | Path, *, geometry_only: bool = False) -> MeshData:
         "warnings": [
             "Scene hierarchy and attribute channels are not retained by the geometry adapter"
         ]
-        if attributes or len(instances) > 1
+        if attributes or len(ranges) > 1
         else [],
     }
     return MeshData(
@@ -197,6 +213,13 @@ def load_mesh(path: str | Path, *, geometry_only: bool = False) -> MeshData:
 
 def save_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool = False) -> Path:
     """Atomically write a geometry result; never overwrite its recorded input."""
+    with staged_mesh(mesh, path, overwrite=overwrite) as (target, _):
+        return target
+
+
+@contextmanager
+def staged_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool):
+    """Publish only after the caller has accepted the decoded STL, if present."""
     if not isinstance(overwrite, bool):
         raise AssetIOError("overwrite must be boolean")
     target = _path(path)
@@ -226,6 +249,7 @@ def save_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool = False) -> P
     os.close(descriptor)
     temporary_path = Path(temporary)
     try:
+        decoded = None
         if target.suffix.lower() == ".npz":
             with temporary_path.open("wb") as output:
                 np.savez_compressed(
@@ -236,6 +260,10 @@ def save_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool = False) -> P
                         json.dumps(mesh.metadata, allow_nan=False)
                     ),
                 )
+        elif target.suffix.lower() == ".stl":
+            write_stl(temporary_path, vertices, faces)
+            decoded = load_mesh(temporary_path)
+            check_stl(vertices, faces, decoded)
         elif target.suffix.lower() == ".gltf":
             # trimesh exports glTF as multiple sidecar files. Atomic, self-contained
             # GLB is supported instead; no partial directory writes are attempted.
@@ -247,6 +275,7 @@ def save_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool = False) -> P
             trimesh.Trimesh(vertices=vertices, faces=faces, process=False).export(
                 str(temporary_path), file_type=target.suffix[1:].lower()
             )
+        yield target, decoded
         if overwrite:
             os.replace(temporary_path, target)
         else:
@@ -259,4 +288,3 @@ def save_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool = False) -> P
         raise AssetIOError(f"Cannot write {target.name}: {exc}") from exc
     finally:
         temporary_path.unlink(missing_ok=True)
-    return target
