@@ -3,14 +3,17 @@
 from contextlib import redirect_stdout
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
+import agentic_mesh
 from agentic_mesh.interfaces import StdioSession, main, tool_catalog
 from agentic_mesh.workspace import Workspace
 from mesh_repair_advanced.agent_tools import dispatch_agent_tool
@@ -40,9 +43,12 @@ class CadToolsTests(unittest.TestCase):
             code = main([str(arg) for arg in args])
         return code, stream.getvalue()
 
-    def server(self, cad=True):
+    def server(self, cad=True, project_dir=None):
         server = StdioSession(
-            Workspace(self.workspace), cad=cad, allow_code_execution=True
+            Workspace(self.workspace),
+            cad=cad,
+            project_dir=project_dir,
+            allow_code_execution=True,
         )
         server.handle(
             {
@@ -264,6 +270,9 @@ class CadToolsTests(unittest.TestCase):
             self.assertEqual(code, 0)
             cfg = json.loads(stdout)[key]["mesh-repair-mcp"]
             self.assertIn("--cad", cfg["args"])
+            self.assertEqual(
+                cfg["args"][cfg["args"].index("--project-dir") + 1], str(Path.cwd())
+            )
             self.assertIn(str(path.resolve()), cfg["args"])
             if client == "vscode":
                 self.assertEqual(cfg["type"], "stdio")
@@ -298,3 +307,111 @@ class CadToolsTests(unittest.TestCase):
             check=True,
         )
         self.assertEqual(json.loads(reply.stdout), tool_catalog(cad=True))
+
+    def test_pinned_uvx_launcher_and_stable_python_override(self):
+        uvx = str(self.root / "bin" / "uvx")
+
+        def generated(launcher):
+            code, text = self.cli("mcp-config", "--cad", "--launcher", launcher)
+            self.assertEqual(code, 0)
+            return json.loads(text)["mcpServers"]["mesh-repair-mcp"]
+
+        with patch.dict(os.environ, UV="uv"), patch("shutil.which", return_value=uvx):
+            with patch.object(sys, "prefix", str(self.root / ".venv")):
+                self.assertEqual(generated("auto")["command"], sys.executable)
+                explicit = generated("uvx")
+            with patch.object(
+                sys, "prefix", str(self.root / "archive-v0" / "temporary")
+            ):
+                self.assertEqual(generated("auto"), explicit)
+                self.assertEqual(generated("python")["command"], sys.executable)
+        self.assertEqual(explicit["command"], uvx)
+        self.assertEqual(
+            explicit["args"][0], f"mesh-repair-mcp@{agentic_mesh.__version__}"
+        )
+        self.assertIn("--cad", explicit["args"])
+
+    def test_generated_cad_server_never_checks_a_same_named_file_in_client_directory(
+        self,
+    ):
+        # The intended part is open. The client happens to have a closed one.
+        client = self.root / "elsewhere"
+        client.mkdir()
+        (client / self.input.name).write_bytes(self.input.read_bytes())
+        self.write(self.faces[:-1])
+        code, text = self.cli(
+            "mcp-config",
+            "--cad",
+            "--launcher",
+            "python",
+            "--workspace",
+            self.workspace,
+            "--project-dir",
+            self.root,
+        )
+        self.assertEqual(code, 0)
+        cfg = json.loads(text)["mcpServers"]["mesh-repair-mcp"]
+        requests = [
+            {
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-06-18",
+                    "capabilities": {},
+                    "clientInfo": {"name": "CAD", "version": "1"},
+                },
+            },
+            {"method": "notifications/initialized"},
+            {
+                "id": 2,
+                "method": "tools/call",
+                "params": {
+                    "name": "mesh_check",
+                    "arguments": {"input_path": self.input.name},
+                },
+            },
+        ]
+        result = subprocess.run(
+            [cfg["command"], *cfg["args"]],
+            cwd=client,
+            input="".join(json.dumps({"jsonrpc": "2.0", **r}) + "\n" for r in requests),
+            text=True,
+            capture_output=True,
+            timeout=25,
+            check=True,
+            env={
+                **os.environ,
+                "PYTHONPATH": str(Path(agentic_mesh.__file__).resolve().parents[1]),
+            },
+        )
+        report = json.loads(result.stdout.splitlines()[-1])["result"][
+            "structuredContent"
+        ]
+        self.assertEqual(report["input_path"], str(self.input.resolve()))
+        self.assertEqual(report["status"], "failed")
+
+    def test_cad_reference_and_delivery_paths_share_the_project_directory(self):
+        server = self.server(project_dir=self.root.resolve())
+        reference = self.root / "shifted.npz"
+        mesh = load_mesh(self.input)
+        np.savez(reference, vertices=mesh.vertices + [5, 0, 0], faces=mesh.faces)
+        checked = self.rpc(
+            server,
+            "mesh_check",
+            input_path=str(self.input),
+            reference_path=reference.name,
+            acceptance={"max_surface_distance": 0.01},
+        )["result"]["structuredContent"]
+        self.assertIn("surface_distance", checked["failed_checks"])
+        fixed = self.rpc(server, "mesh_fix", input_path=self.input.name)["result"][
+            "structuredContent"
+        ]
+        result = self.rpc(
+            server,
+            "mesh_deliver",
+            session_id=fixed["session_id"],
+            expected_version=fixed["version"],
+            output_path="export.stl",
+        )["result"]["structuredContent"]
+        self.assertEqual(result["output_path"], str(self.root.resolve() / "export.stl"))
+        self.assertEqual(result["status"], "ready")

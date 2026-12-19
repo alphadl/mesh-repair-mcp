@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Generate CAD client configurations that resolve relative file paths from the intended project directory even if the client launches elsewhere. Regenerate existing settings to opt in.
+- Add a version-pinned uvx launcher for installations that use disposable environments.
+- Point new users to the PyPI package and the official MCP Registry. Use absolute paths in the first CAD prompt.
+
 ## 0.3.0
 
 - Check a single STL with `mesh-repair check` or `mesh_check`. File checks require no persistent session. Use `mesh-repair cad-demo --out plate-demo` to reproduce four mounting plate verdicts.

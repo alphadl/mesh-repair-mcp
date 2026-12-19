@@ -10,14 +10,16 @@
 
 ![Illustrated CAD workflow. A plate has 40.50 mm hole spacing. Correcting the source parameter removes a 0.50 mm offset and the next STL check measures 40.00 mm.](docs/images/cad-plate.gif)
 
+[Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) · [Share an integration](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml)
+
 ## Try the plate
 
 The [browser demo](https://liamding.cc/mesh-repair-mcp/) shows recorded results. Compare **Offset by 0.5 mm** with **As drawn**, or [build the example offline](examples/plate_demo/README.md). No model upload is needed.
 
-Run this in a terminal with [uv](https://docs.astral.sh/uv/) and Git. Use a new output directory.
+Run this in a terminal with [uv](https://docs.astral.sh/uv/). Use a new output directory.
 
 ```sh
-uvx --from git+https://github.com/alphadl/mesh-repair-mcp.git mesh-repair cad-demo --out plate-demo
+uvx --from mesh-repair-mcp mesh-repair cad-demo --out plate-demo
 ```
 
 The demo generates four local STLs and checks them against the same drawing. Expect one `ready` and three `failed` verdicts. Open `plate-demo/report.json` for the measurements. The illustration shows a source edit. The checker leaves CAD files unchanged.
@@ -32,7 +34,7 @@ The demo generates four local STLs and checks them against the same drawing. Exp
 For your own file, install once in a Python 3.10+ environment. No Blender or API key is required for STL.
 
 ```sh
-python -m pip install git+https://github.com/alphadl/mesh-repair-mcp.git
+python -m pip install mesh-repair-mcp
 mesh-repair doctor
 mesh-repair check part.stl --json
 ```
@@ -41,26 +43,26 @@ For the demo drawing, run `mesh-repair check plate-demo/nominal.stl --contract p
 
 ## Give an agent four CAD tools
 
+For clients with a command field, run `uvx` with arguments `mesh-repair-mcp`, `--cad`, `--workspace` and a writable absolute directory. Use absolute mesh paths. For a client-specific configuration, run the following in your CAD project directory after installing the package.
+
 ```sh
 mesh-repair mcp-config --cad --client codex --workspace mesh-work
 ```
 
 Choose `codex`, `claude`, `cursor` or `vscode` and add the generated entry to your client. The focused server exposes `mesh_check`, `mesh_fix`, `mesh_compare` and `mesh_deliver`. Try this prompt in the directory containing the demo.
 
-> Check plate-demo/offset.stl with mesh_check using the JSON in plate-demo/plate.json as acceptance. Report the actual spacing and identify which CAD parameter should change. Leave the file untouched.
+> Resolve plate-demo/offset.stl and plate-demo/plate.json in this project to absolute paths. Read the JSON and pass it as acceptance to mesh_check with the absolute STL path. Report the actual spacing and identify which CAD parameter should change. Leave the file untouched.
 
 For full editing, GLB or scene workflows, use the [complete MCP setup](#connect-an-mcp-client). The base CLI also previews plain triangle OBJ files. Advanced OBJ, PLY and GLB import use the optional `assets` extra.
 
 ## Run your first repair
 
-From a terminal with Python 3.10 or newer, install from source and run the included demo. It needs only Python and NumPy.
+With Python 3.10 or newer, install the published package and run the included demo. It needs only Python and NumPy.
 
 ```sh
-git clone https://github.com/alphadl/mesh-repair-mcp.git
-cd mesh-repair-mcp
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install .
+python -m pip install mesh-repair-mcp
 mesh-repair demo --out-dir first-repair
 ```
 

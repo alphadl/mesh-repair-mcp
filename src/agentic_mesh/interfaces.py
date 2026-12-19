@@ -8,6 +8,7 @@ from inspect import Parameter, signature
 import json
 import os
 from pathlib import Path
+import shutil
 import sqlite3
 import sys
 from typing import Any, Callable, Literal, get_args, get_origin, get_type_hints
@@ -231,12 +232,14 @@ class StdioSession:
         workspace: Workspace,
         *,
         cad=False,
+        project_dir=None,
         allow_code_execution=False,
         timeout=90,
         live_directory=None,
     ):
         self.workspace = workspace
         self.cad = cad
+        self.project_dir = project_dir
         self.allow_code_execution = allow_code_execution
         self.advanced = advanced.AdvancedSession(
             workspace.root / "advanced",
@@ -314,6 +317,17 @@ class StdioSession:
                 if name in TOOLS:
                     result = _tool_result(TOOLS[name].invoke(self.workspace, arguments))
                 else:
+                    if self.cad and self.project_dir is not None:
+                        # Keep workers in the launcher's cwd. Only asset paths
+                        # use the CAD project, independently of session storage.
+                        paths = arguments.copy()
+                        for key in ("input_path", "reference_path", "output_path"):
+                            path = paths.get(key)
+                            if isinstance(path, str) and path and "://" not in path:
+                                paths[key] = str(
+                                    self.project_dir / Path(path).expanduser()
+                                )
+                        params = {**params, "arguments": paths}
                     result = self.advanced.call(params)
                     if result["isError"]:
                         error = result["structuredContent"]["error"]
@@ -454,6 +468,22 @@ def _check_file(options):
         return 2
 
 
+def _mcp_launcher(launcher):
+    # A uvx interpreter can disappear immediately after --no-cache runs.
+    # A regular venv created by uv is stable, so UV alone is insufficient.
+    cached = os.environ.get("UV") and Path(sys.prefix).parent.name.startswith(
+        "archive-v"
+    )
+    if launcher == "uvx" or (launcher == "auto" and cached):
+        uvx = shutil.which("uvx")
+        if not uvx:
+            raise ValueError(
+                "Install uvx or generate the configuration from a persistent Python environment"
+            )
+        return str(Path(uvx).absolute()), [f"mesh-repair-mcp@{__version__}"]
+    return sys.executable, ["-m", "agentic_mesh.interfaces", "mcp"]
+
+
 def _codex_config(config):
     # These TOML fields are strings and arrays of strings. JSON string escaping
     # also handles quotes, newlines and backslashes in absolute paths.
@@ -537,6 +567,12 @@ def main(argv=None) -> int:
         sub = commands.add_parser(name, help=help_text)
         if name == "mcp-config":
             sub.add_argument(
+                "--launcher",
+                choices=("auto", "python", "uvx"),
+                default="auto",
+                help="Use this Python or a pinned uvx command. Auto detects uvx cache environments.",
+            )
+            sub.add_argument(
                 "--client",
                 choices=("generic", "claude", "cursor", "vscode", "codex"),
                 default="generic",
@@ -552,6 +588,11 @@ def main(argv=None) -> int:
             "--cad",
             action="store_true",
             help="Expose only check, fix, compare and deliver",
+        )
+        sub.add_argument(
+            "--project-dir",
+            type=Path,
+            help="Base for relative CAD files with --cad. Generated configs use the current directory by default.",
         )
         sub.add_argument(
             "--allow-code-execution",
@@ -605,12 +646,20 @@ def main(argv=None) -> int:
             blender = blender.expanduser().resolve(strict=True)
             if not blender.is_file() or not os.access(blender, os.X_OK):
                 raise ValueError("Select an executable Blender file")
+        project_dir = getattr(options, "project_dir", None)
+        if project_dir is not None:
+            if not options.cad:
+                raise ValueError("--project-dir requires --cad")
+            project_dir = project_dir.expanduser().resolve(strict=True)
+            if not project_dir.is_dir():
+                raise ValueError("--project-dir must be an existing directory")
         if options.command == "mcp":
             if blender is not None:
                 os.environ["AGENTIC_MESH_BLENDER"] = str(blender)
             serve(
                 Workspace(options.workspace),
                 cad=options.cad,
+                project_dir=project_dir,
                 allow_code_execution=options.allow_code_execution,
                 timeout=options.timeout,
                 live_directory=options.live_directory,
@@ -618,18 +667,12 @@ def main(argv=None) -> int:
             return 0
         if options.command == "mcp-config":
             workspace = str(options.workspace.expanduser().resolve())
-            config = {
-                "command": sys.executable,
-                "args": [
-                    "-m",
-                    "agentic_mesh.interfaces",
-                    "mcp",
-                    "--workspace",
-                    workspace,
-                ],
-            }
+            command, args = _mcp_launcher(options.launcher)
+            config = {"command": command, "args": [*args, "--workspace", workspace]}
             if options.cad:
-                config["args"].append("--cad")
+                config["args"].extend(
+                    ["--cad", "--project-dir", str(project_dir or Path.cwd())]
+                )
             if options.allow_code_execution:
                 config["args"].append("--allow-code-execution")
             if options.live_directory:

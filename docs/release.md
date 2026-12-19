@@ -49,5 +49,5 @@ release test and changelog synchronized.
 
 Keep the main branch at the release commit until publication completes. Publication
 checks that the tag resolves to the same commit. To install a release wheel
-locally, use `python -m pip install ./mesh_repair_mcp-0.3.0-py3-none-any.whl`
+locally, use `python -m pip install ./mesh_repair_mcp-0.3.1-py3-none-any.whl`
 and run `mesh-repair doctor`.
