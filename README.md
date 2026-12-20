@@ -103,7 +103,7 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 
 ```yaml
 - name: Verify the exported plate
-  uses: alphadl/mesh-repair-mcp@action-v1.0.0
+  uses: alphadl/mesh-repair-mcp@a6d5169b28f96f7910277f19e952227d7b4ce174
   with:
     stl: out/plate.stl
     contract: cad/plate.json
