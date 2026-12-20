@@ -75,6 +75,7 @@ details p {margin-top:4px}
   <strong>Mesh Repair MCP</strong>
   <div class="row">
     <button id="language" type="button">中文</button>
+    <a id="setup" href="https://liamding.cc/mesh-repair-mcp/install/" data-zh="接入助手">Install</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
 </header>
@@ -144,8 +145,8 @@ details p {margin-top:4px}
   <p data-zh="此处展示四个合成件的预先计算结果，无需上传文件。孔径由孔口顶点拟合，不能据此确定最小装配间隙或可打印性。">Recorded checks for four synthetic parts. No upload or live analysis. Diameters are fitted to rim vertices. Minimum clearance and printability need separate checks.</p>
   <details open>
     <summary data-zh="用本地 CAD 助手复现">Reproduce the checks locally</summary>
-    <pre><code>uvx --from git+https://github.com/alphadl/mesh-repair-mcp.git@24291715f73277e97b051f8f320c731aeb09abd6 mesh-repair cad-demo --out plate-demo</code></pre>
-    <p data-zh="需要 uv 和 Git。请使用全新的输出目录。孔位有误时请更正建模参数，重新导出后复验。">Requires uv and Git. Use a fresh directory. For a misplaced bore, correct the source parameter and recheck the next export.</p>
+    <pre><code>uvx --from mesh-repair-mcp==0.3.1 mesh-repair cad-demo --out plate-demo</code></pre>
+    <p data-zh="需要 uv。请使用全新的输出目录。孔位有误时请更正建模参数，重新导出后复验。">Requires uv. Use a fresh directory. For a misplaced bore, correct the source parameter and recheck the next export.</p>
   </details>
   <div class="links">
     <a href="two-hole-plate-demo.zip" download data-zh="完整离线包">Offline demo + all STLs</a>
@@ -224,6 +225,7 @@ el("overlay").onchange = event => {
 el("language").onclick = () => {
   language = local("zh","en");
   document.documentElement.lang = language;
+  el("setup").search = local("", "?lang=zh");
   labels.forEach(node => node.textContent = node.dataset[language]);
   el("language").textContent = local("中文","English");
   showCase();
