@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mesh inspection report · offset.stl</title><style>
 *{box-sizing:border-box}
@@ -37,6 +39,10 @@ th,td{text-align:left;border-bottom:1px solid #e2eaee;padding:10px 9px}
 thead th{background:#f3f7f8;font-size:13px}tbody th{font-weight:550}
 td:last-child{text-align:right}th:last-child{text-align:right}tr{break-inside:avoid}
 code{font-size:13px}footer{padding:0 2px}
+.feedback{margin-top:16px;border-top:1px solid #cbd8df;padding-top:12px;font-size:14px}
+.feedback nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.feedback a{color:#05675e;text-underline-offset:3px}
+.feedback small{display:block;margin-top:6px}
 @media(max-width:650px){
 main{padding:12px}section{padding:15px}header{gap:3px}.pair{display:block}
 figure+figure{margin-top:12px}.metrics{grid-template-columns:1fr 1fr}
@@ -46,7 +52,7 @@ th,td,thead th,.tag{padding:7px 4px;font-size:12px}.stat b,.stat strong{font-siz
 @page{margin:10mm}body,main{background:white;padding:0}body{font-size:12px}
 section{padding:12px;margin-bottom:8px;break-inside:avoid}
 header,p,small,th,td,.tag,footer{font-size:11px}th,td{padding:4px 6px}
-label,input{display:none}.pair{display:flex}figure+figure{margin:0}
+label,input,.feedback{display:none}.pair{display:flex}figure+figure{margin:0}
 img{max-height:55mm;object-fit:contain}.metrics{grid-template-columns:repeat(4,1fr)}
 .stat b,.stat strong{font-size:16px}
 }
@@ -70,4 +76,11 @@ img{max-height:55mm;object-fit:contain}.metrics{grid-template-columns:repeat(4,1
 <section><h2>Geometry details</h2><p>Operations · <code>clean → orient</code></p><p>Triangle surface preserved by cleanup</p><table><thead><tr><th scope=col>Metric</th><th scope=col>Input</th><th scope=col>Candidate · withheld</th><th scope=col>Change</th></tr></thead><tbody><tr><th scope=row>Genus</th><td>2</td><td>2</td><td>—</td></tr><tr><th scope=row>Euler characteristic</th><td>-2</td><td>-2</td><td>—</td></tr><tr><th scope=row>Triangles</th><td>480</td><td>480</td><td>—</td></tr><tr><th scope=row>Vertices</th><td>238</td><td>238</td><td>—</td></tr><tr><th scope=row>Connected components</th><td>1</td><td>1</td><td>—</td></tr><tr><th scope=row>Boundary edges</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>Non-manifold edges</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>Non-manifold vertices</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>Inward shells</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>Degenerate faces</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>Duplicate faces</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>Duplicate vertices</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>Unused vertices</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>Consistent winding</th><td>Yes</td><td>Yes</td><td>—</td></tr><tr><th scope=row>Closed surface</th><td>Yes</td><td>Yes</td><td>—</td></tr></tbody></table></section>
 <footer><span>Offline report · Rounded display values</span>
 <span>Full precision and diagnostics · report.json</span></footer>
+<div class=feedback>
+<nav><b>Feedback on GitHub</b>
+<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml" rel="noreferrer noopener">Report a mesh issue</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" rel="noreferrer noopener">Share an integration</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml" rel="noreferrer noopener">Request a tool</a></nav>
+<small>Issues are public. These links send no report data. Share a synthetic example only.</small>
+</div>
 </main></body></html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Will the bolts line up? · Mesh Repair MCP</title><style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 4% 48px;max-width:1080px;
+background:#f2f7f6;color:#15353c;font:16px/1.55 system-ui,sans-serif}
+a{color:#006759;text-underline-offset:3px}a:focus-visible{outline:3px solid #2784e0}
+nav,.links,header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{font-size:.95rem}h1,h2,p{margin:0}h1{font-size:clamp(1.7rem,4vw,2.65rem);line-height:1.17;letter-spacing:-.035em}
+h2{font-size:1.2rem}p{margin-top:10px}.hero{background:#10383e;color:white;padding:30px;border-radius:18px;margin-top:20px}
+.hero small{display:block;font-weight:650;letter-spacing:.09em;color:#97e0cf;margin-bottom:12px}
+.hero p{color:#e2f5ef}.links{justify-content:start;margin:22px 0;gap:12px 20px}
+.download{display:inline-block;color:white;background:#006759;border-radius:9px;padding:11px 16px;text-decoration:none}
+section{background:white;border:1px solid #ccddda;padding:22px;border-radius:16px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0}
+.card{display:grid;gap:6px;padding:15px;background:#e9f5f0;border-radius:11px;text-decoration:none}
+.card:hover span{text-decoration:underline}.card strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.card small{font-weight:600}.failed{background:#fff2e7;color:#953a00}
+section p,footer{font-size:.92rem;color:#45616a}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.hero,section{padding:16px}
+.card{grid-template-columns:1fr auto;align-items:center}.card strong{font-size:1.22rem}.card span{grid-column:1/-1}}
+</style></head>
+<body><nav><a href="../auto/?lang=en">Mesh Repair MCP · v0.5.0</a>
+<a href="zh.html">中文</a></nav>
+<main><div class="hero"><small>TWO EXPORTERS  /  ONE DRAWING</small>
+<h1>Will the bolts line up?</h1><p>All six STLs are closed. The drawing specifies 40 ± 0.05 mm between hole centers. Moving one hole by 0.50 mm takes the part 0.45 mm beyond the limit.</p></div>
+<div class="links"><a class="download" href="agent-examples.zip" download>Download six STLs and drawing ↓</a>
+<a href="trace.json">Measurements · JSON</a><a href="SHA256SUMS">SHA-256</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/agent-examples.md">Reproduce these checks ↗</a></div>
+<section><header><h2>build123d-mcp</h2><a href="https://github.com/pzfreo/build123d-mcp/pull/520">Proposed example #520 ↗</a></header><p>Session.execute → validate → export_file · 1,028 triangles per file</p><div class="grid"><a class="card ready" href="plate-en.html"><small>01 · As drawn</small><strong>40.00 mm</strong><span>Pass · Open report ↗</span></a><a class="card failed" href="offset-en.html"><small>02 · Hole shifted</small><strong>40.50 mm</strong><span>Fail · Open report ↗</span></a><a class="card ready" href="restored-en.html"><small>03 · CAD corrected</small><strong>40.00 mm</strong><span>Pass · Open report ↗</span></a></div></section><section><header><h2>openscad-agent</h2><a href="https://github.com/iancanderson/openscad-agent/pull/3">Proposed example #3 ↗</a></header><p>/export-stl · OpenSCAD WASM · 532 triangles per file</p><div class="grid"><a class="card ready" href="plate_001-en.html"><small>01 · As drawn</small><strong>40.00 mm</strong><span>Pass · Open report ↗</span></a><a class="card failed" href="plate_002-en.html"><small>02 · Hole shifted</small><strong>40.50 mm</strong><span>Fail · Open report ↗</span></a><a class="card ready" href="plate_003-en.html"><small>03 · CAD corrected</small><strong>40.00 mm</strong><span>Pass · Open report ↗</span></a></div></section></main>
+<footer><p>We manually ran both export workflows on one synthetic design. We restored the hole in CAD and exported again. Inspection left every STL unchanged.</p>
+<p>The upstream documentation proposals use v0.4.0 and await maintainer review at the time of testing. These reports recheck the exported files with Mesh Repair MCP v0.5.0 · <code>--inspect-only</code>.</p></footer>
+</body></html>

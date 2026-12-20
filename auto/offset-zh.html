@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>网格检查报告 · offset.stl</title><style>
 *{box-sizing:border-box}
@@ -37,6 +39,10 @@ th,td{text-align:left;border-bottom:1px solid #e2eaee;padding:10px 9px}
 thead th{background:#f3f7f8;font-size:13px}tbody th{font-weight:550}
 td:last-child{text-align:right}th:last-child{text-align:right}tr{break-inside:avoid}
 code{font-size:13px}footer{padding:0 2px}
+.feedback{margin-top:16px;border-top:1px solid #cbd8df;padding-top:12px;font-size:14px}
+.feedback nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.feedback a{color:#05675e;text-underline-offset:3px}
+.feedback small{display:block;margin-top:6px}
 @media(max-width:650px){
 main{padding:12px}section{padding:15px}header{gap:3px}.pair{display:block}
 figure+figure{margin-top:12px}.metrics{grid-template-columns:1fr 1fr}
@@ -46,7 +52,7 @@ th,td,thead th,.tag{padding:7px 4px;font-size:12px}.stat b,.stat strong{font-siz
 @page{margin:10mm}body,main{background:white;padding:0}body{font-size:12px}
 section{padding:12px;margin-bottom:8px;break-inside:avoid}
 header,p,small,th,td,.tag,footer{font-size:11px}th,td{padding:4px 6px}
-label,input{display:none}.pair{display:flex}figure+figure{margin:0}
+label,input,.feedback{display:none}.pair{display:flex}figure+figure{margin:0}
 img{max-height:55mm;object-fit:contain}.metrics{grid-template-columns:repeat(4,1fr)}
 .stat b,.stat strong{font-size:16px}
 }
@@ -70,4 +76,11 @@ img{max-height:55mm;object-fit:contain}.metrics{grid-template-columns:repeat(4,1
 <section><h2>网格详情</h2><p>执行操作 · <code>clean → orient</code></p><p>清理前后三角面覆盖的几何表面一致</p><table><thead><tr><th scope=col>指标</th><th scope=col>原件</th><th scope=col>候选 · 未交付</th><th scope=col>变化量</th></tr></thead><tbody><tr><th scope=row>亏格</th><td>2</td><td>2</td><td>—</td></tr><tr><th scope=row>欧拉示性数</th><td>-2</td><td>-2</td><td>—</td></tr><tr><th scope=row>三角面数</th><td>480</td><td>480</td><td>—</td></tr><tr><th scope=row>顶点数</th><td>238</td><td>238</td><td>—</td></tr><tr><th scope=row>连通分量数</th><td>1</td><td>1</td><td>—</td></tr><tr><th scope=row>边界边数</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>非流形边数</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>非流形顶点数</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>朝内的壳体数</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>退化面数</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>重复面数</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>重复顶点数</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>未使用顶点数</th><td>0</td><td>0</td><td>—</td></tr><tr><th scope=row>面绕序一致</th><td>是</td><td>是</td><td>—</td></tr><tr><th scope=row>表面封闭</th><td>是</td><td>是</td><td>—</td></tr></tbody></table></section>
 <footer><span>离线报告 · 显示值经过舍入</span>
 <span>完整精度与诊断数据 · report.json</span></footer>
+<div class=feedback>
+<nav><b>在 GitHub 反馈</b>
+<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml" rel="noreferrer noopener">反馈网格问题</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" rel="noreferrer noopener">分享接入案例</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml" rel="noreferrer noopener">建议新增工具</a></nav>
+<small>反馈内容将公开展示。链接不会发送报告数据，请只分享合成示例。</small>
+</div>
 </main></body></html>

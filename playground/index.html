@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Inspect a local STL, compare surface defects, and save a checked copy or an offline HTML report. Your mesh stays in your browser.">
+<title>STL Playground · Mesh Repair MCP</title>
+<link rel="stylesheet" href="playground.css">
+<script defer src="mesh.js"></script>
+<script defer src="viewer.js"></script>
+<script defer src="sample.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" id="home" href="../"><svg width="28" height="30" viewBox="0 0 30 32" fill="none" stroke="#006758" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M15 2 28 9v14l-13 7-13-7V9zM2 9l13 7 13-7M15 16v14M15 2v14L2 23"/></svg>Mesh Repair MCP</a>
+  <nav>
+    <a id="auto" href="../auto/" data-zh="安装 Auto">Install Auto</a>
+    <button id="language" type="button">中文</button>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <div class="eyebrow">STL PLAYGROUND</div>
+      <h1 data-zh="在浏览器里修复 STL">Repair an STL in your browser</h1>
+      <p data-zh="旋转模型查看缺陷，修复副本并重新读取导出文件。文件只在本机处理。">Rotate to inspect, repair a copy and check the saved bytes. Your file stays on this device.</p>
+    </div>
+    <div class="local"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="8" width="14" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v2"/></svg><span data-zh="本地处理 · 无需安装">Local only · No install</span></div>
+  </div>
+  <noscript>Enable JavaScript to use the local STL checker. 请启用 JavaScript 以使用本地检查。</noscript>
+  <section class="tray" id="tray">
+    <div class="drop">
+      <button id="browse" class="primary">
+        <svg width="19" height="19" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v5h14v-5M11 3v11m-5-6 5-5 5 5"/></svg>
+        <span data-zh="选择 STL 文件">Choose STL</span>
+      </button>
+      <input type="file" id="file" accept=".stl,model/stl" hidden>
+      <div><b data-zh="或拖入单个模型">or drop one file</b><small data-zh="二进制或 ASCII · 最大 12 MiB，6 万个三角面">Binary or ASCII · Up to 12 MiB and 60k triangles</small></div>
+    </div>
+    <div class="samples"><span data-zh="示例">Examples</span>
+      <button id="bracket" aria-pressed="true" data-zh="重复面与翻面">Flipped faces</button>
+      <button id="open" aria-pressed="false" data-zh="缺面">Open surface</button>
+    </div>
+  </section>
+  <div id="live" role="status" aria-live="polite"></div>
+  <section class="viewer" hidden id="viewer">
+    <div class="toolbar">
+      <strong id="source"></strong>
+      <div class="controls">
+        <button id="issues" aria-pressed="true"><i></i><span data-zh="缺陷">Issues</span></button>
+        <button id="wire" aria-pressed="true" data-zh="线框">Edges</button>
+        <button id="top" data-zh="俯视">Top</button>
+        <button id="reset" data-zh="复位">Reset</button>
+        <button id="out" aria-label="Zoom out" data-label="缩小">−</button>
+        <button id="in" aria-label="Zoom in" data-label="放大">+</button>
+      </div>
+    </div>
+    <div class="views">
+      <figure>
+        <figcaption><span data-zh="原文件">Original</span><small id="beforeCount"></small></figcaption>
+        <canvas id="original" tabindex="0" aria-label="Original mesh. Drag or use the arrow keys to rotate." data-label="原模型，可拖动或用方向键旋转。"></canvas>
+      </figure>
+      <figure id="second" hidden>
+        <figcaption><span data-zh="复验后的副本">Reopened copy</span><small id="afterCount"></small></figcaption>
+        <canvas id="copy" tabindex="0" aria-label="Reopened mesh. Drag or use the arrow keys to rotate." data-label="复验模型，可拖动或用方向键旋转。"></canvas>
+      </figure>
+    </div>
+    <div class="legend">
+      <span id="tips" data-zh="拖动或用方向键同步旋转">Drag or use the arrow keys to rotate</span>
+      <span><i></i><span data-zh="橙色标记部分可见缺陷面，详见下表">Orange highlights visible affected faces. See counts below.</span></span>
+    </div>
+  </section>
+  <section id="result" hidden>
+    <div class="decision" id="decision">
+      <div>
+        <h2 id="outcome"></h2>
+        <p id="next"></p>
+      </div>
+      <div class="downloads">
+        <button class="primary" id="repair" data-zh="修复副本" hidden>Repair a copy</button>
+        <button class="primary" id="save" data-zh="下载修复后的 STL" hidden>Save repaired STL</button>
+        <button id="report" data-zh="下载 HTML 报告">Save HTML report</button>
+      </div>
+    </div>
+    <div class="scope"><strong data-zh="检查范围">Scope</strong><span id="scope"></span><a id="drawing" href="../auto/" data-zh="按图纸验收 ↗">Check a drawing ↗</a></div>
+    <div class="metrics">
+      <div>
+        <h2 data-zh="拓扑检查">Topology checks</h2>
+        <p id="extent"></p>
+        <p id="method"></p>
+      </div>
+      <table id="counts"></table>
+    </div>
+  </section>
+  <details>
+    <summary data-zh="哪些问题可以自动修复？">What can I repair here?</summary>
+    <p data-zh="只对单个闭合壳体清除完全重复面、严格零面积面并统一朝外绕序。处理后重新读取 STL，逐个对比三角形坐标并复查拓扑。保留原件，输出沿用原编码。">For one closed shell, remove exact duplicate and zero-area triangles and orient the surface outward. The browser rereads the new STL, compares each triangle's coordinates with the planned copy and repeats topology checks. The original stays intact and the copy keeps its encoding.</p>
+    <p data-zh="遇到开口、非流形、多壳体、疑似精度问题或二进制颜色属性，将保留原件供人工复核。这里不会补洞、移动孔位或焊接邻近顶点。ASCII 文件使用双精度坐标。STL 不含单位信息。">Open edges, non-manifold geometry, multiple shells, numerical uncertainty or binary color attributes stop delivery. The tool leaves holes, dimensions and nearby vertices untouched. It parses ASCII coordinates as double precision. STL does not encode units.</p>
+    <p data-zh="报告包含文件名、检查结果和所选角度的预览图，分享前请核对。反馈链接仅打开空表单。">Reports include the filename, results and a preview from the selected angle. Review before sharing. Feedback links open blank forms.</p>
+  </details>
+</main>
+<footer>
+  <a id="gallery" href="../gallery/" data-zh="3D 案例库">3D gallery</a>
+  <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml" data-zh="报告网格问题">Report a mesh issue</a>
+  <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" data-zh="分享接入经验">Share your integration</a>
+  <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml" data-zh="建议新工具">Request a tool</a>
+</footer>
+</body>
+</html>

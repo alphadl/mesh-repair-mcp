@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>螺栓孔能对齐吗？ · Mesh Repair MCP</title><style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 4% 48px;max-width:1080px;
+background:#f2f7f6;color:#15353c;font:16px/1.55 system-ui,sans-serif}
+a{color:#006759;text-underline-offset:3px}a:focus-visible{outline:3px solid #2784e0}
+nav,.links,header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{font-size:.95rem}h1,h2,p{margin:0}h1{font-size:clamp(1.7rem,4vw,2.65rem);line-height:1.17;letter-spacing:-.035em}
+h2{font-size:1.2rem}p{margin-top:10px}.hero{background:#10383e;color:white;padding:30px;border-radius:18px;margin-top:20px}
+.hero small{display:block;font-weight:650;letter-spacing:.09em;color:#97e0cf;margin-bottom:12px}
+.hero p{color:#e2f5ef}.links{justify-content:start;margin:22px 0;gap:12px 20px}
+.download{display:inline-block;color:white;background:#006759;border-radius:9px;padding:11px 16px;text-decoration:none}
+section{background:white;border:1px solid #ccddda;padding:22px;border-radius:16px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0}
+.card{display:grid;gap:6px;padding:15px;background:#e9f5f0;border-radius:11px;text-decoration:none}
+.card:hover span{text-decoration:underline}.card strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.card small{font-weight:600}.failed{background:#fff2e7;color:#953a00}
+section p,footer{font-size:.92rem;color:#45616a}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.hero,section{padding:16px}
+.card{grid-template-columns:1fr auto;align-items:center}.card strong{font-size:1.22rem}.card span{grid-column:1/-1}}
+</style></head>
+<body><nav><a href="../auto/?lang=zh">Mesh Repair MCP · v0.5.0</a>
+<a href="index.html">English</a></nav>
+<main><div class="hero"><small>两条导出路径  /  同一张图纸</small>
+<h1>螺栓孔能对齐吗？</h1><p>六个 STL 全部闭合。图纸要求孔中心距为 40 ± 0.05 mm。将右孔平移 0.50 mm，孔距就会超出允许上限 0.45 mm。</p></div>
+<div class="links"><a class="download" href="agent-examples.zip" download>下载六个 STL 和图纸要求 ↓</a>
+<a href="trace.json">测量记录 · JSON</a><a href="SHA256SUMS">SHA-256</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/agent-examples.md">复现步骤 ↗</a></div>
+<section><header><h2>build123d-mcp</h2><a href="https://github.com/pzfreo/build123d-mcp/pull/520">示例提案 #520 ↗</a></header><p>Session.execute → validate → export_file · 1,028 个三角面 / 文件</p><div class="grid"><a class="card ready" href="plate-zh.html"><small>01 · 符合图纸</small><strong>40.00 mm</strong><span>通过 · 查看报告 ↗</span></a><a class="card failed" href="offset-zh.html"><small>02 · 孔位偏移</small><strong>40.50 mm</strong><span>未通过 · 查看报告 ↗</span></a><a class="card ready" href="restored-zh.html"><small>03 · 修正 CAD</small><strong>40.00 mm</strong><span>通过 · 查看报告 ↗</span></a></div></section><section><header><h2>openscad-agent</h2><a href="https://github.com/iancanderson/openscad-agent/pull/3">示例提案 #3 ↗</a></header><p>/export-stl · OpenSCAD WASM · 532 个三角面 / 文件</p><div class="grid"><a class="card ready" href="plate_001-zh.html"><small>01 · 符合图纸</small><strong>40.00 mm</strong><span>通过 · 查看报告 ↗</span></a><a class="card failed" href="plate_002-zh.html"><small>02 · 孔位偏移</small><strong>40.50 mm</strong><span>未通过 · 查看报告 ↗</span></a><a class="card ready" href="plate_003-zh.html"><small>03 · 修正 CAD</small><strong>40.00 mm</strong><span>通过 · 查看报告 ↗</span></a></div></section></main>
+<footer><p>我们手动运行了两个项目的导出流程，使用同一个合成设计。第三次导出前，我们在 CAD 中恢复了孔位。验收过程未更改任何 STL。</p>
+<p>测试时，两条上游文档提案均使用 v0.4.0，仍待维护者审核。此处使用以下版本重新检查原始导出文件 Mesh Repair MCP v0.5.0 · <code>--inspect-only</code>.</p></footer>
+</body></html>
