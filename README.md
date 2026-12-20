@@ -11,11 +11,21 @@
 
 **Check a CAD export, repair a copy and verify the file your agent delivers.** Works locally with Codex, Claude, Cursor and other MCP clients.
 
+**[Set up Auto repair](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装与验收](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Verified export](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) · [Blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html)
+
+[Try the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) in your project. Ask your assistant once.
+
+> Repair bracket.stl against drawing.json, preserve the original and give me the visual report and any verified copy.
+
+[Auto preview](docs/auto.md) uses a pinned source revision. It corrects duplicate faces and winding, then reopens the export. If a hole is out of tolerance, it returns the report and leaves the CAD edit to you.
+
 [![Six measured mesh comparisons. A hollow collar goes from 96 open edges to zero while keeping its bore. Other cases show winding, smoothing, simplification, debris removal and hole filling.](docs/images/comparisons/repairs.gif)](https://liamding.cc/mesh-repair-mcp/gallery/)
 
 **[Explore 32 pairs in 3D](https://liamding.cc/mesh-repair-mcp/gallery/)** · [Download models, recipes and viewer](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [See 16 comparisons](#before-and-after) · [Browse all 48 tools](#mcp-tools)
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
+
+**CAD mode · PyPI 0.3.1**
 
 | Use it in | Get started |
 | --- | --- |

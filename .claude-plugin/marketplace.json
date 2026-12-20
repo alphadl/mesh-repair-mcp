@@ -1,12 +1,17 @@
 {
   "name": "alphadl-cad",
-  "description": "Local tools for checking CAD exports in Codex and Claude Code.",
+  "description": "Local mesh repair and CAD export checks in Codex and Claude Code.",
   "owner": { "name": "alphadl" },
   "plugins": [
     {
       "name": "mesh-repair-mcp",
       "source": "./plugins/mesh-repair-mcp",
       "description": "Check STL dimensions and hole spacing, compare repairs and verify a new export."
+    },
+    {
+      "name": "mesh-repair-auto",
+      "source": "./plugins/mesh-repair-auto",
+      "description": "Ask in English or Chinese for a mesh check or a cleanup with a local report. 检查网格或保守修复，保留原件。"
     }
   ]
 }

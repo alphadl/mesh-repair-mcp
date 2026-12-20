@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Ask for a repair with `mesh_auto_repair` or `mesh-repair auto`. Keep the source, limit changes to cleanup and orientation, then reopen and verify a changed export before delivery.
+- Review local English or Chinese HTML and JSON reports, with matched views, drawing measurements, failed checks and next steps. Distinguish geometry-only checks from supplied requirements.
+- Offer a two-tool `--auto` server, a separate Auto plugin and Desktop bundle, project setup with real server probes, and a bilingual installer with two reproducible example reports.
+- Write worker results and CLI text in UTF-8 for non-ASCII paths on Windows.
+
 - Add project-scoped `install` and `uninstall` commands for Codex, Claude Code, Cursor and VS Code. Preview changes with `--dry-run`. Exercise a real four-tool CAD server with `doctor --mcp`.
 - In CAD mode, use absolute paths or set `--project-dir`. A server without a project now refuses ambiguous relative paths.
 - Add a shared CAD plugin and skill, a Claude Desktop extension, a bilingual client picker and Windows setup checks.
