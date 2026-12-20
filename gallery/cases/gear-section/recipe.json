@@ -1,0 +1,53 @@
+{
+  "id": "gear-section",
+  "title": "Section a gear shell",
+  "tool": "mesh_apply",
+  "operation": "bisect_plane",
+  "summary": "Cut the open gear housing to reveal the stepped hub. The cut remains uncapped for inspection.",
+  "beforeLabel": "480 triangles",
+  "afterLabel": "294 triangles",
+  "view": [
+    1.5,
+    -4,
+    3
+  ],
+  "recipe": {
+    "operation": "bisect_plane",
+    "parameters": {
+      "plane_co": [
+        0,
+        -0.11,
+        0
+      ],
+      "plane_no": [
+        0,
+        -1,
+        0
+      ],
+      "clear_outer": true
+    },
+    "policy": {
+      "allow_topology_change": true,
+      "max_displacement_ratio": 0.5
+    },
+    "blender": "5.3.1",
+    "measurements": {
+      "before": {
+        "num_vertices": 288,
+        "num_faces": 480,
+        "boundary_edges": 96,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 188,
+        "num_faces": 294,
+        "boundary_edges": 80,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

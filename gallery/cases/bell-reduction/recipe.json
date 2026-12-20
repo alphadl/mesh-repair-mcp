@@ -1,0 +1,42 @@
+{
+  "id": "bell-reduction",
+  "title": "Simplify a turned bell",
+  "tool": "mesh_apply",
+  "operation": "decimate",
+  "summary": "Reduce the triangle budget on a curved surface. Inspect the lip in wireframe for lost detail.",
+  "beforeLabel": "1,392 triangles",
+  "afterLabel": "200 triangles",
+  "view": [
+    2,
+    -4,
+    2
+  ],
+  "recipe": {
+    "operation": "decimate",
+    "parameters": {
+      "target_faces": 200
+    },
+    "policy": {
+      "allow_decimation": true
+    },
+    "blender": "5.3.1",
+    "measurements": {
+      "before": {
+        "num_vertices": 721,
+        "num_faces": 1392,
+        "boundary_edges": 48,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 115,
+        "num_faces": 200,
+        "boundary_edges": 28,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "tool": "mesh_apply",
+  "operation": "orient",
+  "beforeLabel": "1 inward shell",
+  "afterLabel": "0 inward shells",
+  "recipe": {
+    "backend": "numpy",
+    "operation": "orient",
+    "parameters": {},
+    "policy": {},
+    "metric": "inward_components",
+    "before": 1,
+    "after": 0
+  },
+  "id": "inward-spring",
+  "title": "Turn spring normals outward",
+  "summary": "All normals on this closed spring point inward. Reversing the shell changes its winding while preserving its shape.",
+  "view": [
+    0.8,
+    -1.7,
+    0.85
+  ]
+}

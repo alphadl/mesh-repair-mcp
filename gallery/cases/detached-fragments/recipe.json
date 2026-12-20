@@ -1,0 +1,52 @@
+{
+  "id": "detached-fragments",
+  "title": "Remove loose fragments",
+  "tool": "mesh_apply",
+  "operation": "remove_components",
+  "view": [
+    1.4,
+    -4,
+    4
+  ],
+  "summary": "Three pieces were identified as debris. The tab and its mounting hole remain intact.",
+  "beforeLabel": "4 components",
+  "afterLabel": "1 component",
+  "recipe": {
+    "generator": "examples/repair_gallery.py",
+    "id": "detached-fragments",
+    "title": "Remove three marked fragments from a mounting tab",
+    "operation": "remove_components",
+    "before": {
+      "num_vertices": 108,
+      "num_faces": 204,
+      "num_components": 4,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0
+    },
+    "after": {
+      "num_vertices": 96,
+      "num_faces": 192,
+      "num_components": 1,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0
+    },
+    "measurements": {
+      "plate_faces_preserved": 192,
+      "fragment_faces_removed": 12,
+      "through_hole_preserved": true
+    },
+    "geometry_status": "needs_review",
+    "verification": "unknown",
+    "verification_checks": {
+      "topology": "pass",
+      "self_intersections": "unknown",
+      "closed": "pass",
+      "components": "pass"
+    },
+    "obj_sha256": {
+      "before": "7ac31eb6c39b7c33dcd3620f2614ef9dbbd172ef919589f0ef07d43d9b9663f3",
+      "after": "708a50f45ca0df14186ef8b3663f54f310ddd2e7950842a3b3b1d8f069fe776f"
+    },
+    "output_fingerprint": "07d5491add16de6e1e90f316f5c388c22c0999e204dbe89f89a69b5b5a8fe55b"
+  }
+}

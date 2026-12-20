@@ -1,0 +1,52 @@
+{
+  "id": "missing-collar",
+  "title": "Reconnect a hollow collar",
+  "tool": "mesh_apply_batch",
+  "operation": "bridge_boundaries",
+  "view": [
+    1.2,
+    -4,
+    1.35
+  ],
+  "summary": "Bridge the inner and outer walls separately. The central bore stays open.",
+  "beforeLabel": "96 open edges",
+  "afterLabel": "0 open edges",
+  "recipe": {
+    "generator": "examples/repair_gallery.py",
+    "id": "missing-collar",
+    "title": "Bridge a missing band on a hollow collar",
+    "operation": "bridge_boundaries",
+    "before": {
+      "num_vertices": 288,
+      "num_faces": 480,
+      "num_components": 2,
+      "boundary_edges": 96,
+      "non_manifold_edges": 0
+    },
+    "after": {
+      "num_vertices": 288,
+      "num_faces": 576,
+      "num_components": 1,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0
+    },
+    "measurements": {
+      "added_band_faces": 96,
+      "original_faces_preserved": 480,
+      "through_bore_preserved": true
+    },
+    "geometry_status": "needs_review",
+    "verification": "unknown",
+    "verification_checks": {
+      "topology": "pass",
+      "self_intersections": "unknown",
+      "closed": "pass",
+      "components": "pass"
+    },
+    "obj_sha256": {
+      "before": "90346576f72802f2cad643cb5966881e783f26f083153c89aee2c9302f608d7f",
+      "after": "68c08a375fcdb1292edd506a4b66593475758e1fcb63d92972e86b7d0d5d775a"
+    },
+    "output_fingerprint": "78ca08bcbab56e3ad28b6672ddac2fbd1c51c439773681a9f648c7721efc91b7"
+  }
+}

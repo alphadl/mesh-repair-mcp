@@ -1,0 +1,47 @@
+{
+  "id": "split-edges",
+  "tool": "mesh_apply",
+  "operation": "split_edges",
+  "title": "Subdivide a triangle",
+  "summary": "Insert a midpoint on each edge. The four smaller triangles cover the original surface.",
+  "view": [
+    0.05,
+    -0.8,
+    4
+  ],
+  "beforeLabel": "1 triangle",
+  "afterLabel": "4 triangles",
+  "recipe": {
+    "blender": "5.3.1",
+    "backend": "blender",
+    "operation": "split_edges",
+    "parameters": {
+      "edge_indices": [
+        0,
+        1,
+        2
+      ]
+    },
+    "policy": {
+      "allow_topology_change": true
+    },
+    "measurements": {
+      "before": {
+        "num_vertices": 3,
+        "num_faces": 1,
+        "boundary_edges": 3,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 6,
+        "num_faces": 4,
+        "boundary_edges": 6,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "delete-faces",
+  "tool": "mesh_apply",
+  "operation": "delete_faces",
+  "title": "Remove a bore cover",
+  "summary": "An extra disk seals the bore and shares its rim with both walls. Delete just the disk.",
+  "view": [
+    1,
+    -2,
+    2.7
+  ],
+  "beforeLabel": "16 non-manifold edges",
+  "afterLabel": "0 non-manifold edges",
+  "recipe": {
+    "blender": "5.3.1",
+    "backend": "blender",
+    "operation": "delete_faces",
+    "parameters": {
+      "region": {
+        "face_indices": [
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143
+        ]
+      },
+      "remove_unused_vertices": true
+    },
+    "policy": {
+      "allow_topology_change": true,
+      "max_displacement_ratio": 0.25
+    },
+    "measurements": {
+      "before": {
+        "num_vertices": 65,
+        "num_faces": 144,
+        "boundary_edges": 0,
+        "num_components": 1,
+        "non_manifold_edges": 16,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 64,
+        "num_faces": 128,
+        "boundary_edges": 0,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

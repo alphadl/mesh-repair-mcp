@@ -1,0 +1,45 @@
+{
+  "id": "fix-self-intersections",
+  "tool": "mesh_apply",
+  "operation": "fix_self_intersections",
+  "title": "Relax a piercing spike",
+  "summary": "Local smoothing retracts the spike. The candidate count comes from a floating-point BVH check.",
+  "view": [
+    1.2,
+    -3,
+    1.45
+  ],
+  "beforeLabel": "14 BVH pairs",
+  "afterLabel": "0 BVH pairs",
+  "recipe": {
+    "blender": "5.3.1",
+    "backend": "blender",
+    "operation": "fix_self_intersections",
+    "parameters": {
+      "max_rounds": 2,
+      "iterations": 2,
+      "strength": 0.45
+    },
+    "policy": {
+      "max_displacement_ratio": 0.32
+    },
+    "measurements": {
+      "before": {
+        "num_vertices": 98,
+        "num_faces": 144,
+        "boundary_edges": 48,
+        "num_components": 2,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 14
+      },
+      "after": {
+        "num_vertices": 98,
+        "num_faces": 144,
+        "boundary_edges": 48,
+        "num_components": 2,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

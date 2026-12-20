@@ -1,0 +1,95 @@
+{
+  "id": "preview-clean",
+  "title": "Preview a cleanup",
+  "tool": "mesh_propose",
+  "operation": "clean",
+  "summary": "Remove a repeated triangle and an unused vertex. The saved copy still faces inward and needs review even after the session is undone.",
+  "view": [
+    -0.25,
+    -1,
+    -1.7
+  ],
+  "beforeLabel": "5 triangles",
+  "afterLabel": "4 triangles",
+  "recipe": {
+    "source": "examples/meshes/inverted-tetrahedron.obj",
+    "operation": "clean",
+    "before": {
+      "vertices": 5,
+      "triangles": 5,
+      "duplicate_faces": 1,
+      "unused_vertices": 1,
+      "nonmanifold_edges": 3,
+      "inward_shells": 0,
+      "orientation_ambiguous": true
+    },
+    "preview": {
+      "vertices": 4,
+      "triangles": 4,
+      "duplicate_faces": 0,
+      "unused_vertices": 0,
+      "nonmanifold_edges": 0,
+      "inward_shells": 1,
+      "orientation_ambiguous": false
+    },
+    "after": {
+      "vertices": 4,
+      "triangles": 4,
+      "duplicate_faces": 0,
+      "unused_vertices": 0,
+      "nonmanifold_edges": 0,
+      "inward_shells": 1,
+      "orientation_ambiguous": false
+    },
+    "trace": [
+      {
+        "kind": "open",
+        "version": 0
+      },
+      {
+        "kind": "propose",
+        "version": 0
+      },
+      {
+        "kind": "reject",
+        "version": 0
+      },
+      {
+        "kind": "propose",
+        "version": 0
+      },
+      {
+        "kind": "accept",
+        "version": 1
+      },
+      {
+        "kind": "undo",
+        "version": 2
+      }
+    ],
+    "export": {
+      "accept_review": true,
+      "version": 1,
+      "status": "needs_review",
+      "review_reasons": [
+        "inward_shells: 1",
+        "Self-intersection has not been verified."
+      ],
+      "reopened_digest": "29ef5d0bc6c3abc564b0fb11b388b5379bd32d61f48a2969cd36c064273e616b"
+    },
+    "revisions": [
+      {
+        "version": 0,
+        "digest": "a6702e3bd6f53f651ce1687c5b65b00069db902246ea54f30c9e35e9ff314998"
+      },
+      {
+        "version": 1,
+        "digest": "29ef5d0bc6c3abc564b0fb11b388b5379bd32d61f48a2969cd36c064273e616b"
+      },
+      {
+        "version": 2,
+        "digest": "a6702e3bd6f53f651ce1687c5b65b00069db902246ea54f30c9e35e9ff314998"
+      }
+    ]
+  }
+}

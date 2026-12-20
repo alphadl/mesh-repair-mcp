@@ -1,0 +1,43 @@
+{
+  "id": "notched-cube",
+  "title": "Cut a corner from a solid",
+  "tool": "blender_combine_objects",
+  "operation": "difference",
+  "summary": "Subtract the highlighted cutter from the block. The result shows the three new walls. Both operands remain in the scene.",
+  "view": [
+    3,
+    -4,
+    2.7
+  ],
+  "beforeLabel": "2 overlapping cubes",
+  "afterLabel": "9 polygons",
+  "recipe": {
+    "operation": "blender_combine_objects",
+    "parameters": {
+      "object_names": [
+        "ClosedCube",
+        "Cutter"
+      ],
+      "mode": "difference",
+      "name": "Notched",
+      "geometry_only": true
+    },
+    "cube_size": 2,
+    "cutter_center": [
+      0.8,
+      -0.85,
+      0.88
+    ],
+    "blender": "5.3.1",
+    "status": "needs_review",
+    "measurements": {
+      "before": {
+        "surface_candidates": 15
+      },
+      "after": {
+        "polygons": 9,
+        "triangles": 24
+      }
+    }
+  }
+}

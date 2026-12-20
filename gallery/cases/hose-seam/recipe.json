@@ -1,0 +1,96 @@
+{
+  "id": "hose-seam",
+  "title": "Stitch a hose seam",
+  "tool": "mesh_apply",
+  "operation": "stitch_boundaries",
+  "summary": "Join matching rings at their midpoints. Both flared ends stay open.",
+  "beforeLabel": "2 parts",
+  "afterLabel": "1 part",
+  "view": [
+    2,
+    -4,
+    1.25
+  ],
+  "recipe": {
+    "operation": "stitch_boundaries",
+    "parameters": {
+      "loop_a": [
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
+      ],
+      "loop_b": [
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143
+      ],
+      "max_distance": 0.25
+    },
+    "policy": {
+      "allow_topology_change": true,
+      "allow_union": true,
+      "max_displacement_ratio": 0.1
+    },
+    "blender": "5.3.1",
+    "measurements": {
+      "before": {
+        "num_vertices": 240,
+        "num_faces": 384,
+        "boundary_edges": 96,
+        "num_components": 2,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 216,
+        "num_faces": 384,
+        "boundary_edges": 48,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

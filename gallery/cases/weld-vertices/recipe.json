@@ -1,0 +1,45 @@
+{
+  "id": "weld-vertices",
+  "tool": "mesh_apply",
+  "operation": "weld_vertices",
+  "title": "Weld a panel seam",
+  "summary": "Weld five nearby vertex pairs. The gap closes while the outside perimeter stays open.",
+  "view": [
+    0.65,
+    -2,
+    2.4
+  ],
+  "beforeLabel": "40 vertices",
+  "afterLabel": "35 vertices",
+  "recipe": {
+    "blender": "5.3.1",
+    "backend": "blender",
+    "operation": "weld_vertices",
+    "parameters": {
+      "distance": 0.21
+    },
+    "policy": {
+      "allow_topology_change": true,
+      "allow_component_removal": true,
+      "max_displacement_ratio": 0.08
+    },
+    "measurements": {
+      "before": {
+        "num_vertices": 40,
+        "num_faces": 48,
+        "boundary_edges": 28,
+        "num_components": 2,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 35,
+        "num_faces": 48,
+        "boundary_edges": 20,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

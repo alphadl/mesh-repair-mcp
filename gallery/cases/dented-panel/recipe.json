@@ -1,0 +1,52 @@
+{
+  "id": "dented-panel",
+  "title": "Restore a dented panel",
+  "tool": "mesh_apply",
+  "operation": "project_to_reference",
+  "view": [
+    2,
+    -5,
+    2.1
+  ],
+  "summary": "Project the dent onto the original flat reference. The other 70 vertices stay fixed.",
+  "beforeLabel": "0.42 max depth",
+  "afterLabel": "0 max depth",
+  "recipe": {
+    "generator": "examples/repair_gallery.py",
+    "id": "dented-panel",
+    "title": "Restore a dent against a known flat panel",
+    "operation": "project_to_reference",
+    "before": {
+      "num_vertices": 117,
+      "num_faces": 192,
+      "num_components": 1,
+      "boundary_edges": 40,
+      "non_manifold_edges": 0
+    },
+    "after": {
+      "num_vertices": 117,
+      "num_faces": 192,
+      "num_components": 1,
+      "boundary_edges": 40,
+      "non_manifold_edges": 0
+    },
+    "measurements": {
+      "max_depth_before": 0.42,
+      "max_depth_after": 0.0,
+      "vertices_projected": 47,
+      "untouched_vertices": 70
+    },
+    "geometry_status": "needs_review",
+    "verification": "pass",
+    "verification_checks": {
+      "topology": "pass",
+      "self_intersections": "pass",
+      "components": "pass"
+    },
+    "obj_sha256": {
+      "before": "a41814aab96ac3aa2f38cc9a7a3a40390ceab51fc4f1abaebdc564c668e657bb",
+      "after": "087d871ac8253ff18ddba15675e0320cb7e968af536c80e1937f3a5c847f4ebc"
+    },
+    "output_fingerprint": "cf18a57985729fdabe6acd3e02c807219ee451b08b03ad03613c4beab22ac7ea"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "dissolve-degenerate",
+  "tool": "mesh_apply",
+  "operation": "dissolve_degenerate",
+  "title": "Dissolve a narrow sector",
+  "summary": "A perimeter edge shorter than 0.10 creates a sliver. Dissolve it without rebuilding the fan.",
+  "view": [
+    0.1,
+    -2,
+    2.9
+  ],
+  "beforeLabel": "13 triangles",
+  "afterLabel": "12 triangles",
+  "recipe": {
+    "blender": "5.3.1",
+    "backend": "blender",
+    "operation": "dissolve_degenerate",
+    "parameters": {
+      "distance": 0.1
+    },
+    "policy": {
+      "allow_topology_change": true
+    },
+    "measurements": {
+      "before": {
+        "num_vertices": 14,
+        "num_faces": 13,
+        "boundary_edges": 13,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 13,
+        "num_faces": 12,
+        "boundary_edges": 12,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

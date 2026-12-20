@@ -1,0 +1,45 @@
+{
+  "id": "voxel-joint",
+  "title": "Rebuild a shaft joint",
+  "tool": "mesh_apply",
+  "operation": "voxel_remesh",
+  "summary": "Fuse two overlapping solids on a voxel grid. Inspect the rounded edges before using this approximation.",
+  "beforeLabel": "2 shells",
+  "afterLabel": "1 shell",
+  "view": [
+    2,
+    -4,
+    2.4
+  ],
+  "recipe": {
+    "operation": "voxel_remesh",
+    "parameters": {
+      "voxel_size": 0.16
+    },
+    "policy": {
+      "allow_voxel_remesh": true,
+      "allow_component_removal": true,
+      "max_faces_ratio": 18,
+      "max_displacement_ratio": 0.2
+    },
+    "blender": "5.3.1",
+    "measurements": {
+      "before": {
+        "num_vertices": 100,
+        "num_faces": 192,
+        "boundary_edges": 0,
+        "num_components": 2,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 96
+      },
+      "after": {
+        "num_vertices": 844,
+        "num_faces": 1684,
+        "boundary_edges": 0,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

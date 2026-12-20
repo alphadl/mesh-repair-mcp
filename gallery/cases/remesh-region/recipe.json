@@ -1,0 +1,75 @@
+{
+  "id": "remesh-region",
+  "tool": "mesh_apply",
+  "operation": "remesh_region",
+  "title": "Refine a curved panel",
+  "summary": "Increase triangle density inside a selected region while preserving the outer boundary.",
+  "view": [
+    1,
+    -3,
+    2.9
+  ],
+  "beforeLabel": "96 triangles",
+  "afterLabel": "184 triangles",
+  "recipe": {
+    "blender": "5.3.1",
+    "backend": "blender",
+    "operation": "remesh_region",
+    "parameters": {
+      "region": {
+        "vertex_indices": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          20,
+          21,
+          22,
+          23,
+          24,
+          29,
+          30,
+          31,
+          32,
+          33,
+          38,
+          39,
+          40,
+          41,
+          42,
+          47,
+          48,
+          49,
+          50,
+          51
+        ]
+      },
+      "target_edge_length": 0.26,
+      "iterations": 2
+    },
+    "policy": {
+      "allow_topology_change": true,
+      "allow_shape_edit": true,
+      "max_faces_ratio": 8
+    },
+    "measurements": {
+      "before": {
+        "num_vertices": 63,
+        "num_faces": 96,
+        "boundary_edges": 28,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 107,
+        "num_faces": 184,
+        "boundary_edges": 28,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

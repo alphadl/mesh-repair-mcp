@@ -1,0 +1,42 @@
+{
+  "id": "union-components",
+  "tool": "mesh_apply",
+  "operation": "union_components",
+  "title": "Fuse a mounting post",
+  "summary": "Union the overlapping post and base. The joint becomes one connected solid.",
+  "view": [
+    1.65,
+    -3,
+    2.05
+  ],
+  "beforeLabel": "2 components",
+  "afterLabel": "1 component",
+  "recipe": {
+    "blender": "5.3.1",
+    "backend": "blender",
+    "operation": "union_components",
+    "parameters": {},
+    "policy": {
+      "allow_union": true,
+      "max_displacement_ratio": 0.2
+    },
+    "measurements": {
+      "before": {
+        "num_vertices": 32,
+        "num_faces": 56,
+        "boundary_edges": 0,
+        "num_components": 2,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 24
+      },
+      "after": {
+        "num_vertices": 45,
+        "num_faces": 86,
+        "boundary_edges": 0,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

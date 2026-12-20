@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>3D repair gallery · Mesh Repair MCP</title>
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="cases.js"></script>
+  <script defer src="mesh.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg width="32" height="36" viewBox="0 0 32 36" fill="none" aria-hidden="true">
+        <path d="M1 9 16 1 31 9V26L16 35 1 26Z" fill="#0e3848"/>
+        <path d="M1 9 16 17 31 9V26L16 35V17Z" fill="#087c70"/>
+        <path d="M1 9 16 17 31 9 16 1Z" fill="#7bdac3"/>
+        <path d="M1 9 16 35 31 9M16 1V17" stroke="#fff" stroke-width="1.2"/>
+      </svg>
+      Mesh Repair MCP
+    </div>
+    <a href="https://github.com/alphadl/mesh-repair-mcp">GitHub ↗</a>
+  </div>
+</header>
+<main>
+  <h1>3D repair gallery</h1>
+  <p id="loading" role="status">Loading local examples. If this message persists, extract the full gallery with cases.js next to index.html.</p>
+  <div id="layout" hidden>
+    <nav aria-label="Choose an example">
+      <div class="nav-head">
+        <label for="picker">Example</label>
+        <select id="picker"></select>
+        <span id="position"></span>
+        <button id="prev" aria-label="Previous example" title="Previous example">‹</button>
+        <button id="next" aria-label="Next example" title="Next example">›</button>
+      </div>
+      <div id="list"></div>
+    </nav>
+    <article aria-labelledby="name">
+      <div class="intro" aria-live="polite">
+        <code id="tool"></code>
+        <h2 id="name"></h2>
+        <p id="summary"></p>
+      </div>
+      <div class="toolbar">
+        <div class="modes" role="group" aria-label="Display">
+          <button data-mode="before">Before</button>
+          <button data-mode="both" aria-pressed="true">Split</button>
+          <button data-mode="after">After</button>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="changes" checked> Changes</label>
+          <label><input type="checkbox" id="wire" checked> Wireframe</label>
+          <label title="Hide the front half of each view"><input type="checkbox" id="section"> Section</label>
+        </div>
+      </div>
+      <section aria-label="Mesh comparison" data-mode="both" id="pair">
+        <figure id="before">
+          <figcaption><b>Before</b><span></span></figcaption>
+          <canvas tabindex="0" aria-label="Before repair" aria-describedby="controls"></canvas>
+          <div class="measure"></div>
+        </figure>
+        <figure id="after">
+          <figcaption><b>After</b><span></span></figcaption>
+          <canvas tabindex="0" aria-label="After repair" aria-describedby="controls"></canvas>
+          <div class="measure"></div>
+        </figure>
+      </section>
+      <div class="toolbar camera">
+        <div class="modes" role="group" aria-label="Camera presets">
+          <button data-view="home" title="Restore initial camera (R)">Reset</button>
+          <button data-view="top">Top</button>
+          <button data-view="front">Front</button>
+          <button data-view="iso">Iso</button>
+        </div>
+        <div class="zoom">
+          <button id="minus" title="Zoom out" aria-label="Zoom out">−</button>
+          <output id="scale">100%</output>
+          <button id="plus" title="Zoom in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <p id="controls">Drag to rotate both views. Scroll or pinch to zoom. Shift-drag or use two fingers to pan.</p>
+      <details>
+        <summary>Colors and keyboard controls</summary>
+        <p>Orange and teal mark input and output faces selected by the example. When no selection is supplied, faces are compared by position, winding and copy count. Colored edges have a different number of incident faces. Rings mark selected or unused vertices. Coordinates are matched at one millionth of the shared model span.</p>
+        <p>Both views use one orthographic camera at the same scale. Section hides geometry in front of the shared center plane so you can inspect the interior. The downloaded files always contain the complete meshes.</p>
+        <p>Focus either model. Use the arrow keys to orbit, Shift + arrows to pan, + and − to zoom, R to reset, W for wireframe, C for changes, and 1 / 2 / 3 for before, split or after.</p>
+      </details>
+      <footer>
+        <strong>Download</strong>
+        <a id="input-file" download>Before OBJ</a>
+        <a id="output-file" download>After OBJ</a>
+        <a id="recipe" download>Recipe JSON</a>
+        <a href="mesh-repair-gallery.zip" id="offline-kit" download>All examples ZIP</a>
+        <a class="source" href="https://github.com/alphadl/mesh-repair-mcp/tree/9752cae9d67f883eaafc85e0e2b4bf992e77e93f/examples/visual_gallery">Reproduce ↗</a>
+      </footer>
+    </article>
+  </div>
+</main>
+</body>
+</html>

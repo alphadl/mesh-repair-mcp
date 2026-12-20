@@ -1,0 +1,42 @@
+{
+  "id": "shared-edge",
+  "title": "Split a three-way seam",
+  "tool": "mesh_apply",
+  "operation": "repair_non_manifold",
+  "summary": "Three fins share one edge. Split the indices into separate patches at the same positions and inspect the exposed boundaries.",
+  "beforeLabel": "1 non-manifold edge",
+  "afterLabel": "0 non-manifold edges",
+  "view": [
+    3,
+    -4,
+    2.6
+  ],
+  "recipe": {
+    "operation": "repair_non_manifold",
+    "parameters": {
+      "strategy": "split"
+    },
+    "policy": {
+      "allow_topology_change": true
+    },
+    "blender": "5.3.1",
+    "measurements": {
+      "before": {
+        "num_vertices": 8,
+        "num_faces": 6,
+        "boundary_edges": 9,
+        "num_components": 1,
+        "non_manifold_edges": 1,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 12,
+        "num_faces": 6,
+        "boundary_edges": 12,
+        "num_components": 3,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

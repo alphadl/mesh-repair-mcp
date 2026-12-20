@@ -1,0 +1,28 @@
+{
+  "id": "propeller-winding",
+  "title": "Reorient the rotor blades",
+  "summary": "The highlighted triangles face inward on the original. Reorient a copy and verify the saved NPZ against the intended rotor geometry.",
+  "tool": "mesh_fix",
+  "operation": "orient",
+  "view": [
+    1,
+    -1.3,
+    2.5
+  ],
+  "beforeLabel": "63 flipped faces",
+  "afterLabel": "0 flipped faces",
+  "recipe": {
+    "acceptance": {
+      "expected_genus": 1,
+      "expected_components": 1
+    },
+    "beforeStatus": "failed",
+    "afterStatus": "ready",
+    "workflow": [
+      "mesh_check",
+      "mesh_fix",
+      "mesh_deliver"
+    ],
+    "flippedFaceCount": 63
+  }
+}

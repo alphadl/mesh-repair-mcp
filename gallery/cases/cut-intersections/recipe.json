@@ -1,0 +1,42 @@
+{
+  "id": "cut-intersections",
+  "tool": "mesh_apply",
+  "operation": "cut_intersections",
+  "title": "Trace a crossing",
+  "summary": "Split each sheet along the intersection curve. The two sheets remain separate.",
+  "view": [
+    1,
+    -3,
+    1.6
+  ],
+  "beforeLabel": "2 triangles",
+  "afterLabel": "8 triangles",
+  "recipe": {
+    "blender": "5.3.1",
+    "backend": "blender",
+    "operation": "cut_intersections",
+    "parameters": {},
+    "policy": {
+      "allow_topology_change": true,
+      "max_faces_ratio": 8
+    },
+    "measurements": {
+      "before": {
+        "num_vertices": 6,
+        "num_faces": 2,
+        "boundary_edges": 6,
+        "num_components": 2,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 1
+      },
+      "after": {
+        "num_vertices": 10,
+        "num_faces": 8,
+        "boundary_edges": 8,
+        "num_components": 2,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 1
+      }
+    }
+  }
+}

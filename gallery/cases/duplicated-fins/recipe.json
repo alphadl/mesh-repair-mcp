@@ -1,0 +1,23 @@
+{
+  "tool": "mesh_apply",
+  "operation": "clean",
+  "beforeLabel": "32 duplicate faces",
+  "afterLabel": "0 duplicate faces",
+  "recipe": {
+    "backend": "numpy",
+    "operation": "clean",
+    "parameters": {},
+    "policy": {},
+    "metric": "duplicate_faces",
+    "before": 32,
+    "after": 0
+  },
+  "id": "duplicated-fins",
+  "title": "Deduplicate heat sink fins",
+  "summary": "Repeated faces lie directly on two fins. Keep one copy of each triangle without changing the profile.",
+  "view": [
+    1,
+    -1.7,
+    1.25
+  ]
+}

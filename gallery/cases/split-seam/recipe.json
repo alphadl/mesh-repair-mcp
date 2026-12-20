@@ -1,0 +1,25 @@
+{
+  "tool": "mesh_apply",
+  "operation": "clean",
+  "beforeLabel": "128 open edges",
+  "afterLabel": "0 open edges",
+  "recipe": {
+    "backend": "numpy",
+    "operation": "clean",
+    "parameters": {},
+    "policy": {
+      "allow_component_removal": true
+    },
+    "metric": "boundary_edges",
+    "before": 128,
+    "after": 0
+  },
+  "id": "split-seam",
+  "title": "Weld a flared duct",
+  "summary": "The wall sections meet at coincident rings but use separate indices. Merge exact matches without moving any face corners.",
+  "view": [
+    1,
+    -1.7,
+    1.05
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "cap-opening",
+  "title": "Seal a missing cap",
+  "tool": "mesh_apply",
+  "operation": "fill_holes",
+  "summary": "Only the recessed top is missing. Fill its circular rim and keep the stepped flange.",
+  "beforeLabel": "24 open edges",
+  "afterLabel": "0 open edges",
+  "view": [
+    2,
+    -4,
+    4.5
+  ],
+  "recipe": {
+    "operation": "fill_holes",
+    "parameters": {
+      "max_edges": 24
+    },
+    "policy": {
+      "allow_fill_holes": true,
+      "require_closed": true
+    },
+    "blender": "5.3.1",
+    "measurements": {
+      "before": {
+        "num_vertices": 169,
+        "num_faces": 312,
+        "boundary_edges": 24,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 169,
+        "num_faces": 334,
+        "boundary_edges": 0,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}

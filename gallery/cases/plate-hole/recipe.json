@@ -1,0 +1,64 @@
+{
+  "id": "plate-hole",
+  "title": "Restore the missing bore",
+  "tool": "mesh_check",
+  "operation": "mesh_check",
+  "summary": "Add the missing right bore in the CAD source and re-export. The checker reads each STL without modifying it.",
+  "view": [
+    0.4,
+    -1,
+    1.95
+  ],
+  "beforeLabel": "1 bore",
+  "afterLabel": "2 bores",
+  "recipe": {
+    "generator": "agentic_mesh.plate_demo.plate",
+    "acceptance": {
+      "require_closed": true,
+      "expected_components": 1,
+      "expected_dimensions": [
+        60,
+        40,
+        6
+      ],
+      "dimension_tolerance": 0.001,
+      "expected_genus": 2,
+      "expected_holes": [
+        {
+          "center": [
+            -20,
+            0
+          ],
+          "diameter": 5,
+          "tolerance": 0.05
+        },
+        {
+          "center": [
+            20,
+            0
+          ],
+          "diameter": 5,
+          "tolerance": 0.05
+        }
+      ],
+      "expected_hole_spacing": {
+        "distance": 40,
+        "tolerance": 0.05
+      }
+    },
+    "before": {
+      "parameters": {
+        "missing": true
+      },
+      "status": "failed",
+      "holeCount": 1,
+      "spacing": null
+    },
+    "after": {
+      "parameters": {},
+      "status": "ready",
+      "holeCount": 2,
+      "spacing": 40.00000040134903
+    }
+  }
+}

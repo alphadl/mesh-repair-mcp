@@ -1,0 +1,23 @@
+{
+  "tool": "mesh_apply",
+  "operation": "remove_loose_geometry",
+  "beforeLabel": "12 unused vertices",
+  "afterLabel": "0 unused vertices",
+  "recipe": {
+    "backend": "numpy",
+    "operation": "remove_loose_geometry",
+    "parameters": {},
+    "policy": {},
+    "metric": "unused_vertices",
+    "before": 12,
+    "after": 0
+  },
+  "id": "loose-vertices",
+  "title": "Remove loose vertices",
+  "summary": "The dots mark vertices that no triangle uses. Compact the point array and preserve the chamfer and through-bore.",
+  "view": [
+    1,
+    -1.5,
+    1.8
+  ]
+}

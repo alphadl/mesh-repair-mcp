@@ -1,0 +1,44 @@
+{
+  "id": "arch-thickness",
+  "title": "Give an arch thickness",
+  "tool": "mesh_apply",
+  "operation": "solidify",
+  "summary": "Offset the curved skin on both sides and connect the perimeter to form walls.",
+  "beforeLabel": "42 open edges",
+  "afterLabel": "0 open edges",
+  "view": [
+    2,
+    -4,
+    2
+  ],
+  "recipe": {
+    "operation": "solidify",
+    "parameters": {
+      "thickness": 0.25,
+      "offset": 0
+    },
+    "policy": {
+      "allow_solidify": true,
+      "max_displacement_ratio": 0.15
+    },
+    "blender": "5.3.1",
+    "measurements": {
+      "before": {
+        "num_vertices": 102,
+        "num_faces": 160,
+        "boundary_edges": 42,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      },
+      "after": {
+        "num_vertices": 204,
+        "num_faces": 404,
+        "boundary_edges": 0,
+        "num_components": 1,
+        "non_manifold_edges": 0,
+        "self_intersection_candidates": 0
+      }
+    }
+  }
+}
