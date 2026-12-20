@@ -11,6 +11,8 @@
 
 **Check a CAD export, repair a copy and verify the file your agent delivers.** Works locally with Codex, Claude, Cursor and other MCP clients.
 
+**[Both holes pass. Why does the plate fail?](https://liamding.cc/mesh-repair-mcp/spacing.html)** Shift each hole outward by 0.04 mm. Both centers stay within tolerance, but the spacing reaches 40.08 mm, beyond the 40.05 mm limit. [Watch the 24-second replay](https://liamding.cc/mesh-repair-mcp/plate-check.mp4) · [中文交互示例](https://liamding.cc/mesh-repair-mcp/spacing.html?lang=zh) · [Check an STL in CI](#check-an-stl-in-github-actions)
+
 **[Try an STL in your browser](https://liamding.cc/mesh-repair-mcp/playground/)** · [免安装试用](https://liamding.cc/mesh-repair-mcp/playground/?lang=zh) · [Compare six CAD exports](https://liamding.cc/mesh-repair-mcp/integrations/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
 
 **[Set up Auto repair](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装与验收](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Verified export](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) · [Blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html)
@@ -94,6 +96,22 @@ mesh-repair check part.stl --json
 ```
 
 For the demo drawing, run `mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json`. For another part, change the requirements to match the drawing. The first bore check covers straight circular through-holes along Z on a single flat plate. Unsupported measurements can require review. [Limits and CI exit codes](docs/cad.md)
+
+## Check an STL in GitHub Actions
+
+After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, add this step. Use [plate.json](examples/cad/plate.json) as a starting point and set the dimensions and tolerances from your own drawing.
+
+```yaml
+- name: Verify the exported plate
+  uses: alphadl/mesh-repair-mcp@main
+  with:
+    stl: out/plate.stl
+    contract: cad/plate.json
+```
+
+Pin the action to a reviewed commit SHA for production. The action installs Mesh Repair MCP 0.5.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+
+Have an export that passes geometry checks but misses a drawing requirement? [Share a minimal case](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml) with a synthetic model, the expected value and the measurement. Remove private geometry and local paths.
 
 ## Give an agent four CAD tools
 

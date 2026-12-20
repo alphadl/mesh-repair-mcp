@@ -1,0 +1,33 @@
+name: Mesh Repair MCP STL Check
+description: Verify an exported STL against an optional drawing contract and fail unless the verdict is ready.
+inputs:
+  stl:
+    description: Path to the exported STL file
+    required: true
+  contract:
+    description: Path to a JSON drawing contract. Omit for basic solid checks.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Verify STL geometry
+      shell: bash
+      env:
+        STL_PATH: ${{ inputs.stl }}
+        CONTRACT_PATH: ${{ inputs.contract }}
+      run: |
+        set -euo pipefail
+        if [[ -z "$STL_PATH" ]]; then
+          echo 'The stl input is required.' >&2
+          exit 2
+        fi
+        venv=$(mktemp -d "$RUNNER_TEMP/mesh-check.XXXXXXXX")
+        trap 'rm -rf -- "$venv"' EXIT
+        python3 -I -m venv "$venv"
+        "$venv/bin/python" -I -m pip install --quiet --disable-pip-version-check --only-binary=:all: mesh-repair-mcp==0.5.0
+        args=(check --json)
+        if [[ -n "$CONTRACT_PATH" ]]; then
+          args+=("--contract=$CONTRACT_PATH")
+        fi
+        "$venv/bin/python" -I -m mesh_repair "${args[@]}" -- "$STL_PATH"
