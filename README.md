@@ -4,6 +4,12 @@
 
 This branch hosts static assets only. The four synthetic STL files and the measured verdicts come from revision `24291715f73277e97b051f8f320c731aeb09abd6`. All geometry is embedded. To use the offline archive, extract it and open `open-me.html` in a browser. For your own files, run [the local checker](https://github.com/alphadl/mesh-repair-mcp/blob/24291715f73277e97b051f8f320c731aeb09abd6/docs/cad.md).
 
+## Auto repair preview
+
+[Choose a client](./auto/) · [中文](./auto/?lang=zh) · [Try the sample models](./auto/sample-parts.zip)
+
+The project launchers, editor links and Claude Desktop bundle run the same pinned [server revision](https://github.com/alphadl/mesh-repair-mcp/commit/1b81f61777dd3f89bf52923e87e7193276f0b5ff). Rebuild the examples, installers and checksums with the [page builder](https://github.com/alphadl/mesh-repair-mcp/blob/60cb36d62ab290f73d888ce6f30c5f4376e7371c/scripts/build_auto_page.py) from the corresponding checkout.
+
 ## Client setup
 
 [Choose a client](./install/) · [中文](./install/?lang=zh)

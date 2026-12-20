@@ -141,6 +141,7 @@ details p {margin-top:4px}
     <a id="mesh" data-zh="下载 STL">Download STL</a>
     <a id="drawing" data-zh="图纸 JSON">Drawing JSON</a>
     <a id="report" data-zh="验收报告 JSON">Check report</a>
+    <a id="auto" href="auto/" data-zh="自动修复和可视化验收">Auto repair and visual reports →</a>
     <a href="gallery/" data-zh="旋转查看 32 组模型">Explore 32 examples in 3D →</a>
   </div>
   <p data-zh="此处展示四个合成件的预先计算结果，无需上传文件。孔径由孔口顶点拟合，不能据此确定最小装配间隙或可打印性。">Recorded checks for four synthetic parts. No upload or live analysis. Diameters are fitted to rim vertices. Minimum clearance and printability need separate checks.</p>
@@ -226,7 +227,7 @@ el("overlay").onchange = event => {
 el("language").onclick = () => {
   language = local("zh","en");
   document.documentElement.lang = language;
-  el("setup").search = local("", "?lang=zh");
+  el("setup").search = el("auto").search = local("", "?lang=zh");
   labels.forEach(node => node.textContent = node.dataset[language]);
   el("language").textContent = local("中文","English");
   showCase();
