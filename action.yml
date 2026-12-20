@@ -1,5 +1,8 @@
 name: Mesh Repair MCP STL Check
 description: Verify an exported STL against an optional drawing contract and fail unless the verdict is ready.
+branding:
+  icon: box
+  color: blue
 inputs:
   stl:
     description: Path to the exported STL file
