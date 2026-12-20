@@ -5,8 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Four watertight STL plates, one correct drawing. See a 0.50 mm hole error, download the files and reproduce the checks locally.">
 <meta name="theme-color" content="#00675c">
-<meta property="og:title" content="Can your CAD agent catch a 0.5 mm error?">
-<meta property="og:description" content="Inspect four STL exports against the same two-hole plate drawing. No upload required.">
+<link rel="canonical" href="https://liamding.cc/mesh-repair-mcp/">
+<link rel="alternate" type="text/plain" title="Mesh Repair MCP documentation for agents" href="llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mesh Repair MCP">
+<meta property="og:url" content="https://liamding.cc/mesh-repair-mcp/">
+<meta property="og:title" content="Mesh Repair MCP · Can your CAD agent catch a 0.5 mm error?">
+<meta property="og:description" content="Compare four watertight STL exports against one drawing. Verify CAD exports and repair meshes locally with MCP, Python or the CLI.">
+<meta property="og:image" content="https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mesh Repair MCP. A turquoise mesh covers a two-hole plate with the right bore highlighted in amber.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mesh Repair MCP · Verify CAD exports and repair meshes locally">
+<meta name="twitter:description" content="Can your CAD agent catch a hole 0.5 mm out of place? Compare four watertight STLs against one drawing.">
+<meta name="twitter:image" content="https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg">
+<meta name="twitter:image:alt" content="Mesh Repair MCP. A turquoise mesh covers a two-hole plate with the right bore highlighted in amber.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://liamding.cc/mesh-repair-mcp/#software",
+  "name": "Mesh Repair MCP",
+  "url": "https://liamding.cc/mesh-repair-mcp/",
+  "description": "Verify CAD exports against a drawing, repair a copy of a triangle mesh and check the saved file with a local MCP server, CLI or Python API.",
+  "image": "https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux, macOS, Windows",
+  "softwareRequirements": "Python 3.10 or later",
+  "license": "https://github.com/alphadl/mesh-repair-mcp/blob/main/LICENSE",
+  "downloadUrl": "https://pypi.org/project/mesh-repair-mcp/",
+  "installUrl": "https://liamding.cc/mesh-repair-mcp/install/",
+  "sameAs": [
+    "https://github.com/alphadl/mesh-repair-mcp",
+    "https://pypi.org/project/mesh-repair-mcp/"
+  ],
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
 <title>The two-hole plate · Mesh Repair MCP</title>
 <style>
 * {box-sizing:border-box}
@@ -163,6 +205,7 @@ details p {margin-top:4px}
     <a href="mesh-repair-cad.mp4" data-zh="15 秒视频">15-second video</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.5.0/docs/cad.md" data-zh="英文文档">English guide</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.5.0/docs/cad-zh.md">中文指南</a>
+    <a href="llms.txt" data-zh="智能体文档">Agent guide (llms.txt)</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new/choose" data-zh="提交可复现案例">Share a test case</a>
   </div>
 </footer>

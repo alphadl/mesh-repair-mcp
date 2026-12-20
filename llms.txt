@@ -1,0 +1,36 @@
+# Mesh Repair MCP
+
+> Check CAD exports against a drawing, repair triangle meshes on a copy and verify the saved file. The CLI, Python API and MCP server run locally.
+
+MCP clients launch the PyPI package `mesh-repair-mcp` over stdio. The registry name is `io.github.alphadl/mesh-repair-mcp`. The project website hosts static demos and documentation. It has no remote MCP endpoint.
+
+With uv installed, run `uvx --from mesh-repair-mcp mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
+
+## Install and use
+
+- [Client setup](https://liamding.cc/mesh-repair-mcp/install/): Connect Codex, Claude, Cursor or VS Code to the four CAD tools.
+- [Auto repair](https://liamding.cc/mesh-repair-mcp/auto/): Try the sample STL and drawing. Keep the original, inspect a local HTML report and retrieve a verified copy when checks pass.
+- [MCP tool reference](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/tools.md): Tool arguments, operations and session examples.
+- [Python API](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/api.md): Use mesh checks and repairs from Python.
+- [中文指南](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/cad-zh.md): 安装、图纸验收和本地示例。
+
+## Verification and limits
+
+- [Drawing checks](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/cad.md): Supported dimensions, through-hole geometry, tolerances and exit codes.
+- [Drawing plans](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/intent.md): Plan in English or Chinese. Automatic CAD regeneration is limited to the two-hole rectangular plate recipe.
+- [Delivery checks](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/delivery.md): Interpret verdicts and recheck the exported geometry. Correct misplaced holes in the CAD source before exporting again.
+- [Local STL playground](https://liamding.cc/mesh-repair-mcp/playground/): Check topology in the browser. Use the installed verifier for drawing checks and self-intersections.
+- [CAD benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/): Inspect 30 controlled synthetic cases covering clean, damaged and out-of-tolerance exports.
+
+## Project
+
+- [Source and quickstart](https://github.com/alphadl/mesh-repair-mcp): Repository, examples and license.
+- [PyPI package](https://pypi.org/project/mesh-repair-mcp/): Installation requirements and published versions.
+- [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp): Published server listing.
+- [Server manifest](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/server.json): Package identifier, version and transport.
+
+## Optional
+
+- [Interactive plate demo](https://liamding.cc/mesh-repair-mcp/): Compare four recorded STL checks against one drawing.
+- [Integration examples](https://liamding.cc/mesh-repair-mcp/integrations/): Compare exports from build123d-mcp and OpenSCAD Agent.
+- [Repair gallery](https://liamding.cc/mesh-repair-mcp/gallery/): Rotate before-and-after meshes side by side.
