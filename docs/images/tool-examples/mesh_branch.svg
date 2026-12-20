@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="280" viewBox="0 0 940 280" role="img" aria-labelledby="title desc">
+<title id="title">mesh_branch · illustrated example</title>
+<desc id="desc">ONLY PARENT Revision 0 Open shell Preserve this state → FORKED SESSIONS Parent · r0 Child · r0 Same mesh · shared budget</desc>
+<defs>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect width="9" height="9" fill="#fff1e5"/>
+<path d="M-1 1L1 -1M0 9L9 0M8 10L10 8" stroke="#cb531c" stroke-width="2"/>
+</pattern>
+</defs>
+<rect width="940" height="280" rx="16" fill="#f6f8f7"/>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="24" y="34" font-size="23" font-weight="700" fill="#172f38" text-anchor="start">mesh_branch</text>
+<text x="916" y="32" font-size="16" font-weight="600" fill="#526b73" text-anchor="end">BRANCHES AND RECOVERY</text>
+<rect x="12" y="49" width="916" height="219" rx="12" fill="white" stroke="#e0e9e7" stroke-width="1.8"/>
+<path d="M470 66V251" fill="none" stroke="#e1e9e8" stroke-width="2"/>
+<circle cx="470" cy="158" r="20" fill="#f6f8f7" stroke="#c8d7d9" stroke-width="2"/>
+<path d="M461 158H478M471 151L478 158L471 165" fill="none" stroke="#526b73" stroke-width="2.5"/>
+<g transform="translate(239 162)" color="#cb531c"><text x="0" y="-78" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">ONLY PARENT</text><g transform="translate(-109 0) scale(0.88)"><g transform="translate(0 0) scale(0.91)"><path d="M-76 46L-12-53L79 3Z" fill="#dde8ea" stroke="#526b73" stroke-width="2"/><path d="M-76 46L79 3L57 46Z" fill="#aec2c8" stroke="#526b73" stroke-width="2"/><path d="M-12-53L79 3L57 46Z" fill="#adc4ca" stroke="#526b73" stroke-width="2"/><path d="M-76 46L-12-53L57 46Z" fill="none" stroke="currentColor" stroke-width="4"/></g></g><text x="-16" y="-6" font-size="22" font-weight="700" fill="#172f38" text-anchor="start">Revision 0</text><text x="-16" y="22" font-size="17" font-weight="500" fill="#526b73" text-anchor="start">Open shell</text><text x="0" y="95" font-size="20" font-weight="600" fill="#172f38" text-anchor="middle">Preserve this state</text></g>
+<g transform="translate(701 162)" color="#087c70"><text x="0" y="-78" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">FORKED SESSIONS</text><path d="M-136 0H-74Q-57 0-57-16T-40-32H0M-74 0Q-57 0-57 16T-40 32H0" fill="none" stroke="#526b73" stroke-width="3"/><circle cx="-136" cy="0" r="14" fill="white" stroke="#526b73" stroke-width="3"/><circle cx="0" cy="-32" r="9" fill="white" stroke="#526b73" stroke-width="3"/><circle cx="0" cy="32" r="9" fill="currentColor" stroke="currentColor" stroke-width="2"/><text x="24" y="-25" font-size="19" font-weight="600" fill="#172f38" text-anchor="start">Parent · r0</text><text x="24" y="39" font-size="19" font-weight="700" fill="currentColor" text-anchor="start">Child · r0</text><text x="0" y="95" font-size="20" font-weight="600" fill="#172f38" text-anchor="middle">Same mesh · shared budget</text></g>
+</g>
+</svg>

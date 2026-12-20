@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/visual-gallery"
           status=0
-          for suite in blender_cases local_edits; do
+          for suite in blender_cases local_edits scene_cases; do
             blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
               --python "examples/visual_gallery/$suite.py" -- "$RUNNER_TEMP/visual-gallery/$suite.json" || status=1
           done

@@ -1,0 +1,10 @@
+{
+  "backend": "native",
+  "operation": "remove_nested_shells",
+  "parameters": {},
+  "policy": {
+    "require_closed": true,
+    "allow_component_removal": true,
+    "max_displacement_ratio": 0.2
+  }
+}

@@ -286,7 +286,7 @@ def pair(case_id, title, view, summary, mesh, operation, parameters, policy):
 
     def label(value):
         if key == "ring_ripple":
-            return f"{value:.3f} peak to peak"
+            return f"{value:.3g} peak to peak"
         return f"{value:,} {unit if value != 1 else unit[:-1]}"
 
     return {

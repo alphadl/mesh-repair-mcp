@@ -1,0 +1,10 @@
+{
+  "backend": "native",
+  "operation": "collapse_short_edges",
+  "parameters": {
+    "length_threshold": 0.1
+  },
+  "policy": {
+    "require_closed": true
+  }
+}

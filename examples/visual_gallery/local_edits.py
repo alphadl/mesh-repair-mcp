@@ -172,16 +172,41 @@ def pair(source, operation, parameters, title, summary, view, metric, unit, **li
 
     def label(value):
         word = unit[:-1] if value == 1 and unit.endswith("s") else unit
-        return f"{value} {word}"
+        return f"{value:.2f} {word}" if isinstance(value, float) else f"{value} {word}"
 
     before, after = measure(event["before"]), measure(event["after"])
-    if callable(metric):
-        key = unit.lower().replace(" ", "_")
-        before[key], after[key] = metric(source), metric(result)
+    key = metric
+    for mesh, report in ((source, before), (result, after)):
+        if operation == "flip_edges":
+            a, b = sorted(set(mesh.faces[0]) & set(mesh.faces[1]))
+            report["diagonal_vertices"] = [int(a), int(b)]
+            report[key] = float(np.linalg.norm(mesh.vertices[a] - mesh.vertices[b]))
+        elif operation == "repair_thin_walls":
+            report[key] = float(np.ptp(mesh.vertices[:, 2]))
+
+    # A changed fingerprint alone does not prove that the target defect improved.
+    if operation in (
+        "split_edges",
+        "remesh_region",
+        "cut_intersections",
+        "repair_thin_walls",
+    ):
+        valid = after[key] > before[key]
     else:
-        key = metric
-    if before[key] == after[key]:
-        raise RuntimeError(f"{operation} did not change {unit}")
+        valid = after[key] < before[key]
+    if operation in (
+        "fill_patch",
+        "delete_faces",
+        "collapse_edges",
+        "union_components",
+    ):
+        valid = valid and event["after"]["is_closed"] and event["after"]["is_manifold"]
+    if operation == "weld_vertices":
+        valid = valid and after["num_components"] == 1
+    if operation == "cut_intersections":
+        valid = valid and after["num_components"] == 2
+    if not valid:
+        raise RuntimeError(f"Unexpected {operation} result: {before} -> {after}")
     return {
         "id": operation.replace("_", "-"),
         "tool": "mesh_apply",
@@ -205,8 +230,8 @@ def pair(source, operation, parameters, title, summary, view, metric, unit, **li
 
 
 def studies():
-    study = partial(partial, pair)
-    yield study(
+    yield partial(
+        pair,
         seamed_panel(),
         "weld_vertices",
         {"distance": 0.21},
@@ -219,7 +244,8 @@ def studies():
         max_displacement_ratio=0.08,
     )
 
-    yield study(
+    yield partial(
+        pair,
         sliver(),
         "dissolve_degenerate",
         {"distance": 0.1},
@@ -232,7 +258,8 @@ def studies():
 
     tube = obstructed_bore()
     cap = list(range(len(tube.faces) - 16, len(tube.faces)))
-    yield study(
+    yield partial(
+        pair,
         tube,
         "delete_faces",
         {"region": {"face_indices": cap}, "remove_unused_vertices": True},
@@ -245,7 +272,8 @@ def studies():
     )
 
     triangle = MeshData([[-1.5, -1, 0], [1.5, -1, 0], [0.1, 1.35, 0]], [[0, 1, 2]])
-    yield study(
+    yield partial(
+        pair,
         triangle,
         "split_edges",
         {"edge_indices": [0, 1, 2]},
@@ -257,7 +285,8 @@ def studies():
     )
 
     gem = crystal()
-    yield study(
+    yield partial(
+        pair,
         gem,
         "collapse_edges",
         {"edge_indices": [edge_id(gem, 6, 7)], "max_length": 0.8},
@@ -273,22 +302,20 @@ def studies():
         [[0, 0, 0], [2, 0, 0], [2.6, 1.5, 0], [0, 1, 0]], [[0, 1, 2], [0, 2, 3]]
     )
 
-    def diagonal(mesh):
-        a, b = sorted(set(mesh.faces[0]) & set(mesh.faces[1]))
-        return f"{a}–{b}"
-
-    yield study(
+    yield partial(
+        pair,
         quad,
         "flip_edges",
         {"edge_indices": [edge_id(quad, 0, 2)]},
         "Flip the diagonal",
-        "Swap the shared edge between two triangles. The four corners stay fixed.",
+        "Replace the long diagonal with a shorter one. The four corners stay fixed.",
         [0.05, -0.65, 3],
-        diagonal,
+        "diagonal_length",
         "diagonal",
     )
 
-    yield study(
+    yield partial(
+        pair,
         open_plug(),
         "fill_patch",
         {"loop": list(range(16, 24)), "fair_iterations": 2},
@@ -300,7 +327,8 @@ def studies():
         max_displacement_ratio=0.3,
     )
 
-    yield study(
+    yield partial(
+        pair,
         corrugated_sheet(),
         "remesh_region",
         {
@@ -318,19 +346,21 @@ def studies():
         max_faces_ratio=8,
     )
 
-    yield study(
+    yield partial(
+        pair,
         box(1.4, 0.78, 0.10),
         "repair_thin_walls",
         {"region": {"component": 0}, "min_thickness": 0.42, "max_displacement": 0.17},
         "Thicken a thin wall",
         "Separate the slab faces with a bounded offset. This measures the slab along Z only.",
         [1.1, -3.6, 1.2],
-        lambda mesh: f"{np.ptp(mesh.vertices[:, 2]):.2f}",
+        "z_thickness",
         "Z thickness",
         max_displacement_ratio=0.06,
     )
 
-    yield study(
+    yield partial(
+        pair,
         crossing(),
         "cut_intersections",
         {},
@@ -342,7 +372,8 @@ def studies():
         max_faces_ratio=8,
     )
 
-    yield study(
+    yield partial(
+        pair,
         spike(),
         "fix_self_intersections",
         {"max_rounds": 2, "iterations": 2, "strength": 0.45},
@@ -354,7 +385,8 @@ def studies():
         max_displacement_ratio=0.32,
     )
 
-    yield study(
+    yield partial(
+        pair,
         bracket(),
         "union_components",
         {},
@@ -386,6 +418,8 @@ def generate():
 
 
 if __name__ == "__main__":
-    Path(sys.argv[-1]).write_text(
-        json.dumps(list(generate()), allow_nan=False), encoding="utf-8"
-    )
+    if sys.argv[-2:-1] != ["--"]:
+        raise SystemExit("Run via the gallery builder with Blender.")
+    data = list(generate())
+    with Path(sys.argv[-1]).open("x", encoding="utf-8") as output_file:
+        json.dump(data, output_file, allow_nan=False)

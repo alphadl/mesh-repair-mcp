@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="280" viewBox="0 0 940 280" role="img" aria-labelledby="title desc">
+<title id="title">mesh_verify · illustrated example</title>
+<desc id="desc">INNER RIMS CAPPED Closed · genus 0 · fails → BOTH WALLS BRIDGED Closed · genus 1 · passes</desc>
+<defs>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect width="9" height="9" fill="#fff1e5"/>
+<path d="M-1 1L1 -1M0 9L9 0M8 10L10 8" stroke="#cb531c" stroke-width="2"/>
+</pattern>
+</defs>
+<rect width="940" height="280" rx="16" fill="#f6f8f7"/>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="24" y="34" font-size="23" font-weight="700" fill="#172f38" text-anchor="start">mesh_verify</text>
+<text x="916" y="32" font-size="16" font-weight="600" fill="#526b73" text-anchor="end">VERIFICATION AND EXPORT</text>
+<rect x="12" y="49" width="916" height="219" rx="12" fill="white" stroke="#e0e9e7" stroke-width="1.8"/>
+<path d="M470 66V251" fill="none" stroke="#e1e9e8" stroke-width="2"/>
+<circle cx="470" cy="158" r="20" fill="#f6f8f7" stroke="#c8d7d9" stroke-width="2"/>
+<path d="M461 158H478M471 151L478 158L471 165" fill="none" stroke="#526b73" stroke-width="2.5"/>
+<g transform="translate(239 162)" color="#cb531c"><text x="0" y="-78" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">INNER RIMS CAPPED</text><path d="M-96-24V24C-96 59 96 59 96 24V-24Z" fill="#c3d5d8" stroke="#526b73" stroke-width="2"/><path d="M-75 -8v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><path d="M-45 -1v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><path d="M0 2v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><path d="M45 -1v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><path d="M75 -8v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><ellipse cx="0" cy="-24" rx="96" ry="26" fill="#e5eeef" stroke="#526b73" stroke-width="2.5"/><ellipse cx="0" cy="-24" rx="38" ry="13" fill="url(#hatch)" stroke="currentColor" stroke-width="2.5"/><text x="0" y="95" font-size="20" font-weight="600" fill="#172f38" text-anchor="middle">Closed · genus 0 · fails</text></g>
+<g transform="translate(701 162)" color="#087c70"><text x="0" y="-78" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">BOTH WALLS BRIDGED</text><path d="M-96-24V24C-96 59 96 59 96 24V-24Z" fill="#c3d5d8" stroke="#526b73" stroke-width="2"/><path d="M-75 -8v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><path d="M-45 -1v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><path d="M0 2v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><path d="M45 -1v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><path d="M75 -8v47" fill="none" stroke="#91a9ad" stroke-width="1.6"/><ellipse cx="0" cy="-24" rx="96" ry="26" fill="#e5eeef" stroke="#526b73" stroke-width="2.5"/><ellipse cx="0" cy="-24" rx="38" ry="13" fill="#172f38" stroke="currentColor" stroke-width="2.5"/><path d="M-32-17C-17-27 17-27 32-17Q0-5-32-17Z" fill="white" stroke="currentColor" stroke-width="1"/><text x="0" y="95" font-size="20" font-weight="600" fill="#172f38" text-anchor="middle">Closed · genus 1 · passes</text></g>
+</g>
+</svg>
