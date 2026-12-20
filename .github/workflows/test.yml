@@ -55,11 +55,31 @@ jobs:
           tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
           echo "AGENTIC_MESH_BLENDER=$RUNNER_TEMP/blender-4.3.2-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Generate measured Blender gallery pairs
+        run: |
+          mkdir "$RUNNER_TEMP/visual-gallery"
+          status=0
+          for suite in blender_cases local_edits scene_cases; do
+            blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+              --python "examples/visual_gallery/$suite.py" -- "$RUNNER_TEMP/visual-gallery/$suite.json" || status=1
+          done
+          exit "$status"
+      - name: Capture the open and patched boundary overlays
+        if: ${{ !cancelled() }}
+        run: python examples/repair_triangular_hole.py "$RUNNER_TEMP/mesh-hole-review" --blender "$AGENTIC_MESH_BLENDER"
+      - name: Save reproducible gallery evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: visual-evidence
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/visual-gallery/*.json
+            ${{ runner.temp }}/mesh-hole-review/*-shell-overlay.png
       - run: python -m unittest discover -s tests -v
       - run: python -m unittest discover -s tests/advanced -v
       - run: blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python tests/advanced/run_blender_suite.py
       - run: blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python tests/advanced/run_blender_benchmark.py -- --output-dir "$RUNNER_TEMP/mesh-benchmark"
-      - run: python examples/repair_triangular_hole.py "$RUNNER_TEMP/mesh-hole-review" --blender "$AGENTIC_MESH_BLENDER"
       - name: Reproduce the README repair gallery
         run: python examples/repair_gallery.py "$RUNNER_TEMP/repair-gallery" --blender "$AGENTIC_MESH_BLENDER"
   cad-exports:

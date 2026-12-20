@@ -139,16 +139,23 @@ def observe_object(
                 for index in region["face_indices"]:
                     if index < len(data.loop_triangles):
                         indices.add(data.loop_triangles[index].polygon_index)
-            material = bpy.data.materials.new("__mesh_repair_defect_overlay")
-            extra_materials.append(material)
-            material.use_nodes = True
-            shader = material.node_tree.nodes.get("Principled BSDF")
-            shader.inputs["Base Color"].default_value = (0.95, 0.025, 0.01, 1)
-            shader.inputs["Roughness"].default_value = 0.6
-            data.materials.append(material)
-            slot = len(data.materials) - 1
-            for index in indices:
-                data.polygons[index].material_index = slot
+            if indices:
+                # Unmaterialed faces already point at slot zero. Appending the
+                # overlay there would color every face on a bare STL or NPZ.
+                if not data.materials:
+                    base = bpy.data.materials.new("__mesh_repair_neutral")
+                    extra_materials.append(base)
+                    data.materials.append(base)
+                material = bpy.data.materials.new("__mesh_repair_defect_overlay")
+                extra_materials.append(material)
+                material.use_nodes = True
+                shader = material.node_tree.nodes.get("Principled BSDF")
+                shader.inputs["Base Color"].default_value = (0.95, 0.025, 0.01, 1)
+                shader.inputs["Roughness"].default_value = 0.6
+                data.materials.append(material)
+                slot = len(data.materials) - 1
+                for index in indices:
+                    data.polygons[index].material_index = slot
             overlay_info.update(
                 {
                     "highlighted_polygon_count": len(indices),

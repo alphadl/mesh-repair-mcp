@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="280" viewBox="0 0 940 280" role="img" aria-labelledby="title desc">
+<title id="title">mesh_propose · illustrated example</title>
+<desc id="desc">COMMITTED · REVISION 0 5 vertices · 5 triangles → CLEANUP PREVIEW 4 vertices · 4 triangles</desc>
+<defs>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect width="9" height="9" fill="#fff1e5"/>
+<path d="M-1 1L1 -1M0 9L9 0M8 10L10 8" stroke="#cb531c" stroke-width="2"/>
+</pattern>
+</defs>
+<rect width="940" height="280" rx="16" fill="#f6f8f7"/>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="24" y="34" font-size="23" font-weight="700" fill="#172f38" text-anchor="start">mesh_propose</text>
+<text x="916" y="32" font-size="16" font-weight="600" fill="#526b73" text-anchor="end">PREVIEW AND APPROVAL</text>
+<rect x="12" y="49" width="916" height="219" rx="12" fill="white" stroke="#e0e9e7" stroke-width="1.8"/>
+<path d="M470 66V251" fill="none" stroke="#e1e9e8" stroke-width="2"/>
+<circle cx="470" cy="158" r="20" fill="#f6f8f7" stroke="#c8d7d9" stroke-width="2"/>
+<path d="M461 158H478M471 151L478 158L471 165" fill="none" stroke="#526b73" stroke-width="2.5"/>
+<g transform="translate(239 162)" color="#cb531c"><text x="0" y="-78" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">COMMITTED · REVISION 0</text><g transform="translate(0 0) scale(0.91)"><path d="M-76 46L-12-53L79 3Z" fill="#dde8ea" stroke="#526b73" stroke-width="2"/><path d="M-76 46L79 3L57 46Z" fill="#aec2c8" stroke="#526b73" stroke-width="2"/><path d="M-12-53L79 3L57 46Z" fill="#adc4ca" stroke="#526b73" stroke-width="2"/><path d="M-76 46L-12-53L57 46Z" fill="url(#hatch)" stroke="currentColor" stroke-width="3"/></g><circle cx="112" cy="-34" r="6" fill="white" stroke="currentColor" stroke-width="3"/><text x="0" y="95" font-size="20" font-weight="600" fill="#172f38" text-anchor="middle">5 vertices · 5 triangles</text></g>
+<g transform="translate(701 162)" color="#087c70"><text x="0" y="-78" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">CLEANUP PREVIEW</text><g transform="translate(0 0) scale(0.91)"><path d="M-76 46L-12-53L79 3Z" fill="#dde8ea" stroke="#526b73" stroke-width="2"/><path d="M-76 46L79 3L57 46Z" fill="#aec2c8" stroke="#526b73" stroke-width="2"/><path d="M-12-53L79 3L57 46Z" fill="#adc4ca" stroke="#526b73" stroke-width="2"/><path d="M-76 46L-12-53L57 46Z" fill="#d9efea" stroke="currentColor" stroke-width="3"/></g><text x="0" y="95" font-size="20" font-weight="600" fill="#172f38" text-anchor="middle">4 vertices · 4 triangles</text></g>
+</g>
+</svg>

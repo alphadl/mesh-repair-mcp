@@ -2,6 +2,8 @@
 
 一个零件可以完全闭合，同时把螺丝孔打偏 0.5 毫米。下面的例子检查导出的文件能否满足图纸中声明的尺寸和孔位要求。检查可以全程在本地完成，无须上传模型，也不需要 Blender 或模型 API。
 
+**[旋转查看 32 组实测模型](https://liamding.cc/mesh-repair-mcp/gallery/)** · [下载离线图库、模型和复现脚本](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [查看全部 47 个工具图解](../README.md#mcp-tools)
+
 **[在线对比四个样件](https://liamding.cc/mesh-repair-mcp/?lang=zh)** · **[在 Google Colab 运行检查](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face 演示](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL 数据集](https://huggingface.co/datasets/alphadl/mesh-repair-plates)
 
 **接入客户端** · [Codex](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#vscode)

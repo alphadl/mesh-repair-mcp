@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="280" viewBox="0 0 940 280" role="img" aria-labelledby="title desc">
+<title id="title">mesh_review · illustrated example</title>
+<desc id="desc">REVISION 2 r2 Pending No reviewer judgment Await a human decision → DECISION ATTACHED Approved Reviewer note saved Geometry verdict unchanged</desc>
+<defs>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect width="9" height="9" fill="#fff1e5"/>
+<path d="M-1 1L1 -1M0 9L9 0M8 10L10 8" stroke="#cb531c" stroke-width="2"/>
+</pattern>
+</defs>
+<rect width="940" height="280" rx="16" fill="#f6f8f7"/>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="24" y="34" font-size="23" font-weight="700" fill="#172f38" text-anchor="start">mesh_review</text>
+<text x="916" y="32" font-size="16" font-weight="600" fill="#526b73" text-anchor="end">VERIFICATION AND EXPORT</text>
+<rect x="12" y="49" width="916" height="219" rx="12" fill="white" stroke="#e0e9e7" stroke-width="1.8"/>
+<path d="M470 66V251" fill="none" stroke="#e1e9e8" stroke-width="2"/>
+<circle cx="470" cy="158" r="20" fill="#f6f8f7" stroke="#c8d7d9" stroke-width="2"/>
+<path d="M461 158H478M471 151L478 158L471 165" fill="none" stroke="#526b73" stroke-width="2.5"/>
+<g transform="translate(239 162)" color="#cb531c"><text x="0" y="-78" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">REVISION 2</text><g transform="translate(-109 0) scale(0.88)"><circle cx="0" cy="0" r="46" fill="white" stroke="currentColor" stroke-width="3"/><text x="0" y="10" font-size="31" font-weight="700" fill="currentColor" text-anchor="middle">r2</text></g><text x="-16" y="-6" font-size="22" font-weight="700" fill="#172f38" text-anchor="start">Pending</text><text x="-16" y="22" font-size="17" font-weight="500" fill="#526b73" text-anchor="start">No reviewer judgment</text><text x="0" y="95" font-size="20" font-weight="600" fill="#172f38" text-anchor="middle">Await a human decision</text></g>
+<g transform="translate(701 162)" color="#087c70"><text x="0" y="-78" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">DECISION ATTACHED</text><g transform="translate(-109 0) scale(0.88)"><circle cx="0" cy="0" r="44" fill="white" stroke="currentColor" stroke-width="2"/><g transform="translate(0 0) scale(2.4)"><g transform="translate(0 0) scale(1)"><path d="M-9 0l6 6L9 -7" fill="none" stroke="currentColor" stroke-width="4"/></g></g></g><text x="-16" y="-6" font-size="22" font-weight="700" fill="#172f38" text-anchor="start">Approved</text><text x="-16" y="22" font-size="17" font-weight="500" fill="#526b73" text-anchor="start">Reviewer note saved</text><text x="0" y="95" font-size="20" font-weight="600" fill="#172f38" text-anchor="middle">Geometry verdict unchanged</text></g>
+</g>
+</svg>

@@ -10,19 +10,21 @@ Pass an operation name to `mesh_apply`, or send several operations together with
 
 Some operations appear in more than one backend. The regular test suite exercises NumPy and Blender. Running the native operations requires both native libraries.
 
+[View all comparisons and download the models](visual-guide.md) · [Reproduce the gallery](../examples/visual_gallery/README.md)
+
 ## Cleaning, shells and reconstruction
 
 | Operation | Backend | Intended effect and limits |
 | --- | --- | --- |
-| `clean` | NumPy, Blender, native | Removes duplicate or degenerate faces and unused vertices, and can merge exactly coincident vertices. This advanced operation can join coincident seams. |
-| `orient` | NumPy, Blender, native | Reconciles face winding. Choose the [shell mode](#orienting-hollow-models) to match the intended cavities or independent parts. |
-| `fill_holes` | Blender, native | Fills boundaries under `allow_fill_holes`. Blender can filter by loop size and region. Native fills all loops and accepts only `max_edges: 0`. |
-| `fix_self_intersections` | Blender, native | Attempts a repair. Blender uses local smoothing around detected intersections and may soften detail. Native uses its kernel on cleaned, manifold, orientable input. |
-| `voxel_remesh` | Blender, native | Reconstructs geometry under `allow_voxel_remesh`. Blender takes `voxel_size`. Native takes `max_voxel_num`. Thin walls, detail and cavities require inspection. |
-| `union_components` | Blender, native | Boolean union under `allow_union`. Closed, suitable operands are required. Review whether distinct parts should be fused. |
-| `remove_nested_shells` | Native | Extracts the outer components of suitable closed shells under `allow_component_removal`. This can remove legitimate internal walls. |
-| `collapse_short_edges` | Native | Collapses edges below a length threshold in input units across the mesh. |
-| `remove_loose_geometry` | NumPy, Blender | Removes unreferenced vertices while retaining coincident, separately indexed vertices that are in use. The triangle representation has no separate wire-edge channel. |
+| `clean` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#duplicated-fins) | NumPy, Blender, native | Removes duplicate or degenerate faces and unused vertices, and can merge exactly coincident vertices. This advanced operation can join coincident seams. |
+| `orient` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#inward-spring) | NumPy, Blender, native | Reconciles face winding. Choose the [shell mode](#orienting-hollow-models) to match the intended cavities or independent parts. |
+| `fill_holes` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#cap-opening) | Blender, native | Fills boundaries under `allow_fill_holes`. Blender can filter by loop size and region. Native fills all loops and accepts only `max_edges: 0`. |
+| `fix_self_intersections` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#fix-self-intersections) | Blender, native | Attempts a repair. Blender uses local smoothing around detected intersections and may soften detail. Native uses its kernel on cleaned, manifold, orientable input. |
+| `voxel_remesh` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#voxel-joint) | Blender, native | Reconstructs geometry under `allow_voxel_remesh`. Blender takes `voxel_size`. Native takes `max_voxel_num`. Thin walls, detail and cavities require inspection. |
+| `union_components` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#union-components) | Blender, native | Boolean union under `allow_union`. Closed, suitable operands are required. Review whether distinct parts should be fused. |
+| `remove_nested_shells` · [Schematic](visual-guide.md#remove_nested_shells) | Native | Extracts the outer components of suitable closed shells under `allow_component_removal`. This can remove legitimate internal walls. |
+| `collapse_short_edges` · [Schematic](visual-guide.md#collapse_short_edges) | Native | Collapses edges below a length threshold in input units across the mesh. |
+| `remove_loose_geometry` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#loose-vertices) | NumPy, Blender | Removes unreferenced vertices while retaining coincident, separately indexed vertices that are in use. The triangle representation has no separate wire-edge channel. |
 
 ## Local edits, boundaries and shape
 
@@ -30,25 +32,25 @@ Each operation below uses the Blender backend. Lengths are in mesh coordinates. 
 
 | Operation | Controls and scope |
 | --- | --- |
-| `weld_vertices` | Merges vertices within `distance`, optionally in a region. Requires topology-change permission. |
-| `dissolve_degenerate` | Removes duplicate or invalid faces and collapses degenerate edges within `distance`. |
-| `smooth_region` | Smooths selected vertices with bounded iterations and strength under shape-edit permission. |
-| `decimate` | Simplifies to `target_faces` or `ratio`. Requires decimation permission. Recheck shape and attributes. |
-| `solidify` | Gives a surface explicit `thickness` with optional `offset`. Requires solidification permission. |
-| `remove_components` | Removes only explicitly selected `component_indices`. Requires component-removal permission. |
-| `repair_non_manifold` | Splits non-manifold edge/fan connectivity into patches. Inspect the new open boundaries. |
-| `delete_faces` | Removes the selected triangles. Optionally removes the vertices they leave unused. |
-| `split_edges` | Subdivides selected edges at their midpoints. |
-| `collapse_edges` | Collapses explicitly indexed edges, optionally limited by `max_length`. |
-| `flip_edges` | Flips selected interior edges when the local topology allows it. |
-| `bisect_plane` | Cuts on an explicit plane. May remove one side and leaves the cut uncapped. |
-| `bridge_boundaries` | Builds faces between two disjoint, ordered complete loops of equal length. |
-| `stitch_boundaries` | Welds two ordered complete loops of equal length within `max_distance`. Review pairing and `twist_offset`. |
-| `fill_patch` | Fills one ordered complete boundary loop. Requires topology-change and hole-filling permissions. |
-| `remesh_region` | Subdivides and smooths selected triangles with optional projection. Set `max_edge_edits` to enable limited interior collapses and quality-improving edge flips on planar patches (default 0, maximum 128). This pass protects the rim, sharp features and open boundaries. Requires topology-change and shape-edit permissions. |
-| `project_to_reference` | Projects selected existing vertices toward an explicit local NPZ triangle reference subject to `max_distance` and optional `blend`. |
-| `repair_thin_walls` | Attempts local thickening within a displacement bound using sampled opposing surfaces. Inspect both local geometry and thickness coverage. |
-| `cut_intersections` | Splits non-coplanar crossings into per-sheet edges and propagates cut points to neighboring triangles on consistently wound, indexed manifold edges. The report lists each split edge and its incident faces. Ambiguous contacts, coplanar overlaps and incomplete searches are rejected. The crossing surfaces remain separate for subsequent repair. |
+| `weld_vertices` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#weld-vertices) | Merges vertices within `distance`, optionally in a region. Requires topology-change permission. |
+| `dissolve_degenerate` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#dissolve-degenerate) | Removes duplicate or invalid faces and collapses degenerate edges within `distance`. |
+| `smooth_region` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#rippled-dome) | Smooths selected vertices with bounded iterations and strength under shape-edit permission. |
+| `decimate` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#bell-reduction) | Simplifies to `target_faces` or `ratio`. Requires decimation permission. Recheck shape and attributes. |
+| `solidify` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#arch-thickness) | Gives a surface explicit `thickness` with optional `offset`. Requires solidification permission. |
+| `remove_components` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#detached-fragments) | Removes only explicitly selected `component_indices`. Requires component-removal permission. |
+| `repair_non_manifold` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#shared-edge) | Splits non-manifold edge/fan connectivity into patches. Inspect the new open boundaries. |
+| `delete_faces` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#delete-faces) | Removes the selected triangles. Optionally removes the vertices they leave unused. |
+| `split_edges` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#split-edges) | Subdivides selected edges at their midpoints. |
+| `collapse_edges` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#collapse-edges) | Collapses explicitly indexed edges, optionally limited by `max_length`. |
+| `flip_edges` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#flip-edges) | Flips selected interior edges when the local topology allows it. |
+| `bisect_plane` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#gear-section) | Cuts on an explicit plane. May remove one side and leaves the cut uncapped. |
+| `bridge_boundaries` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#missing-collar) | Builds faces between two disjoint, ordered complete loops of equal length. |
+| `stitch_boundaries` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#hose-seam) | Welds two ordered complete loops of equal length within `max_distance`. Review pairing and `twist_offset`. |
+| `fill_patch` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#fill-patch) | Fills one ordered complete boundary loop. Requires topology-change and hole-filling permissions. |
+| `remesh_region` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#remesh-region) | Subdivides and smooths selected triangles with optional projection. Set `max_edge_edits` to enable limited interior collapses and quality-improving edge flips on planar patches (default 0, maximum 128). This pass protects the rim, sharp features and open boundaries. Requires topology-change and shape-edit permissions. |
+| `project_to_reference` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#dented-panel) | Projects selected existing vertices toward an explicit local NPZ triangle reference subject to `max_distance` and optional `blend`. |
+| `repair_thin_walls` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#repair-thin-walls) | Attempts local thickening within a displacement bound using sampled opposing surfaces. Inspect both local geometry and thickness coverage. |
+| `cut_intersections` · [3D](https://liamding.cc/mesh-repair-mcp/gallery/#cut-intersections) | Splits non-coplanar crossings into per-sheet edges and propagates cut points to neighboring triangles on consistently wound, indexed manifold edges. The report lists each split edge and its incident faces. Ambiguous contacts, coplanar overlaps and incomplete searches are rejected. The crossing surfaces remain separate for subsequent repair. |
 
 ## Select a region or loop
 

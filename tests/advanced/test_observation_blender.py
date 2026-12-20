@@ -3,13 +3,13 @@
 from __future__ import annotations
 import importlib.util
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
 HAS_BPY = importlib.util.find_spec("bpy") is not None
 if HAS_BPY:
-    import bpy, bmesh
+    import bpy
+    import bmesh
     import numpy as np
     from mesh_repair_advanced.observation import observe_object
     from mesh_repair_advanced.localization import locate_defects
@@ -45,6 +45,7 @@ class ObservationBlenderTests(unittest.TestCase):
             "cameras": sorted(bpy.data.cameras.keys()),
             "lights": sorted(bpy.data.lights.keys()),
             "worlds": sorted(bpy.data.worlds.keys()),
+            "materials": sorted(bpy.data.materials.keys()),
             "camera": scene.camera.name if scene.camera else None,
             "resolution": (scene.render.resolution_x, scene.render.resolution_y),
             "engine": scene.render.engine,
@@ -83,24 +84,57 @@ class ObservationBlenderTests(unittest.TestCase):
             )
         self.assertEqual(before, self.snapshot())
 
-    def test_overlay_renders_actual_diagnosed_faces_only_on_copy(self):
-        bm = bmesh.new()
-        bm.from_mesh(self.object.data)
-        bm.faces.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[bm.faces[0]], context="FACES")
-        bm.to_mesh(self.object.data)
-        bm.free()
+    def center_rgb(self, observation, view):
+        image = next(item for item in observation["images"] if item["view"] == view)
+        loaded = bpy.data.images.load(image["path"], check_existing=False)
+        try:
+            pixels = np.asarray(loaded.pixels[:]).reshape((32, 32, 4))
+            return np.median(pixels[13:19, 13:19, :3], axis=(0, 1))
+        finally:
+            bpy.data.images.remove(loaded)
+
+    def test_overlay_leaves_closed_unmaterialed_mesh_neutral(self):
         before = self.snapshot()
         with tempfile.TemporaryDirectory() as folder:
             result = observe_object(
                 self.object,
                 folder,
-                views=["top"],
+                views=["front"],
                 resolution=32,
-                samples=1,
+                samples=2,
                 overlays=True,
             )
-            self.assertGreater(result["overlays"]["highlighted_polygon_count"], 0)
+            self.assertEqual(result["overlays"]["highlighted_polygon_count"], 0)
+            rgb = self.center_rgb(result, "front")
+            self.assertGreater(rgb.min(), 0.01)
+            self.assertLess(rgb.max(), 1.25 * rgb.min())
+        self.assertEqual(before, self.snapshot())
+
+    def test_overlay_renders_actual_diagnosed_faces_only_on_copy(self):
+        bm = bmesh.new()
+        bm.from_mesh(self.object.data)
+        # Removing the bottom highlights the four side walls but leaves the top clean.
+        bottom = min(bm.faces, key=lambda face: face.calc_center_median().z)
+        bmesh.ops.delete(bm, geom=[bottom], context="FACES")
+        bm.to_mesh(self.object.data)
+        bm.free()
+        bpy.context.view_layer.update()
+        before = self.snapshot()
+        with tempfile.TemporaryDirectory() as folder:
+            result = observe_object(
+                self.object,
+                folder,
+                views=["front", "top"],
+                resolution=32,
+                samples=2,
+                overlays=True,
+            )
+            self.assertEqual(result["overlays"]["highlighted_polygon_count"], 4)
+            front = self.center_rgb(result, "front")
+            top = self.center_rgb(result, "top")
+            self.assertGreater(front[0], 2 * front[1])
+            self.assertGreater(top.min(), 0.01)
+            self.assertLess(top.max(), 1.25 * top.min())
             self.assertEqual(len(self.object.data.materials), 0)
         self.assertEqual(before, self.snapshot())
 

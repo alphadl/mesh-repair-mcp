@@ -2,6 +2,7 @@
 
 Install the project and the optional Python MCP client (mcp>=1.12,<2).
 Use a new output directory on each run. No model API key is needed.
+The two *-overlay.png files are matched mesh_observe renders of the same part.
 """
 
 import argparse
@@ -9,6 +10,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 
 import numpy as np
@@ -22,7 +24,8 @@ async def run(directory: Path, blender: Path):
     directory.mkdir(parents=True, exist_ok=False)
     source = directory / "open-shell.npz"
     candidate = directory / "patched-shell.npz"
-    vertices = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    # The missing triangle (0, 3, 2) faces the three-quarter camera.
+    vertices = [[0, 0, 0], [0, 1, 0], [-1, 0, 0], [0, 0, 1]]
     triangles = [[0, 2, 1], [0, 1, 3], [1, 2, 3]]
     np.savez(source, vertices=vertices, faces=triangles)
     server = StdioServerParameters(
@@ -46,7 +49,25 @@ async def run(directory: Path, blender: Path):
             profile="solid",
         )
         session = opened["session_id"]
+
+        async def observe(version, name):
+            result = await call(
+                "mesh_observe",
+                session_id=session,
+                expected_version=version,
+                views=["three_quarter"],
+                resolution=384,
+                samples=32,
+                overlays=True,
+            )
+            image = result["images"][0]
+            shutil.copyfile(image["path"], directory / name)
+            return image["camera"], result["overlays"]["highlighted_polygon_count"]
+
         before = await call("mesh_session_inspect", session_id=session)
+        original_view, marked_before = await observe(
+            before["version"], "open-shell-overlay.png"
+        )
         loops = await call(
             "mesh_elements",
             session_id=session,
@@ -62,6 +83,13 @@ async def run(directory: Path, blender: Path):
         )
         after = await call("mesh_session_inspect", session_id=session)
         revision = after["version"]
+        patched_view, marked_after = await observe(
+            revision, "patched-shell-overlay.png"
+        )
+        if original_view != patched_view or (marked_before, marked_after) != (3, 0):
+            raise RuntimeError(
+                "Expected matched views with 3 then 0 highlighted faces."
+            )
         checked = await call(
             "mesh_verify",
             session_id=session,
@@ -104,6 +132,8 @@ async def run(directory: Path, blender: Path):
             "boundary_edges_after": after["diagnostics"]["boundary_edges"],
             "faces_before": before["diagnostics"]["num_faces"],
             "faces_after": after["diagnostics"]["num_faces"],
+            "highlighted_polygons_before": marked_before,
+            "highlighted_polygons_after": marked_after,
             "verification": checked["verification"]["status"],
             "export": exported,
             "reopened_fingerprint": inspected["fingerprint"],
