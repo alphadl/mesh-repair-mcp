@@ -77,6 +77,27 @@ def list_agent_tools(*, allow_code_execution=False):
             ["input_path"],
         ),
         tool(
+            "mesh_auto_repair",
+            "Use for a requested repair or visual report on one local STL, NPZ or plain triangle OBJ. "
+            "Never modifies the source. Writes report.html and report.json in a fresh folder beside the input "
+            "or in a new output_dir. Repair tries conservative cleanup and orientation and publishes a copy only "
+            "after reopening and verifying it. No hole filling, dimensional edits or inferred tolerances. "
+            "Pass the user's drawing requirements as acceptance. Without them, ready covers geometry only. "
+            "Use mode='inspect' for reports without repair. Use mesh_check for read-only checks with no reports. "
+            "Use absolute paths and language='zh' for Chinese. Return report_path and any output_path to the user.",
+            {
+                **cad_input,
+                "output_dir": text,
+                "mode": {
+                    "type": "string",
+                    "enum": ["repair", "inspect"],
+                    "default": "repair",
+                },
+                "language": {"type": "string", "enum": ["en", "zh"], "default": "en"},
+            },
+            ["input_path"],
+        ),
+        tool(
             "mesh_fix",
             "Try cleanup and orientation on a NumPy branch under fixed acceptance criteria. Leaves the input file unchanged. Pass the returned session_ids to mesh_compare.",
             cad_input,
@@ -796,7 +817,16 @@ def dispatch_agent_tool(
             "blender_apply_candidate": manager.apply_to_blender,
             "mesh_build_from_code": lambda **kw: _build(manager, **kw),
         }
-        if name == "mesh_fix":
+        if name == "mesh_auto_repair":
+            from .auto_repair import auto_repair
+
+            source = Path(args["input_path"]).expanduser()
+            destination = args.get("output_dir") or source.with_name(
+                source.stem + "-review"
+            )
+            manager.check_output_path(destination)
+            result = auto_repair(**args)
+        elif name == "mesh_fix":
             from .cad import mesh_fix
 
             result = mesh_fix(manager, **args)

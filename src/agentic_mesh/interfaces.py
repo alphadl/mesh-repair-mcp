@@ -15,7 +15,7 @@ from typing import Any, Callable, Literal, get_args, get_origin, get_type_hints
 
 from . import __version__, advanced
 from mesh_repair_advanced.mcp_server import ProtocolError
-from .install import CLIENTS, cad_entry, codex_block, configure
+from .install import CLIENTS, MODES, cad_entry, codex_block, configure
 from .io import load_mesh, save_mesh
 from .workspace import Workspace
 
@@ -197,10 +197,19 @@ TOOLS = {
 }
 
 
-def tool_catalog(allow_code_execution=False, *, cad=False) -> list[dict]:
+def _subset(cad, auto):
+    if cad and auto:
+        raise ValueError("Choose either --cad or --auto")
+    if auto:
+        return advanced.AUTO_TOOLS
+    return advanced.CAD_TOOLS if cad else None
+
+
+def tool_catalog(allow_code_execution=False, *, cad=False, auto=False) -> list[dict]:
     tools = advanced.catalog(allow_code_execution)
-    if cad:
-        return [tool for tool in tools if tool["name"] in advanced.CAD_TOOLS]
+    names = _subset(cad, auto)
+    if names is not None:
+        return [tool for tool in tools if tool["name"] in names]
     return [tool.describe() for tool in TOOLS.values()] + tools
 
 
@@ -233,6 +242,7 @@ class StdioSession:
         workspace: Workspace,
         *,
         cad=False,
+        auto=False,
         project_dir=None,
         allow_code_execution=False,
         timeout=90,
@@ -240,6 +250,8 @@ class StdioSession:
     ):
         self.workspace = workspace
         self.cad = cad
+        self.auto = auto
+        self.subset = _subset(cad, auto)
         self.project_dir = project_dir
         self.allow_code_execution = allow_code_execution
         self.advanced = advanced.AdvancedSession(
@@ -289,7 +301,7 @@ class StdioSession:
                 "protocolVersion": "2025-06-18",
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {
-                    "name": "mesh-repair-mcp",
+                    "name": "mesh-repair-auto" if self.auto else "mesh-repair-mcp",
                     "version": __version__,
                 },
             }
@@ -302,12 +314,16 @@ class StdioSession:
         elif method == "tools/list":
             if "cursor" in params:
                 return _rpc_error(request_id, -32602, "Unknown tool cursor")
-            result = {"tools": tool_catalog(self.allow_code_execution, cad=self.cad)}
+            result = {
+                "tools": tool_catalog(
+                    self.allow_code_execution, cad=self.cad, auto=self.auto
+                )
+            }
         elif method == "tools/call":
             name = params.get("name")
             if (
                 not isinstance(name, str)
-                or (self.cad and name not in advanced.CAD_TOOLS)
+                or (self.subset is not None and name not in self.subset)
                 or (name not in TOOLS and name not in self.advanced.names)
             ):
                 return _rpc_error(request_id, -32602, "Unknown tool name")
@@ -318,11 +334,16 @@ class StdioSession:
                 if name in TOOLS:
                     result = _tool_result(TOOLS[name].invoke(self.workspace, arguments))
                 else:
-                    if self.cad:
+                    if self.subset is not None or name == "mesh_auto_repair":
                         # Keep workers in the launcher's cwd. Only asset paths
                         # use the CAD project, independently of session storage.
                         paths = arguments.copy()
-                        for key in ("input_path", "reference_path", "output_path"):
+                        for key in (
+                            "input_path",
+                            "reference_path",
+                            "output_path",
+                            "output_dir",
+                        ):
                             path = paths.get(key)
                             if isinstance(path, str) and path:
                                 if "://" in path:
@@ -434,21 +455,26 @@ def _unique_keys(pairs):
     return obj
 
 
+def _read_contract(path):
+    if path is None:
+        return {}
+    contract = json.loads(
+        path.expanduser().read_text(encoding="utf-8-sig"),
+        object_pairs_hook=_unique_keys,
+        parse_constant=_reject_nonfinite,
+    )
+    if not isinstance(contract, dict):
+        raise ValueError("A contract must be a JSON object")
+    return contract
+
+
 def _check_file(options):
     from zipfile import BadZipFile
 
     from mesh_repair_advanced.cad import mesh_check
 
     try:
-        acceptance = {}
-        if options.contract is not None:
-            acceptance = json.loads(
-                options.contract.expanduser().read_text(encoding="utf-8-sig"),
-                object_pairs_hook=_unique_keys,
-                parse_constant=_reject_nonfinite,
-            )
-            if not isinstance(acceptance, dict):
-                raise ValueError("A contract must be a JSON object")
+        acceptance = _read_contract(options.contract)
         report = mesh_check(
             options.input,
             profile=options.profile,
@@ -460,6 +486,8 @@ def _check_file(options):
             print(json.dumps(report, allow_nan=False, indent=2))
         else:
             print(f"{report['status']} | {report['input_path']}")
+            if report["scope"] == "geometry_only":
+                print("  Geometry only. Drawing requirements were not supplied.")
             for key, check in report["checks"].items():
                 print(f"  {check['status']}  {key}")
             for reason in report["review_reasons"]:
@@ -478,7 +506,15 @@ def _check_file(options):
         return 2
 
 
-def _mcp_launcher(launcher):
+def _mcp_launcher(launcher, revision=None):
+    if revision:
+        import re
+
+        if not re.fullmatch(r"[0-9a-f]{40}", revision) or launcher == "python":
+            raise ValueError(
+                "--source-revision requires a full lower-case commit SHA and uvx"
+            )
+        launcher = "uvx"
     # A uvx interpreter can disappear immediately after --no-cache runs.
     # A regular venv created by uv is stable, so UV alone is insufficient.
     cached = os.environ.get("UV") and Path(sys.prefix).parent.name.startswith(
@@ -490,6 +526,9 @@ def _mcp_launcher(launcher):
             raise ValueError(
                 "Install uvx or generate the configuration from a persistent Python environment"
             )
+        if revision:
+            url = f"https://github.com/alphadl/mesh-repair-mcp/archive/{revision}.zip"
+            return str(Path(uvx).absolute()), ["--from", url, "mesh-repair-mcp"]
         return str(Path(uvx).absolute()), [f"mesh-repair-mcp@{__version__}"]
     return sys.executable, ["-m", "agentic_mesh.interfaces", "mcp"]
 
@@ -528,6 +567,9 @@ def main(argv=None) -> int:
     check.add_argument(
         "--json", action="store_true", help="Print a machine-readable verdict"
     )
+    from .auto_cli import add_auto_parser
+
+    add_auto_parser(commands)
     health = commands.add_parser("doctor", help="Check the local installation")
     health.add_argument(
         "--json", action="store_true", help="Print machine-readable checks"
@@ -539,18 +581,39 @@ def main(argv=None) -> int:
     health_mode.add_argument(
         "--mcp", action="store_true", help="Test a real CAD server with an offset plate"
     )
-    for action in ("install", "uninstall"):
+    for action in ("setup", "install", "uninstall"):
         setup = commands.add_parser(
-            action, help=f"{action.capitalize()} the four CAD tools for this project"
+            action,
+            help="Open the project setup window or install directly for one client"
+            if action == "setup"
+            else f"{action.capitalize()} project tools",
         )
-        setup.add_argument("client", choices=tuple(CLIENTS))
+        if action == "setup":
+            setup.add_argument("client", choices=tuple(CLIENTS), nargs="?")
+        else:
+            setup.add_argument("client", choices=tuple(CLIENTS))
         setup.add_argument("--project-dir", type=Path, default=Path.cwd())
         setup.add_argument(
             "--dry-run",
             action="store_true",
             help="Preview without starting a server or editing files",
         )
-    for setup in (health, commands.choices["install"], commands.choices["uninstall"]):
+    for setup in (
+        health,
+        commands.choices["setup"],
+        commands.choices["install"],
+        commands.choices["uninstall"],
+    ):
+        setup.add_argument(
+            "--mode",
+            choices=MODES,
+            default="auto" if setup is commands.choices["setup"] else "cad",
+            help="Auto repair + check, four CAD tools or the full safe catalog",
+        )
+        setup.add_argument(
+            "--source-revision",
+            help="Use uvx and pin the launcher to a reviewed commit of alphadl/mesh-repair-mcp",
+        )
         setup.add_argument(
             "--launcher", choices=("auto", "python", "uvx"), default="auto"
         )
@@ -600,7 +663,13 @@ def main(argv=None) -> int:
             default=Path(".mesh-repair-workspace"),
             help="Directory containing the session database (default: .mesh-repair-workspace)",
         )
-        sub.add_argument(
+        subset = sub.add_mutually_exclusive_group()
+        subset.add_argument(
+            "--auto",
+            action="store_true",
+            help="Expose only read-only check and one-step repair with reports",
+        )
+        subset.add_argument(
             "--cad",
             action="store_true",
             help="Expose only check, fix, compare and deliver",
@@ -608,7 +677,7 @@ def main(argv=None) -> int:
         sub.add_argument(
             "--project-dir",
             type=Path,
-            help="Base for relative CAD files with --cad. Generated configs use the current directory by default.",
+            help="Base for relative files with --cad or --auto. Generated configs use the current directory by default.",
         )
         sub.add_argument(
             "--allow-code-execution",
@@ -636,7 +705,11 @@ def main(argv=None) -> int:
     discovery = commands.add_parser(
         "tools", help="Browse MCP tools by family or print their JSON schemas"
     )
-    discovery.add_argument(
+    filters = discovery.add_mutually_exclusive_group()
+    filters.add_argument(
+        "--auto", action="store_true", help="Show only the two auto tools"
+    )
+    filters.add_argument(
         "--cad", action="store_true", help="Show only the four CAD tools"
     )
     discovery.add_argument(
@@ -654,25 +727,38 @@ def main(argv=None) -> int:
         from .doctor import doctor
 
         return doctor(blender=options.blender, as_json=options.json)
+    if options.command == "auto":
+        from .auto_cli import run_auto
+
+        return run_auto(options, _read_contract)
     if options.command == "check":
         return _check_file(options)
     try:
-        if options.command in ("install", "uninstall", "doctor"):
-            command, args = _mcp_launcher(options.launcher)
+        if options.command in ("setup", "install", "uninstall", "doctor"):
+            command, args = _mcp_launcher(options.launcher, options.source_revision)
             if options.command == "doctor":
                 from .probe import probe
 
-                entry = cad_entry(Path.cwd(), command, args)
-                result = probe(command, entry["args"])
+                entry = cad_entry(Path.cwd(), command, args, mode=options.mode)
+                result = probe(command, entry["args"], mode=options.mode)
             else:
                 root = options.project_dir.expanduser().resolve(strict=True)
                 if not root.is_dir():
                     raise ValueError("--project-dir must be an existing directory")
+                if options.client is None:
+                    if options.dry_run:
+                        raise ValueError(
+                            "Choose a client for --dry-run, e.g. mesh-repair setup codex --dry-run"
+                        )
+                    from .setup_gui import run as run_setup
+
+                    return run_setup(command, args, project=root, mode=options.mode)
                 result = configure(
                     options.client,
                     root,
                     command,
                     args,
+                    mode=options.mode,
                     remove=options.command == "uninstall",
                     dry_run=options.dry_run,
                 )
@@ -685,8 +771,8 @@ def main(argv=None) -> int:
                 raise ValueError("Select an executable Blender file")
         project_dir = getattr(options, "project_dir", None)
         if project_dir is not None:
-            if not options.cad:
-                raise ValueError("--project-dir requires --cad")
+            if not (options.cad or options.auto):
+                raise ValueError("--project-dir requires --cad or --auto")
             project_dir = project_dir.expanduser().resolve(strict=True)
             if not project_dir.is_dir():
                 raise ValueError("--project-dir must be an existing directory")
@@ -696,6 +782,7 @@ def main(argv=None) -> int:
             serve(
                 Workspace(options.workspace),
                 cad=options.cad,
+                auto=options.auto,
                 project_dir=project_dir,
                 allow_code_execution=options.allow_code_execution,
                 timeout=options.timeout,
@@ -706,9 +793,13 @@ def main(argv=None) -> int:
             workspace = str(options.workspace.expanduser().resolve())
             command, args = _mcp_launcher(options.launcher)
             config = {"command": command, "args": [*args, "--workspace", workspace]}
-            if options.cad:
+            if options.cad or options.auto:
                 config["args"].extend(
-                    ["--cad", "--project-dir", str(project_dir or Path.cwd())]
+                    [
+                        "--auto" if options.auto else "--cad",
+                        "--project-dir",
+                        str(project_dir or Path.cwd()),
+                    ]
                 )
             if options.allow_code_execution:
                 config["args"].append("--allow-code-execution")
@@ -735,7 +826,9 @@ def main(argv=None) -> int:
             else:
                 result = {"mcpServers": {"mesh-repair-mcp": config}}
         elif options.command == "tools":
-            result = tool_catalog(options.allow_code_execution, cad=options.cad)
+            result = tool_catalog(
+                options.allow_code_execution, cad=options.cad, auto=options.auto
+            )
             if options.list:
                 families: dict[str, list[str]] = {}
                 for tool in result:

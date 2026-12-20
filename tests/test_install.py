@@ -5,9 +5,11 @@ from io import StringIO
 import json
 import os
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from agentic_mesh.interfaces import main
 
@@ -72,7 +74,9 @@ class InstallTests(unittest.TestCase):
                     args[args.index("--project-dir") + 1], str(self.project)
                 )
                 self.assertEqual(self.run_cli(client)["status"], "installed")
-                self.probe.assert_called_once_with(preview["entry"]["command"], args)
+                self.probe.assert_called_once_with(
+                    preview["entry"]["command"], args, mode="cad"
+                )
                 before = path.read_bytes()
                 self.assertEqual(self.run_cli(client)["status"], "unchanged")
                 self.assertEqual(path.read_bytes(), before)
@@ -90,6 +94,97 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(
                     self.run_cli(client, action="uninstall")["status"], "absent"
                 )
+
+    def test_all_install_modes_are_project_scoped_and_reversible(self):
+        for client, filename in CLIENTS.items():
+            path = self.project / filename
+            path.parent.mkdir(exist_ok=True)
+            original = (
+                b'# keep\n[mcp_servers.other]\ncommand = "elsewhere"\n'
+                if client == "codex"
+                else b'{"unrelated":{"enabled":true}}'
+            )
+            for mode in ("auto", "cad", "full"):
+                with self.subTest(client=client, mode=mode):
+                    self.probe.reset_mock()
+                    path.write_bytes(original)
+                    flags = ("--mode", mode)
+                    preview = self.run_cli(client, *flags, "--dry-run")
+                    self.probe.assert_not_called()
+                    self.assertEqual(path.read_bytes(), original)
+                    entry = preview["entry"]
+                    args = entry["args"]
+                    self.assertNotIn("--allow-code-execution", args)
+                    self.assertEqual("--auto" in args, mode == "auto")
+                    self.assertEqual("--cad" in args, mode == "cad")
+                    self.assertEqual("--project-dir" in args, mode != "full")
+                    if mode != "full":
+                        self.assertEqual(
+                            args[args.index("--project-dir") + 1], str(self.project)
+                        )
+                    self.assertEqual("--workspace", args[-2])
+                    self.assertEqual(
+                        Path(args[-1]).parent, self.root / ".mesh-repair-workspace"
+                    )
+                    self.assertEqual(self.run_cli(client, *flags)["mode"], mode)
+                    self.probe.assert_called_once_with(
+                        entry["command"], args, mode=mode
+                    )
+                    installed = path.read_bytes()
+                    self.assertEqual(
+                        self.run_cli(client, *flags)["status"], "unchanged"
+                    )
+                    wrong = "cad" if mode != "cad" else "auto"
+                    for action in ("install", "uninstall"):
+                        self.run_cli(client, "--mode", wrong, action=action, ok=False)
+                    self.assertEqual(path.read_bytes(), installed)
+                    self.assertEqual(
+                        self.run_cli(client, *flags, action="uninstall")["status"],
+                        "removed",
+                    )
+                    if client == "codex":
+                        self.assertEqual(path.read_bytes(), original)
+                    else:
+                        self.assertEqual(
+                            json.loads(path.read_bytes())["unrelated"],
+                            {"enabled": True},
+                        )
+
+    def test_setup_defaults_to_auto_and_does_not_overwrite_cad(self):
+        entry = self.run_cli("codex", "--dry-run", action="setup")["entry"]
+        self.assertIn("--auto", entry["args"])
+        self.assertNotIn("--cad", entry["args"])
+        self.probe.assert_not_called()
+        self.assertEqual(self.run_cli("codex", action="setup")["status"], "installed")
+        self.run_cli("codex", ok=False)
+        self.assertEqual(
+            self.run_cli("codex", "--mode", "auto", action="uninstall")["status"],
+            "removed",
+        )
+
+    def test_setup_without_client_opens_picker_or_explains_cli_fallback(self):
+        argv = ["setup", "--launcher", "python", "--project-dir", str(self.project)]
+        with patch("agentic_mesh.setup_gui.run", return_value=0) as picker:
+            self.assertEqual(main(argv), 0)
+            self.assertEqual(picker.call_args.kwargs["project"], self.project)
+            self.assertEqual(picker.call_args.kwargs["mode"], "auto")
+        headless = SimpleNamespace(
+            Tk=Mock(side_effect=RuntimeError("no display")),
+            TclError=RuntimeError,
+            filedialog=None,
+            ttk=None,
+        )
+        for tk in (None, headless):
+            error = StringIO()
+            with patch.dict(sys.modules, {"tkinter": tk}), redirect_stderr(error):
+                self.assertEqual(main(argv), 1)
+            self.assertIn(
+                "mesh-repair setup codex --mode auto",
+                json.loads(error.getvalue())["error"],
+            )
+        headless.Tk.assert_called_once()
+        self.assertEqual(list(self.project.iterdir()), [])
+        self.probe.assert_not_called()
 
     def test_malformed_duplicate_or_conflicting_settings_fail_closed(self):
         path = self.project / ".mcp.json"
@@ -152,7 +247,7 @@ class InstallTests(unittest.TestCase):
         self.probe.side_effect = ValueError("server unavailable")
         self.run_cli("claude", ok=False)
         self.assertFalse(path.exists())
-        self.probe.side_effect = lambda *a: path.write_bytes(b"{}")
+        self.probe.side_effect = lambda *a, **kw: path.write_bytes(b"{}")
         self.run_cli("claude", ok=False)
         self.assertEqual(path.read_bytes(), b"{}")
 
@@ -165,7 +260,10 @@ class InstallTests(unittest.TestCase):
         (self.project / ".cursor").symlink_to(target, target_is_directory=True)
         (self.project / ".mcp.json").symlink_to(target / "a")
         for c in ("cursor", "claude"):
-            self.run_cli(c, ok=False)
+            for mode in ("auto", "cad", "full"):
+                self.run_cli(c, "--mode", mode, ok=False)
+                self.run_cli(c, "--mode", mode, action="uninstall", ok=False)
+        self.probe.assert_not_called()
         self.assertFalse(list(target.iterdir()))
 
     def test_project_workspace_is_stable_and_isolated(self):

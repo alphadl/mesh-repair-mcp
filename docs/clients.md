@@ -79,6 +79,6 @@ ask the client the following.
 > and hole spacing. Leave the files untouched.
 
 Expect `failed` and **40.50 mm** instead of **40.00 mm**. Check `nominal.stl`
-with the same criteria for `ready`. If you see 46 tools, reconnect with
+with the same criteria for `ready`. If you see 47 tools, reconnect with
 `--cad`. If a file is missing, check that the exporter and server can both
 read that path, especially when using a container or a remote editor.

@@ -1,6 +1,6 @@
 # Mesh repair in 3D
 
-**[Open the viewer](https://liamding.cc/mesh-repair-mcp/gallery/)** · [Get the offline ZIP](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [Rebuild the examples](../examples/visual_gallery/README.md) · [Browse all 47 tools](../README.md#mcp-tools)
+**[Open the viewer](https://liamding.cc/mesh-repair-mcp/gallery/)** · [Get the offline ZIP](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [Rebuild the examples](../examples/visual_gallery/README.md) · [Browse all 48 tools](../README.md#mcp-tools)
 
 Select a comparison to open the two meshes in a shared camera. Drag to rotate, scroll or pinch to zoom, and switch on **Section** to look inside. Orange marks the input feature. Teal marks the corresponding result. **Changes** includes selected regions as well as differences in geometry or connectivity. Turning it off reveals the underlying surface.
 

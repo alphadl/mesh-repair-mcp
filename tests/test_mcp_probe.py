@@ -45,8 +45,69 @@ class ProbeTests(unittest.TestCase):
                     "version": agentic_mesh.__version__,
                     "tools": ["mesh_check", "mesh_compare", "mesh_deliver", "mesh_fix"],
                     "measured_spacing": 40.5,
+                    "nominal_spacing": 40.0,
                 },
             )
+
+    def test_auto_and_full_repair_in_isolation(self):
+        for mode in ("auto", "full"):
+            with self.subTest(mode=mode), TemporaryDirectory() as root:
+                directory = Path(root)
+                project = directory / "project"
+                project.mkdir()
+                original = project / "duplicate.stl"
+                original.write_bytes(b"client-owned file")
+                args = ["-m", "agentic_mesh", "mcp"]
+                if mode == "auto":
+                    args.extend(["--auto", f"--project-dir={project}"])
+                args.extend(["--workspace", str(directory / "sessions")])
+                result = probe(sys.executable, args, mode=mode)
+                if mode == "auto":
+                    self.assertEqual(
+                        result["tools"], ["mesh_auto_repair", "mesh_check"]
+                    )
+                else:
+                    self.assertIn("mesh_auto_repair", result["tools"])
+                    self.assertIn("mesh_session_open", result["tools"])
+                    self.assertNotIn("mesh_build_from_code", result["tools"])
+                self.assertIs(result["export_verified"], True)
+                self.assertEqual(result["measured_spacing"], 40.5)
+                self.assertEqual(result["nominal_spacing"], 40.0)
+                self.assertEqual(original.read_bytes(), b"client-owned file")
+                self.assertEqual(list(project.iterdir()), [original])
+                self.assertEqual(list(directory.iterdir()), [project])
+
+    def test_rejects_a_false_positive_for_the_nominal_plate(self):
+        run = subprocess.run
+
+        def tamper(*pos, **kw):
+            process = run(*pos, **kw)
+            replies = [json.loads(line) for line in process.stdout.splitlines()]
+            replies[3]["result"]["structuredContent"]["status"] = "failed"
+            process.stdout = "\n".join(map(json.dumps, replies))
+            return process
+
+        with patch("agentic_mesh.probe.subprocess.run", side_effect=tamper):
+            with self.assertRaisesRegex(ValueError, "40.0"):
+                probe(sys.executable, ["-m", "agentic_mesh", "mcp", "--cad"])
+
+    def test_independent_readback_catches_a_substituted_stl(self):
+        run = subprocess.run
+
+        def tamper(*pos, **kw):
+            process = run(*pos, **kw)
+            replies = [json.loads(line) for line in process.stdout.splitlines()]
+            content = replies[4]["result"]["structuredContent"]
+            self.assertIs(content["export_verified"], True)
+            source = Path(kw["cwd"]) / "test project" / "duplicate.stl"
+            Path(content["output_path"]).write_bytes(source.read_bytes())
+            return process
+
+        with patch("agentic_mesh.probe.subprocess.run", side_effect=tamper):
+            with self.assertRaisesRegex(ValueError, "readback"):
+                probe(
+                    sys.executable, ["-m", "agentic_mesh", "mcp", "--auto"], mode="auto"
+                )
 
     def test_launch_failures_are_actionable(self):
         with TemporaryDirectory() as root:
