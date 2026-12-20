@@ -24,6 +24,18 @@ EXAMPLE = (
 )
 
 
+_FEEDBACK = {
+    "cad-regression.yml": ("Report a mesh issue", "反馈网格问题"),
+    "integration.yml": ("Share an integration", "分享接入案例"),
+    "missing-tool.yml": ("Request a tool", "建议新增工具"),
+}
+
+
+def _feedback_anchor(form):
+    url = f"https://github.com/alphadl/mesh-repair-mcp/issues/new?template={form}"
+    return f'<a href="{url}" rel="noreferrer noopener">'
+
+
 def _pixels(uri):
     data = base64.b64decode(uri.split(",", 1)[1], validate=True)
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -45,6 +57,29 @@ class TestVisualReport(unittest.TestCase):
     def report(self, source, **options):
         data = auto_repair(source, output_dir=self.root / "out", **options)
         return data, Path(data["report_path"]).read_text(encoding="utf-8")
+
+    def assert_offline(self, page, zh=False):
+        # Only three literal opt-in links may leave this document. No report
+        # attributes, filenames or arbitrary query arguments may accompany them.
+        self.assertIn('name="referrer" content="no-referrer"', page)
+        self.assertIn("default-src 'none'; img-src data:", page)
+        for form, labels in _FEEDBACK.items():
+            link = _feedback_anchor(form) + labels[int(zh)] + "</a>"
+            self.assertEqual(page.count(link), 1)
+            page = page.replace(link, "")
+        self.assertNotRegex(page, r"(?i)<script|<img onerror|https?://|href=|private")
+
+    def test_auto_feedback_and_discovery_links(self):
+        root = Path(__file__).resolve().parents[1]
+        page = (root / "docs/auto/index.html").read_text(encoding="utf-8")
+        for form, (en, zh) in _FEEDBACK.items():
+            self.assertIn(
+                _feedback_anchor(form)
+                + f'<span lang="en">{en}</span><span lang="zh">{zh}</span></a>',
+                page,
+            )
+        for path in ("../playground/", "../benchmark/"):
+            self.assertIn(f'href="{path}"', page)
 
     def test_actual_export_and_safe_offline_evidence(self):
         data, page = self.report(EXAMPLE)
@@ -76,8 +111,7 @@ class TestVisualReport(unittest.TestCase):
         )
         self.assertIn("&lt;img onerror=oops&gt;", page)
         self.assertIn("&lt;script&gt;alert(1) &amp; &quot;x&quot;", page)
-        self.assertIn("default-src 'none'", page)
-        self.assertNotRegex(page, r"(?i)<script|<img onerror|https?://|private")
+        self.assert_offline(page)
 
     def test_spacing_and_diameter_are_separate_from_pin_clearance(self):
         source = self.root / "板件.stl"
@@ -101,6 +135,7 @@ class TestVisualReport(unittest.TestCase):
             "俯视",
         ):
             self.assertIn(phrase, page)
+        self.assert_offline(page, zh=True)
         self.assertNotIn("通过复验", page)
         self.assertEqual(page.count("<figure>"), 1)
 

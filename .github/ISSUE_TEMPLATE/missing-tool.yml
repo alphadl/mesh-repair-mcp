@@ -1,0 +1,31 @@
+name: Request a missing tool · 建议新增工具
+description: Describe a CAD or mesh task that the current tools cannot handle. 说明现有工具未覆盖的任务。
+title: "[Tool request] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use a synthetic example. Omit private models, drawings, paths, names and credentials.
+
+        问题将公开展示。请使用合成示例，去除私有模型、图纸、路径、姓名和凭据。
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should the tool do? · 希望工具完成什么任务？
+      description: Mention the input format, workflow and current limitation. 说明输入格式、操作流程和现有限制。
+      placeholder: Check the clearance between a pin and a slotted hole in an exported STL.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How would you check the result? · 如何判断结果正确？
+      description: Include the expected output, constraints, units or failure cases. 可说明预期输出、约束、单位或应拦截的情况。
+      placeholder: Report the minimum gap in mm and flag any result below 0.2 mm. Preserve the slot.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Optional synthetic example · 合成示例（可选）
+      description: A small script or a public example helps reproduce the task. 可以提供最小脚本或公开示例链接。

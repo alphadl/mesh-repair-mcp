@@ -11,7 +11,7 @@ Choose a fresh demo directory. The generated plate is centered on X and Y and sp
 Z = 0 to 6 mm.
 
 ```sh
-python -m pip install mesh-repair-mcp==0.4.0
+python -m pip install mesh-repair-mcp==0.5.0
 mesh-repair doctor
 mesh-repair cad-demo --out plate-demo
 mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json

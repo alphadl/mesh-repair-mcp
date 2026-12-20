@@ -8,6 +8,14 @@ description: Check a local STL or NPZ export against CAD requirements, diagnose 
 Start with the exported mesh. If the user asks only for inspection, stop after
 reporting the result. Keep their original mesh and requirements intact.
 
+For a short English or Chinese plate drawing, call `mesh_check` with
+`requirements` alone before inspecting geometry. Clarify `needs_review`.
+Keep the returned plan and ID with the caller. Use `plan` and
+`expected_plan_id` on every export. Never derive target values from
+the output. If the user requested CAD correction, apply only confirmed
+source changes from `cad_corrections` to a new revision in the CAD client,
+export and recheck once. If it still fails, report the discrepancy.
+
 ## Inspect
 
 1. Resolve all input, reference, contract and output paths against the user's

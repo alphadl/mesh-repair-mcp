@@ -19,9 +19,9 @@ def add_auto_parser(commands):
         type=Path,
         help="New directory, defaults to <stem>-review beside the source",
     )
-    auto.add_argument(
-        "--contract", type=Path, help="JSON drawing requirements in model units"
-    )
+    from .drawing_cli import drawing_options
+
+    drawing_options(auto)
     auto.add_argument("--profile", choices=("solid", "surface"), default="solid")
     auto.add_argument(
         "--inspect-only",
@@ -40,6 +40,8 @@ def add_auto_parser(commands):
 
 
 def summary(data):
+    if data.get("questions"):
+        return "needs_review\n" + "\n".join(data["questions"])
     zh = data["language"] == "zh"
     labels = {
         "inspection": ("Inspection only", "仅检查，未修改模型"),
@@ -98,6 +100,7 @@ def summary(data):
 
 def run_auto(options, read_contract):
     from mesh_repair_advanced.auto_repair import auto_repair
+    from .drawing_cli import read_drawing
 
     # Console output can contain Unicode paths, Chinese labels and measured deltas.
     if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
@@ -107,7 +110,7 @@ def run_auto(options, read_contract):
         data = auto_repair(
             options.input,
             output_dir=options.out_dir,
-            acceptance=read_contract(options.contract),
+            **read_drawing(options, read_contract),
             profile=options.profile,
             mode="inspect" if options.inspect_only else "repair",
             language=options.lang,

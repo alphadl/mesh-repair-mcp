@@ -7,3 +7,6 @@ include .claude-plugin/marketplace.json docs/install/index.html docs/auto/index.
 include desktop/manifest.json desktop/pyproject.toml desktop/server.py
 recursive-include plugins *.md *.json
 recursive-include desktop/auto *.py *.json *.toml.in
+recursive-include docs/playground *.html *.css *.js
+recursive-include benchmarks/cad_verify *.py *.json
+recursive-include scripts *.js

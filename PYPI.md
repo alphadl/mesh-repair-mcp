@@ -7,12 +7,14 @@ Check the STL on disk against the drawing, preview repairs on copies and
 verify the exported mesh. The core checks run locally with Python 3.10+
 and NumPy. They require no model upload, API key or Blender installation.
 
+**[Try an STL in your browser](https://liamding.cc/mesh-repair-mcp/playground/)** · [免安装试用](https://liamding.cc/mesh-repair-mcp/playground/?lang=zh) · [Compare six CAD exports](https://liamding.cc/mesh-repair-mcp/integrations/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
+
 **[Set up Auto repair](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装与验收](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Verified export](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) · [Blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html)
 
 [Download the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) and run this command in the unzipped folder with [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uvx --from mesh-repair-mcp==0.4.0 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.5.0 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html` to compare the original and the verified export. The same folder contains `report.json` and `repaired.stl`. Try `offset.stl` to see a failed drawing check. Auto leaves the original intact and withholds the copy.
@@ -68,3 +70,13 @@ Choose `codex`, `claude`, `cursor` or `vscode`. Add the generated settings to yo
 Hole measurements cover straight circular through-bores along Z on a single flat plate. Correct misplaced holes in the CAD source and export again. A passing result covers the specified checks only. Assembly, materials and print settings require separate review.
 
 [CAD guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/cad.md) · [中文指南](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/cad-zh.md) · [build123d and OpenSCAD](https://github.com/alphadl/mesh-repair-mcp/blob/main/examples/integrations/README.md) · [Report a problem](https://github.com/alphadl/mesh-repair-mcp/issues/new/choose)
+
+## Catch a wrong hole and regenerate the part
+
+This command starts with the right hole 0.5 mm too far out. It checks the STL, corrects the CAD parameter once and checks a fresh export against the same drawing. No input file or external CAD engine is required.
+
+```sh
+uvx --from mesh-repair-mcp==0.5.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
+```
+
+Open the two reports linked from `trial/trace.json`. The measured spacing changes from **40.50 mm (blocked)** to **40.00 mm (accepted)**. The [English and Chinese planning guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intent.md) explains how to keep the drawing fixed. Automatic regeneration is limited to this two-bore plate recipe. For other parts, use your own CAD source and check each export.

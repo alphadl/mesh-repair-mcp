@@ -11,6 +11,8 @@
 
 **Check a CAD export, repair a copy and verify the file your agent delivers.** Works locally with Codex, Claude, Cursor and other MCP clients.
 
+**[Try an STL in your browser](https://liamding.cc/mesh-repair-mcp/playground/)** · [免安装试用](https://liamding.cc/mesh-repair-mcp/playground/?lang=zh) · [Compare six CAD exports](https://liamding.cc/mesh-repair-mcp/integrations/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
+
 **[Set up Auto repair](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装与验收](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Verified export](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) · [Blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html)
 
 [Try the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) in your project. Ask your assistant once.
@@ -22,7 +24,7 @@
 To try it without an assistant, run this [uv](https://docs.astral.sh/uv/) command in the unzipped sample folder.
 
 ```sh
-uvx --from mesh-repair-mcp==0.4.0 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.5.0 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html` for the before and after views. The folder also contains `report.json` and the verified `repaired.stl`.
@@ -33,7 +35,7 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-**CAD mode · PyPI 0.4.0**
+**CAD mode · PyPI 0.5.0**
 
 | Use it in | Get started |
 | --- | --- |
@@ -43,10 +45,20 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 | Claude Desktop | [Download the .mcpb extension](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) and [choose your export folder](docs/desktop.md). |
 | Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
 
-[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC40LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
-[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.4.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
+[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC41LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
+[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.5.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
 
 Codex, Claude Code, Cursor and VS Code need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your PATH. If an app link is blocked, [copy the settings](https://liamding.cc/mesh-repair-mcp/install/). For guided checks, choose the [Codex or Claude Code plugin](docs/plugins.md) instead.
+
+## Catch a wrong hole and regenerate the part
+
+This command starts with the right hole 0.5 mm too far out. It checks the STL, corrects the CAD parameter once and checks a fresh export against the same drawing. No input file or external CAD engine is required.
+
+```sh
+uvx --from mesh-repair-mcp==0.5.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
+```
+
+Open the two reports linked from `trial/trace.json`. The measured spacing changes from **40.50 mm (blocked)** to **40.00 mm (accepted)**. The [English and Chinese planning guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intent.md) explains how to keep the drawing fixed. Automatic regeneration is limited to this two-bore plate recipe. For other parts, use your own CAD source and check each export.
 
 ## Try the plate
 
@@ -178,7 +190,7 @@ A closed mesh can still have the wrong shape. Set the checks you know, such as a
 
 ## Project guide
 
-Tried a real part? [Share an integration](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml) or [report a failed check](https://github.com/alphadl/mesh-repair-mcp/issues/new/choose) with a synthetic example. Keep proprietary geometry and personal paths private.
+Tried a real part? [Share an integration](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml), [report a failed check](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml) or [request a missing tool](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml) with a synthetic example. Keep proprietary geometry and personal paths private.
 
 - [Documentation](docs/README.md) covers the Python API, Blender integration, verification and migration.
 - [Contributing](CONTRIBUTING.md) explains how to run the tests and report a reproducible mesh defect.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 · 2026-12-20
+
+- Plan supported English or Chinese plate requirements before reading a mesh. Recheck revisions against the same plan ID and ask for clarification on incomplete drawings.
+- Run `mesh-repair plate-loop` with the built-in generator, OpenSCAD, build123d or CadQuery. Preserve each export, correct flagged bore parameters once and record both verdicts.
+- Try privacy-preserving STL cleanup and matched 3D previews in the bilingual browser playground. Download an offline report and, when checks pass, the reloaded STL.
+- Publish a reproducible 30-case synthetic benchmark and six real CAD exports from two integrations. Separate mesh validity from drawing compliance.
+- Link to integration, regression and missing-tool forms without attaching local files.
+
 ## 0.4.0 · 2026-12-20
 
 - Ask for a repair with `mesh_auto_repair` or `mesh-repair auto`. Keep the source, limit changes to cleanup and orientation, then reopen and verify a changed export before delivery.

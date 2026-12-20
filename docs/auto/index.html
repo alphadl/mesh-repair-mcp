@@ -51,6 +51,8 @@ pre,.quote{margin:10px 0;padding:13px;border-radius:9px;background:var(--paper);
 .hint{font-size:.85rem;margin-bottom:0}
 footer{font-size:.85rem;margin-top:20px}
 footer .row{gap:16px}
+.feedback{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:.9rem}
+.feedback .row{gap:6px 18px}
 html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.hero{padding:24px}.hero svg{min-width:170px}section{padding:20px}}
 @media(max-width:600px){body{padding-top:12px;width:93%}.hero{padding:22px 19px;margin:14px 0}.hero svg,nav .badge{display:none}section{padding:18px 15px}.row{gap:7px}.options a{flex-grow:1}.grid{gap:14px}.case strong{flex-wrap:wrap}.brand{gap:6px}.downloads button{flex-basis:100%}.downloads .action{padding-inline:8px}footer .row{gap:10px}}
@@ -80,6 +82,7 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
 <div class="grid">
 <section>
 <h2><span lang="en">1. Choose your assistant</span><span lang="zh">1. 选择你的助手</span></h2>
+<p><a id="playground" href="../playground/"><span lang="en">Try an STL in your browser without installing anything ↗</span><span lang="zh">免安装，在浏览器本地体验 STL 修复 ↗</span></a></p>
 <div class="options">
   <a class="action" href="#codex">Codex</a>
   <a class="action" href="#claude-code">Claude Code</a>
@@ -155,8 +158,19 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
   <small lang="en">0.45 mm over the upper limit. The hole needs a CAD edit. Only reports were saved.</small>
   <small lang="zh">超出允许上限 0.45 mm。需回到 CAD 修改孔位，仅保存报告。</small>
 </a>
+<p class="hint"><a id="benchmark" href="../benchmark/"><span lang="en">Explore the benchmark and reproduce the results ↗</span><span lang="zh">查看公开评测和复现方法 ↗</span></a></p>
 </div>
 </section>
+</div>
+<div class="feedback">
+  <div class="row">
+    <strong><span lang="en">Feedback on GitHub</span><span lang="zh">在 GitHub 反馈</span></strong>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml" rel="noreferrer noopener"><span lang="en">Report a mesh issue</span><span lang="zh">反馈网格问题</span></a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" rel="noreferrer noopener"><span lang="en">Share an integration</span><span lang="zh">分享接入案例</span></a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml" rel="noreferrer noopener"><span lang="en">Request a tool</span><span lang="zh">建议新增工具</span></a>
+  </div>
+  <p class="hint" lang="en">Issues are public. Use a synthetic example and remove private details.</p>
+  <p class="hint" lang="zh">反馈内容将公开展示。请使用合成示例，去除敏感信息。</p>
 </div>
 </main>
 <footer>
@@ -172,7 +186,7 @@ document.documentElement.lang = lang
 if (zh) document.title = '自动修复 · Mesh Repair MCP v@VERSION@'
 get('pass').href = 'bracket-' + lang + '.html'
 get('fail').href = 'offset-' + lang + '.html'
-get('cad').href = '../install/?lang=' + lang
+for (const id of ['cad','playground','benchmark']) get(id).search = '?lang=' + lang
 const command = 'uvx --from @SOURCE@ mesh-repair '
 get('cli').textContent = command + 'auto bracket.stl --contract drawing.json --lang ' + lang
 function selectClient(){
