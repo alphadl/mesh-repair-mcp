@@ -180,6 +180,9 @@ def auto_repair(
     *,
     output_dir=None,
     acceptance=None,
+    plan=None,
+    requirements=None,
+    expected_plan_id=None,
     profile="solid",
     mode="repair",
     language="en",
@@ -198,6 +201,13 @@ def auto_repair(
         raise ValueError("language must be en or zh")
     if profile not in ("solid", "surface"):
         raise ValueError("profile must be solid or surface")
+    from .plans import corrections, resolve_drawing
+
+    acceptance, binding = resolve_drawing(
+        acceptance, profile, plan, requirements, expected_plan_id
+    )
+    if binding.get("status") == "needs_review":
+        return binding
     policy = RepairPolicy.for_profile(profile, allow_fill_holes=False)
     options = {} if acceptance is None else deepcopy(acceptance)
     contract = freeze_contract(options, policy)
@@ -241,6 +251,9 @@ def auto_repair(
                 data, original, session, directory / f"repaired{extension}", contract
             )
 
+    data.update(binding)
+    if binding:
+        data["cad_corrections"] = corrections(data["after"] or before, options)
     html = render_report(data, original, after)
     _local_path(directory)
     with json_path.open("x", encoding="utf-8") as stream:

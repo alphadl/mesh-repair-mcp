@@ -40,6 +40,10 @@ th,td{text-align:left;border-bottom:1px solid #e2eaee;padding:10px 9px}
 thead th{background:#f3f7f8;font-size:13px}tbody th{font-weight:550}
 td:last-child{text-align:right}th:last-child{text-align:right}tr{break-inside:avoid}
 code{font-size:13px}footer{padding:0 2px}
+.feedback{margin-top:16px;border-top:1px solid #cbd8df;padding-top:12px;font-size:14px}
+.feedback nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.feedback a{color:#05675e;text-underline-offset:3px}
+.feedback small{display:block;margin-top:6px}
 @media(max-width:650px){
 main{padding:12px}section{padding:15px}header{gap:3px}.pair{display:block}
 figure+figure{margin-top:12px}.metrics{grid-template-columns:1fr 1fr}
@@ -49,7 +53,7 @@ th,td,thead th,.tag{padding:7px 4px;font-size:12px}.stat b,.stat strong{font-siz
 @page{margin:10mm}body,main{background:white;padding:0}body{font-size:12px}
 section{padding:12px;margin-bottom:8px;break-inside:avoid}
 header,p,small,th,td,.tag,footer{font-size:11px}th,td{padding:4px 6px}
-label,input{display:none}.pair{display:flex}figure+figure{margin:0}
+label,input,.feedback{display:none}.pair{display:flex}figure+figure{margin:0}
 img{max-height:55mm;object-fit:contain}.metrics{grid-template-columns:repeat(4,1fr)}
 .stat b,.stat strong{font-size:16px}
 }
@@ -517,6 +521,8 @@ def render_report(data, before, after=None) -> str:
     return f"""<!doctype html>
 <html lang="{"zh-CN" if zh else "en"}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · {file}</title><style>{_STYLE}</style></head>
 <body><main><header><b>MESH REPAIR MCP</b><small>{title} · {profile}</small></header>
@@ -530,4 +536,11 @@ def render_report(data, before, after=None) -> str:
 <section><h2>{t("Geometry details", "网格详情")}</h2>{log}{geometry}</section>
 <footer><span>{t("Offline report · Rounded display values", "离线报告 · 显示值经过舍入")}</span>
 <span>{t("Full precision and diagnostics", "完整精度与诊断数据")} · report.json</span></footer>
+<div class=feedback>
+<nav><b>{t("Feedback on GitHub", "在 GitHub 反馈")}</b>
+<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml" rel="noreferrer noopener">{t("Report a mesh issue", "反馈网格问题")}</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" rel="noreferrer noopener">{t("Share an integration", "分享接入案例")}</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml" rel="noreferrer noopener">{t("Request a tool", "建议新增工具")}</a></nav>
+<small>{t("Issues are public. These links send no report data. Share a synthetic example only.", "反馈内容将公开展示。链接不会发送报告数据，请只分享合成示例。")}</small>
+</div>
 </main></body></html>"""

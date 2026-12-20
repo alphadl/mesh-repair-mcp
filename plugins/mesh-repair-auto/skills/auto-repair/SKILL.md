@@ -8,6 +8,14 @@ description: Check a local STL, geometry NPZ or plain triangle OBJ, or repair it
 Use the tools from `mesh-repair-auto`. Match the user's language. A clear
 request to repair one identifiable file is enough to proceed.
 
+For a short English or Chinese plate drawing, call `mesh_check` with
+`requirements` alone before inspecting geometry. Clarify `needs_review`.
+Keep the returned plan and ID with the caller. Use `plan` and
+`expected_plan_id` on every export. Never derive target values from
+the output. If the user requested CAD correction, apply only confirmed
+source changes from `cad_corrections` to a new revision in the CAD client,
+export and recheck once. If it still fails, report the discrepancy.
+
 | Example request / 用户示例 | Tool | Arguments beyond the input |
 | --- | --- | --- |
 | Fix part.stl and keep the original. | `mesh_auto_repair` | `{"mode":"repair","language":"en"}` |

@@ -89,8 +89,37 @@ def _check_input(path):
     return load_mesh(path)
 
 
-def mesh_check(input_path, *, acceptance=None, profile="solid", reference_path=None):
+def mesh_check(
+    input_path=None,
+    *,
+    acceptance=None,
+    profile="solid",
+    reference_path=None,
+    requirements=None,
+    plan=None,
+    expected_plan_id=None,
+):
     """Check a local file in memory. Never use the input itself as a missing reference."""
+    from .plans import corrections, make_plan, resolve_drawing
+
+    if input_path is None:
+        if (
+            requirements is None
+            or profile != "solid"
+            or any(
+                v is not None
+                for v in (acceptance, reference_path, plan, expected_plan_id)
+            )
+        ):
+            raise ValueError(
+                "Provide input_path or only requirements to prepare a drawing."
+            )
+        return make_plan(requirements)
+    acceptance, binding = resolve_drawing(
+        acceptance, profile, plan, requirements, expected_plan_id
+    )
+    if binding.get("status") == "needs_review":
+        return binding
     policy = RepairPolicy.for_profile(profile)
     contract = freeze_contract({} if acceptance is None else acceptance, policy)
     mesh = _check_input(input_path)
@@ -99,6 +128,9 @@ def mesh_check(input_path, *, acceptance=None, profile="solid", reference_path=N
     evidence = evaluate(None, 0, session, reference, contract)
     result = _summary(input_path, evidence)
     result["scope"] = _scope(acceptance or {})
+    result.update(binding)
+    if binding:
+        result["cad_corrections"] = corrections(result, acceptance)
     return result
 
 

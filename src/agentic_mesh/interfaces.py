@@ -474,15 +474,16 @@ def _check_file(options):
     from mesh_repair_advanced.cad import mesh_check
 
     try:
-        acceptance = _read_contract(options.contract)
+        from .drawing_cli import read_drawing
+
         report = mesh_check(
             options.input,
             profile=options.profile,
-            acceptance=acceptance,
+            **read_drawing(options, _read_contract),
             reference_path=options.reference,
         )
         code = {"ready": 0, "failed": 1, "needs_review": 3}[report["status"]]
-        if options.json or not sys.stdout.isatty():
+        if options.json or not sys.stdout.isatty() or report.get("questions"):
             print(json.dumps(report, allow_nan=False, indent=2))
         else:
             print(f"{report['status']} | {report['input_path']}")
@@ -557,9 +558,10 @@ def main(argv=None) -> int:
         "check", help="Check a local mesh against a CAD contract without writing files"
     )
     check.add_argument("input", type=Path)
-    check.add_argument(
-        "--contract", type=Path, help="JSON object of acceptance criteria"
-    )
+    from .drawing_cli import add_planning, drawing_options
+
+    add_planning(commands)
+    drawing_options(check)
     check.add_argument("--profile", choices=("solid", "surface"), default="solid")
     check.add_argument(
         "--reference", type=Path, help="Reference mesh for deviation checks"
@@ -731,6 +733,10 @@ def main(argv=None) -> int:
         from .auto_cli import run_auto
 
         return run_auto(options, _read_contract)
+    if options.command in ("plan", "plate-loop"):
+        from .drawing_cli import run_planning
+
+        return run_planning(options, _read_contract)
     if options.command == "check":
         return _check_file(options)
     try:

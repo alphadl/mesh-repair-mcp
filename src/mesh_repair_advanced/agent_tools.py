@@ -69,12 +69,31 @@ def list_agent_tools(*, allow_code_execution=False):
         "acceptance": contract_schema(),
         "profile": {"type": "string", "enum": ["solid", "surface"], "default": "solid"},
     }
+    drawing = {
+        "requirements": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Original English or Chinese plate specification in mm, with explicit tolerances. Never infer it from geometry.",
+        },
+        "plan": {
+            "type": "object",
+            "description": "Unchanged plan object returned by mesh_check before modeling.",
+        },
+        "expected_plan_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Keep the original plan.id across every revision.",
+        },
+    }
     result += [
         tool(
             "mesh_check",
-            "Check a local mesh against optional acceptance criteria without creating a session. Default solid requires closure. Use reference_path for deviation checks. Returns ready, failed or needs_review.",
-            {**cad_input, "reference_path": text},
-            ["input_path"],
+            "Before modeling, pass only requirements to prepare a plate drawing without a mesh. "
+            "If planned, retain plan and plan.id. For read-only checks pass input_path with one of plan, requirements or acceptance. "
+            "Use expected_plan_id to reject changes. Ask any returned questions before proceeding. "
+            "Without requirements or a plan or acceptance, ready covers geometry only. Use reference_path for deviation checks.",
+            {**cad_input, **drawing, "reference_path": text},
         ),
         tool(
             "mesh_auto_repair",
@@ -82,11 +101,13 @@ def list_agent_tools(*, allow_code_execution=False):
             "Never modifies the source. Writes report.html and report.json in a fresh folder beside the input "
             "or in a new output_dir. Repair tries conservative cleanup and orientation and publishes a copy only "
             "after reopening and verifying it. No hole filling, dimensional edits or inferred tolerances. "
-            "Pass the user's drawing requirements as acceptance. Without them, ready covers geometry only. "
+            "Use the unchanged plan and expected_plan_id from mesh_check or submit requirements or acceptance. "
+            "For incomplete requirements ask the returned questions. Without requirements, ready covers geometry only. "
             "Use mode='inspect' for reports without repair. Use mesh_check for read-only checks with no reports. "
             "Use absolute paths and language='zh' for Chinese. Return report_path and any output_path to the user.",
             {
                 **cad_input,
+                **drawing,
                 "output_dir": text,
                 "mode": {
                     "type": "string",

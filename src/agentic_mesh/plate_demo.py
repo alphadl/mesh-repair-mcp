@@ -47,16 +47,23 @@ CASES = [
 
 def plate(dx=0.0, radius=2.5, missing=False):
     """Triangulate the two halves with shared vertices along x = 0."""
+    bores = [(-20, 0, 2.5), (20 + dx, 0, 0 if missing else radius)]
+    return plate_faces([60, 40, 6], bores, split=0)
+
+
+def plate_faces(dimensions, bores, *, split):
+    """Fan each bore to its own rectangular cell, sharing the dividing edge."""
+    width, depth, height = dimensions
     triangles = []
 
     def quad(a, b, c, d):
         triangles.extend([[a, b, c], [a, c, d]])
 
     for left in (True, False):
-        x0, x1 = (-30, 0) if left else (0, 30)
-        cx = -20 if left else 20 + dx
-        r = 2.5 if left else radius
-        corners = [(x0, -20), (x1, -20), (x1, 20), (x0, 20)]
+        x0, x1 = (-width / 2, split) if left else (split, width / 2)
+        cx, cy, r = bores[0 if left else 1]
+        y = depth / 2
+        corners = [(x0, -y), (x1, -y), (x1, y), (x0, y)]
         outer = []
         for a, b in zip(corners, corners[1:] + corners[:1]):
             outer.extend(
@@ -67,20 +74,20 @@ def plate(dx=0.0, radius=2.5, missing=False):
         def point(i, z, bore=False):
             x, y = outer[i % len(outer)]
             if bore:
-                angle = math.atan2(y, x - cx)
-                x, y = cx + r * math.cos(angle), r * math.sin(angle)
+                angle = math.atan2(y - cy, x - cx)
+                x, y = cx + r * math.cos(angle), cy + r * math.sin(angle)
             return x, y, z
 
         for i in range(len(outer)):
             a, b = point(i, 0), point(i + 1, 0)
-            c, d = point(i + 1, 6), point(i, 6)
-            if a[0] != 0 or b[0] != 0:
+            c, d = point(i + 1, height), point(i, height)
+            if a[0] != split or b[0] != split:
                 quad(a, b, c, d)  # Omit the interior wall.
-            if missing and not left:
-                triangles.extend([[d, c, (cx, 0, 6)], [b, a, (cx, 0, 0)]])
+            if r == 0:  # Missing bore fixture keeps the nominal fan center.
+                triangles.extend([[d, c, (cx, cy, height)], [b, a, (cx, cy, 0)]])
                 continue
             e, f = point(i, 0, True), point(i + 1, 0, True)
-            g, h = point(i + 1, 6, True), point(i, 6, True)
+            g, h = point(i + 1, height, True), point(i, height, True)
             quad(d, c, g, h)  # Top
             quad(a, e, f, b)  # Bottom
             quad(e, h, g, f)  # Bore wall

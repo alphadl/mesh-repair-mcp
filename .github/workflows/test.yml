@@ -111,3 +111,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends openscad
           python -m pip install 'build123d>=0.10,<0.12'
           python examples/integrations/check_exports.py --native
+          for engine in build123d openscad; do
+            mesh-repair plate-loop --engine "$engine" --right-x 20.5 --out "$RUNNER_TEMP/$engine" \
+              --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.'
+            jq -e '([.rounds[].status] == ["failed","ready"]) and ([.rounds[].plan_id] | unique | length == 1)' "$RUNNER_TEMP/$engine/trace.json"
+          done

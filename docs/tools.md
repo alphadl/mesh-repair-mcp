@@ -13,6 +13,8 @@ The preview and advanced workflows store their sessions separately. Keep using t
 
 ## Auto repair
 
+For [English or Chinese plate requirements](intent.md), call `mesh_check` with only `requirements` to create a plan. A `planned` result has no mesh verdict. Resolve `needs_review` first. Supply the original `plan` and `expected_plan_id` alongside the export path for either check or Auto. Use only one of `acceptance`, `plan` and `requirements`.
+
 Use `--auto` for just `mesh_check` and `mesh_auto_repair`. The full server includes both tools. Use `mesh_check` for a read-only answer. `mesh_auto_repair` writes reports even in inspection mode. [Try the samples](auto.md).
 
 | Tool | Required arguments | Result |
@@ -25,7 +27,7 @@ Use `--cad` for this group and [mesh_compare](../README.md#user-content-demo-mes
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`mesh_check`](../README.md#user-content-demo-mesh-check) | `input_path` | Read-only check of an export. Set `acceptance` and, for deviation checks, `reference_path`. Defaults to the solid profile. |
+| [`mesh_check`](../README.md#user-content-demo-mesh-check) | `input_path` for inspection or `requirements` for planning | Read-only check of an export. Set `acceptance` and, for deviation checks, `reference_path`. Defaults to the solid profile. |
 | [`mesh_fix`](../README.md#user-content-demo-mesh-fix) | `input_path` | Try cleanup and orientation under the chosen requirements. Return the baseline and candidate IDs for `mesh_compare`. |
 | [`mesh_deliver`](../README.md#user-content-demo-mesh-deliver) | `session_id`, `expected_version`, `output_path` | Publish a ready candidate to a new STL or NPZ. Recheck staged STL geometry. |
 
