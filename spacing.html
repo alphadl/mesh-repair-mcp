@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Both holes pass. Why does the plate fail? · Mesh Repair MCP</title>
+<meta name="description" content="Move two bores by hundredths of a millimeter. Compare individual position tolerances with the spacing check, then inspect two real STL exports.">
+<link rel="canonical" href="https://liamding.cc/mesh-repair-mcp/spacing.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Both holes pass. Why does the plate fail?">
+<meta property="og:description" content="Try the tolerance example, inspect both STL files and reproduce the correction locally with Mesh Repair MCP.">
+<meta property="og:url" content="https://liamding.cc/mesh-repair-mcp/spacing.html">
+<meta property="og:image" content="https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f8;color:#102e3b;font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(100% - 36px,1080px);margin:auto}
+header,footer,nav,.readout,label{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{padding:18px 0}header{border-bottom:1px solid #cbdada}nav{gap:18px}
+a,button{color:#00675c;font-weight:650;text-underline-offset:4px}
+button{background:none;font:inherit;cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid #85aaa7}
+header a{text-decoration:none}header strong{font-size:19px}header strong:before{content:'◩';color:#007c70;margin-right:8px}
+h1{font-size:clamp(33px,4.3vw,54px);line-height:1.1;letter-spacing:-.045em;margin:32px 0 16px;text-wrap:balance}
+h2{font-size:24px;letter-spacing:-.025em;margin:0 0 9px}p{margin:8px 0 15px}section{padding:23px 0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+video{width:100%;background:#082531;border-radius:12px;aspect-ratio:16/9;display:block}
+.controls{background:white;border:1px solid #cadbdc;border-radius:12px;padding:24px}
+input{width:100%;accent-color:#00776c;height:28px;margin:8px 0;cursor:pointer}
+.readout{border-top:1px solid #dbe7e7;padding:9px 0;font-size:16px;gap:6px}
+.pass{color:#00675c}.fail{color:#ad4100}small{color:#4b626c;font-size:14px}
+#amount{font-size:22px;font-weight:700}#explain{margin:12px 0 0;font-weight:600}
+.evidence{border-top:1px solid #cadbdc;margin-top:14px}
+.links{display:flex;flex-wrap:wrap;gap:12px 20px}.primary{display:inline-block;background:#00675c;color:#fff;padding:10px 16px;text-decoration:none;border-radius:8px;margin-bottom:12px}
+footer{border-top:1px solid #cadbdc;margin-top:12px;padding-bottom:36px}
+@media(max-width:820px){section{grid-template-columns:1fr;gap:18px}.controls{padding:16px}nav{gap:12px}header strong{font-size:16px}header{gap:6px}h1{margin-top:23px}section{padding-top:10px}.evidence{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><a href="./" id="home"><strong>Mesh Repair MCP</strong></a><nav><a href="https://github.com/alphadl/mesh-repair-mcp">GitHub</a><button type="button" id="lang">中文</button></nav></header>
+<main>
+<h1 data-zh="两个孔位都合格，为什么整块板仍不合格？">Both holes pass. Why does the plate fail?</h1>
+<p data-zh="图纸要求两个孔的中心位于 −20 和 +20 mm。每个孔位允许偏差 0.05 mm，孔距另有要求，必须在 39.95 到 40.05 mm 之间。">The drawing places two holes at −20 and +20 mm. Each center may move 0.05 mm. The distance between them must also stay within 39.95–40.05 mm.</p>
+<section>
+<div>
+<video controls playsinline preload="metadata" src="plate-check.mp4" aria-label="Recorded spacing checks on a synthetic plate" aria-describedby="caption"></video>
+<p id="caption" data-zh="24 秒无声演示。两孔各向外偏 0.04 mm，孔距变为 40.08 mm。内置双孔板生成器修正两个孔位，重新导出的 STL 实测孔距为 40.00 mm。">In this 24-second silent replay, moving each hole outward by 0.04 mm gives a spacing of 40.08 mm. The built-in plate generator resets both centers and the new STL measures 40.00 mm.</p>
+</div>
+<div class="controls">
+<h2 data-zh="试着移动两个孔">Move the holes apart</h2>
+<label for="offset"><span data-zh="每个孔向外移动">Outward shift per hole</span><output id="amount" for="offset">0.040 mm</output></label>
+<input id="offset" type="range" min="0" max="60" step="5" value="40">
+<div aria-live="polite">
+<div class="readout"><span data-zh="左孔中心">Left center</span><b id="left" class="pass">−20.040 mm · Pass</b></div>
+<div class="readout"><span data-zh="右孔中心">Right center</span><b id="right" class="pass">+20.040 mm · Pass</b></div>
+<div class="readout"><span data-zh="孔距">Spacing</span><b id="pitch" class="fail">40.080 mm · Fail</b></div>
+<p id="explain">The spacing exceeds the upper limit by 0.030 mm.</p>
+</div>
+<p><small data-zh="滑块只计算尺寸。下方两份验收结果来自真实的合成 STL 文件。">The slider calculates dimensions only. The two checks below use actual synthetic STL files.</small></p>
+<button type="button" id="reset" data-zh="恢复到图纸尺寸">Reset to drawing</button>
+</div>
+</section>
+<section class="evidence">
+<div><h2 data-zh="对照同一份图纸复验">Check both exports against one drawing</h2>
+<p data-zh="用本地 CLI 复现双通孔矩形板示例。压缩包包含图纸、两版 STL、参数、验收结果及复现命令。实际装配和可打印性需另行验证。">Reproduce the two-hole plate example locally. The ZIP includes the drawing, both STLs, parameters, checks and CLI commands. Physical fit and printability need separate checks.</p>
+<div class="links"><a href="spacing-failed.html" class="fail" data-zh="40.08 mm · 未通过">40.08 mm · Failed</a><a href="spacing-ready.html" data-zh="40.00 mm · 通过">40.00 mm · Ready</a></div></div>
+<div><a class="primary" download href="plate-spacing.zip" data-zh="下载复现样例">Download the example</a><div class="links"><a href="plate-check.mp4" download data-zh="下载视频">Download video</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.5.0/docs/intent.md" data-zh="复现步骤">CLI walkthrough</a></div></div>
+</section>
+</main>
+<footer><a href="install/" id="install" data-zh="安装 CAD 工具">Install the CAD tools</a><a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml" data-zh="提交脱敏的最小复现案例">Share a minimal, non-sensitive test case</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+let zh=new URLSearchParams(location.search).get('lang')==='zh';
+const labels=[...document.querySelectorAll('[data-zh]')].map(node=>[node,node.textContent]);
+const mm=n=>(n/1000).toFixed(3)+' mm';
+function show(){
+  const shift=Number(el('offset').value);
+  const delta=2*shift-50;
+  el('amount').textContent=mm(shift);
+  el('offset').setAttribute('aria-valuetext',mm(shift));
+  function verdict(id,value,ok){
+    el(id).className=ok?'pass':'fail';
+    el(id).textContent=value+' · '+(zh?(ok?'合格':'超差'):(ok?'Pass':'Fail'));
+  }
+  verdict('left','−'+mm(20000+shift),shift<=50);
+  verdict('right','+'+mm(20000+shift),shift<=50);
+  verdict('pitch',mm(40000+2*shift),delta<=0);
+  el('explain').textContent=delta>0?(zh?'孔距超过上限 '+mm(delta)+'。':'The spacing exceeds the upper limit by '+mm(delta)+'.'):(zh?'孔距合格，距离上限还有 '+mm(-delta)+'。':'Spacing passes with '+mm(-delta)+' to spare.');
+}
+function translate(){
+  document.documentElement.lang=zh?'zh-CN':'en';
+  for(const [node,en] of labels)node.textContent=zh?node.dataset.zh:en;
+  el('lang').textContent=zh?'English':'中文';
+  el('home').href=zh?'./?lang=zh':'./';
+  el('install').href=zh?'install/?lang=zh':'install/';
+  show();
+}
+el('lang').onclick=()=>{zh=!zh;history.replaceState(null,'',location.pathname+(zh?'?lang=zh':''));translate()};
+el('reset').onclick=()=>{el('offset').value='0';show()};
+el('offset').oninput=show;
+translate();
+</script>
+</body>
+</html>

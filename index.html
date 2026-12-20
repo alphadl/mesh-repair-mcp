@@ -202,6 +202,7 @@ details p {margin-top:4px}
   </details>
   <div class="links">
     <a href="two-hole-plate-demo.zip" download data-zh="完整离线包">Offline demo + all STLs</a>
+    <a id="spacing" href="spacing.html" data-zh="两孔都合格，孔距却超差？">Two holes pass. Does the spacing?</a>
     <a href="mesh-repair-cad.mp4" data-zh="15 秒视频">15-second video</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.5.0/docs/cad.md" data-zh="英文文档">English guide</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.5.0/docs/cad-zh.md">中文指南</a>
@@ -279,7 +280,7 @@ el("language").onclick = () => {
   language = local("zh","en");
   document.documentElement.lang = language;
   el("examples").href = local("integrations/", "integrations/zh.html");
-  el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
+  el("spacing").search = el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
   labels.forEach(node => node.textContent = node.dataset[language]);
   el("language").textContent = local("中文","English");
   showCase();

@@ -31,6 +31,7 @@ With uv installed, run `uvx --from mesh-repair-mcp mesh-repair cad-demo --out pl
 
 ## Optional
 
+- [Hole spacing example](https://liamding.cc/mesh-repair-mcp/spacing.html): Adjust the two center positions, compare the saved STL checks and download a reproducible CLI example.
 - [Interactive plate demo](https://liamding.cc/mesh-repair-mcp/): Compare four recorded STL checks against one drawing.
 - [Integration examples](https://liamding.cc/mesh-repair-mcp/integrations/): Compare exports from build123d-mcp and OpenSCAD Agent.
 - [Repair gallery](https://liamding.cc/mesh-repair-mcp/gallery/): Rotate before-and-after meshes side by side.
