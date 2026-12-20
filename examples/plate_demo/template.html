@@ -65,6 +65,7 @@ footer p {margin-top:15px; font-size:14px}
   <strong>Mesh Repair MCP</strong>
   <div class="row">
     <button id="language" type="button">中文</button>
+    <a id="setup" href="https://liamding.cc/mesh-repair-mcp/install/" data-zh="接入助手">Install</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
 </header>
@@ -202,6 +203,7 @@ el("overlay").onchange = event => {
 el("language").onclick = () => {
   language = local("zh","en");
   document.documentElement.lang = language;
+  el("setup").search = local("", "?lang=zh");
   labels.forEach(node => node.textContent = node.dataset[language]);
   el("language").textContent = local("中文","English");
   showCase();

@@ -4,9 +4,11 @@
 
 **Catch CAD mistakes in the STL your agent actually exported.** A mesh can be closed and still have a mounting hole in the wrong place. Check dimensions, bore centers, diameter and spacing locally. Preview repairs on copies and verify the saved STL before delivery.
 
+**Install for** [Codex](https://liamding.cc/mesh-repair-mcp/install/#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/#vscode) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
+
 **[Try the interactive demo](https://liamding.cc/mesh-repair-mcp/)** · [15-second video](https://liamding.cc/mesh-repair-mcp/mesh-repair-cad.mp4) · [Download the four STLs and offline demo](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip) · [中文演示](https://liamding.cc/mesh-repair-mcp/?lang=zh)
 
-[Run locally](#try-the-plate) · [Connect an agent](docs/cad.md#use-a-local-agent) · [build123d and OpenSCAD](examples/integrations/README.md) · [Blender gallery](#before-and-after) · [Tool reference](docs/tools.md) · [中文指南](docs/cad-zh.md)
+[Run locally](#try-the-plate) · [Client setup](docs/clients.md) · [Codex & Claude Code plugin](docs/plugins.md) · [build123d and OpenSCAD](examples/integrations/README.md) · [Blender gallery](#before-and-after) · [Tool reference](docs/tools.md) · [中文指南](docs/cad-zh.md)
 
 ![Illustrated CAD workflow. A plate has 40.50 mm hole spacing. Correcting the source parameter removes a 0.50 mm offset and the next STL check measures 40.00 mm.](docs/images/cad-plate.gif)
 
@@ -43,13 +45,9 @@ For the demo drawing, run `mesh-repair check plate-demo/nominal.stl --contract p
 
 ## Give an agent four CAD tools
 
-For clients with a command field, run `uvx` with arguments `mesh-repair-mcp`, `--cad`, `--workspace` and a writable absolute directory. Use absolute mesh paths. For a client-specific configuration, run the following in your CAD project directory after installing the package.
+[Choose your client](https://liamding.cc/mesh-repair-mcp/install/) for a local setup using the released package. For guided checks in Codex or Claude Code, use the [plugin and check-cad skill](docs/plugins.md) instead. For project-specific paths, use the [project installer from source](docs/clients.md#install-for-one-project-from-source).
 
-```sh
-mesh-repair mcp-config --cad --client codex --workspace mesh-work
-```
-
-Choose `codex`, `claude`, `cursor` or `vscode` and add the generated entry to your client. The focused server exposes `mesh_check`, `mesh_fix`, `mesh_compare` and `mesh_deliver`. Try this prompt in the directory containing the demo.
+Look for `mesh_check`, `mesh_fix`, `mesh_compare` and `mesh_deliver` in a new session. Try this prompt in the directory containing the demo.
 
 > Resolve plate-demo/offset.stl and plate-demo/plate.json in this project to absolute paths. Read the JSON and pass it as acceptance to mesh_check with the absolute STL path. Report the actual spacing and identify which CAD parameter should change. Leave the file untouched.
 
@@ -57,7 +55,7 @@ For full editing, GLB or scene workflows, use the [complete MCP setup](#connect-
 
 ## Run your first repair
 
-With Python 3.10 or newer, install the published package and run the included demo. It needs only Python and NumPy.
+With Python 3.10 or newer, install the published package and run the included demo. The geometry check uses NumPy and runs without Blender.
 
 ```sh
 python3 -m venv .venv

@@ -15,6 +15,7 @@ from typing import Any, Callable, Literal, get_args, get_origin, get_type_hints
 
 from . import __version__, advanced
 from mesh_repair_advanced.mcp_server import ProtocolError
+from .install import CLIENTS, cad_entry, codex_block, configure
 from .io import load_mesh, save_mesh
 from .workspace import Workspace
 
@@ -317,16 +318,25 @@ class StdioSession:
                 if name in TOOLS:
                     result = _tool_result(TOOLS[name].invoke(self.workspace, arguments))
                 else:
-                    if self.cad and self.project_dir is not None:
+                    if self.cad:
                         # Keep workers in the launcher's cwd. Only asset paths
                         # use the CAD project, independently of session storage.
                         paths = arguments.copy()
                         for key in ("input_path", "reference_path", "output_path"):
                             path = paths.get(key)
-                            if isinstance(path, str) and path and "://" not in path:
-                                paths[key] = str(
-                                    self.project_dir / Path(path).expanduser()
-                                )
+                            if isinstance(path, str) and path:
+                                if "://" in path:
+                                    raise ValueError(
+                                        f"Use a local filesystem path for {key}."
+                                    )
+                                file = Path(path).expanduser()
+                                if not file.is_absolute():
+                                    if self.project_dir is None or file.anchor:
+                                        raise ValueError(
+                                            f"Use an absolute {key} or configure --project-dir for this CAD project."
+                                        )
+                                    file = self.project_dir / file
+                                paths[key] = str(file)
                         params = {**params, "arguments": paths}
                     result = self.advanced.call(params)
                     if result["isError"]:
@@ -484,21 +494,6 @@ def _mcp_launcher(launcher):
     return sys.executable, ["-m", "agentic_mesh.interfaces", "mcp"]
 
 
-def _codex_config(config):
-    # These TOML fields are strings and arrays of strings. JSON string escaping
-    # also handles quotes, newlines and backslashes in absolute paths.
-    def encode(value):
-        return json.dumps(value, ensure_ascii=False).replace(chr(127), "\\u007f")
-
-    print("[mcp_servers.mesh-repair-mcp]")
-    print("command =", encode(config["command"]))
-    print("args =", encode(config["args"]))
-    if "env" in config:
-        print("\n[mcp_servers.mesh-repair-mcp.env]")
-        for key, value in config["env"].items():
-            print(key, "=", encode(value))
-
-
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["advanced"]:
@@ -537,7 +532,28 @@ def main(argv=None) -> int:
     health.add_argument(
         "--json", action="store_true", help="Print machine-readable checks"
     )
-    health.add_argument("--blender", type=Path, help="Path to a Blender executable")
+    health_mode = health.add_mutually_exclusive_group()
+    health_mode.add_argument(
+        "--blender", type=Path, help="Path to a Blender executable"
+    )
+    health_mode.add_argument(
+        "--mcp", action="store_true", help="Test a real CAD server with an offset plate"
+    )
+    for action in ("install", "uninstall"):
+        setup = commands.add_parser(
+            action, help=f"{action.capitalize()} the four CAD tools for this project"
+        )
+        setup.add_argument("client", choices=tuple(CLIENTS))
+        setup.add_argument("--project-dir", type=Path, default=Path.cwd())
+        setup.add_argument(
+            "--dry-run",
+            action="store_true",
+            help="Preview without starting a server or editing files",
+        )
+    for setup in (health, commands.choices["install"], commands.choices["uninstall"]):
+        setup.add_argument(
+            "--launcher", choices=("auto", "python", "uvx"), default="auto"
+        )
     demo_parser = commands.add_parser(
         "demo", help="Run a complete review on a generated tetrahedron"
     )
@@ -634,13 +650,34 @@ def main(argv=None) -> int:
         help="Include the trusted build schema",
     )
     options = parser.parse_args(argv)
-    if options.command == "doctor":
+    if options.command == "doctor" and not options.mcp:
         from .doctor import doctor
 
         return doctor(blender=options.blender, as_json=options.json)
     if options.command == "check":
         return _check_file(options)
     try:
+        if options.command in ("install", "uninstall", "doctor"):
+            command, args = _mcp_launcher(options.launcher)
+            if options.command == "doctor":
+                from .probe import probe
+
+                entry = cad_entry(Path.cwd(), command, args)
+                result = probe(command, entry["args"])
+            else:
+                root = options.project_dir.expanduser().resolve(strict=True)
+                if not root.is_dir():
+                    raise ValueError("--project-dir must be an existing directory")
+                result = configure(
+                    options.client,
+                    root,
+                    command,
+                    args,
+                    remove=options.command == "uninstall",
+                    dry_run=options.dry_run,
+                )
+            print(json.dumps(result, indent=2))
+            return 0
         blender = getattr(options, "blender", None)
         if blender is not None:
             blender = blender.expanduser().resolve(strict=True)
@@ -691,7 +728,7 @@ def main(argv=None) -> int:
             if blender is not None:
                 config["env"] = {"AGENTIC_MESH_BLENDER": str(blender)}
             if options.client == "codex":
-                _codex_config(config)
+                print(codex_block(config), end="")
                 return 0
             if options.client == "vscode":
                 result = {"servers": {"mesh-repair-mcp": {"type": "stdio", **config}}}

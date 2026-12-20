@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add project-scoped `install` and `uninstall` commands for Codex, Claude Code, Cursor and VS Code. Preview changes with `--dry-run`. Exercise a real four-tool CAD server with `doctor --mcp`.
+- In CAD mode, use absolute paths or set `--project-dir`. A server without a project now refuses ambiguous relative paths.
+- Add a shared CAD plugin and skill, a Claude Desktop extension, a bilingual client picker and Windows setup checks.
+
 ## 0.3.1
 
 - Generate CAD client configurations that resolve relative file paths from the intended project directory even if the client launches elsewhere. Regenerate existing settings to opt in.

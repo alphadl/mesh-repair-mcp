@@ -390,6 +390,30 @@ class CadToolsTests(unittest.TestCase):
         self.assertEqual(report["input_path"], str(self.input.resolve()))
         self.assertEqual(report["status"], "failed")
 
+    def test_unbound_cad_client_never_guesses_relative_asset_paths(self):
+        server = self.server()
+        for name, key in (
+            ("mesh_check", "input_path"),
+            ("mesh_fix", "input_path"),
+            ("mesh_check", "reference_path"),
+            ("mesh_deliver", "output_path"),
+        ):
+            with self.subTest(tool=name, path=key):
+                with patch.object(server.advanced, "call") as dispatch:
+                    failure = self.rpc(server, name, **{key: "part.stl"})["result"]
+                    dispatch.assert_not_called()
+                self.assertTrue(failure["isError"])
+                self.assertIn("absolute " + key, json.dumps(failure))
+        url = self.rpc(server, "mesh_check", input_path=self.input.as_uri())["result"]
+        self.assertTrue(url["isError"])
+        self.assertIn("local filesystem path", json.dumps(url))
+        self.assertEqual(
+            self.rpc(server, "mesh_check", input_path=str(self.input))["result"][
+                "structuredContent"
+            ]["status"],
+            "ready",
+        )
+
     def test_cad_reference_and_delivery_paths_share_the_project_directory(self):
         server = self.server(project_dir=self.root.resolve())
         reference = self.root / "shifted.npz"

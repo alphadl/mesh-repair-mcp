@@ -1,0 +1,12 @@
+{
+  "name": "alphadl-cad",
+  "description": "Local tools for checking CAD exports in Codex and Claude Code.",
+  "owner": { "name": "alphadl" },
+  "plugins": [
+    {
+      "name": "mesh-repair-mcp",
+      "source": "./plugins/mesh-repair-mcp",
+      "description": "Check STL dimensions and hole spacing, compare repairs and verify a new export."
+    }
+  ]
+}
