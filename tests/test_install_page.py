@@ -4,6 +4,7 @@ import base64
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import unittest
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -56,6 +57,45 @@ class InstallLinks(unittest.TestCase):
     def setUpClass(cls):
         cls.page = InstallPage()
         cls.page.feed((ROOT / "docs/install/index.html").read_text(encoding="utf-8"))
+
+    def test_readme_editor_installs(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for editor, endpoint in (
+            ("cursor", "https://cursor.com/install-mcp"),
+            ("vscode", "https://vscode.dev/redirect/mcp/install"),
+        ):
+            with self.subTest(editor=editor):
+                label = f"{editor}-install"
+                self.assertIn(f"][{label}]", readme)
+                (link,) = re.findall(rf"^\[{label}\]: (\S+)$", readme, re.MULTILINE)
+                url = urlsplit(link)
+                self.assertEqual(url._replace(query="").geturl(), endpoint)
+                query = parse_qs(url.query, strict_parsing=True)
+                self.assertEqual(query.keys(), {"name", "config"})
+                self.assertEqual(query["name"], [NAME])
+                (encoded,) = query["config"]
+                if editor == "cursor":
+                    config = json.loads(base64.b64decode(encoded, validate=True))
+                    self.assertEqual(config, CONFIG)
+                else:
+                    self.assertEqual(json.loads(encoded), {"type": "stdio", **CONFIG})
+
+    def test_colab_quickstart(self):
+        path = "examples/plate_demo/quickstart.ipynb"
+        url = (
+            f"https://colab.research.google.com/github/alphadl/{NAME}/blob/main/{path}"
+        )
+        for doc in ("README.md", "PYPI.md", "docs/cad-zh.md"):
+            self.assertIn(f"]({url})", (ROOT / doc).read_text(encoding="utf-8"))
+        notebook = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        code = [
+            "".join(cell["source"])
+            for cell in notebook["cells"]
+            if cell["cell_type"] == "code"
+        ]
+        self.assertIn(f'"{NAME}=={VERSION}"', "\n".join(code))
+        for source in code:
+            compile(source, path, "exec")
 
     def test_cursor(self):
         url = urlsplit(self.page.links["open-cursor"])

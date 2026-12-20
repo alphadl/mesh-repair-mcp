@@ -2,23 +2,38 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-**Catch CAD mistakes in the STL your agent actually exported.** A mesh can be closed and still have a mounting hole in the wrong place. Check dimensions, bore centers, diameter and spacing locally. Preview repairs on copies and verify the saved STL before delivery.
+[![PyPI](https://img.shields.io/pypi/v/mesh-repair-mcp?label=PyPI&logo=pypi&logoColor=white&color=2463A1)](https://pypi.org/project/mesh-repair-mcp/)
+[![GitHub Releases](https://img.shields.io/github/v/release/alphadl/mesh-repair-mcp?label=GitHub&logo=github&color=334155)](https://github.com/alphadl/mesh-repair-mcp/releases/latest)
+[![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
+[![Glama](https://img.shields.io/badge/Glama-MCP%20server-6946B5)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp)
+[![MCPservers.org](https://img.shields.io/badge/MCPservers.org-374151)](https://mcpservers.org/servers/alphadl/mesh-repair-mcp)
 
-**Install for** [Codex](https://liamding.cc/mesh-repair-mcp/install/#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/#vscode) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
+**Would your CAD agent catch a hole 0.5 mm out of place?** All four sample plates are watertight. Only one matches the drawing. Check the exported STL locally, preview repairs on a copy and verify the saved file before delivery.
 
-**[Try the interactive demo](https://liamding.cc/mesh-repair-mcp/)** · [15-second video](https://liamding.cc/mesh-repair-mcp/mesh-repair-cad.mp4) · [Download the four STLs and offline demo](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip) · [中文演示](https://liamding.cc/mesh-repair-mcp/?lang=zh)
+**[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-[Run locally](#try-the-plate) · [Client setup](docs/clients.md) · [Codex & Claude Code plugin](docs/plugins.md) · [build123d and OpenSCAD](examples/integrations/README.md) · [Blender gallery](#before-and-after) · [Tool reference](docs/tools.md) · [中文指南](docs/cad-zh.md)
+| Use it in | Get started |
+| --- | --- |
+| Cursor or VS Code | **[Install in Cursor][cursor-install]** · **[Install in VS Code][vscode-install]** — review the command in your editor. |
+| Codex | [Open Codex setup](https://liamding.cc/mesh-repair-mcp/install/#codex) to review a prefilled request or copy the terminal command. |
+| Claude Code | [Copy the project command](https://liamding.cc/mesh-repair-mcp/install/#claude-code) and run it in your CAD folder. |
+| Claude Desktop | [Download the .mcpb extension](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) and [choose your export folder](docs/desktop.md). |
+| Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
+
+[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC4zLjEiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
+[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.3.1%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
+
+Codex, Claude Code, Cursor and VS Code need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your PATH. If an app link is blocked, [copy the settings](https://liamding.cc/mesh-repair-mcp/install/). For guided checks, choose the [Codex or Claude Code plugin](docs/plugins.md) instead.
 
 ![Illustrated CAD workflow. A plate has 40.50 mm hole spacing. Correcting the source parameter removes a 0.50 mm offset and the next STL check measures 40.00 mm.](docs/images/cad-plate.gif)
 
-[Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) · [Share an integration](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml)
+[15-second video](https://liamding.cc/mesh-repair-mcp/mesh-repair-cad.mp4) · [Offline demo and STLs](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip) · [中文演示](https://liamding.cc/mesh-repair-mcp/?lang=zh) · [Client setup](docs/clients.md) · [build123d and OpenSCAD](examples/integrations/README.md) · [Blender gallery](#before-and-after) · [Tool reference](docs/tools.md)
 
 ## Try the plate
 
-The [browser demo](https://liamding.cc/mesh-repair-mcp/) shows recorded results. Compare **Offset by 0.5 mm** with **As drawn**, or [build the example offline](examples/plate_demo/README.md). No model upload is needed.
+The browser demo and Hugging Face Space show recorded results. Switch from **Offset by 0.5 mm** to **As drawn** to see why the verdict changes. To run the actual checker without installing anything locally, open the [Colab notebook](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb) and choose **Runtime → Run all**. It generates the four plates in the cloud. No file upload is needed. You can also [build the demo offline](examples/plate_demo/README.md).
 
-Run this in a terminal with [uv](https://docs.astral.sh/uv/). Use a new output directory.
+To run the same checks on your machine, use [uv](https://docs.astral.sh/uv/) and a fresh output directory.
 
 ```sh
 uvx --from mesh-repair-mcp mesh-repair cad-demo --out plate-demo
@@ -45,7 +60,7 @@ For the demo drawing, run `mesh-repair check plate-demo/nominal.stl --contract p
 
 ## Give an agent four CAD tools
 
-[Choose your client](https://liamding.cc/mesh-repair-mcp/install/) for a local setup using the released package. For guided checks in Codex or Claude Code, use the [plugin and check-cad skill](docs/plugins.md) instead. For project-specific paths, use the [project installer from source](docs/clients.md#install-for-one-project-from-source).
+Choose one [client setup](docs/clients.md) per project to avoid duplicate tools. For project-specific paths, use the [project installer from source](docs/clients.md#install-for-one-project-from-source).
 
 Look for `mesh_check`, `mesh_fix`, `mesh_compare` and `mesh_deliver` in a new session. Try this prompt in the directory containing the demo.
 
@@ -126,7 +141,7 @@ A closed mesh can still have the wrong shape. Set the checks you know, such as a
 
 ## Project guide
 
-Tried a real part? [Share an integration or report a failed check](https://github.com/alphadl/mesh-repair-mcp/issues/new/choose) with a synthetic example. Keep proprietary geometry and personal paths private.
+Tried a real part? [Share an integration](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml) or [report a failed check](https://github.com/alphadl/mesh-repair-mcp/issues/new/choose) with a synthetic example. Keep proprietary geometry and personal paths private.
 
 - [Documentation](docs/README.md) covers the Python API, Blender integration, verification and migration.
 - [Contributing](CONTRIBUTING.md) explains how to run the tests and report a reproducible mesh defect.
