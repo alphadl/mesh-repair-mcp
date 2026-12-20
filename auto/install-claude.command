@@ -15,7 +15,7 @@ finish() {
     exit "$1"
 }
 
-printf '%s\n' 'Mesh Repair MCP for Claude Code' 'Source revision 1b81f61777dd3f89bf52923e87e7193276f0b5ff'
+printf '%s\n' 'Mesh Repair MCP for Claude Code' 'PyPI release v0.4.0'
 if ! command -v uvx >/dev/null 2>&1; then
     printf '%s\n' 'uvx is missing. Install uv and try again. https://docs.astral.sh/uv/getting-started/installation/' >&2
     finish 1
@@ -41,5 +41,5 @@ case "$project" in
     *) finish 1 ;;
 esac
 printf '%s\n' 'Checking the server before writing project settings...'
-uvx --from 'https://github.com/alphadl/mesh-repair-mcp/archive/1b81f61777dd3f89bf52923e87e7193276f0b5ff.zip' mesh-repair setup claude --mode auto --project-dir "$project" --source-revision '1b81f61777dd3f89bf52923e87e7193276f0b5ff'
+uvx --from 'mesh-repair-mcp==0.4.0' mesh-repair setup claude --mode auto --launcher uvx --project-dir "$project"
 finish "$?"

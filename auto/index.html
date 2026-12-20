@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Set up local mesh repair with export verification. Inspect two real STL reports or try the sample in your CAD assistant.">
-<title>Auto repair · Mesh Repair MCP</title>
+<title>Auto repair · Mesh Repair MCP v0.4.0</title>
 <style>
 :root{color-scheme:light;--ink:#112e36;--muted:#45616a;--accent:#006758;--line:#ccdcda;--paper:#f4f8f7;font:16px/1.55 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}
@@ -37,6 +37,7 @@ p{margin:12px 0}
 .options{display:flex;flex-wrap:wrap;gap:7px;padding:17px 0;border-bottom:1px solid #dce7e4;margin-bottom:17px}
 .options a{padding:9px 13px}
 .options [aria-current]{background:#dff4ec;border-color:#007461;color:#005849}
+.downloads>*{flex:1 0 auto}
 details{margin-top:16px;border-top:1px solid #dce7e4;padding-top:13px}
 summary{cursor:pointer;font-weight:620;color:var(--accent)}
 code,pre{font: .84rem/1.55 ui-monospace,"SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
@@ -52,7 +53,7 @@ footer{font-size:.85rem;margin-top:20px}
 footer .row{gap:16px}
 html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.hero{padding:24px}.hero svg{min-width:170px}section{padding:20px}}
-@media(max-width:600px){body{padding-top:12px;width:93%}.hero{padding:22px 19px;margin:14px 0}.hero svg,nav .badge{display:none}section{padding:18px 15px}.row{gap:7px}.options a{flex-grow:1}.grid{gap:14px}.case strong{flex-wrap:wrap}.brand{gap:6px}}
+@media(max-width:600px){body{padding-top:12px;width:93%}.hero{padding:22px 19px;margin:14px 0}.hero svg,nav .badge{display:none}section{padding:18px 15px}.row{gap:7px}.options a{flex-grow:1}.grid{gap:14px}.case strong{flex-wrap:wrap}.brand{gap:6px}.downloads button{flex-basis:100%}.downloads .action{padding-inline:8px}footer .row{gap:10px}}
 </style>
 </head>
 <body>
@@ -63,7 +64,7 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
 <main>
 <div class="hero">
   <div>
-    <div class="kicker">STL / OBJ / NPZ &nbsp; · &nbsp; <span lang="en">LOCAL PREVIEW</span><span lang="zh">本地运行 · 预览版</span></div>
+    <div class="kicker">v0.4.0 · STL / OBJ / NPZ · <span lang="en">RUNS LOCALLY</span><span lang="zh">本地运行</span></div>
     <h1><span lang="en">Repair a copy. Verify the export.</span><span lang="zh">一句话修复，交付前再验一次。</span></h1>
     <p lang="en">Keep the original. Get a visual report for every completed check. Receive a repaired file only when the changes pass a second check on disk.</p>
     <p lang="zh">保留原件，每次完成检查都会生成可视化报告。只有修复后的文件从磁盘重新打开、复验通过，才会交付副本。</p>
@@ -91,10 +92,10 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
   <p lang="zh">请先安装 <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>，确保客户端能找到 <code>uvx</code>，首次启动需要联网。</p>
 </div>
 <div id="launch">
-  <div class="row">
+  <div class="row downloads">
     <a id="mac" class="action primary" href="install-codex-macos.zip" download>macOS ↓ .zip</a>
     <a id="win" class="action" href="install-codex.cmd" download>Windows ↓ .cmd</a>
-    <button data-copy="setup"><span lang="en">Copy command</span><span lang="zh">复制安装命令</span></button>
+    <button data-copy="setup"><span lang="en">Copy install command</span><span lang="zh">复制安装命令</span></button>
   </div>
   <div id="codex-link" hidden>
     <p lang="en">Prefer the Codex app? <a id="codex-en">Open a setup request ↗</a> and review the project and command before sending.</p>
@@ -111,28 +112,26 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
   <p lang="zh">用支持 UV 扩展的 Claude Desktop 打开安装包，核对权限，选择存放模型的文件夹并启用。首次启动需要联网。</p>
 </div>
 <div id="editor" hidden>
-  <a id="open-cursor" class="action primary" href="cursor://anysphere.cursor-deeplink/mcp/install?name=mesh-repair-auto&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJodHRwczovL2dpdGh1Yi5jb20vYWxwaGFkbC9tZXNoLXJlcGFpci1tY3AvYXJjaGl2ZS8xYjgxZjYxNzc3ZGQzZjg5YmY1MjkyM2U4N2U3MTkzMjc2ZjBiNWZmLnppcCIsIm1lc2gtcmVwYWlyLW1jcCIsIi0tYXV0byIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19"><span lang="en">Open in Cursor ↗</span><span lang="zh">在 Cursor 中安装 ↗</span></a>
-  <a id="open-vscode" class="action primary" href="vscode:mcp/install?%7B%22name%22%3A%22mesh-repair-auto%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22https%3A%2F%2Fgithub.com%2Falphadl%2Fmesh-repair-mcp%2Farchive%2F1b81f61777dd3f89bf52923e87e7193276f0b5ff.zip%22%2C%22mesh-repair-mcp%22%2C%22--auto%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D"><span lang="en">Open in VS Code ↗</span><span lang="zh">在 VS Code 中安装 ↗</span></a>
+  <a id="open-cursor" class="action primary" href="cursor://anysphere.cursor-deeplink/mcp/install?name=mesh-repair-auto&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC40LjAiLCItLWF1dG8iLCItLXdvcmtzcGFjZSIsIn4vLm1lc2gtcmVwYWlyLXdvcmtzcGFjZSJdfQ%3D%3D"><span lang="en">Open in Cursor ↗</span><span lang="zh">在 Cursor 中安装 ↗</span></a>
+  <a id="open-vscode" class="action primary" href="vscode:mcp/install?%7B%22name%22%3A%22mesh-repair-auto%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.4.0%22%2C%22--auto%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D"><span lang="en">Open in VS Code ↗</span><span lang="zh">在 VS Code 中安装 ↗</span></a>
   <p lang="en">Approve the command in the editor and enable the server. For a project-specific registration, use the terminal option below instead of the app link.</p>
   <p lang="zh">在编辑器中核对命令并启用服务。如只想为当前项目配置，请直接使用下方终端命令。两种方式任选一种。</p>
   <details><summary><span lang="en">Review server settings</span><span lang="zh">查看服务配置</span></summary><pre>{
   &quot;command&quot;: &quot;uvx&quot;,
   &quot;args&quot;: [
-    &quot;--from&quot;,
-    &quot;https://github.com/alphadl/mesh-repair-mcp/archive/1b81f61777dd3f89bf52923e87e7193276f0b5ff.zip&quot;,
-    &quot;mesh-repair-mcp&quot;,
+    &quot;mesh-repair-mcp@0.4.0&quot;,
     &quot;--auto&quot;,
     &quot;--workspace&quot;,
     &quot;~/.mesh-repair-workspace&quot;
   ]
 }</pre></details>
 </div>
-<p lang="en">Use one setup at a time. If CAD mode is enabled, disable it first. Reopen the project, confirm any client prompts and check for <code>mesh_auto_repair</code> in a new chat.</p>
-<p lang="zh">只需安装一次。已启用 CAD 模式时，请先停用旧配置。重新打开项目，按客户端提示确认，在新对话中检查能否使用 <code>mesh_auto_repair</code>。</p>
+<p lang="en">Use one setup at a time. If you already have a CAD or preview server, remove its old registration first. Reopen the project, confirm any client prompts and check for <code>mesh_auto_repair</code> in a new chat.</p>
+<p lang="zh">选一种安装方式即可。若已配置 CAD 模式或预览版，请先移除旧注册。重新打开项目，按客户端提示确认，在新对话中检查能否使用 <code>mesh_auto_repair</code>。</p>
 <details id="terminal">
   <summary><span lang="en">Set up or remove this project from a terminal</span><span lang="zh">终端安装或移除当前项目配置</span></summary>
-  <p lang="en">Run in the project folder. Choose an unused client entry. Setup refuses to replace a different registration.</p>
-  <p lang="zh">在项目目录运行。若该名称已被其他配置占用，安装会停止并保留原设置。</p>
+  <p lang="en">Run in the project folder. These commands only manage this release’s project entry. The installer preserves conflicting settings.</p>
+  <p lang="zh">在项目目录运行。以下命令只管理本版本的项目配置，名称冲突时会停止并保留原设置。</p>
   <pre id="setup"></pre><button data-copy="setup"><span lang="en">Copy setup</span><span lang="zh">复制安装命令</span></button>
   <pre id="remove"></pre><button data-copy="remove"><span lang="en">Copy removal</span><span lang="zh">复制移除命令</span></button>
 </details>
@@ -141,12 +140,12 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
   <p lang="en">Run with uv in the unzipped sample folder.</p><p lang="zh">安装 uv 后，在解压的示例文件夹中执行。</p>
   <pre id="cli"></pre><button data-copy="cli"><span lang="en">Copy command</span><span lang="zh">复制体验命令</span></button>
 </details>
-<noscript><p>Enable JavaScript to switch clients or run <code>uvx --from https://github.com/alphadl/mesh-repair-mcp/archive/1b81f61777dd3f89bf52923e87e7193276f0b5ff.zip mesh-repair auto bracket.stl --contract drawing.json</code> in the sample folder.</p></noscript>
+<noscript><p>Enable JavaScript to switch clients or run <code>uvx --from mesh-repair-mcp==0.4.0 mesh-repair auto bracket.stl --contract drawing.json</code> in the sample folder.</p></noscript>
 </section>
 <section>
 <h2><span lang="en">2. Try one sentence</span><span lang="zh">2. 说一句话试试</span></h2>
 <p lang="en"><a href="sample-parts.zip" download>Download two STLs and their drawing ↓</a> Unzip into your project. Send this in a new chat.</p>
-<p lang="zh"><a href="sample-parts.zip" download>下载两件 STL 和验收要求 ↓</a> 解压到项目文件夹，在新对话中发送下面这句话。</p>
+<p lang="zh"><a href="sample-parts.zip" download>下载两个 STL 文件和验收要求 ↓</a> 解压到项目文件夹，在新对话中发送下面这句话。</p>
 <div id="prompt" class="quote"></div>
 <button data-copy="prompt" class="primary"><span lang="en">Copy prompt</span><span lang="zh">复制提示词</span></button>
 <p class="hint" lang="en">For your own model, swap in its path and requirements. Without a drawing, only geometry is checked.</p>
@@ -169,8 +168,8 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
 </div>
 </main>
 <footer>
-  <div><span lang="en">Preview build</span><span lang="zh">预览版源码</span> <a href="https://github.com/alphadl/mesh-repair-mcp/commit/1b81f61777dd3f89bf52923e87e7193276f0b5ff"><code>1b81f617</code></a> · <a href="SHA256SUMS">SHA-256</a></div>
-  <div class="row"><a href="../gallery/"><span lang="en">3D gallery</span><span lang="zh">3D 案例库</span></a><a id="cad" href="../install/"><span lang="en">CAD mode · 0.3.1</span><span lang="zh">CAD 模式 · 0.3.1</span></a><a href="https://github.com/alphadl/mesh-repair-mcp">GitHub ↗</a></div>
+  <div><a href="https://pypi.org/project/mesh-repair-mcp/0.4.0/">PyPI v0.4.0</a> · <a href="https://github.com/alphadl/mesh-repair-mcp/releases/tag/v0.4.0"><span lang="en">Release notes</span><span lang="zh">发布说明</span></a> · <a href="SHA256SUMS">SHA-256</a></div>
+  <div class="row"><a href="../gallery/"><span lang="en">3D gallery</span><span lang="zh">3D 案例库</span></a><a id="cad" href="../install/"><span lang="en">CAD mode</span><span lang="zh">CAD 模式</span></a><a href="https://github.com/alphadl/mesh-repair-mcp">GitHub ↗</a></div>
 </footer>
 <script>
 const get = id => document.getElementById(id)
@@ -178,11 +177,11 @@ const qs = new URLSearchParams(location.search)
 const zh = (qs.get('lang') || navigator.language).toLowerCase().startsWith('zh')
 const lang = zh ? 'zh' : 'en'
 document.documentElement.lang = lang
-if (zh) document.title = '自动修复 · Mesh Repair MCP'
+if (zh) document.title = '自动修复 · Mesh Repair MCP v0.4.0'
 get('pass').href = 'bracket-' + lang + '.html'
 get('fail').href = 'offset-' + lang + '.html'
 get('cad').href = '../install/?lang=' + lang
-const command = 'uvx --from https://github.com/alphadl/mesh-repair-mcp/archive/1b81f61777dd3f89bf52923e87e7193276f0b5ff.zip mesh-repair '
+const command = 'uvx --from mesh-repair-mcp==0.4.0 mesh-repair '
 get('cli').textContent = command + 'auto bracket.stl --contract drawing.json --lang ' + lang
 function selectClient(){
   const options = Array.from(document.querySelectorAll('.options a'))
@@ -202,7 +201,7 @@ function selectClient(){
   get('open-cursor').hidden = client !== 'cursor'
   get('open-vscode').hidden = client !== 'vscode'
   get('terminal').hidden = get('needs-uv').hidden = desktop
-  const flags = client + ' --mode auto --source-revision 1b81f61777dd3f89bf52923e87e7193276f0b5ff'
+  const flags = client + ' --mode auto --launcher uvx'
   get('setup').textContent = command + 'setup ' + flags
   get('remove').textContent = command + 'uninstall ' + flags
   get('codex-link').hidden = client !== 'codex'

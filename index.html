@@ -72,10 +72,10 @@ details p {margin-top:4px}
 <body>
 <main>
 <header>
-  <strong>Mesh Repair MCP</strong>
+  <strong>Mesh Repair MCP · v0.4.0</strong>
   <div class="row">
     <button id="language" type="button">中文</button>
-    <a id="setup" href="https://liamding.cc/mesh-repair-mcp/install/" data-zh="接入助手">Install</a>
+    <a id="setup" href="auto/" data-zh="安装自动修复">Install Auto</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
 </header>
@@ -141,20 +141,20 @@ details p {margin-top:4px}
     <a id="mesh" data-zh="下载 STL">Download STL</a>
     <a id="drawing" data-zh="图纸 JSON">Drawing JSON</a>
     <a id="report" data-zh="验收报告 JSON">Check report</a>
-    <a id="auto" href="auto/" data-zh="自动修复和可视化验收">Auto repair and visual reports →</a>
+    <a id="cad" href="install/" data-zh="安装四工具 CAD 模式">Install CAD mode →</a>
     <a href="gallery/" data-zh="旋转查看 32 组模型">Explore 32 examples in 3D →</a>
   </div>
   <p data-zh="此处展示四个合成件的预先计算结果，无需上传文件。孔径由孔口顶点拟合，不能据此确定最小装配间隙或可打印性。">Recorded checks for four synthetic parts. No upload or live analysis. Diameters are fitted to rim vertices. Minimum clearance and printability need separate checks.</p>
   <details open>
     <summary data-zh="用本地 CAD 助手复现">Reproduce the checks locally</summary>
-    <pre><code>uvx --from mesh-repair-mcp==0.3.1 mesh-repair cad-demo --out plate-demo</code></pre>
+    <pre><code>uvx --from mesh-repair-mcp==0.4.0 mesh-repair cad-demo --out plate-demo</code></pre>
     <p data-zh="需要 uv。请使用全新的输出目录。孔位有误时请更正建模参数，重新导出后复验。">Requires uv. Use a fresh directory. For a misplaced bore, correct the source parameter and recheck the next export.</p>
   </details>
   <div class="links">
     <a href="two-hole-plate-demo.zip" download data-zh="完整离线包">Offline demo + all STLs</a>
     <a href="mesh-repair-cad.mp4" data-zh="15 秒视频">15-second video</a>
-    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/24291715f73277e97b051f8f320c731aeb09abd6/docs/cad.md" data-zh="英文文档">English guide</a>
-    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/24291715f73277e97b051f8f320c731aeb09abd6/docs/cad-zh.md">中文指南</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.4.0/docs/cad.md" data-zh="英文文档">English guide</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.4.0/docs/cad-zh.md">中文指南</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new/choose" data-zh="提交可复现案例">Share a test case</a>
   </div>
 </footer>
@@ -227,7 +227,7 @@ el("overlay").onchange = event => {
 el("language").onclick = () => {
   language = local("zh","en");
   document.documentElement.lang = language;
-  el("setup").search = el("auto").search = local("", "?lang=zh");
+  el("setup").search = el("cad").search = local("", "?lang=zh");
   labels.forEach(node => node.textContent = node.dataset[language]);
   el("language").textContent = local("中文","English");
   showCase();
