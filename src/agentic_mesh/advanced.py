@@ -12,6 +12,7 @@ PUBLIC_NAMES = {
 }
 
 FAMILIES = {
+    "auto": ("mesh_auto_repair",),
     "cad": ("mesh_check", "mesh_fix", "mesh_deliver"),
     "diagnostics": (
         "mesh_inspect",
@@ -56,6 +57,7 @@ FAMILIES = {
     "builds": ("mesh_read_build", "mesh_builds_list", "mesh_build_from_code"),
 }
 _FAMILY = {name: family for family, names in FAMILIES.items() for name in names}
+AUTO_TOOLS = frozenset(("mesh_check", "mesh_auto_repair"))
 CAD_TOOLS = frozenset((*FAMILIES["cad"], "mesh_compare"))
 
 
@@ -73,6 +75,13 @@ def catalog(allow_code_execution=False):
     for tool in tools:
         if tool["name"] == "mesh_check":
             tool["annotations"] = {"readOnlyHint": True, "idempotentHint": True}
+        elif tool["name"] == "mesh_auto_repair":
+            tool["annotations"] = {
+                "readOnlyHint": False,
+                "destructiveHint": False,
+                "idempotentHint": False,
+                "openWorldHint": False,
+            }
     return tools
 
 

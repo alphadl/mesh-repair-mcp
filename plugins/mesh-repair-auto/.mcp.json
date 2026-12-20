@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "mesh-repair-auto": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "https://github.com/alphadl/mesh-repair-mcp/archive/1b81f61777dd3f89bf52923e87e7193276f0b5ff.zip",
+        "mesh-repair-mcp",
+        "--auto",
+        "--workspace",
+        "~/.mesh-repair-workspace"
+      ]
+    }
+  }
+}

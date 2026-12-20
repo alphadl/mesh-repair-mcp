@@ -1,4 +1,4 @@
-"""Exercise an installer-built CAD launcher over the stdio wire."""
+"""Exercise a generated stdio launcher with isolated files and session storage."""
 
 import json
 import math
@@ -6,11 +6,42 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from .advanced import CAD_TOOLS
+import numpy as np
+
+from .advanced import AUTO_TOOLS, CAD_TOOLS
 from .plate_demo import CONTRACT, plate, write_stl
 
 
-def _requests(path):
+def _expected_tools(mode):
+    if mode == "cad":
+        return sorted(CAD_TOOLS)
+    if mode == "auto":
+        return sorted(AUTO_TOOLS)
+    if mode == "full":
+        from .interfaces import tool_catalog
+
+        return sorted(tool["name"] for tool in tool_catalog())
+    raise ValueError("Choose auto, cad or full mode.")
+
+
+def _stage(root, command, args, mode):
+    """Preserve the project binding, substituting test paths for both directories."""
+    project = root / "test project"
+    project.mkdir()
+    argv = [command]
+    bound = False
+    options = iter(args)
+    for arg in options:
+        key, sep, _ = arg.partition("=")
+        if key in ("--workspace", "--project-dir"):
+            if not sep:
+                next(options, None)
+            if key == "--project-dir":
+                bound = True
+                argv.extend([key, str(project)])
+        else:
+            argv.append(arg)
+    argv.extend(["--workspace", str(root / "workspace")])
     messages = [
         {
             "id": 1,
@@ -23,30 +54,115 @@ def _requests(path):
         },
         {"method": "notifications/initialized"},
         {"id": 2, "method": "tools/list"},
-        {
-            "id": 3,
-            "method": "tools/call",
-            "params": {
-                "name": "mesh_check",
-                "arguments": {"input_path": str(path), "acceptance": CONTRACT},
-            },
-        },
     ]
-    return "".join(json.dumps({"jsonrpc": "2.0", **m}) + "\n" for m in messages)
+
+    def call(name, filename, **options):
+        path = filename if bound else str(project / filename)
+        messages.append(
+            {
+                "id": len(messages),
+                "method": "tools/call",
+                "params": {"name": name, "arguments": {"input_path": path, **options}},
+            }
+        )
+
+    for filename, dx in (("offset.stl", 0.5), ("nominal.stl", 0.0)):
+        write_stl(project / filename, plate(dx=dx))
+        call("mesh_check", filename, acceptance=CONTRACT)
+    if mode != "cad":
+        vertices = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float)
+        # Duplicate a triangle so a no-op or a copy cannot pass verification.
+        faces = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3], [0, 2, 1]]
+        write_stl(project / "duplicate.stl", vertices[faces])
+        call("mesh_auto_repair", "duplicate.stl", output_dir=str(root / "result"))
+    wire = "".join(json.dumps({"jsonrpc": "2.0", **m}) + "\n" for m in messages)
+    return argv, wire
 
 
-def _summary(stdout):
+def _spacing(check, expected, status):
+    try:
+        report = check["structuredContent"]
+        holes = report["checks"]["holes"]
+        spacing = holes["measured_spacing"]
+        if (
+            check["isError"] is not False
+            or report["status"] != status
+            or report["failed_checks"] != (["holes"] if status == "failed" else [])
+            or holes["spacing_status"] != ("fail" if status == "failed" else "pass")
+            or not math.isclose(spacing, expected, abs_tol=1e-5)
+        ):
+            raise ValueError
+    except (ValueError, TypeError, KeyError, OverflowError) as exc:
+        raise ValueError(
+            f"mesh_check did not verify the {expected} mm hole spacing ({status})."
+        ) from exc
+    return round(spacing, 5)
+
+
+def _verify_repair(result, root):
+    """Reopen the saved STL independently of the server's export_verified flag."""
+    from mesh_repair_advanced.cad import mesh_check
+
+    try:
+        info = result["structuredContent"]
+        if (
+            result["isError"] is not False
+            or info["status"] != "ready"
+            or info["export_verified"] is not True
+        ):
+            raise ValueError
+
+        def output(key, suffix):
+            path = Path(info[key]).resolve(strict=True)
+            if (
+                root / "result" not in path.parents
+                or path.suffix.lower() != suffix
+                or not path.is_file()
+            ):
+                raise ValueError
+            return path
+
+        html = output("report_path", ".html").read_text(encoding="utf-8")
+        metadata = json.loads(output("json_path", ".json").read_text(encoding="utf-8"))
+        model = output("output_path", ".stl")
+        report = mesh_check(
+            str(model),
+            acceptance={
+                "expected_components": 1,
+                "expected_dimensions": [1, 1, 1],
+                "expected_genus": 0,
+            },
+        )
+        if (
+            "<html" not in html.lower()
+            or metadata["status"] != "ready"
+            or metadata["export_verified"] is not True
+            or metadata["output_path"] != info["output_path"]
+            or report["status"] != "ready"
+            or report["topology"]["num_faces"] != 4
+            or report["topology"]["duplicate_faces"] != 0
+        ):
+            raise ValueError
+    except (ValueError, OSError, RuntimeError, TypeError, KeyError) as exc:
+        raise ValueError(
+            "mesh_auto_repair failed the report or repaired STL readback check."
+        ) from exc
+
+
+def _summary(stdout, mode, expected, root):
     try:
         replies = [json.loads(line) for line in stdout.splitlines()]
-        if [r["id"] for r in replies] != [1, 2, 3] or any(
+        ids = [1, 2, 3, 4] if mode == "cad" else [1, 2, 3, 4, 5]
+        if [r["id"] for r in replies] != ids or any(
             r["jsonrpc"] != "2.0" or "error" in r for r in replies
         ):
             raise ValueError
-        init, catalog, check = [r["result"] for r in replies]
+        init, catalog, offset, nominal, *repair = [r["result"] for r in replies]
         server = init["serverInfo"]
         if (
             init["protocolVersion"] != "2025-06-18"
-            or server["name"] != "mesh-repair-mcp"
+            or server["name"]
+            != ("mesh-repair-auto" if mode == "auto" else "mesh-repair-mcp")
             or not isinstance(server["version"], str)
             or not server["version"]
         ):
@@ -56,71 +172,62 @@ def _summary(stdout):
         raise ValueError(
             "Invalid MCP response. Check the server version and launcher."
         ) from exc
-    if tools != sorted(CAD_TOOLS):
-        raise ValueError("Expected four CAD tools. Check that --cad is enabled.")
-    try:
-        report = check["structuredContent"]
-        holes = report["checks"]["holes"]
-        spacing = holes["measured_spacing"]
-        if (
-            check["isError"] is not False
-            or report["status"] != "failed"
-            or report["failed_checks"] != ["holes"]
-            or holes["spacing_status"] != "fail"
-            or not math.isclose(spacing, 40.5, abs_tol=1e-5)
-        ):
-            raise ValueError
-    except (ValueError, TypeError, KeyError, OverflowError) as exc:
-        raise ValueError("mesh_check did not detect the 40.5 mm hole spacing.") from exc
-    return {
+    if tools != expected:
+        raise ValueError(
+            f"Expected {len(expected)} tools in {mode} mode. Check the launcher and server version."
+        )
+    summary = {
         "server": server["name"],
         "version": server["version"],
         "tools": tools,
-        "measured_spacing": round(spacing, 5),
+        "measured_spacing": _spacing(offset, 40.5, "failed"),
+        "nominal_spacing": _spacing(nominal, 40.0, "ready"),
     }
+    if repair:
+        _verify_repair(repair[0], root)
+        summary["export_verified"] = True
+    return summary
 
 
-def probe(command: str, args: list[str], *, timeout: float = 60) -> dict:
+def probe(command: str, args: list[str], *, mode="cad", timeout: float = 60) -> dict:
     """Probe only a trusted launcher generated here, never a client's saved command."""
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("The MCP probe timeout must be finite and positive.")
+    expected = _expected_tools(mode)
     try:
         with TemporaryDirectory(prefix="mesh-repair-probe-") as scratch:
             root = Path(scratch).resolve()
-            path = root / "offset.stl"
-            write_stl(path, plate(dx=0.5))
-            argv = [command]
-            options = iter(args)
-            for arg in options:
-                if arg == "--workspace":
-                    next(options, None)
-                elif not arg.startswith("--workspace="):
-                    argv.append(arg)
-            argv.extend(["--workspace", str(root / "workspace")])
+            argv, wire = _stage(root, command, args, mode)
+            inputs = {p: p.read_bytes() for p in (root / "test project").glob("*.stl")}
             process = subprocess.run(
                 argv,
                 cwd=root,
-                input=_requests(path),
+                input=wire,
                 capture_output=True,
                 encoding="utf-8",
                 errors="replace",
                 timeout=timeout,
             )
+            if not process.returncode:
+                if any(
+                    not p.is_file() or p.read_bytes() != data
+                    for p, data in inputs.items()
+                ):
+                    raise ValueError("The MCP server changed a test input.")
+                return _summary(process.stdout, mode, expected, root)
     except subprocess.TimeoutExpired as exc:
         raise ValueError(
             "MCP probe timed out. Check package availability and retry."
         ) from exc
     except OSError as exc:
         raise ValueError(f"Cannot launch the MCP probe. {exc}") from exc
-    if process.returncode:
-        # Package manager errors can contain private index URLs and credentials.
-        error = process.stderr.lower()
-        hint = "Check the launcher, package and project directory."
-        if "not permitted" in error or "denied" in error:
-            hint = "Check access to the project, temporary folder and launcher cache."
-        elif "failed to fetch" in error or "failed to download" in error:
-            hint = "Check network access to the Python package index and retry."
-        elif "no module named" in error:
-            hint = "Reinstall mesh-repair-mcp in the launcher's Python environment."
-        raise ValueError(f"MCP server exited with code {process.returncode}. {hint}")
-    return _summary(process.stdout)
+    # Package manager errors can contain private index URLs and credentials.
+    error = process.stderr.lower()
+    hint = "Check the launcher, package and project directory."
+    if "not permitted" in error or "denied" in error:
+        hint = "Check access to the project, temporary folder and launcher cache."
+    elif "failed to fetch" in error or "failed to download" in error:
+        hint = "Check network access to the Python package index and retry."
+    elif "no module named" in error:
+        hint = "Reinstall mesh-repair-mcp in the launcher's Python environment."
+    raise ValueError(f"MCP server exited with code {process.returncode}. {hint}")

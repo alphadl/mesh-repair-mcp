@@ -13,24 +13,23 @@ CLIENTS = {
     "vscode": ".vscode/mcp.json",
 }
 NAME = "mesh-repair-mcp"
+MODES = ("auto", "cad", "full")
 
 
-def cad_entry(project, command, args):
+def cad_entry(project, command, args, *, mode="cad"):
+    """Build a project launcher. Bare stdio exposes the full, non-executing catalog."""
+    if mode not in MODES:
+        raise ValueError("Choose auto, cad or full mode.")
     # A stable Python launcher should not import modules from a client's cwd.
-    if args[:1] == ["-m"]:
+    if args and args[0] == "-m":
         args = ["-I", *args]
+    if mode != "full":
+        args = [*args, f"--{mode}", "--project-dir", str(project)]
     key = sha256(os.fsencode(os.path.normcase(str(project)))).hexdigest()[:20]
     workspace = Path.home() / ".mesh-repair-workspace" / key
     return {
         "command": command,
-        "args": [
-            *args,
-            "--cad",
-            "--project-dir",
-            str(project),
-            "--workspace",
-            str(workspace),
-        ],
+        "args": [*args, "--workspace", str(workspace)],
     }
 
 
@@ -163,9 +162,14 @@ def _write(path, original, updated):
         tmp.unlink(missing_ok=True)
 
 
-def configure(client, project, command, args, *, remove=False, dry_run=False):
+def configure(
+    client, project, command, args, *, mode="cad", remove=False, dry_run=False
+):
     from .probe import probe
 
+    project = Path(project).expanduser().resolve(strict=True)
+    if not project.is_dir():
+        raise ValueError("Choose an existing project folder.")
     path = project / CLIENTS[client]
     if project == Path.home().resolve() or (
         client == "codex"
@@ -176,16 +180,16 @@ def configure(client, project, command, args, *, remove=False, dry_run=False):
         raise ValueError(
             "Choose a CAD project directory outside your client settings. Use --project-dir."
         )
-    entry = cad_entry(project, command, args)
+    entry = cad_entry(project, command, args, mode=mode)
     if client == "vscode":
         entry["type"] = "stdio"
     original = _read(path)
     status, updated = _edit(client, original, entry, remove)
-    result = {"client": client, "path": str(path), "status": status}
+    result = {"client": client, "mode": mode, "path": str(path), "status": status}
     if dry_run:
         return {**result, "status": "preview", "planned": status, "entry": entry}
     if not remove:
-        result["probe"] = probe(entry["command"], entry["args"])
+        result["probe"] = probe(entry["command"], entry["args"], mode=mode)
         result["next_step"] = {
             "codex": "Open this project in Codex. Check /mcp after trusting the project.",
             "claude": "Open Claude Code here. Review and approve the project server, then check /mcp.",

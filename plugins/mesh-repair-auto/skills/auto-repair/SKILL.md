@@ -1,0 +1,50 @@
+---
+name: auto-repair
+description: Check a local STL, geometry NPZ or plain triangle OBJ, or repair it conservatively and return an HTML report and a verified copy when possible. 用户要求检查、清理或修复本地 STL、NPZ 或纯三角面 OBJ 网格，或生成检查报告时使用。只检查时保留原件且不写文件。
+---
+
+# Repair a mesh in one request / 一句话修复网格
+
+Use the tools from `mesh-repair-auto`. Match the user's language. A clear
+request to repair one identifiable file is enough to proceed.
+
+| Example request / 用户示例 | Tool | Arguments beyond the input |
+| --- | --- | --- |
+| Fix part.stl and keep the original. | `mesh_auto_repair` | `{"mode":"repair","language":"en"}` |
+| 帮我修复 part.stl，保留原件。 | `mesh_auto_repair` | `{"mode":"repair","language":"zh"}` |
+| Just check part.stl. | `mesh_check` | `{}` |
+| 只检查 part.stl，不要修改。 | `mesh_check` | `{}` |
+| Save an inspection report for part.stl without repairing it. | `mesh_auto_repair` | `{"mode":"inspect","language":"en"}` |
+| 给 part.stl 生成一份检查报告，别修复。 | `mesh_auto_repair` | `{"mode":"inspect","language":"zh"}` |
+
+## Choose the file and checks / 确认文件与检查项
+
+- Resolve `input_path` against the user's project. Pass absolute paths. If the
+  file is missing or multiple files match, ask which file to use. Never
+  overwrite the source. Omit `output_dir` unless the user specifies a new,
+  unused directory for the results.
+- Use `profile="solid"` for a closed part and `profile="surface"` for an
+  intentionally open sheet. Do not treat a damaged solid as a surface to pass.
+- If the user supplies a requirements JSON file, read it and pass its object
+  as `acceptance`. Use only explicit targets, units and tolerances. Never
+  infer required dimensions from the mesh. STL has no unit metadata.
+  Without requirements, explain which design checks remain untested.
+  未给设计要求时只报告几何检查结果，不从现有零件推测目标尺寸或公差。
+- Read-only questions and ambiguous repair intent use `mesh_check` only.
+  只检查时仅调用 `mesh_check`。只有明确要求保存报告时，才用 `inspect` 写入报告。
+- A repair request allows cleanup and face orientation only. Do not change
+  the design, fill holes, remesh or relax checks. For a design error, point
+  to the CAD parameter that needs review. 只做清理和面朝向修正，不补孔或改尺寸。
+
+## Return the evidence / 交付结果
+
+For `mesh_check`, report the file, verdict, measured values and limits, then
+stop. For `mesh_auto_repair`, report `status`, `reason`, `operations` and the
+relevant before/after measurements. Link the returned HTML `report_path` and
+JSON `json_path`. Give a mesh link only if `export_verified` is true and
+`output_path` is present. Otherwise state that no verified copy was produced.
+For `already_ready`, say that the original passed and no copy was needed.
+If a tool fails, explain the error without inventing file paths.
+
+说明原件是否保留、实际改动、复验结果与未检查项。仅在导出复验通过且有输出路径时
+交付副本。Never promise printability, fit or compliance beyond the checks run.

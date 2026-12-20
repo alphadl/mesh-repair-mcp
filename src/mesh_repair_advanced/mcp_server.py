@@ -21,7 +21,6 @@ import signal
 import subprocess
 import sys
 import tempfile
-from typing import Any
 
 from . import __version__
 from .runtime.deadline import (
@@ -672,7 +671,9 @@ def main(argv=None):
                 "ok": False,
                 "error": {"code": "worker_error", "message": str(exc)},
             }
-        print(_json(result))
+        # Workers use a binary pipe. The parent decodes UTF-8, even on a
+        # Windows host where redirected Python stdout defaults to cp1252.
+        sys.stdout.buffer.write((_json(result) + "\n").encode("utf-8"))
         return 0
     return MCPServer(
         workspace_root=args.workspace,

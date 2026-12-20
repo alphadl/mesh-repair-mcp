@@ -1,12 +1,13 @@
 # Documentation
 
-[Explore the 3D comparisons](visual-guide.md) · [Check a CAD export](cad.md) · [中文入门](cad-zh.md)
+[Set up Auto](https://liamding.cc/mesh-repair-mcp/auto/) · [Explore the 3D comparisons](visual-guide.md) · [Check a CAD export](cad.md) · [中文入门](cad-zh.md)
 
 To try Mesh Repair MCP on a small mesh, start with the [project README](../README.md). The [repair gallery](gallery.md) shows the defects and what changed in each case. The [examples directory](../examples/README.md) has the commands to reproduce them.
 
 | I want to… | Read |
 | --- | --- |
-| Install for my editor or desktop app | [Client setup and removal](clients.md) · [Codex and Claude Code plugin](plugins.md) · [Desktop extension](desktop.md) |
+| Repair a copy and get a visual report in one request | [Auto preview and sample reports](auto.md) |
+| Install for my editor or desktop app | [Client setup and removal](clients.md) · [Auto and CAD plugins for Codex and Claude Code](plugins.md) · [Desktop extension](desktop.md) |
 | Call a tool from an MCP client | [MCP tool reference](tools.md) for arguments, results and working examples |
 | Choose an edit for a hole, seam, intersection or other defect | [Geometry operations](advanced-operations.md) for backend support, parameters and limits |
 | Open a session and try a repair in Python | [Python API](api.md) |

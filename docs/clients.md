@@ -1,5 +1,10 @@
 # Connect a CAD client
 
+For a repair and a visual report in one request, choose the
+[Auto preview](https://liamding.cc/mesh-repair-mcp/auto/) or use its
+[project setup and removal commands](auto.md#set-up-or-remove-a-project-server).
+The instructions below cover the four-tool CAD workflow.
+
 Choose one setup per client. Duplicates can expose the same tools twice.
 The [client picker](https://liamding.cc/mesh-repair-mcp/install/) uses the
 released 0.3.1 package and works without cloning the repository. Install
@@ -14,9 +19,11 @@ released 0.3.1 package and works without cloning the repository. Install
 | [Cursor](https://liamding.cc/mesh-repair-mcp/install/#cursor) | Select **Open in Cursor** and review the settings | Enable the server in Tools & MCP |
 | [VS Code](https://liamding.cc/mesh-repair-mcp/install/#vscode) | Select **Open in VS Code** and review the settings | Run **MCP: List Servers** |
 
-For a guided workflow, install the [Codex or Claude Code plugin](plugins.md)
-instead. It includes the `check-cad` skill. If a browser blocks the app link,
-use the copyable command or manual settings in the picker.
+For a guided workflow, choose one [Codex or Claude Code plugin](plugins.md).
+`mesh-repair-auto` includes the `auto-repair` skill for repairs and reports.
+`mesh-repair-mcp` includes `check-cad` for the four-tool workflow. If a
+browser blocks an app link, use the corresponding picker's terminal command
+or manual settings.
 
 When copying a template from the [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-alphadl-mesh-repair-mcp-e6e7f68f),
 replace any `/absolute/path/to/mesh-work` placeholder with a writable folder
@@ -79,6 +86,6 @@ ask the client the following.
 > and hole spacing. Leave the files untouched.
 
 Expect `failed` and **40.50 mm** instead of **40.00 mm**. Check `nominal.stl`
-with the same criteria for `ready`. If you see 46 tools, reconnect with
+with the same criteria for `ready`. If you see 47 tools, reconnect with
 `--cad`. If a file is missing, check that the exporter and server can both
 read that path, especially when using a container or a remote editor.

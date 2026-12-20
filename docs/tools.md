@@ -10,6 +10,14 @@ Use `mesh-repair tools --list` for names by family and `mesh-repair tools` for t
 
 The preview and advanced workflows store their sessions separately. Keep using the tools for the workflow that opened the session. To move geometry between them, export a reviewed copy and open that file in the other workflow. [Connect a client](../README.md#connect-an-mcp-client) · [Session migration](migration.md)
 
+## Auto repair
+
+Use `--auto` for just `mesh_check` and `mesh_auto_repair`. The full server also includes this tool. Use `mesh_check` for read-only questions. Ask for a report explicitly to write files.
+
+| Tool | Required arguments | Result |
+| --- | --- | --- |
+| [`mesh_auto_repair`](../README.md#user-content-demo-mesh-auto-repair) | `input_path` | Accepts a local STL, geometry NPZ or plain triangle OBJ. Set `mode` to `repair` (default) or `inspect`. Optional `acceptance`, `profile`, new `output_dir` and `language` (`en` or `zh`). Writes HTML and JSON. A changed mesh is published only after verification on readback. |
+
 ## CAD checks
 
 Use `--cad` for this group and [mesh_compare](../README.md#user-content-demo-mesh-compare). The full server includes all four. [Try a complete example](cad.md).

@@ -327,6 +327,22 @@ def examples():
         ),
     )
     yield (
+        "mesh_auto_repair",
+        "Auto repair",
+        (
+            side(
+                "Input mesh",
+                annotated(shell("marked"), "5 faces", "1 repeated triangle"),
+                "The original stays intact",
+            ),
+            side(
+                "Reopened copy",
+                annotated(shell("patch"), "4 faces", "No duplicate triangles"),
+                "Verified copy + offline report",
+            ),
+        ),
+    )
+    yield (
         "mesh_fix",
         group,
         (

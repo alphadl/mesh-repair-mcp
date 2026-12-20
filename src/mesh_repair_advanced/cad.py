@@ -56,15 +56,50 @@ def _summary(input_path, evidence):
     }
 
 
+def _scope(options):
+    # Search budgets, numeric tolerances and profile options alone do not
+    # describe the part the user intended to design.
+    design = {
+        "bounds",
+        "min_thickness",
+        "max_surface_distance",
+        "max_normal_angle_degrees",
+    }
+    if design.intersection(options) or any(k.startswith("expected_") for k in options):
+        return "declared_geometry"
+    return "geometry_only"
+
+
+def _check_input(path):
+    # Support the same plain triangles as auto repair in the NumPy-only install.
+    # Attribute-bearing or polygonal files retain the existing advanced checks.
+    if (
+        isinstance(path, (str, Path))
+        and "://" not in str(path)
+        and Path(path).suffix.lower() == ".obj"
+    ):
+        from agentic_mesh.io import load_mesh as read_plain
+        from .models import MeshData
+
+        try:
+            surface = read_plain(path)
+        except ValueError:
+            return load_mesh(path)
+        return MeshData(surface.points, surface.triangles)
+    return load_mesh(path)
+
+
 def mesh_check(input_path, *, acceptance=None, profile="solid", reference_path=None):
     """Check a local file in memory. Never use the input itself as a missing reference."""
     policy = RepairPolicy.for_profile(profile)
     contract = freeze_contract({} if acceptance is None else acceptance, policy)
-    mesh = load_mesh(input_path)
+    mesh = _check_input(input_path)
     session = RepairSession(mesh, backend="numpy", policy=policy)
-    reference = load_mesh(reference_path) if reference_path is not None else None
+    reference = _check_input(reference_path) if reference_path is not None else None
     evidence = evaluate(None, 0, session, reference, contract)
-    return _summary(input_path, evidence)
+    result = _summary(input_path, evidence)
+    result["scope"] = _scope(acceptance or {})
+    return result
 
 
 def mesh_fix(manager, input_path, *, acceptance=None, profile="solid"):

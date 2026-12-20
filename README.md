@@ -11,11 +11,21 @@
 
 **Check a CAD export, repair a copy and verify the file your agent delivers.** Works locally with Codex, Claude, Cursor and other MCP clients.
 
+**[Set up Auto repair](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装与验收](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Verified export](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) · [Blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html)
+
+[Try the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) in your project. Ask your assistant once.
+
+> Repair bracket.stl against drawing.json, preserve the original and give me the visual report and any verified copy.
+
+[Auto preview](docs/auto.md) uses a pinned source revision. It corrects duplicate faces and winding, then reopens the export. If a hole is out of tolerance, it returns the report and leaves the CAD edit to you.
+
 [![Six measured mesh comparisons. A hollow collar goes from 96 open edges to zero while keeping its bore. Other cases show winding, smoothing, simplification, debris removal and hole filling.](docs/images/comparisons/repairs.gif)](https://liamding.cc/mesh-repair-mcp/gallery/)
 
-**[Explore 32 pairs in 3D](https://liamding.cc/mesh-repair-mcp/gallery/)** · [Download models, recipes and viewer](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [See 16 comparisons](#before-and-after) · [Browse all 47 tools](#mcp-tools)
+**[Explore 32 pairs in 3D](https://liamding.cc/mesh-repair-mcp/gallery/)** · [Download models, recipes and viewer](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [See 16 comparisons](#before-and-after) · [Browse all 48 tools](#mcp-tools)
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
+
+**CAD mode · PyPI 0.3.1**
 
 | Use it in | Get started |
 | --- | --- |
@@ -168,13 +178,24 @@ Tried a real part? [Share an integration](https://github.com/alphadl/mesh-repair
 
 ## MCP tools
 
-The server exposes **46 tools** by default. A 47th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Expand any tool for an illustrated example and its before and after values. These diagrams explain the call. For measured model pairs and runnable recipes, see the [3D gallery guide](docs/visual-guide.md).
+The server exposes **47 tools** by default in this checkout. A 48th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Expand any tool for an illustrated example and its before and after values. These diagrams explain the call. For measured model pairs and runnable recipes, see the [3D gallery guide](docs/visual-guide.md).
 
 Use `mesh-repair tools --list` to find a tool in the terminal, or `mesh-repair tools` for the full JSON schemas. A tool can accept several geometry operations. For example, `mesh_apply` can run `fill_patch` on Blender. The advanced backends register 28 distinct operations in total. [Tool arguments](docs/tools.md) · [Geometry operations by backend](docs/advanced-operations.md)
 
 [Preview an edit](#preview-accept-and-undo-an-edit) · [Repair a mesh](#inspect-a-file-or-repair-a-mesh-in-a-session) · [Compare versions](#branch-compare-and-recover-work) · [Verify and export](#render-verify-and-export-a-candidate) · [Blender scenes](#work-with-blender-scenes-attributes-and-builds)
 
 ### Check a CAD export
+
+<details>
+<summary><code>mesh_auto_repair</code> · Repair a copy, reopen it and write an offline report</summary>
+
+![A five-face mesh with a repeated triangle becomes four faces. The copy is verified and the source stays intact.](docs/images/tool-examples/mesh_auto_repair.svg)
+
+| Tool | Before | After |
+| --- | --- | --- |
+| `mesh_auto_repair`<a id="demo-mesh-auto-repair" name="user-content-demo-mesh-auto-repair"></a> | The [test OBJ](examples/meshes/inverted-tetrahedron.obj) has 5 triangles, an unused vertex and inward winding. | The reopened copy has 4 outward triangles. The HTML report distinguishes geometry checks from drawing requirements. |
+
+</details>
 
 <details open>
 <summary><code>mesh_check</code> · Check the distance between two holes</summary>

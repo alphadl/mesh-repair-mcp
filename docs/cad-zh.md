@@ -2,7 +2,13 @@
 
 一个零件可以完全闭合，同时把螺丝孔打偏 0.5 毫米。下面的例子检查导出的文件能否满足图纸中声明的尺寸和孔位要求。检查可以全程在本地完成，无须上传模型，也不需要 Blender 或模型 API。
 
-**[旋转查看 32 组实测模型](https://liamding.cc/mesh-repair-mcp/gallery/)** · [下载离线图库、模型和复现脚本](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [查看全部 47 个工具图解](../README.md#mcp-tools)
+**[安装自动修复预览版](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh)** · [下载示例零件和图纸要求](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) · [查看修复通过报告](https://liamding.cc/mesh-repair-mcp/auto/bracket-zh.html) · [查看孔距超差报告](https://liamding.cc/mesh-repair-mcp/auto/offset-zh.html)
+
+解压示例包，打开项目并在新对话里说「按 drawing.json 的要求修复 bracket.stl，保留原件，给我中文验收报告和复验通过的副本。」如果助手无法读取图纸要求，可将 JSON 内容贴到对话中。
+
+自动修复只做网格清理和面朝向修正。未提供图纸要求时只检查几何。原件已经合格或复验未通过时，不会另存模型。预览版使用固定的 GitHub 源码版本，详见[安装与卸载指南](auto.md)。Codex 和 Claude Code 用户也可以从[两个插件](plugins.md)中选一个，`mesh-repair-auto` 用于自动修复和报告，`mesh-repair-mcp` 用于下文的 PyPI 0.3.1 四工具工作流。每个客户端选择一种接入方式即可。
+
+**[旋转查看 32 组实测模型](https://liamding.cc/mesh-repair-mcp/gallery/)** · [下载离线图库、模型和复现脚本](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [查看全部 48 个工具图解](../README.md#mcp-tools)
 
 **[在线对比四个样件](https://liamding.cc/mesh-repair-mcp/?lang=zh)** · **[在 Google Colab 运行检查](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face 演示](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL 数据集](https://huggingface.co/datasets/alphadl/mesh-repair-plates)
 
