@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[![PyPI](https://img.shields.io/pypi/v/mesh-repair-mcp?label=PyPI&logo=pypi&logoColor=white&color=2463A1)](https://pypi.org/project/mesh-repair-mcp/)
+[![PyPI](https://img.shields.io/pypi/v/mesh-repair-mcp?label=PyPI&logo=pypi&logoColor=white&color=2463A1&cacheSeconds=300)](https://pypi.org/project/mesh-repair-mcp/)
 [![GitHub Releases](https://img.shields.io/github/v/release/alphadl/mesh-repair-mcp?label=GitHub&logo=github&color=334155)](https://github.com/alphadl/mesh-repair-mcp/releases/latest)
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![Glama](https://img.shields.io/badge/Glama-MCP%20server-6946B5)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp)
