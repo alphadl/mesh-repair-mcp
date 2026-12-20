@@ -3,3 +3,6 @@ recursive-include docs *.md *.json *.svg *.png *.gif
 recursive-include examples *.md *.py *.json *.obj *.scad *.html *.js *.css
 recursive-include scripts *.py
 recursive-include tests *.py
+include .claude-plugin/marketplace.json docs/install/index.html
+include desktop/manifest.json desktop/pyproject.toml desktop/server.py
+recursive-include plugins *.md *.json

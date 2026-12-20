@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Install · Mesh Repair MCP</title>
+<style>
+:root {color-scheme:light dark; --bg:#f4f8f8; --paper:#fff; --ink:#102e3b; --soft:#405a65; --line:#c9d6d9; --accent:#006f64; --on:#fff}
+@media (prefers-color-scheme:dark) {
+  :root {--bg:#0e1c24; --paper:#142b34; --ink:#eef7f7; --soft:#b0cbd0; --line:#37505a; --accent:#71ebd5; --on:#0c2526}
+}
+* {box-sizing:border-box}
+html[lang=en] [lang=zh], html[lang=zh] [lang=en], [hidden] {display:none}
+body {margin:auto; max-width:822px; padding:24px clamp(16px,4vw,40px); background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,sans-serif}
+header, footer, .row {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px}
+header {padding-bottom:16px; border-bottom:1px solid var(--line)}
+header strong::before {content:"◩"; color:var(--accent); margin-right:8px}
+h1 {font-size:clamp(28px,4.7vw,42px); letter-spacing:-.04em; line-height:1.15; margin:0 0 8px}
+h2 {font-size:20px; margin:0}
+p {color:var(--soft); margin:8px 0}
+a, summary {color:var(--accent); text-underline-offset:3px}
+a:hover, summary:hover {text-decoration:underline}
+a, button, summary {font-weight:600; cursor:pointer}
+.hero {margin:30px 0 20px; flex-wrap:nowrap}
+.hero svg {width:146px; flex:none; color:var(--accent)}
+nav {display:grid; grid-template-columns:repeat(5,auto); gap:6px}
+nav a, .open, button {border-radius:9px; padding:10px; font-size:15px; text-align:center; text-decoration:none}
+nav a, button {border:1px solid var(--line); color:inherit; background:var(--paper)}
+nav a:hover, button:hover {border-color:var(--accent); text-decoration:none}
+nav [aria-current], .open {background:var(--accent); color:var(--on); border-color:transparent}
+.open {display:inline-block; padding:11px 18px; margin:8px 0}
+button {font-family:inherit; font-size:14px; padding:6px 12px}
+section {border:1px solid var(--line); background:var(--paper); padding:clamp(16px,3vw,24px); margin:12px 0; border-radius:14px}
+pre, code {font:14px/1.6 ui-monospace,monospace; overflow-wrap:anywhere; white-space:pre-wrap}
+pre {background:#102f40; color:#d9fff7; margin:12px 0; padding:16px; border-radius:8px; user-select:all}
+details {border-top:1px solid var(--line); margin-top:10px; padding-top:12px}
+small, footer {font-size:14px; color:var(--soft)}
+footer {margin-top:22px}
+@media (max-width:690px) {nav {grid-template-columns:1fr 1fr} nav a:last-child {grid-column:span 2} .hero svg {display:none} .hero {margin:20px 0 16px}}
+</style>
+</head>
+<body>
+<header>
+  <strong>Mesh Repair MCP <small>· v0.3.1</small></strong>
+  <button id="language" hidden><span lang="en">中文</span><span lang="zh">English</span></button>
+</header>
+<main>
+  <div class="row hero">
+    <div>
+      <h1><span lang="en">Connect your CAD agent</span><span lang="zh">接入你的 CAD 助手</span></h1>
+      <p lang="en">Check exported STLs locally with four CAD tools. Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> first and run <code>uvx --version</code> in a terminal.</p>
+      <p lang="zh">用四个 CAD 工具在本机检查导出的 STL。先安装 <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>，在终端运行 <code>uvx --version</code> 确认可用。</p>
+    </div>
+    <svg viewBox="0 0 160 109" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <rect x="6" y="35" width="148" height="68" rx="10"/>
+      <circle cx="40" cy="69" r="13"/><circle cx="120" cy="69" r="13"/>
+      <path d="M40 8V90 M120 8V90 M17 69H143" stroke-dasharray="5 3" opacity=".55"/>
+      <path d="M40 17H64 M96 17H120 M47 13L40 17 47 21 M113 13L120 17 113 21"/>
+      <text x="80" y="22" fill="currentColor" stroke="none" text-anchor="middle" font-family="monospace" font-size="15">40</text>
+    </svg>
+  </div>
+  <nav>
+    <a href="#codex">Codex</a><a href="#claude-code">Claude Code</a>
+    <a href="#cursor">Cursor</a><a href="#vscode">VS Code</a>
+    <a href="#claude-desktop">Claude Desktop</a>
+  </nav>
+  <section id="codex">
+    <div class="row"><h2>Codex</h2><button data-copy="codex-cli" hidden></button></div>
+    <p lang="en">With the Codex CLI installed, run once for your user account.</p>
+    <p lang="zh">安装 Codex CLI 后，运行一次命令为当前用户添加服务。</p>
+    <pre id="codex-cli">codex mcp add mesh-repair-mcp -- uvx mesh-repair-mcp@0.3.1 --cad --workspace "$HOME/.mesh-repair-workspace"</pre>
+    <small>macOS · Linux · Windows PowerShell</small>
+  </section>
+  <section id="claude-code">
+    <div class="row"><h2>Claude Code</h2><button data-copy="claude-cli" hidden></button></div>
+    <p lang="en">Run in your CAD project. Claude Code saves this connection locally for this project.</p>
+    <p lang="zh">在 CAD 项目目录内运行。Claude Code 会为当前项目保存个人配置。</p>
+    <pre id="claude-cli">claude mcp add --scope local mesh-repair-mcp -- uvx mesh-repair-mcp@0.3.1 --cad --project-dir "$PWD" --workspace "$HOME/.mesh-repair-workspace"</pre>
+    <small>macOS · Linux · Windows PowerShell</small>
+  </section>
+  <section id="cursor">
+    <h2>Cursor</h2>
+    <p lang="en">Review the command in Cursor and confirm installation.</p>
+    <p lang="zh">在 Cursor 中核对启动命令，确认安装。</p>
+    <a id="open-cursor" class="open" href="cursor://anysphere.cursor-deeplink/mcp/install?name=mesh-repair-mcp&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC4zLjEiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19"><span lang="en">Open in Cursor ↗</span><span lang="zh">在 Cursor 中打开 ↗</span></a>
+    <details>
+      <summary><span lang="en">Manual setup</span><span lang="zh">手动配置</span></summary>
+      <p lang="en">Merge this entry into <code>.cursor/mcp.json</code> in your project. Keep any existing servers.</p>
+      <p lang="zh">将以下条目合并到项目中的 <code>.cursor/mcp.json</code>，保留已有服务。</p>
+      <pre id="cursor-json">{
+  "mcpServers": {
+    "mesh-repair-mcp": {
+      "command": "uvx",
+      "args": ["mesh-repair-mcp@0.3.1", "--cad", "--workspace", "~/.mesh-repair-workspace"]
+    }
+  }
+}</pre>
+      <button data-copy="cursor-json" hidden></button>
+    </details>
+  </section>
+  <section id="vscode">
+    <h2>VS Code</h2>
+    <p lang="en">Review the command in VS Code and confirm installation.</p>
+    <p lang="zh">在 VS Code 中核对启动命令，确认安装。</p>
+    <a id="open-vscode" class="open" href="vscode:mcp/install?%7B%22name%22%3A%22mesh-repair-mcp%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.3.1%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D"><span lang="en">Open in VS Code ↗</span><span lang="zh">在 VS Code 中打开 ↗</span></a>
+    <details>
+      <summary><span lang="en">Manual setup</span><span lang="zh">手动配置</span></summary>
+      <p lang="en">Merge this entry into <code>.vscode/mcp.json</code> in your project. Keep any existing servers.</p>
+      <p lang="zh">将以下条目合并到项目中的 <code>.vscode/mcp.json</code>，保留已有服务。</p>
+      <pre id="vscode-json">{
+  "servers": {
+    "mesh-repair-mcp": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mesh-repair-mcp@0.3.1", "--cad", "--workspace", "~/.mesh-repair-workspace"]
+    }
+  }
+}</pre>
+      <button data-copy="vscode-json" hidden></button>
+    </details>
+  </section>
+  <section id="claude-desktop">
+    <h2>Claude Desktop</h2>
+    <p lang="en">Open the downloaded extension in Claude Desktop. Review and confirm installation, then choose your CAD export folder. Use a client that supports the uv runtime and MCPB 0.4.</p>
+    <p lang="zh">在 Claude Desktop 中打开下载的扩展，核对并确认安装，再选择 CAD 导出文件夹。客户端需支持 uv 运行时和 MCPB 0.4。</p>
+    <a id="desktop-bundle" class="open" href="./mesh-repair-mcp.mcpb" download><span lang="en">Download</span><span lang="zh">下载</span> mesh-repair-mcp.mcpb</a>
+    <p lang="en">The folder sets the base for relative paths. Absolute paths can still access files outside it.</p>
+    <p lang="zh">所选目录用于解析相对路径。绝对路径仍可访问目录外的文件。</p>
+  </section>
+  <section>
+    <h2><span lang="en">Try a read-only check</span><span lang="zh">试一遍只读检查</span></h2>
+    <p lang="en">Restart the client. Replace the example path with the absolute path to your STL.</p>
+    <p lang="zh">重启客户端，将示例路径换成你本机 STL 文件的绝对路径。</p>
+    <pre id="ask-en" lang="en">Use mesh_check on "/path/to/part.stl" to check closure and report any failures. Leave the file unchanged.</pre>
+    <pre id="ask-zh" lang="zh">用 mesh_check 检查 "/path/to/part.stl" 的网格是否封闭，说明未通过的检查项。保持文件不变。</pre>
+    <button data-copy="ask-en" lang="en" hidden></button><button data-copy="ask-zh" lang="zh" hidden></button>
+  </section>
+</main>
+<footer>
+  <a href="https://pypi.org/project/mesh-repair-mcp/">PyPI ↗</a>
+  <a href="https://liamding.cc/mesh-repair-mcp/"><span lang="en">Two-hole demo</span><span lang="zh">双孔板演示</span> ↗</a>
+  <a href="https://github.com/alphadl/mesh-repair-mcp">GitHub ↗</a>
+</footer>
+<script>
+const language = document.getElementById("language");
+const copies = document.querySelectorAll("[data-copy]");
+function translate(zh) {
+  document.documentElement.lang = zh ? "zh" : "en";
+  document.title = (zh ? "安装" : "Install") + " · Mesh Repair MCP";
+  for (const button of copies) button.textContent = zh ? "复制" : "Copy";
+}
+language.hidden = false;
+language.onclick = () => translate(document.documentElement.lang !== "zh");
+translate(new URLSearchParams(location.search).get("lang") === "zh");
+
+function chooseClient() {
+  const links = [...document.querySelectorAll("nav a")];
+  const chosen = links.find(link => link.hash === location.hash) || links[0];
+  for (const link of links) {
+    document.getElementById(link.hash.slice(1)).hidden = link !== chosen;
+    if (link === chosen) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("hashchange", chooseClient);
+chooseClient();
+
+for (const button of copies) {
+  button.hidden = false;
+  button.setAttribute("aria-live", "polite");
+  button.onclick = async () => {
+    const block = document.getElementById(button.dataset.copy);
+    const zh = document.documentElement.lang === "zh";
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+      button.textContent = zh ? "已复制" : "Copied";
+    } catch {
+      window.getSelection().selectAllChildren(block);
+      button.textContent = zh ? "请手动复制" : "Copy manually";
+    }
+    setTimeout(() => { button.textContent = document.documentElement.lang === "zh" ? "复制" : "Copy"; }, 2200);
+  };
+}
+</script>
+</body>
+</html>

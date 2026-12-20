@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mesh-repair-mcp": {
+      "command": "uvx",
+      "args": ["mesh-repair-mcp@0.3.1", "--cad", "--workspace", "~/.mesh-repair-workspace"]
+    }
+  }
+}
