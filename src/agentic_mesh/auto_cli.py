@@ -99,6 +99,10 @@ def summary(data):
 def run_auto(options, read_contract):
     from mesh_repair_advanced.auto_repair import auto_repair
 
+    # Console output can contain Unicode paths, Chinese labels and measured deltas.
+    if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
     try:
         data = auto_repair(
             options.input,

@@ -52,6 +52,7 @@ class AutoInterfaces(unittest.TestCase):
         code, output = self.cli("auto", source, "--json", "--contract", contract)
         self.assertEqual((code, json.loads(output)["status"]), (2, "error"))
 
+    @patch.dict(os.environ, PYTHONIOENCODING="cp1252")
     def test_project_bound_auto_server_has_only_two_tools(self):
         session = StdioSession(
             Workspace(self.root / "work"), auto=True, project_dir=self.root

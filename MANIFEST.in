@@ -6,4 +6,4 @@ recursive-include tests *.py
 include .claude-plugin/marketplace.json docs/install/index.html
 include desktop/manifest.json desktop/pyproject.toml desktop/server.py
 recursive-include plugins *.md *.json
-recursive-include desktop/auto *.py *.json *.toml
+recursive-include desktop/auto *.py *.json *.toml.in
