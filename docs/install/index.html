@@ -68,10 +68,13 @@ footer {margin-top:22px}
   </nav>
   <section id="codex">
     <div class="row"><h2>Codex</h2><button data-copy="codex-cli" hidden></button></div>
-    <p lang="en">With the Codex CLI installed, run once for your user account.</p>
-    <p lang="zh">安装 Codex CLI 后，运行一次命令为当前用户添加服务。</p>
+    <p lang="en">Check <code>codex mcp list</code> first. If the name is free, run this once for your user account.</p>
+    <p lang="zh">先运行 <code>codex mcp list</code>。确认没有同名服务后，运行下方命令为当前用户添加服务。</p>
     <pre id="codex-cli">codex mcp add mesh-repair-mcp -- uvx mesh-repair-mcp@0.3.1 --cad --workspace "$HOME/.mesh-repair-workspace"</pre>
     <small>macOS · Linux · Windows PowerShell</small>
+    <div><a class="open" id="open-codex" hidden><span lang="en">Open setup request in Codex ↗</span><span lang="zh">在 Codex 中打开安装请求 ↗</span></a></div>
+    <small lang="en">Opens a draft asking Codex to check for conflicts and use the command above. Review it before sending.</small>
+    <small lang="zh">只会预填一条请求，请 Codex 检查冲突并使用上面的命令。核对后再发送。</small>
   </section>
   <section id="claude-code">
     <div class="row"><h2>Claude Code</h2><button data-copy="claude-cli" hidden></button></div>
@@ -123,8 +126,8 @@ footer {margin-top:22px}
   </section>
   <section id="claude-desktop">
     <h2>Claude Desktop</h2>
-    <p lang="en">Open the downloaded extension in Claude Desktop. Review and confirm installation, then choose your CAD export folder. Use a client that supports the uv runtime and MCPB 0.4.</p>
-    <p lang="zh">在 Claude Desktop 中打开下载的扩展，核对并确认安装，再选择 CAD 导出文件夹。客户端需支持 uv 运行时和 MCPB 0.4。</p>
+    <p lang="en">In Claude Desktop, go to Settings → Extensions → Advanced settings → Install Extension. Review the file and choose your CAD export folder. Requires MCPB 0.4 with the uv runtime.</p>
+    <p lang="zh">在 Claude Desktop 的设置中进入扩展管理 → 高级设置 → 安装扩展。核对文件并选择 CAD 导出文件夹。客户端需支持 uv 运行时和 MCPB 0.4。</p>
     <a id="desktop-bundle" class="open" href="./mesh-repair-mcp.mcpb" download><span lang="en">Download</span><span lang="zh">下载</span> mesh-repair-mcp.mcpb</a>
     <p lang="en">The folder sets the base for relative paths. Absolute paths can still access files outside it.</p>
     <p lang="zh">所选目录用于解析相对路径。绝对路径仍可访问目录外的文件。</p>
@@ -149,6 +152,12 @@ const copies = document.querySelectorAll("[data-copy]");
 function translate(zh) {
   document.documentElement.lang = zh ? "zh" : "en";
   document.title = (zh ? "安装" : "Install") + " · Mesh Repair MCP";
+  const codex = document.getElementById("open-codex");
+  const prompt = zh
+    ? "请先检查 uvx 和 Codex CLI 是否可用。如果已有同名 MCP 服务，请停下并说明，不要覆盖配置。否则用当前终端对应的语法执行下方命令，然后检查服务是否已注册，并告诉我如何重新连接。请勿修改项目文件。"
+    : "Check that uvx and the Codex CLI are available. Stop and explain if a server with this name already exists. Otherwise run the command below using the appropriate syntax for my shell. Verify registration and tell me how to reconnect. Leave project files untouched.";
+  codex.href = "codex://new?prompt=" + encodeURIComponent(prompt + "\n" + document.getElementById("codex-cli").textContent);
+  codex.hidden = false;
   for (const button of copies) button.textContent = zh ? "复制" : "Copy";
 }
 language.hidden = false;

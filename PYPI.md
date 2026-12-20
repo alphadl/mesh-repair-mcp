@@ -7,7 +7,7 @@ Check the STL on disk against the drawing, preview repairs on copies and
 verify the exported mesh. The core checks run locally with Python 3.10+
 and NumPy. They require no model upload, API key or Blender installation.
 
-[Interactive demo](https://liamding.cc/mesh-repair-mcp/) · [中文演示](https://liamding.cc/mesh-repair-mcp/?lang=zh) · [Offline demo and models](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip) · [Source](https://github.com/alphadl/mesh-repair-mcp)
+[Connect your client](https://liamding.cc/mesh-repair-mcp/install/) · [Interactive demo](https://liamding.cc/mesh-repair-mcp/) · [中文演示](https://liamding.cc/mesh-repair-mcp/?lang=zh) · [Offline demo and models](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip) · [Source](https://github.com/alphadl/mesh-repair-mcp)
 
 ![The measured hole spacing changes from 40.50 to 40.00 mm after correcting the CAD source and exporting again.](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/images/cad-plate.gif)
 

@@ -6,6 +6,7 @@ To try Mesh Repair MCP on a small mesh, start with the [project README](../READM
 
 | I want to… | Read |
 | --- | --- |
+| Install for my editor or desktop app | [Client setup and removal](clients.md) · [Codex and Claude Code plugin](plugins.md) · [Desktop extension](desktop.md) |
 | Call a tool from an MCP client | [MCP tool reference](tools.md) for arguments, results and working examples |
 | Choose an edit for a hole, seam, intersection or other defect | [Geometry operations](advanced-operations.md) for backend support, parameters and limits |
 | Open a session and try a repair in Python | [Python API](api.md) |

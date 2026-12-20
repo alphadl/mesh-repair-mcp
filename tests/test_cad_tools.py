@@ -404,6 +404,9 @@ class CadToolsTests(unittest.TestCase):
                     dispatch.assert_not_called()
                 self.assertTrue(failure["isError"])
                 self.assertIn("absolute " + key, json.dumps(failure))
+        url = self.rpc(server, "mesh_check", input_path=self.input.as_uri())["result"]
+        self.assertTrue(url["isError"])
+        self.assertIn("local filesystem path", json.dumps(url))
         self.assertEqual(
             self.rpc(server, "mesh_check", input_path=str(self.input))["result"][
                 "structuredContent"

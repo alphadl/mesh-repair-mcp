@@ -76,7 +76,9 @@ jobs:
           python -m pip install . uv
           mesh-repair doctor --json
           mesh-repair doctor --mcp
-          MESH_REPAIR_TEST_UV=1 python -m unittest discover -s tests -p test_mcpb.py -v
+          # Make the candidate wheel available even before its version reaches PyPI.
+          python -m pip wheel --no-deps . --wheel-dir "$RUNNER_TEMP/bundle-wheels"
+          MESH_REPAIR_TEST_UV=1 UV_FIND_LINKS="$RUNNER_TEMP/bundle-wheels" python -m unittest discover -s tests -p test_mcpb.py -v
           uvx --from . mesh-repair cad-demo --out "$RUNNER_TEMP/plate-demo"
           python examples/integrations/check_exports.py
           python examples/plate_demo/build.py --out "$RUNNER_TEMP/plate-showcase"

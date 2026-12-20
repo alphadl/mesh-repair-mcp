@@ -45,6 +45,25 @@ mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
 
 ## 接入建模助手
 
+[打开中文安装页](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)，选择一个客户端和一种安装方式。Codex 可以预填安装请求，核对后再发送。Claude Code 可复制命令，在当前 CAD 项目里运行。Cursor 和 VS Code 可直接打开客户端确认安装。Claude Desktop 可下载 [扩展包](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb)，在扩展管理的高级设置中安装并选择 CAD 导出文件夹。
+
+希望助手能按图纸验收、区分建模错误和网格缺陷时，可改用 [Codex 或 Claude Code 插件](plugins.md)。同一客户端只需选择一种方式。跨项目使用时，请始终传入绝对路径。
+
+### 只为一个项目安装
+
+以下新命令需要先在持久的 Python 虚拟环境里从本仓库源码执行 `python -m pip install .`。PyPI 0.3.1 尚未包含这些命令。进入 CAD 项目目录后执行以下命令，可将 `codex` 替换为 `claude`、`cursor` 或 `vscode`。
+
+```sh
+mesh-repair install codex --dry-run
+mesh-repair install codex
+```
+
+第一条只预览。第二条先在临时目录里通过 MCP 确认四个工具均可用，并验证 `mesh_check` 能否识别孔距为 40.50 mm、比要求多 0.50 mm 的样件，再写入项目配置。配置包含本机路径，请勿提交到共享仓库。Codex 需先信任项目，Claude Code 首次打开需批准项目服务器。重新连接后，用下方提示词做一次实测。
+
+运行 `mesh-repair doctor --mcp` 可单独自检。卸载时在原环境和项目中执行 `mesh-repair uninstall codex`，会话和模型文件都会保留。遇到同名冲突、含注释的 JSON 等情况，安装器会停止写入，可按下方方式手动合并。
+
+### 手动生成配置
+
 可在 [PyPI](https://pypi.org/project/mesh-repair-mcp/) 或 [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) 查找本项目。在 CAD 项目目录下执行以下命令。
 
 ```sh

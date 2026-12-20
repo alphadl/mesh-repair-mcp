@@ -30,7 +30,7 @@ class InstallPage(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "a" and "id" in attrs:
+        if tag == "a" and "id" in attrs and "href" in attrs:
             self.links[attrs["id"]] = attrs["href"]
         if "data-copy" in attrs:
             self.copies.add(attrs["data-copy"])
@@ -101,6 +101,14 @@ class InstallLinks(unittest.TestCase):
         )
         for key in self.page.copies:
             self.assertTrue(self.page.text[key].strip())
+
+    def test_codex_prefills_the_displayed_command(self):
+        script = self.page.text["script"]
+        self.assertIn(
+            'codex.href = "codex://new?prompt=" + encodeURIComponent(', script
+        )
+        self.assertIn('document.getElementById("codex-cli").textContent', script)
+        self.assertNotIn("location.href =", script)
 
     def test_offline_and_private(self):
         self.assertEqual(self.page.resources, [])

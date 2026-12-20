@@ -80,6 +80,12 @@ assembly, a manufacturing process, or the accuracy of the original CAD program.
 
 ## Use a local agent
 
+[Choose your client](clients.md) for direct installation or install the
+[Codex and Claude Code plugin](plugins.md) for a guided workflow.
+For a manual setup, keep generated project paths in project settings.
+When using one server across projects, pass absolute file paths and omit
+`--project-dir`. In this checkout, an unbound CAD server rejects relative paths.
+
 Run one configuration command from the directory containing your CAD files. Paste the output
 into the client's corresponding local MCP settings, merging existing entries.
 Use an absolute workspace outside the source tree for long-lived projects.

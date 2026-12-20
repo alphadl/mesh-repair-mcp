@@ -324,7 +324,11 @@ class StdioSession:
                         paths = arguments.copy()
                         for key in ("input_path", "reference_path", "output_path"):
                             path = paths.get(key)
-                            if isinstance(path, str) and path and "://" not in path:
+                            if isinstance(path, str) and path:
+                                if "://" in path:
+                                    raise ValueError(
+                                        f"Use a local filesystem path for {key}."
+                                    )
                                 file = Path(path).expanduser()
                                 if not file.is_absolute():
                                     if self.project_dir is None or file.anchor:
@@ -528,8 +532,11 @@ def main(argv=None) -> int:
     health.add_argument(
         "--json", action="store_true", help="Print machine-readable checks"
     )
-    health.add_argument("--blender", type=Path, help="Path to a Blender executable")
-    health.add_argument(
+    health_mode = health.add_mutually_exclusive_group()
+    health_mode.add_argument(
+        "--blender", type=Path, help="Path to a Blender executable"
+    )
+    health_mode.add_argument(
         "--mcp", action="store_true", help="Test a real CAD server with an offset plate"
     )
     for action in ("install", "uninstall"):
