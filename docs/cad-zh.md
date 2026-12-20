@@ -1,10 +1,18 @@
 # 让建模助手检查导出的 STL
 
-一个零件可以完全闭合，同时把螺丝孔打偏 0.5 毫米。下面的例子检查导出的文件能否满足图纸中声明的尺寸和孔位要求。全程在本地完成，无须上传模型，也不需要 Blender 或模型 API。
+一个零件可以完全闭合，同时把螺丝孔打偏 0.5 毫米。下面的例子检查导出的文件能否满足图纸中声明的尺寸和孔位要求。检查可以全程在本地完成，无须上传模型，也不需要 Blender 或模型 API。
+
+**[在线对比四个样件](https://liamding.cc/mesh-repair-mcp/?lang=zh)** · **[在 Google Colab 运行检查](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face 演示](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL 数据集](https://huggingface.co/datasets/alphadl/mesh-repair-plates)
+
+**接入客户端** · [Codex](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#vscode)
+
+**发行与收录** · [PyPI](https://pypi.org/project/mesh-repair-mcp/) · [GitHub Releases](https://github.com/alphadl/mesh-repair-mcp/releases/latest) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) · [Glama](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp) · [MCPservers.org](https://mcpservers.org/servers/alphadl/mesh-repair-mcp)
 
 ## 一条命令试用
 
-也可以直接打开[中文在线演示](https://liamding.cc/mesh-repair-mcp/?lang=zh)，在“右移 0.5 mm”和“符合图纸”之间切换，观察孔距和验收结论。页面展示四份样例的预先计算结果。也可[下载离线包](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip)，解压后打开 `open-me.html`。
+网页和 Hugging Face 演示展示预先计算的结果。切换“右移 0.5 mm”和“符合图纸”即可对比孔距和验收结论。也可以[下载离线包](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip)，解压后打开 `open-me.html`。
+
+如果想直接运行检查器，打开上方的 Google Colab，选择「运行时 → 全部运行」。它会在云端生成并检查四个样件，无需上传自己的模型。
 
 已安装 [uv](https://docs.astral.sh/uv/) 时，在终端执行以下命令。每次运行请使用新的输出目录。
 
@@ -64,7 +72,7 @@ mesh-repair install codex
 
 ### 手动生成配置
 
-可在 [PyPI](https://pypi.org/project/mesh-repair-mcp/) 或 [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) 查找本项目。在 CAD 项目目录下执行以下命令。
+在 CAD 项目目录下执行以下命令。
 
 ```sh
 mesh-repair mcp-config --cad --client codex --workspace mesh-work

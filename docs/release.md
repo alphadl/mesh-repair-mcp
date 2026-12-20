@@ -41,8 +41,10 @@ The [release workflow](../.github/workflows/release.yml) is manual. It runs on
 `main` in the upstream repository. A push or pull request never publishes a
 package. Keep `pyproject.toml`, both Python versions, `server.json`, the
 release test and changelog synchronized. Check the plugin manifest and pinned
-launcher, the Desktop manifest and dependency, and the install page including
-its encoded URLs. Test against a locally built wheel before publishing a new
+launcher, the Desktop manifest and dependency, the Colab notebook and the
+encoded install links in both the README and the install page. Run
+`python -m unittest discover -s tests -p test_install_page.py` to compare
+the launch commands. Test against a locally built wheel before publishing a new
 pin. Upload the updated page and bundle to `gh-pages/install/` only after the
 pinned package is available on PyPI. Rebuild the Pages checksums.
 
