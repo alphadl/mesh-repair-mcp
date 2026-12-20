@@ -7,6 +7,7 @@
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![Glama](https://img.shields.io/badge/Glama-MCP%20server-6946B5)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp)
 [![MCPservers.org](https://img.shields.io/badge/MCPservers.org-374151)](https://mcpservers.org/servers/alphadl/mesh-repair-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-alphadl-mesh-repair-mcp-e6e7f68f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-alphadl-mesh-repair-mcp-e6e7f68f)
 
 **Would your CAD agent catch a hole 0.5 mm out of place?** All four sample plates are watertight. Only one matches the drawing. Check the exported STL locally, preview repairs on a copy and verify the saved file before delivery.
 

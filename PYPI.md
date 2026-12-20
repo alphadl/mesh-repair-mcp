@@ -11,7 +11,7 @@ and NumPy. They require no model upload, API key or Blender installation.
 
 **Set up a client** · [Codex](https://liamding.cc/mesh-repair-mcp/install/#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/#vscode) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-[GitHub](https://github.com/alphadl/mesh-repair-mcp) · [Releases](https://github.com/alphadl/mesh-repair-mcp/releases/latest) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) · [Glama](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp) · [MCPservers.org](https://mcpservers.org/servers/alphadl/mesh-repair-mcp) · [Offline demo and models](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip)
+[GitHub](https://github.com/alphadl/mesh-repair-mcp) · [Releases](https://github.com/alphadl/mesh-repair-mcp/releases/latest) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) · [Glama](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp) · [MCPservers.org](https://mcpservers.org/servers/alphadl/mesh-repair-mcp) · [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-alphadl-mesh-repair-mcp-e6e7f68f) · [Offline demo and models](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip)
 
 ![The measured hole spacing changes from 40.50 to 40.00 mm after correcting the CAD source and exporting again.](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/images/cad-plate.gif)
 

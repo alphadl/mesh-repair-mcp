@@ -6,7 +6,7 @@
 
 **接入客户端** · [Codex](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#vscode)
 
-**发行与收录** · [PyPI](https://pypi.org/project/mesh-repair-mcp/) · [GitHub Releases](https://github.com/alphadl/mesh-repair-mcp/releases/latest) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) · [Glama](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp) · [MCPservers.org](https://mcpservers.org/servers/alphadl/mesh-repair-mcp)
+**发行与收录** · [PyPI](https://pypi.org/project/mesh-repair-mcp/) · [GitHub Releases](https://github.com/alphadl/mesh-repair-mcp/releases/latest) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) · [Glama](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp) · [MCPservers.org](https://mcpservers.org/servers/alphadl/mesh-repair-mcp) · [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-alphadl-mesh-repair-mcp-e6e7f68f)
 
 ## 一条命令试用
 
