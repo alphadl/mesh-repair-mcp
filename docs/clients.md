@@ -18,6 +18,11 @@ For a guided workflow, install the [Codex or Claude Code plugin](plugins.md)
 instead. It includes the `check-cad` skill. If a browser blocks the app link,
 use the copyable command or manual settings in the picker.
 
+When copying a template from the [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-alphadl-mesh-repair-mcp-e6e7f68f),
+replace any `/absolute/path/to/mesh-work` placeholder with a writable folder
+on your machine. If you already connected this server through the picker,
+skip the template to avoid registering it twice.
+
 ## Install for one project from source
 
 The `install`, `uninstall` and `doctor --mcp` commands below are new in this
