@@ -9,13 +9,21 @@ and NumPy. They require no model upload, API key or Blender installation.
 
 **[Set up Auto repair](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装与验收](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Verified export](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) · [Blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html)
 
-The Auto preview runs from a pinned source revision. Use the setup page for one-request repair and local HTML reports.
+[Download the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) and run this command in the unzipped folder with [uv](https://docs.astral.sh/uv/).
+
+```sh
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair auto bracket.stl --contract drawing.json
+```
+
+Open `bracket-review/report.html` to compare the original and the verified export. The same folder contains `report.json` and `repaired.stl`. Try `offset.stl` to see a failed drawing check. Auto leaves the original intact and withholds the copy.
+
+[Auto mode](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/auto.md) limits repairs to cleanup and face orientation. Without supplied requirements, the verdict covers geometry alone. Add `--lang zh` for a Chinese report.
 
 **[Explore 32 model pairs in 3D](https://liamding.cc/mesh-repair-mcp/gallery/)** · [Download the offline gallery](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [Illustrated tool guide](https://github.com/alphadl/mesh-repair-mcp#mcp-tools)
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文演示](https://liamding.cc/mesh-repair-mcp/?lang=zh)
 
-**Set up a client** · [Codex](https://liamding.cc/mesh-repair-mcp/install/#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/#vscode) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
+**Set up the four CAD tools** · [Codex](https://liamding.cc/mesh-repair-mcp/install/#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/#vscode) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
 [GitHub](https://github.com/alphadl/mesh-repair-mcp) · [Releases](https://github.com/alphadl/mesh-repair-mcp/releases/latest) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) · [Glama](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp) · [MCPservers.org](https://mcpservers.org/servers/alphadl/mesh-repair-mcp) · [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-alphadl-mesh-repair-mcp-e6e7f68f) · [Offline demo and models](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip)
 
@@ -46,6 +54,8 @@ mesh-repair check part.stl --json
 For dimensional checks, adapt the [drawing requirements](https://github.com/alphadl/mesh-repair-mcp/blob/main/examples/cad/plate.json) and pass `--contract requirements.json`. Use the same coordinates and units as the export. STL files carry no unit information.
 
 ## Connect an MCP client
+
+Run `mesh-repair setup codex` in your project for the two Auto tools, `mesh_check` and `mesh_auto_repair`. Substitute `claude`, `cursor` or `vscode` to configure another client. Choose one mode per client. For separate control over each CAD step, use the following configuration.
 
 ```sh
 mesh-repair mcp-config --cad --client codex --workspace mesh-work

@@ -3,6 +3,7 @@
 [Compare the four examples in your browser](https://liamding.cc/mesh-repair-mcp/) or
 [download the demo and STL files](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip).
 The page shows recorded results. To check a new export, run the CLI locally.
+For repair and a visual report in one step, see [Auto repair](auto.md).
 
 Use a local STL path readable by the process running Mesh Repair MCP. All coordinates,
 dimensions and tolerances must use the same units. STL does not encode a unit.
@@ -10,6 +11,7 @@ Choose a fresh demo directory. The generated plate is centered on X and Y and sp
 Z = 0 to 6 mm.
 
 ```sh
+python -m pip install mesh-repair-mcp==0.4.0
 mesh-repair doctor
 mesh-repair cad-demo --out plate-demo
 mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
@@ -84,7 +86,7 @@ assembly, a manufacturing process, or the accuracy of the original CAD program.
 [Codex and Claude Code plugin](plugins.md) for a guided workflow.
 For a manual setup, keep generated project paths in project settings.
 When using one server across projects, pass absolute file paths and omit
-`--project-dir`. In this checkout, an unbound CAD server rejects relative paths.
+`--project-dir`. A CAD server without a project directory rejects relative paths.
 
 Run one configuration command from the directory containing your CAD files. Paste the output
 into the client's corresponding local MCP settings, merging existing entries.
@@ -103,11 +105,11 @@ reconnect the server and look for four tools. For a command-based setup use
 and CAD exporter must have access to the same files. Leave trusted Python
 execution disabled for this workflow.
 
-Starting with 0.3.1, generated CAD configurations capture the project directory.
+Generated CAD configurations capture the current project directory.
 Set `--project-dir` to override it. The workspace stores sessions separately.
 Choose `--launcher uvx` to generate a version-pinned launcher that survives
 eviction of the temporary Python environment. Regenerate old configurations.
-If you launch the server manually or use 0.3.0, always use absolute file paths.
+When starting the server manually without a project, always use absolute file paths.
 A relative filename may exist in several projects with different contents.
 
 > Resolve the exported STL and plate.json to absolute paths in this project. Check the STL against plate.json. Read the file and pass the JSON object as acceptance. If a hole is misplaced, explain the measured error and correct the parameter in the CAD source. Export a new file and check again. Do not overwrite my original or infer design dimensions from the faulty mesh.

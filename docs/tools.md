@@ -4,6 +4,7 @@ Use `mesh-repair tools --list` for names by family and `mesh-repair tools` for t
 
 | If you want to… | Start with | Then use |
 | --- | --- | --- |
+| Repair a copy and get an offline report | `mesh_auto_repair` | [Read the report and check delivery](auto.md#try-one-request) |
 | Preview cleanup or winding changes before accepting them | `mesh_open` for a file or `blender_open` for a scene object | [Preview and decide](#preview-and-decide) |
 | Fill a particular hole, measure a candidate or compare alternatives | `mesh_session_open` for a file or `blender_open_object` for a scene object | [Advanced repair](#advanced-repair-and-measurement) or the [hole repair walkthrough](#cap-one-opening) |
 | Inspect an assembly, transfer UVs or combine objects | `blender_scene_info` on a saved scene or live bridge | [Blender scene and build tools](#blender-scene-and-build-tools) |
@@ -12,7 +13,7 @@ The preview and advanced workflows store their sessions separately. Keep using t
 
 ## Auto repair
 
-Use `--auto` for just `mesh_check` and `mesh_auto_repair`. The full server also includes this tool. Use `mesh_check` for read-only questions. Ask for a report explicitly to write files.
+Use `--auto` for just `mesh_check` and `mesh_auto_repair`. The full server includes both tools. Use `mesh_check` for a read-only answer. `mesh_auto_repair` writes reports even in inspection mode. [Try the samples](auto.md).
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |

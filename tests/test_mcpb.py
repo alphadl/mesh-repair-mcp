@@ -9,6 +9,11 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
+try:
+    import tomllib
+except ImportError:  # Python 3.10
+    import tomli as tomllib
+
 import agentic_mesh
 from agentic_mesh.plate_demo import CONTRACT, plate, write_stl
 
@@ -17,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DesktopExtension:
-    revision = None
+    auto = False
     use_uv = os.getenv("MESH_REPAIR_TEST_UV") == "1"
 
     def setUp(self):
@@ -34,11 +39,13 @@ class DesktopExtension:
             self.manifest = json.loads(archive.read("manifest.json"))
             archive.extractall(self.extension)
 
-    def build(self, name):
+    def build(self, name, *, revision=None):
         path = self.root / name / "extension.mcpb"
         args = [sys.executable, str(ROOT / "scripts/build_mcpb.py"), "--out", str(path)]
-        if self.revision:
-            args.extend(["--auto", "--revision", self.revision])
+        if self.auto:
+            args.append("--auto")
+        if revision is not None:
+            args.extend(["--revision", revision])
         subprocess.run(
             args,
             cwd=self.root,
@@ -106,28 +113,30 @@ class DesktopExtension:
             json.loads(line)["result"] for line in run.stdout.splitlines()
         ]
         self.assertEqual(init["serverInfo"]["name"], self.manifest["name"])
-        if self.use_uv:
-            self.assertEqual(init["serverInfo"]["version"], self.manifest["version"])
+        self.assertEqual(init["serverInfo"]["version"], self.manifest["version"])
         names = [tool["name"] for tool in tools["tools"]]
         self.assertCountEqual(names, self.tools)
         self.assertCountEqual(names, [t["name"] for t in self.manifest["tools"]])
         self.assertFalse(check["isError"], check)
         return check["structuredContent"]
 
-
-class DesktopBundleTests(DesktopExtension, unittest.TestCase):
-    tools = ["mesh_check", "mesh_fix", "mesh_compare", "mesh_deliver"]
-
     def test_reproducible_bundle_with_pinned_server(self):
         self.assertEqual(self.bundle.read_bytes(), self.build("two").read_bytes())
         self.assertEqual(self.manifest["manifest_version"], "0.4")
         self.assertEqual(self.manifest["server"]["type"], "uv")
         self.assertTrue(self.manifest["user_config"]["project_dir"]["required"])
-        version = self.manifest["version"]
-        self.assertIn(
-            f'"mesh-repair-mcp=={version}"',
-            (self.extension / "pyproject.toml").read_text(encoding="utf-8"),
-        )
+        version = agentic_mesh.__version__
+        self.assertEqual(self.manifest["version"], version)
+        self.assertNotIn("Preview", self.manifest["display_name"])
+        project = tomllib.loads(
+            (self.extension / "pyproject.toml").read_text(encoding="utf-8")
+        )["project"]
+        self.assertEqual(project["version"], version)
+        self.assertEqual(project["dependencies"], [f"mesh-repair-mcp=={version}"])
+
+
+class DesktopBundleTests(DesktopExtension, unittest.TestCase):
+    tools = ["mesh_check", "mesh_fix", "mesh_compare", "mesh_deliver"]
 
     def test_unpack_and_check_an_offset_plate_in_the_selected_project(self):
         project = self.root / "My CAD files"
@@ -149,31 +158,30 @@ class DesktopBundleTests(DesktopExtension, unittest.TestCase):
 
 class AutoDesktopBundleTests(DesktopExtension, unittest.TestCase):
     tools = ["mesh_check", "mesh_auto_repair"]
-    # The CAD release smoke test may use a local wheel. An actual Auto download
-    # requires an explicitly selected public commit containing --auto.
-    use_uv = bool(os.getenv("MESH_REPAIR_TEST_AUTO_REVISION"))
-    revision = os.getenv("MESH_REPAIR_TEST_AUTO_REVISION") or "ab" * 20
+    auto = True
 
-    def test_source_pin_and_distinct_identifier(self):
-        self.assertEqual(self.bundle.read_bytes(), self.build("two").read_bytes())
+    def test_development_source_requires_explicit_revision(self):
         self.assertEqual(self.manifest["name"], "mesh-repair-auto")
-        self.assertEqual(self.manifest["server"]["type"], "uv")
-        self.assertTrue(self.manifest["user_config"]["project_dir"]["required"])
-        project = (self.extension / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn(
-            f'"mesh-repair-mcp @ https://github.com/alphadl/mesh-repair-mcp/archive/{self.revision}.zip"',
-            project,
+        revision = "ab" * 20
+        with ZipFile(self.build("dev", revision=revision)) as bundle:
+            project = tomllib.loads(bundle.read("pyproject.toml").decode("utf-8"))[
+                "project"
+            ]
+        self.assertEqual(
+            project["dependencies"],
+            [
+                f"mesh-repair-mcp @ https://github.com/alphadl/mesh-repair-mcp/archive/{revision}.zip"
+            ],
         )
-        self.assertNotIn("mesh-repair-mcp==", project)
 
     def test_rejects_unpinned_or_ambiguous_builds(self):
         out = self.root / "invalid.mcpb"
         for args in (
-            ["--auto"],
+            ["--auto", "--revision", ""],
             ["--auto", "--revision", "main"],
             ["--auto", "--revision", "A" * 40],
             ["--auto", "--revision", "a" * 41],
-            ["--revision", self.revision],
+            ["--revision", "ab" * 20],
         ):
             with self.subTest(args=args):
                 run = subprocess.run(

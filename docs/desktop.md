@@ -5,14 +5,13 @@ Choose **Auto** for a report and a conservative repair in one call. Choose
 
 | Download | Tools in a new chat | Server source |
 | --- | --- | --- |
-| [Mesh Repair Auto (preview)](https://liamding.cc/mesh-repair-mcp/auto/mesh-repair-auto.mcpb) | `mesh_check`, `mesh_auto_repair` | A specific GitHub commit pinned in the bundle |
-| [Mesh Repair MCP (CAD)](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) | `mesh_check`, `mesh_fix`, `mesh_compare`, `mesh_deliver` | PyPI 0.3.1 |
+| [Mesh Repair Auto](https://liamding.cc/mesh-repair-mcp/auto/mesh-repair-auto.mcpb) | `mesh_check`, `mesh_auto_repair` | PyPI 0.4.0 |
+| [Mesh Repair MCP (CAD)](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) | `mesh_check`, `mesh_fix`, `mesh_compare`, `mesh_deliver` | PyPI 0.4.0 |
 
 Both bundles are custom extensions distributed by the project. They need a
 Claude Desktop version with support for the [MCPB 0.4 uv runtime](https://github.com/modelcontextprotocol/mcpb/tree/main/examples/hello-world-uv).
 The first launch needs internet access to set up Python, the server and NumPy.
-Auto also needs access to GitHub to download the pinned source archive. The
-bundles contain launchers and dependency declarations. Python environments,
+The bundles contain launchers and dependency declarations. Python environments,
 Blender and model files are separate.
 
 1. Open **Settings → Desktop app → Extensions → Manage**. In older layouts,
@@ -72,29 +71,22 @@ geometry alone.
 
 ## Build and test from source
 
-From the repository root with the Python package installed, run
+From the repository root, use a Python environment with the package installed.
 
 ```sh
 python scripts/build_mcpb.py
+python scripts/build_mcpb.py --auto
 python -m unittest discover -s tests -p test_mcpb.py -v
 ```
 
-The default build writes `dist/mesh-repair-mcp.mcpb`. Pass `--out PATH` for
-another filename. To build `dist/mesh-repair-auto.mcpb`, check out a reviewed
-commit that is publicly available on GitHub and supports `--auto`. The builder
-accepts only a full lowercase 40-digit commit hash and works offline.
+The first command writes `dist/mesh-repair-mcp.mcpb` for CAD. The second writes
+`dist/mesh-repair-auto.mcpb` for Auto. Both builders work offline and accept
+`--out PATH`. The tests unpack both bundles and use the current Python environment.
+
+To test the bundles with their pinned dependencies, install `uv` and run the
+following in a POSIX shell. This can download packages from PyPI. These tests
+exercise the MCP servers outside the Claude Desktop UI.
 
 ```sh
-revision=$(git rev-parse HEAD)
-python scripts/build_mcpb.py --auto --revision "$revision"
-```
-
-The default tests unpack the archives and use the current Python environment.
-To exercise the manifests' exact launch commands, install `uv` and run the
-following in the same shell. This can download dependencies and the pinned
-GitHub archive. The tests run outside the Claude Desktop UI.
-
-```sh
-MESH_REPAIR_TEST_UV=1 MESH_REPAIR_TEST_AUTO_REVISION="$revision" \
-  python -m unittest discover -s tests -p test_mcpb.py -v
+MESH_REPAIR_TEST_UV=1 python -m unittest discover -s tests -p test_mcpb.py -v
 ```

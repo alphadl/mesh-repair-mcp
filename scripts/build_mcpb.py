@@ -1,6 +1,7 @@
 """Build the Claude Desktop bundle without a network connection or npm."""
 
 import argparse
+import json
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZipInfo
@@ -10,12 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def build(out, *, auto=False, revision=None):
-    if auto and not re.fullmatch(r"[0-9a-f]{40}", revision or ""):
-        raise ValueError(
-            "--auto requires --revision with exactly 40 lowercase hex digits"
-        )
-    if not auto and revision is not None:
-        raise ValueError("--revision requires --auto")
+    if revision is not None:
+        if not auto:
+            raise ValueError("--revision requires --auto")
+        if not re.fullmatch(r"[0-9a-f]{40}", revision):
+            raise ValueError("--revision must contain exactly 40 lowercase hex digits")
 
     # Keep generated uv environments, lock files and local data out of the archive.
     base = ROOT / "desktop"
@@ -37,14 +37,25 @@ def build(out, *, auto=False, revision=None):
             entry.external_attr = 0o100644 << 16
             content = path.read_text(encoding="utf-8")
             if auto and path == project:
-                content = content.format(revision=revision)
+                version = json.loads(
+                    files["manifest.json"].read_text(encoding="utf-8")
+                )["version"]
+                dependency = f"mesh-repair-mcp=={version}"
+                if revision:
+                    dependency = (
+                        "mesh-repair-mcp @ https://github.com/alphadl/"
+                        f"mesh-repair-mcp/archive/{revision}.zip"
+                    )
+                content = content.format(version=version, dependency=dependency)
             archive.writestr(entry, content)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--auto", action="store_true", help="Build the Auto preview")
-    parser.add_argument("--revision", help="Full Git commit SHA for the Auto server")
+    parser.add_argument("--auto", action="store_true", help="Build the Auto extension")
+    parser.add_argument(
+        "--revision", help="Optional development-only Auto server commit SHA"
+    )
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     filename = "mesh-repair-auto.mcpb" if args.auto else "mesh-repair-mcp.mcpb"

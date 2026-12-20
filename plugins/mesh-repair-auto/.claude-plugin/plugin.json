@@ -1,6 +1,6 @@
 {
   "name": "mesh-repair-auto",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Check a mesh or request a conservative repair with HTML and JSON reports. 一句话检查或修复网格，保留原件。",
   "author": { "name": "alphadl" },
   "homepage": "https://liamding.cc/mesh-repair-mcp/",
