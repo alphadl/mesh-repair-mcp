@@ -17,7 +17,15 @@
 
 > Repair bracket.stl against drawing.json, preserve the original and give me the visual report and any verified copy.
 
-[Auto preview](docs/auto.md) uses a pinned source revision. It corrects duplicate faces and winding, then reopens the export. If a hole is out of tolerance, it returns the report and leaves the CAD edit to you.
+[Auto mode](docs/auto.md) removes duplicate faces and corrects winding, then reopens the saved file. An out-of-tolerance hole blocks delivery. Review the measured error in the report and correct the CAD source.
+
+To try it without an assistant, run this [uv](https://docs.astral.sh/uv/) command in the unzipped sample folder.
+
+```sh
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair auto bracket.stl --contract drawing.json
+```
+
+Open `bracket-review/report.html` for the before and after views. The folder also contains `report.json` and the verified `repaired.stl`.
 
 [![Six measured mesh comparisons. A hollow collar goes from 96 open edges to zero while keeping its bore. Other cases show winding, smoothing, simplification, debris removal and hole filling.](docs/images/comparisons/repairs.gif)](https://liamding.cc/mesh-repair-mcp/gallery/)
 
@@ -25,7 +33,7 @@
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-**CAD mode · PyPI 0.3.1**
+**CAD mode · PyPI 0.4.0**
 
 | Use it in | Get started |
 | --- | --- |
@@ -35,8 +43,8 @@
 | Claude Desktop | [Download the .mcpb extension](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) and [choose your export folder](docs/desktop.md). |
 | Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
 
-[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC4zLjEiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
-[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.3.1%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
+[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC40LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
+[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.4.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
 
 Codex, Claude Code, Cursor and VS Code need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your PATH. If an app link is blocked, [copy the settings](https://liamding.cc/mesh-repair-mcp/install/). For guided checks, choose the [Codex or Claude Code plugin](docs/plugins.md) instead.
 
@@ -77,7 +85,7 @@ For the demo drawing, run `mesh-repair check plate-demo/nominal.stl --contract p
 
 ## Give an agent four CAD tools
 
-Choose one [client setup](docs/clients.md) per project to avoid duplicate tools. For project-specific paths, use the [project installer from source](docs/clients.md#install-for-one-project-from-source).
+Choose one [client setup](docs/clients.md) per project to avoid duplicate tools. For project-specific paths, use the [project installer](docs/clients.md#install-for-one-project).
 
 Look for `mesh_check`, `mesh_fix`, `mesh_compare` and `mesh_deliver` in a new session. Try this prompt in the directory containing the demo.
 
@@ -178,7 +186,7 @@ Tried a real part? [Share an integration](https://github.com/alphadl/mesh-repair
 
 ## MCP tools
 
-The server exposes **47 tools** by default in this checkout. A 48th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Expand any tool for an illustrated example and its before and after values. These diagrams explain the call. For measured model pairs and runnable recipes, see the [3D gallery guide](docs/visual-guide.md).
+The server exposes **47 tools** by default. A 48th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Expand any tool for an illustrated example and its before and after values. These diagrams explain the call. For measured model pairs and runnable recipes, see the [3D gallery guide](docs/visual-guide.md).
 
 Use `mesh-repair tools --list` to find a tool in the terminal, or `mesh-repair tools` for the full JSON schemas. A tool can accept several geometry operations. For example, `mesh_apply` can run `fill_patch` on Blender. The advanced backends register 28 distinct operations in total. [Tool arguments](docs/tools.md) · [Geometry operations by backend](docs/advanced-operations.md)
 

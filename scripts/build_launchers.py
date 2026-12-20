@@ -1,9 +1,18 @@
-"""Build reviewable project launchers for one immutable source revision, offline."""
+"""Build project launchers pinned to a release or an explicit development commit."""
 
 import argparse
+import json
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZipInfo
+
+
+def release_version():
+    server = Path(__file__).resolve().parents[1] / "server.json"
+    version = json.loads(server.read_text(encoding="utf-8"))["version"]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError("Expected a numeric release version in server.json.")
+    return version
 
 
 MAC = r"""#!/bin/sh
@@ -23,7 +32,7 @@ finish() {
     exit "$1"
 }
 
-printf '%s\n' 'Mesh Repair MCP for @LABEL@' 'Source revision @REVISION@'
+printf '%s\n' 'Mesh Repair MCP for @LABEL@' '@PIN@'
 if ! command -v uvx >/dev/null 2>&1; then
     printf '%s\n' '@MISSING@' >&2
     finish 1
@@ -49,7 +58,7 @@ case "$project" in
     *) finish 1 ;;
 esac
 printf '%s\n' 'Checking the server before writing project settings...'
-uvx --from '@SOURCE@' mesh-repair setup @CLIENT@ --mode auto --project-dir "$project" --source-revision '@REVISION@'
+uvx --from '@SOURCE@' mesh-repair setup @CLIENT@ --mode auto @FLAGS@ --project-dir "$project"
 finish "$?"
 """
 
@@ -73,7 +82,7 @@ try {
 } finally { $dialog.Dispose() };
 if (-not [System.IO.Directory]::Exists($project)) { throw 'Choose an existing folder.' };
 Write-Host 'Checking the server before writing project settings...';
-& $uvx.Source --from '@SOURCE@' mesh-repair setup @CLIENT@ --mode auto --project-dir $project --source-revision '@REVISION@';
+& $uvx.Source --from '@SOURCE@' mesh-repair setup @CLIENT@ --mode auto @FLAGS@ --project-dir $project;
 exit $LASTEXITCODE
 """
 
@@ -89,7 +98,7 @@ set "UV_ENV_FILE="
 set "UV_NO_CONFIG=1"
 set "UV_NO_ENV_FILE=1"
 echo Mesh Repair MCP for @LABEL@
-echo Source revision @REVISION@
+echo @PIN@
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -STA -Command "@POWERSHELL@"
 set "result=%errorlevel%"
 pause
@@ -97,10 +106,19 @@ exit /b %result%
 """
 
 
-def build(out: Path, revision: str) -> None:
-    if not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
-        raise ValueError("Provide a full 40-character hexadecimal Git revision.")
-    revision = revision.lower()
+def build(out: Path, revision: str | None = None) -> None:
+    if revision is None:
+        version = release_version()
+        source = f"mesh-repair-mcp=={version}"
+        pin = f"PyPI release v{version}"
+        flags = "--launcher uvx"
+    else:
+        if not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+            raise ValueError("Provide a full 40-character hexadecimal Git revision.")
+        revision = revision.lower()
+        source = f"https://github.com/alphadl/mesh-repair-mcp/archive/{revision}.zip"
+        pin = f"Source revision {revision}"
+        flags = f"--source-revision '{revision}'"
     out.mkdir(parents=True, exist_ok=False)
     for client, label, config in (
         ("codex", "Codex", ".codex/config.toml"),
@@ -110,8 +128,9 @@ def build(out: Path, revision: str) -> None:
             "POWERSHELL": " ".join(POWERSHELL.split()),
             "LABEL": label,
             "CLIENT": client,
-            "REVISION": revision,
-            "SOURCE": f"https://github.com/alphadl/mesh-repair-mcp/archive/{revision}.zip",
+            "PIN": pin,
+            "FLAGS": flags,
+            "SOURCE": source,
             "PROMPT": f"Choose the {label} project to set up. This will download Mesh Repair MCP and update {config} in this folder.",
             "MISSING": "uvx is missing. Install uv and try again. https://docs.astral.sh/uv/getting-started/installation/",
         }
@@ -139,7 +158,7 @@ def build(out: Path, revision: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--revision", required=True)
+    parser.add_argument("--revision", help="Use a full Git commit SHA for development")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     try:

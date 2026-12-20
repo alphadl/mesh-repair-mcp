@@ -41,7 +41,7 @@ class ClientPluginTests(unittest.TestCase):
                 self.assertEqual(entry["source"], f"./plugins/{plugin.name}")
                 manifest = read_json(plugin / ".claude-plugin/plugin.json")
                 self.assertEqual(manifest["name"], plugin.name)
-                self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
+                self.assertEqual(manifest["version"], agentic_mesh.__version__)
                 text = skill(plugin, name)
                 self.assertTrue(text.startswith(f"---\nname: {name}\ndescription: "))
                 self.assertIn("absolute paths", text)
@@ -65,23 +65,20 @@ class ClientPluginTests(unittest.TestCase):
 
     def test_pinned_cad_launcher_detects_offset_plate(self):
         package, *args = self.launcher(CAD)
-        self.assertEqual(package, "mesh-repair-mcp@0.3.1")
+        self.assertEqual(package, f"mesh-repair-mcp@{agentic_mesh.__version__}")
         result = self.check_launcher("cad", args)
         self.assertEqual(result["measured_spacing"], 40.5)
         self.assertEqual(
             result["tools"], ["mesh_check", "mesh_compare", "mesh_deliver", "mesh_fix"]
         )
 
-    def test_auto_launcher_uses_a_fixed_source_revision(self):
-        flag, url, executable, *_ = self.launcher(AUTO)
-        self.assertEqual((flag, executable), ("--from", "mesh-repair-mcp"))
-        self.assertRegex(
-            url,
-            r"^https://github\.com/alphadl/mesh-repair-mcp/archive/[0-9a-f]{40}\.zip$",
+    def test_auto_launcher_uses_the_release_package(self):
+        self.assertEqual(
+            self.launcher(AUTO)[0], f"mesh-repair-mcp@{agentic_mesh.__version__}"
         )
 
     def test_auto_launcher_checks_and_repairs_over_stdio(self):
-        result = self.check_launcher("auto", self.launcher(AUTO)[3:])
+        result = self.check_launcher("auto", self.launcher(AUTO)[1:])
         self.assertEqual(result["tools"], ["mesh_auto_repair", "mesh_check"])
         self.assertTrue(result["export_verified"])
 

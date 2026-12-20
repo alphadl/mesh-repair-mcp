@@ -10,8 +10,11 @@ import unittest
 from zipfile import ZipFile
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "build_launchers.py"
+VERSION = json.loads((SCRIPT.parents[1] / "server.json").read_text(encoding="utf-8"))[
+    "version"
+]
 REVISION = "0123456789abcdef" * 2 + "abc12345"
-SOURCE = f"https://github.com/alphadl/mesh-repair-mcp/archive/{REVISION}.zip"
+SOURCE = f"mesh-repair-mcp=={VERSION}"
 
 
 def expected_args(client, project):
@@ -23,10 +26,10 @@ def expected_args(client, project):
         client,
         "--mode",
         "auto",
+        "--launcher",
+        "uvx",
         "--project-dir",
         str(project),
-        "--source-revision",
-        REVISION,
     ]
 
 
@@ -37,9 +40,10 @@ class LauncherTests(unittest.TestCase):
         self.root = Path(child.name).resolve()
         self.output = self.root / "built launchers"
 
-    def build(self, out, revision=REVISION, *, check=True):
+    def build(self, out, revision=None, *, check=True):
+        pin = [] if revision is None else ["--revision", revision]
         return subprocess.run(
-            [sys.executable, str(SCRIPT), "--revision", revision, "--out", str(out)],
+            [sys.executable, str(SCRIPT), *pin, "--out", str(out)],
             cwd=self.root,
             capture_output=True,
             check=check,
@@ -49,7 +53,7 @@ class LauncherTests(unittest.TestCase):
     def test_archives_and_scripts_are_pinned_and_reproducible(self):
         other = self.root / "other"
         self.build(self.output)
-        self.build(other, REVISION.upper())
+        self.build(other)
         self.assertEqual(len(list(self.output.iterdir())), 6)
         for file in self.output.iterdir():
             self.assertEqual(file.read_bytes(), (other / file.name).read_bytes())
@@ -75,7 +79,18 @@ class LauncherTests(unittest.TestCase):
                 self.assertIn(
                     f"--from '{SOURCE}' mesh-repair setup {client} --mode auto", script
                 )
-                self.assertIn(f"--source-revision '{REVISION}'", script)
+                self.assertIn("--launcher uvx", script)
+                self.assertNotIn("--source-revision", script)
+
+    def test_explicit_git_revision_is_still_available_to_developers(self):
+        self.build(self.output, REVISION.upper())
+        for extension in ("cmd", "command"):
+            script = (self.output / f"install-codex.{extension}").read_text(
+                encoding="ascii"
+            )
+            self.assertIn(f"/archive/{REVISION}.zip", script)
+            self.assertIn(f"--source-revision '{REVISION}'", script)
+            self.assertNotIn("mesh-repair-mcp==", script)
 
     def test_bad_revisions_and_existing_output_are_refused(self):
         for rev in (
@@ -185,7 +200,7 @@ class LauncherTests(unittest.TestCase):
                 "& $uvx.Source", "& $env:TEST_PYTHON -I $env:TEST_RECORDER"
             )
             self.assertNotIn("ShowDialog", cmd)
-            self.assertNotIn("uvx", cmd)
+            self.assertNotIn("$uvx", cmd)
             (self.root / "test.cmd").write_text(cmd, encoding="ascii")
             result = subprocess.run(
                 ["cmd.exe", "/d", "/c", "test.cmd"],

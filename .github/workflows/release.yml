@@ -48,12 +48,16 @@ jobs:
           python -I scripts/check_release.py
           mesh-repair doctor --json
           mesh-repair doctor --mcp
+          mesh-repair doctor --mcp --mode auto
           python scripts/build_mcpb.py --out mesh-repair-mcp.mcpb
+          python scripts/build_auto_page.py "$RUNNER_TEMP/auto"
+          (cd "$RUNNER_TEMP/auto" && sha256sum --check SHA256SUMS)
+          cp "$RUNNER_TEMP/auto/"{mesh-repair-auto.mcpb,sample-parts.zip} .
           mesh-repair cad-demo --out "$RUNNER_TEMP/plate-demo"
           python examples/plate_demo/build.py --out "$RUNNER_TEMP/plate-showcase"
           cp "$RUNNER_TEMP/plate-showcase/space/index.html" plate-demo.html
           (cd "$RUNNER_TEMP/plate-showcase/dataset" && zip -q -r "$GITHUB_WORKSPACE/plate-dataset.zip" .)
-          sha256sum dist/* mesh-repair-mcp.mcpb plate-demo.html plate-dataset.zip > SHA256SUMS
+          sha256sum dist/* mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verified-artifacts
@@ -61,6 +65,8 @@ jobs:
             dist/*
             SHA256SUMS
             mesh-repair-mcp.mcpb
+            mesh-repair-auto.mcpb
+            sample-parts.zip
             plate-demo.html
             plate-dataset.zip
   github-release:
@@ -81,8 +87,8 @@ jobs:
           sha256sum --check SHA256SUMS
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Mesh Repair MCP $TAG" --generate-notes \
-            --notes "Download mesh-repair-mcp.mcpb for Claude Desktop, plate-demo.html for a self-contained CAD example and plate-dataset.zip for the meshes, requirements and measured verdicts." \
-            dist/* SHA256SUMS mesh-repair-mcp.mcpb plate-demo.html plate-dataset.zip
+            --notes "Auto repair preserves your original, generates local HTML and JSON reports, and reopens each changed export before delivery. [Set up Auto](https://liamding.cc/mesh-repair-mcp/auto/) or download sample-parts.zip to try it. For Claude Desktop choose one bundle, mesh-repair-auto.mcpb for Auto or mesh-repair-mcp.mcpb for the four CAD tools. The plate demo and dataset are also included." \
+            dist/* SHA256SUMS mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip
   pypi:
     if: inputs.destination == 'pypi'
     needs: build

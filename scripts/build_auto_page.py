@@ -12,9 +12,10 @@ import zipfile
 
 import numpy as np
 
+from agentic_mesh import __version__
 from agentic_mesh.plate_demo import CONTRACT, plate, write_stl
 from mesh_repair_advanced.auto_repair import auto_repair
-from build_launchers import build as launchers
+from build_launchers import build as launchers, release_version
 from build_mcpb import build as bundle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,12 +63,21 @@ def build(out):
     config = json.loads(plugin.read_text(encoding="utf-8"))["mcpServers"][
         "mesh-repair-auto"
     ]
-    source = config["args"][1]
-    revision = Path(source).stem
-    if source != f"https://github.com/alphadl/mesh-repair-mcp/archive/{revision}.zip":
-        raise ValueError("Use the reviewed plugin source")
-    launchers(out, revision)
-    bundle(out / "mesh-repair-auto.mcpb", auto=True, revision=revision)
+    version = release_version()
+    if __version__ != version:
+        raise ValueError("Build the reports with the package version in server.json.")
+    if config != {
+        "command": "uvx",
+        "args": [
+            f"mesh-repair-mcp@{version}",
+            "--auto",
+            "--workspace",
+            "~/.mesh-repair-workspace",
+        ],
+    }:
+        raise ValueError("The Auto plugin must use the release pinned in server.json.")
+    launchers(out)
+    bundle(out / "mesh-repair-auto.mcpb", auto=True)
     samples(out)
 
     def encode(obj):
@@ -79,9 +89,8 @@ def build(out):
     )
     template = (ROOT / "docs/auto/index.html").read_text(encoding="utf-8")
     replacements = {
-        "REVISION": revision,
-        "SHORT": revision[:8],
-        "SOURCE": source,
+        "VERSION": version,
+        "SOURCE": f"mesh-repair-mcp=={version}",
         "CURSOR": "cursor://anysphere.cursor-deeplink/mcp/install?name=mesh-repair-auto&config="
         + cursor,
         "VSCODE": "vscode:mcp/install?" + vscode,

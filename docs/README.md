@@ -6,7 +6,7 @@ To try Mesh Repair MCP on a small mesh, start with the [project README](../READM
 
 | I want to… | Read |
 | --- | --- |
-| Repair a copy and get a visual report in one request | [Auto preview and sample reports](auto.md) |
+| Repair a copy and get a visual report in one request | [Auto repair and sample reports](auto.md) |
 | Install for my editor or desktop app | [Client setup and removal](clients.md) · [Auto and CAD plugins for Codex and Claude Code](plugins.md) · [Desktop extension](desktop.md) |
 | Call a tool from an MCP client | [MCP tool reference](tools.md) for arguments, results and working examples |
 | Choose an edit for a hole, seam, intersection or other defect | [Geometry operations](advanced-operations.md) for backend support, parameters and limits |

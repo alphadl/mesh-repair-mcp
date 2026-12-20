@@ -2,17 +2,25 @@
 
 一个零件可以完全闭合，同时把螺丝孔打偏 0.5 毫米。下面的例子检查导出的文件能否满足图纸中声明的尺寸和孔位要求。检查可以全程在本地完成，无须上传模型，也不需要 Blender 或模型 API。
 
-**[安装自动修复预览版](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh)** · [下载示例零件和图纸要求](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) · [查看修复通过报告](https://liamding.cc/mesh-repair-mcp/auto/bracket-zh.html) · [查看孔距超差报告](https://liamding.cc/mesh-repair-mcp/auto/offset-zh.html)
+**[安装自动修复](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh)** · [下载示例零件和图纸要求](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) · [查看修复通过报告](https://liamding.cc/mesh-repair-mcp/auto/bracket-zh.html) · [查看孔距超差报告](https://liamding.cc/mesh-repair-mcp/auto/offset-zh.html)
 
 解压示例包，打开项目并在新对话里说「按 drawing.json 的要求修复 bracket.stl，保留原件，给我中文验收报告和复验通过的副本。」如果助手无法读取图纸要求，可将 JSON 内容贴到对话中。
 
-自动修复只做网格清理和面朝向修正。未提供图纸要求时只检查几何。原件已经合格或复验未通过时，不会另存模型。预览版使用固定的 GitHub 源码版本，详见[安装与卸载指南](auto.md)。Codex 和 Claude Code 用户也可以从[两个插件](plugins.md)中选一个，`mesh-repair-auto` 用于自动修复和报告，`mesh-repair-mcp` 用于下文的 PyPI 0.3.1 四工具工作流。每个客户端选择一种接入方式即可。
+自动修复只做网格清理和面朝向修正。未提供图纸要求时只检查几何。原件已经合格或复验未通过时，不会另存模型。两种模式均使用 [PyPI 0.4.0](https://pypi.org/project/mesh-repair-mcp/0.4.0/)。Codex 和 Claude Code 用户可选[插件](plugins.md)。`mesh-repair-auto` 用于自动修复并生成报告，`mesh-repair-mcp` 提供下文的四个 CAD 工具。同一客户端只需选择一种接入方式。
+
+已安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 的用户也可以在示例包解压目录直接运行以下命令。
+
+```sh
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair auto bracket.stl --contract drawing.json --lang zh
+```
+
+打开 `bracket-review/report.html` 对照修复前后的模型，查看复验结果。同一目录还有 `report.json` 和复验通过的 `repaired.stl`。要在项目中启用或移除自动修复，请参阅[安装与卸载指南](auto.md#set-up-or-remove-a-project-server)。
 
 **[旋转查看 32 组实测模型](https://liamding.cc/mesh-repair-mcp/gallery/)** · [下载离线图库、模型和复现脚本](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [查看全部 48 个工具图解](../README.md#mcp-tools)
 
 **[在线对比四个样件](https://liamding.cc/mesh-repair-mcp/?lang=zh)** · **[在 Google Colab 运行检查](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face 演示](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL 数据集](https://huggingface.co/datasets/alphadl/mesh-repair-plates)
 
-**接入客户端** · [Codex](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#vscode)
+**接入四工具 CAD 模式** · [Codex](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#codex) · [Claude Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-code) · [Claude Desktop](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#claude-desktop) · [Cursor](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#cursor) · [VS Code](https://liamding.cc/mesh-repair-mcp/install/?lang=zh#vscode)
 
 **发行与收录** · [PyPI](https://pypi.org/project/mesh-repair-mcp/) · [GitHub Releases](https://github.com/alphadl/mesh-repair-mcp/releases/latest) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp) · [Glama](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp) · [MCPservers.org](https://mcpservers.org/servers/alphadl/mesh-repair-mcp) · [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-alphadl-mesh-repair-mcp-e6e7f68f)
 
@@ -25,7 +33,7 @@
 已安装 [uv](https://docs.astral.sh/uv/) 时，在终端执行以下命令。每次运行请使用新的输出目录。
 
 ```sh
-uvx --from mesh-repair-mcp mesh-repair cad-demo --out plate-demo
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair cad-demo --out plate-demo
 ```
 
 演示会生成四份 STL、图纸要求 `plate.json` 和验收结果 `report.json`。图纸要求安装板外形为 60 × 40 × 6 mm，两个直径 5 mm 的通孔相距 40 mm。
@@ -44,7 +52,7 @@ uvx --from mesh-repair-mcp mesh-repair cad-demo --out plate-demo
 在 Python 3.10 或更新版本的虚拟环境中安装后执行以下命令。
 
 ```sh
-python -m pip install mesh-repair-mcp
+python -m pip install mesh-repair-mcp==0.4.0
 mesh-repair doctor
 mesh-repair check part.stl --json
 mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
@@ -67,16 +75,22 @@ mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
 
 ### 只为一个项目安装
 
-以下新命令需要先在持久的 Python 虚拟环境里从本仓库源码执行 `python -m pip install .`。PyPI 0.3.1 尚未包含这些命令。进入 CAD 项目目录后执行以下命令，可将 `codex` 替换为 `claude`、`cursor` 或 `vscode`。
+在 CAD 项目目录里执行以下命令，可将 `codex` 替换为 `claude`、`cursor` 或 `vscode`。
 
 ```sh
-mesh-repair install codex --dry-run
-mesh-repair install codex
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair setup codex --mode cad --launcher uvx --dry-run
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair setup codex --mode cad --launcher uvx
 ```
 
-第一条只预览。第二条先在临时目录里通过 MCP 确认四个工具均可用，并验证 `mesh_check` 能否识别孔距为 40.50 mm、比要求多 0.50 mm 的样件，再写入项目配置。配置包含本机路径，请勿提交到共享仓库。Codex 需先信任项目，Claude Code 首次打开需批准项目服务器。重新连接后，用下方提示词做一次实测。
+第一条只预览。第二条会在临时目录启动服务，核对四个工具，再用 `mesh_check` 确认孔距为 40.00 mm 的样件通过、40.50 mm 的样件未通过。自检成功后才写入项目配置。配置包含本机路径，请勿提交到共享仓库。Codex 需先信任项目，Claude Code 首次打开需批准项目服务器。
 
-运行 `mesh-repair doctor --mcp` 可单独自检。卸载时在原环境和项目中执行 `mesh-repair uninstall codex`，会话和模型文件都会保留。遇到同名冲突、含注释的 JSON 等情况，安装器会停止写入，可按下方方式手动合并。
+如需单独自检，运行 `uvx --from mesh-repair-mcp==0.4.0 mesh-repair doctor --mcp --mode cad --launcher uvx`。遇到同名冲突或含注释的 JSON 时，安装器会停止写入。可在客户端移除旧配置后重试，也可按下方方式手动合并。
+
+卸载时请在同一环境和项目中执行以下命令。会话和模型文件都会保留。
+
+```sh
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair uninstall codex --mode cad --launcher uvx
+```
 
 ### 手动生成配置
 
@@ -86,9 +100,9 @@ mesh-repair install codex
 mesh-repair mcp-config --cad --client codex --workspace mesh-work
 ```
 
-将 `codex` 换成 `claude`、`cursor` 或 `vscode` 可生成对应配置。把输出合并到客户端已有设置，重新连接。服务器应能访问导出文件。可以直接让助手执行下面的任务。
+将 `codex` 换成 `claude`、`cursor` 或 `vscode` 可生成对应配置。把输出合并到客户端已有设置，重新连接。服务器应能访问导出文件。
 
-从 0.3.1 开始，生成的 CAD 配置会把当前目录记作项目根目录。可用 `--project-dir` 指定其他目录。`--workspace` 是保存会话的可写目录。它不会改变模型路径的解析方式。若通过 uvx 启动，可显式加上 `--launcher uvx` 生成固定版本的启动命令。已有配置请重新生成。使用旧版本或手动配置时，建议始终传入服务器可见的绝对路径。
+生成的 CAD 配置会把当前目录记作项目根目录。可用 `--project-dir` 指定其他目录。`--workspace` 是保存会话的可写目录。它不会改变模型路径的解析方式。若通过 uvx 启动，可显式加上 `--launcher uvx` 生成固定版本的启动命令。若服务器未绑定项目目录，请传入服务器可见的绝对路径。
 
 > 在当前项目中找到 plate-demo/plate.json 和 plate-demo/offset.stl，确认两者的绝对路径。读取 JSON 对象作为 acceptance，调用 mesh_check 检查该 STL 的绝对路径。告诉我孔距差了多少，哪个参数需要修改。保留原始文件。
 

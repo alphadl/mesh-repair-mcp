@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))["version"]
 
 
 class Links(HTMLParser):
@@ -67,10 +68,33 @@ class AutoPageTests(unittest.TestCase):
             {"name": "mesh-repair-auto", "type": "stdio", **self.config},
         )
 
-    def test_downloads_use_one_revision_and_match_checksums(self):
-        source = self.config["args"][1]
-        self.assertRegex(source, r"/archive/[0-9a-f]{40}\.zip$")
-        self.assertIn(source, self.page)
+    def test_project_commands_use_the_release_and_persistent_uvx(self):
+        self.assertEqual(
+            self.config["args"],
+            [
+                f"mesh-repair-mcp@{VERSION}",
+                "--auto",
+                "--workspace",
+                "~/.mesh-repair-workspace",
+            ],
+        )
+        self.assertIn(f"uvx --from mesh-repair-mcp=={VERSION} mesh-repair ", self.page)
+        self.assertIn("client + ' --mode auto --launcher uvx'", self.page)
+        self.assertIn("command + 'setup ' + flags", self.page)
+        self.assertIn("command + 'uninstall ' + flags", self.page)
+        self.assertIn("auto bracket.stl --contract drawing.json --lang ", self.page)
+        self.assertIn(f"/releases/tag/v{VERSION}", self.page)
+        self.assertIn(f"pypi.org/project/mesh-repair-mcp/{VERSION}/", self.page)
+        for obsolete in (
+            "--source-revision",
+            "/archive/",
+            "LOCAL PREVIEW",
+            "预览版源码",
+        ):
+            self.assertNotIn(obsolete, self.page)
+
+    def test_downloads_use_one_release_and_match_checksums(self):
+        source = f"mesh-repair-mcp=={VERSION}"
         for client in ("claude", "codex"):
             stem = f"install-{client}"
             with ZipFile(self.out / (stem + "-macos.zip")) as archive:

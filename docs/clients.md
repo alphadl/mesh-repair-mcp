@@ -1,13 +1,13 @@
 # Connect a CAD client
 
 For a repair and a visual report in one request, choose the
-[Auto preview](https://liamding.cc/mesh-repair-mcp/auto/) or use its
+[Auto installer](https://liamding.cc/mesh-repair-mcp/auto/) or use its
 [project setup and removal commands](auto.md#set-up-or-remove-a-project-server).
 The instructions below cover the four-tool CAD workflow.
 
 Choose one setup per client. Duplicates can expose the same tools twice.
 The [client picker](https://liamding.cc/mesh-repair-mcp/install/) uses the
-released 0.3.1 package and works without cloning the repository. Install
+[0.4.0 package on PyPI](https://pypi.org/project/mesh-repair-mcp/0.4.0/) and works without cloning the repository. Install
 [uv](https://docs.astral.sh/uv/getting-started/installation/) for the
 `uvx` commands. On first use it may need to download Python and dependencies.
 
@@ -30,26 +30,28 @@ replace any `/absolute/path/to/mesh-work` placeholder with a writable folder
 on your machine. If you already connected this server through the picker,
 skip the template to avoid registering it twice.
 
-## Install for one project from source
+<a id="install-for-one-project-from-source"></a>
 
-The `install`, `uninstall` and `doctor --mcp` commands below are new in this
-checkout. They are unavailable in the 0.3.1 PyPI package. Install this checkout
-in a persistent Python 3.10+ virtual environment with `python -m pip install .`.
+## Install for one project
+
 In your **CAD project** directory, run the following. Replace `codex` with
-`claude`, `cursor` or `vscode` as needed.
+`claude`, `cursor` or `vscode` as needed. Use the same project directory and
+launcher when you uninstall.
 
 ```sh
-mesh-repair install codex --dry-run
-mesh-repair install codex
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair setup codex --mode cad --launcher uvx --dry-run
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair setup codex --mode cad --launcher uvx
 ```
 
-The preview lists the destination and proposed entry. Installation launches
-a temporary CAD server, checks all four tool names and asks `mesh_check` to
-reject a 40.50 mm fixture against a 40.00 mm requirement. A failed check
-leaves the configuration untouched. Repeat the installation to test the
-launcher again or run `mesh-repair doctor --mcp` without configuring a client.
-This tests the launcher and protocol. Review and approve the server inside
-your client for the final check below.
+The first command shows the destination and proposed entry. The second starts
+a temporary CAD server, checks all four tool names and calls `mesh_check` twice.
+It verifies that a 40.00 mm sample passes and a 40.50 mm sample fails against
+the same 40 ± 0.05 mm requirement. If the probe fails, the configuration stays
+unchanged. Review and approve the server in your client, then
+[verify in a new chat](#verify-in-a-new-chat).
+
+To test the server without configuring a client, run
+`uvx --from mesh-repair-mcp==0.4.0 mesh-repair doctor --mcp --mode cad --launcher uvx`.
 
 | Client | File under the project root | First use |
 | --- | --- | --- |
@@ -64,21 +66,33 @@ your client for the final check below.
   The project directory resolves relative paths. Absolute paths can still reach files outside it.
   Confirm paths and tool calls. The client sees arguments and results, including
   measurements and paths.
-- Keep the original virtual environment, or choose `--launcher uvx` to use the
-  pinned PyPI server. If a GUI cannot find uvx, start it with the right PATH
-  or use the project installer, which records the absolute executable path.
+- The installer records the absolute path to `uvx`. If you prefer a persistent
+  Python 3.10+ environment, install `mesh-repair-mcp==0.4.0` there, run
+  `mesh-repair setup codex --mode cad --launcher python` and keep that
+  environment available.
 - Existing TOML comments and unrelated settings are retained. Strict JSON may
   be reformatted. On a conflict, symbolic link, invalid file or commented JSON,
   review your client settings and [merge manually](cad.md#use-a-local-agent).
   Remove any old global registration separately using the client's own controls.
-- To remove an unchanged entry, use the same environment, launcher and
-  directory, for example `mesh-repair uninstall codex --dry-run` and then
-  `mesh-repair uninstall codex`. Your meshes and sessions remain in place.
+
+To remove the unchanged project entry created with `uvx`, run the following
+in the same project. Your meshes and sessions remain in place. For the
+persistent Python setup, use `mesh-repair uninstall codex --mode cad --launcher python`
+in the original environment.
+
+```sh
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair uninstall codex --mode cad --launcher uvx
+```
 
 ## Verify in a new chat
 
-Create the [four plates](cad.md) first. In the project containing `plate-demo`,
-ask the client the following.
+Generate the [four plates](cad.md) in a fresh directory.
+
+```sh
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair cad-demo --out plate-demo
+```
+
+In the project containing `plate-demo`, ask the client the following.
 
 > Find plate-demo/offset.stl and plate-demo/plate.json in this project.
 > Resolve their absolute paths. Call mesh_check with the absolute STL path

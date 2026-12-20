@@ -6,14 +6,15 @@ server and want to keep using it.
 
 | I want to… | Plugin | Tools |
 | --- | --- | --- |
-| [Ask for a repair or a visual report](#ask-in-one-sentence) | [mesh-repair-auto](../plugins/mesh-repair-auto) (preview) | `mesh_check`, `mesh_auto_repair` |
+| [Ask for a repair or a visual report](#ask-in-one-sentence) | [mesh-repair-auto](../plugins/mesh-repair-auto) | `mesh_check`, `mesh_auto_repair` |
 | [Review a CAD candidate before export](#review-a-cad-export) | [mesh-repair-mcp](../plugins/mesh-repair-mcp) | `mesh_check`, `mesh_fix`, `mesh_compare`, `mesh_deliver` |
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and check
 that `uvx --version` works in the environment that starts your client. The
-[auto launcher](../plugins/mesh-repair-auto/.mcp.json) downloads a pinned
-GitHub revision. The [CAD launcher](../plugins/mesh-repair-mcp/.mcp.json)
-uses PyPI version 0.3.1. First use can also download Python dependencies.
+[Auto launcher](../plugins/mesh-repair-auto/.mcp.json) and the
+[CAD launcher](../plugins/mesh-repair-mcp/.mcp.json) both use
+[PyPI version 0.4.0](https://pypi.org/project/mesh-repair-mcp/0.4.0/).
+The first run downloads the package and its dependencies.
 
 Your AI client receives the tool results, including local paths and
 measurements. The server workspace is `~/.mesh-repair-workspace`. By default,
@@ -81,7 +82,7 @@ export passed readback and verification. A healthy mesh needs no extra copy.
 With the four-tool CAD plugin, generate four test exports in a fresh directory.
 
 ```sh
-uvx --from mesh-repair-mcp==0.3.1 mesh-repair cad-demo --out plate-demo
+uvx --from mesh-repair-mcp==0.4.0 mesh-repair cad-demo --out plate-demo
 ```
 
 Open that project in the client and ask the following.
@@ -99,7 +100,7 @@ bind relative paths to one project.
 
 For a local [marketplace](../.claude-plugin/marketplace.json), replace
 `alphadl/mesh-repair-mcp` in the marketplace add command with the absolute
-checkout path. The launcher still fetches its pinned revision. Check the
+checkout path. The launcher still uses the pinned PyPI package. Check the
 installation with `codex plugin list` or `claude plugin list`.
 
 Remove the installed plugin with the command for your client. Substitute
