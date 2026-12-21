@@ -1,32 +1,21 @@
 # Check a part from SolidCraft desktop
 
-Send a file to **Mesh Repair** and read the measurements in a local HTML report. The viewer leaves the input unchanged. It uses the read-only `mesh-repair check --json` command from Mesh Repair MCP 0.5.0.
+Send a file to **Mesh Repair** and read the measurements in a local HTML report. The viewer leaves the input unchanged. It uses the read-only `mesh-repair check --json` command from Mesh Repair MCP 0.6.0.
 
 ## Install the viewer
 
-Start in the repository root with Python 3.10 or later. Keep the environment in place after registering the app.
+Install Python 3.10+ with pip. [Download the setup folder](https://liamding.cc/mesh-repair-mcp/solidcraft/mesh-repair-view-setup.zip), extract it and run the installer for your system. Review the scripts first. No administrator access is needed.
 
-**macOS or Linux**
+- macOS: open `install.command` or run `python3 -I install.py` in the extracted directory.
+- Windows: open `install.cmd` or run `py -3 -I install.py` in the extracted directory.
+- Linux: run `python3 -I install.py`. Some distributions package `venv` separately.
 
-```sh
-python3 -m venv .venv-view
-. .venv-view/bin/activate
-python -m pip install ./examples/solidcraft/desktop
-command -v mesh-repair-view
-```
+The installer creates a fresh environment in `~/MeshRepairTools`, installs Mesh Repair MCP 0.6.0 and its dependencies from PyPI, and checks that both a good and a bad plate get the expected verdicts. It prints the program path and writes `Send-to-App.txt` in that environment. Keep the folder in place. Remove the target in SolidCraft before deleting the environment. Each install creates a new folder so your previous registration stays intact.
 
-**Windows PowerShell**
-
-```powershell
-py -m venv .venv-view
-.\.venv-view\Scripts\python.exe -m pip install .\examples\solidcraft\desktop
-(Resolve-Path .\.venv-view\Scripts\mesh-repair-view.exe).Path
-```
-
-Copy the absolute path printed by the last command. Test from a terminal with an STL of your own, or use the files from the [plate replay](../README.md). If you use PowerShell, replace the command name with `.\.venv-view\Scripts\mesh-repair-view.exe`.
+If you already use a virtual environment, `python -m pip install mesh-repair-mcp==0.6.0` includes the viewer. Use `command -v mesh-repair-view` on macOS/Linux or `(Get-Command mesh-repair-view).Source` in PowerShell. No separate package is required. Run the example against files in the [plate download](https://liamding.cc/mesh-repair-mcp/solidcraft/plate-replay.zip) from the unpacked directory.
 
 ```sh
-mesh-repair-view --contract=examples/cad/plate.json plate-run/nominal.stl
+mesh-repair-view --contract=plate.json nominal.stl
 ```
 
 ## Register a target
@@ -43,7 +32,7 @@ Choose **STL** as the only format. Use this single argument for a basic solid ch
 {file}
 ```
 
-Add a line such as `--contract=/absolute/path/to/drawing.json` for your own dimensions and tolerances. The [sample contract](../../cad/plate.json) applies only to the two-hole plate. Default STL triangulation can introduce intermediate Z levels. On this plate that can make hole measurement return `needs_review`. Keep that result for the original STL, even if a separate export passes.
+Add a line such as `--contract=/absolute/path/to/drawing.json` for your own dimensions and tolerances. The [sample contract](../../cad/plate.json) applies only to the two-hole plate. The default STL for this plate has nine Z levels. Version 0.6.0 can measure it when the walls stay straight. If a different file returns `needs_review`, leave it pending until the unresolved checks are covered.
 
 ### Export a trusted design copy with compact flat faces
 

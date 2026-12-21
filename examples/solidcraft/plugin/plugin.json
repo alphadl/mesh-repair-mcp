@@ -1,9 +1,9 @@
 {
   "id": "mesh-check-viewer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "min_host_version": "0.68.0",
   "name": "Mesh Check Viewer",
-  "description": "View the last STL report from mesh-repair-view in a read-only panel. Match the export name and mesh ID before using a result.",
+  "description": "Review the latest local STL check, hole measurements and mesh ID from mesh-repair-view.",
   "capabilities": ["commands@0.2", "ui@0.1"],
   "runtime": {
     "module": "mesh-check-viewer.wasm",
@@ -14,6 +14,16 @@
       "effect": "read",
       "input_schema": {"type": "object", "properties": {}},
       "slots": [{"kind": "ribbon", "name": "Model", "label": "View STL report"}]
+    }, {
+      "name": "details",
+      "effect": "read",
+      "input_schema": {"type": "object", "properties": {}},
+      "slots": []
+    }, {
+      "name": "clear",
+      "effect": "read",
+      "input_schema": {"type": "object", "properties": {}},
+      "slots": []
     }],
     "ui": {
       "ui_version": 1,
@@ -25,7 +35,11 @@
         "layout": {"root": 0, "nodes": [
           {"widget": {"group": [1, 2, 3]}},
           {"widget": {"text": "Last exported file only. Check the name and mesh ID after each send."}},
-          {"widget": {"button": {"label": "Refresh report", "entry": "refresh"}}},
+          {"widget": {"toolbar": [
+            {"label": "Refresh report", "entry": "refresh"},
+            {"label": "Details", "entry": "details"},
+            {"label": "Clear panel", "entry": "clear"}
+          ]}},
           {"widget": {"table": {
             "bind": "/rows", "row_id": "id",
             "columns": [

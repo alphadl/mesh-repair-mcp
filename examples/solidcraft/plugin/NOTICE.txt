@@ -1,4 +1,4 @@
-Mesh Check Viewer 0.1.0
+Mesh Check Viewer 0.2.0
 
 MIT License
 

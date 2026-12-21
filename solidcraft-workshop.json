@@ -3,16 +3,16 @@
   "id": "mesh-check-viewer",
   "name": "Mesh Check Viewer",
   "kind": "plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "licence": "MIT",
   "min_app_version": "0.68.0",
-  "summary": "Read local STL reports in SolidCraft. Requires mesh-repair-view.",
+  "summary": "See STL verdicts and hole measurements. Requires mesh-repair-view.",
   "description": "examples/solidcraft/plugin/README.md",
   "category": "tools",
   "tags": ["stl", "mesh", "verification", "3d-printing", "cad"],
   "permissions": ["files:read"],
   "files": [
-    {"path": "examples/solidcraft/plugin/mesh-check-viewer-0.1.0.zip", "role": "package"},
+    {"path": "examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip", "role": "package"},
     {"path": "examples/solidcraft/plugin/cover.png", "role": "image"}
   ]
 }

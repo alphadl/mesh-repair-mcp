@@ -1,4 +1,4 @@
-"""Nominal circle fits for Z-through bores of a two-plane plate.
+"""Nominal circle fits for Z-through bores of a straight extrusion.
 
 STL approximates a circle with straight chords. Diameter here describes the
 circle through the rim samples. Clearance between facets is a separate quantity.
@@ -102,8 +102,122 @@ def _cross(a, b):
     return a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
 
 
-def _rims(mesh, topology):
-    """Trace top openings only after validating the entire extrusion."""
+def _check_walls(wall, faces, cap_edges):
+    """Certify vertical strips across the whole depth, including internal seams."""
+    normals = np.cross(wall[:, 1] - wall[:, 0], wall[:, 2] - wall[:, 0])
+    if np.any(normals[:, 2] != 0):
+        raise _Unsupported("A side wall is tapered, twisted or obstructed.")
+
+    # A vertical line through a wall triangle can only exit via a nonvertical
+    # edge (away from corners). There it must reach a cap or continue in the
+    # same vertical plane without folding back. Check every such seam, even
+    # when adjacent layers have different triangulations.
+    xy = wall[:, :, :2]
+    vertical = np.all(xy == np.roll(xy, -1, axis=1), axis=2)
+    row, col = np.where(~(vertical | cap_edges))
+    u, v = faces[row, col], faces[row, (col + 1) % 3]
+    order = np.lexsort((np.maximum(u, v), np.minimum(u, v)))
+    a, b = order[::2], order[1::2]
+    if not (np.array_equal(u[a], v[b]) and np.array_equal(v[a], u[b])):
+        raise _Unsupported("Unmatched side wall edges.")
+    if np.any(np.sum(normals[row[a]] * normals[row[b]], axis=1) <= 0):
+        raise _Unsupported("A side wall folds back between the plate faces.")
+
+
+def _contours(wall, on_cap, reverse):
+    """Canonical directed cap contours, independent of straight edge splits."""
+    rows, cols = np.where(on_cap)
+    links = {}
+    for a, b in zip(wall[rows, cols, :2], wall[rows, (cols + 1) % 3, :2]):
+        start, end = (tuple(b), tuple(a)) if reverse else (tuple(a), tuple(b))
+        if start in links:
+            raise _Unsupported("Branching or coincident wall contours.")
+        links[start] = end
+    if set(links) != set(links.values()):
+        raise _Unsupported("Unmatched through-wall contours.")
+
+    contours = set()
+    while links:
+        start, point = links.popitem()
+        loop = [start]
+        while point != start:
+            loop.append(point)
+            point = links.pop(point)
+        rim = np.asarray(loop)
+        edges = np.roll(rim, -1, axis=0) - rim
+        prev = np.roll(edges, 1, axis=0)
+        straight = _cross(prev, edges) == 0
+        if np.any(straight & (np.sum(prev * edges, axis=1) <= 0)):
+            raise _Unsupported("Degenerate wall contour.")
+        # Only exactly collinear, forward subdivisions can be dropped. They
+        # add no geometric detail and must not count as samples of a circle.
+        corners = rim[~straight]
+        if len(corners) < 3:
+            raise _Unsupported("Degenerate wall contour.")
+        first = np.lexsort((corners[:, 1], corners[:, 0]))[0]
+        contours.add(tuple(map(tuple, np.roll(corners, -first, axis=0))))
+    return contours
+
+
+def _check_cylinders(wall, faces, cap_edges, rims):
+    """Accept adaptive triangulations only as samples of nominal cylinders."""
+    if not 0 < len(rims) <= _MAX_BORES:
+        raise _Unsupported("Unresolved cylindrical wall contours.")
+    remaining = np.ones(len(wall), dtype=bool)
+    max_error = 0.0
+    min_alignment = 1.0
+    for rim in rims:
+        fit = _measure(rim)
+        radius = fit["diameter"] / 2
+        offsets = wall[:, :, :2] - fit["center"]
+        lengths = np.linalg.norm(offsets, axis=2)
+        # Every vertex in the component must lie on the same fitted cylinder
+        # within one part per million of its radius, including interior samples.
+        errors = np.abs(lengths - radius)
+        on = errors <= radius * 1e-6
+        selected = on.all(axis=1)
+        if (
+            not selected.any()
+            or np.any(selected != on.any(axis=1))
+            or np.any(selected & ~remaining)
+        ):
+            raise _Unsupported("A bore wall departs from its fitted cylinder.")
+        triangles = wall[selected]
+        # A tiny radial waist on an otherwise vertical column must not
+        # masquerade as angular resampling within the two endpoint errors.
+        xy = triangles[:, :, :2]
+        spans = np.linalg.norm(xy - np.roll(xy, -1, axis=1), axis=2)
+        if np.any((spans > 0) & (spans <= 2e-6 * radius)):
+            raise _Unsupported("Ambiguous near-vertical cylinder edge.")
+        normals = np.cross(
+            triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]
+        )
+        # Require the entire triangle to face the axis. A shelf, fold or
+        # reversal breaks the one-to-one radial view from the cylinder axis.
+        inward = -np.sum(normals[:, None, :2] * offsets[selected], axis=2)
+        scale = np.linalg.norm(normals, axis=1)[:, None] * lengths[selected]
+        alignment = float(np.min(inward / scale))
+        if alignment < math.cos(math.radians(10)):
+            raise _Unsupported("A cylinder facet is too coarse, tilted or folded.")
+        max_error = max(max_error, float(errors[selected].max()))
+        min_alignment = min(min_alignment, alignment)
+        remaining[selected] = False
+    _check_walls(wall[remaining], faces[remaining], cap_edges[remaining])
+    return {
+        "coverage": "sampled_z_cylinders",
+        "max_wall_radial_residual": max_error,
+        "max_wall_normal_angle_degrees": math.degrees(math.acos(min_alignment)),
+        "limitations": [
+            "Nominal fits only. Each wall vertex must be within 1 ppm of the fitted "
+            "radius and each incident facet normal within 10 degrees of inward "
+            "radial. Nonzero XY edge spans must exceed 2 ppm of the radius. "
+            "No pin clearance or free passage guarantee."
+        ],
+    }
+
+
+def _rims(mesh, topology, pin_requested):
+    """Trace openings only after validating the entire extrusion."""
     if not (
         topology["is_closed"]
         and topology["is_manifold"]
@@ -118,12 +232,9 @@ def _rims(mesh, topology):
     # Permit sub-ULP float32 plane jitter relative to the extrusion height.
     depth_epsilon = (high - low) * 1e-7
     upper = high - z <= depth_epsilon
-    if low == high or not np.all(upper | (z - low <= depth_epsilon)):
-        raise _Unsupported(
-            "Requires exactly two Z levels. Blind, stepped or angled features need review."
-        )
+    lower = z - low <= depth_epsilon
     top = upper.all(axis=1)
-    bottom = ~upper.any(axis=1)
+    bottom = lower.all(axis=1)
     caps = points[:, :, :2]
     signed = _cross(caps[:, 1] - caps[:, 0], caps[:, 2] - caps[:, 0])
     if not (
@@ -136,38 +247,22 @@ def _rims(mesh, topology):
             "Expected outward horizontal faces on both sides of the plate."
         )
 
-    # Every side triangle has one horizontal edge. Its opposite corner must
-    # lie directly above/below one endpoint. The two planes must yield exactly
-    # the same directed loops, with each edge belonging to a full-height strip.
-    walls = ~(top | bottom)
-    levels = upper[walls]
-    rows, edges = np.where(levels == np.roll(levels, -1, axis=1))
-    wall = caps[walls]
-    a, b, c = (wall[rows, (edges + i) % 3] for i in range(3))
-    if not np.all(np.all(a == c, axis=1) | np.all(b == c, axis=1)):
-        raise _Unsupported("A side wall is tapered, twisted or obstructed.")
-    links = [{}, {}]
-    for start, end, is_top in zip(a, b, levels[rows, edges]):
-        # Reverse the top wall edge to follow the top cap's winding.
-        start, end = (
-            (tuple(end), tuple(start)) if is_top else (tuple(start), tuple(end))
-        )
-        ring = links[int(is_top)]
-        if start in ring:
-            raise _Unsupported("Branching or coincident wall contours.")
-        ring[start] = end
-    loops = links[0]
-    if loops != links[1] or set(loops) != set(loops.values()):
+    sides = ~(top | bottom)
+    wall = points[sides]
+    at_top = upper[sides] & np.roll(upper[sides], -1, axis=1)
+    at_bottom = lower[sides] & np.roll(lower[sides], -1, axis=1)
+    multi = np.any(~(upper | lower))
+    cap_edges = at_top | at_bottom
+    sampled = multi and np.any(signed[sides] != 0)
+    if not sampled:
+        _check_walls(wall, mesh.faces[sides], cap_edges)
+    contours = _contours(wall, at_bottom, reverse=False)
+    if contours != _contours(wall, at_top, reverse=True):
         raise _Unsupported("Unmatched through-wall contours.")
 
     outer = 0
     holes = []
-    while loops:
-        start, point = loops.popitem()
-        loop = [start]
-        while point != start:
-            loop.append(point)
-            point = loops.pop(point)
+    for loop in contours:
         rim = np.asarray(loop)
         xy = rim - rim[0]
         area = _cross(xy, np.roll(xy, -1, axis=0)).sum()
@@ -179,14 +274,17 @@ def _rims(mesh, topology):
             holes.append(rim)
     if outer != 1:
         raise _Unsupported("Expected one outer plate contour.")
-    return holes
+    if sampled:
+        if pin_requested:
+            raise _Unsupported("Pin clearance requires exact vertical wall facets.")
+        return holes, _check_cylinders(wall, mesh.faces[sides], cap_edges, holes)
+    return holes, {"coverage": "multi_level_z_extrusion"} if multi else {}
 
 
 def _measure(rim):
     if len(rim) < 12:
         raise _Unsupported("At least 12 rim samples are required per round hole.")
-    # Canonicalize the loop start and condition the fit in local coordinates.
-    rim = np.roll(rim, -np.lexsort((rim[:, 1], rim[:, 0]))[0], axis=0)
+    # Condition the fit in local coordinates.
     origin = rim.mean(axis=0)
     scale = np.ptp(rim, axis=0).max()
     xy = (rim - origin) / scale
@@ -324,7 +422,10 @@ def evaluate_bores(mesh, expected_holes, expected_hole_spacing=None, *, topology
         with np.errstate(over="raise", invalid="raise", divide="raise"):
             if topology is None:
                 topology = NumpyBackend().inspect(mesh)
-            rims = _rims(mesh, topology)
+            rims, coverage = _rims(
+                mesh, topology, any("pin_diameter" in h for h in expected_holes)
+            )
+            report.update(coverage)
             report["actual_count"] = len(rims)
             if len(rims) != len(expected_holes):
                 return {

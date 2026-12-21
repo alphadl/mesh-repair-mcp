@@ -1,6 +1,6 @@
 include CONTRIBUTING.md LICENSE PROVENANCE.md server.json CHANGELOG.md
 recursive-include docs *.md *.json *.svg *.png *.gif
-recursive-include examples *.md *.py *.json *.obj *.scad *.html *.js *.css
+recursive-include examples *.FCMacro *.cmd *.command *.toml *.md *.py *.json *.obj *.scad *.html *.js *.css
 recursive-include scripts *.py
 recursive-include tests *.py
 include .claude-plugin/marketplace.json docs/install/index.html docs/auto/index.html
@@ -10,3 +10,4 @@ recursive-include desktop/auto *.py *.json *.toml.in
 recursive-include docs/playground *.html *.css *.js
 recursive-include benchmarks/cad_verify *.py *.json
 recursive-include scripts *.js
+include solidcraft-workshop.json examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip

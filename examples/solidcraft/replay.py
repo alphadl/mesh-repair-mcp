@@ -63,7 +63,7 @@ def connect(command):
         proc.stdout.close()
 
 
-def run(out):
+def run(out, compact=False):
     # Never let a stale STL from an earlier replay satisfy this check.
     out.mkdir(parents=True, exist_ok=False)
     drawing = HERE.parent / "cad" / "plate.json"
@@ -75,6 +75,7 @@ def run(out):
          "--workspace", str(out / ".work")]
     ) as (inspect, checker):
         trace["servers"] = [producer, checker]
+        trace["tessellation"] = "compact" if compact else "default"
         cad("batch", **json.loads((HERE / "build.json").read_bytes()))
         for name, expected in [("offset", "failed"), ("nominal", "ready")]:
             if name == "nominal":
@@ -83,8 +84,11 @@ def run(out):
                     params={"name": "pitch", "expression": f"{target} mm"})
             cad("save", path=str(out / f"{name}.sc"))
             stl = out / f"{name}.stl"
+            export_options = {"path": str(stl), "format": "stl"}
+            if compact:
+                export_options["flat_faces"] = "compact"
             cad("call_command", id="file.export",
-                params={"path": str(stl), "format": "stl", "flat_faces": "compact"})
+                params=export_options)
             before = digest(stl)
             report = inspect("mesh_check", input_path=str(stl), acceptance=acceptance)
             if before != digest(stl) or trace["drawing_sha256"] != digest(drawing):
@@ -108,4 +112,6 @@ def run(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path, help="New directory for this replay")
-    run(parser.parse_args().out.resolve())
+    parser.add_argument("--compact", action="store_true", help="Use compact flat faces")
+    args = parser.parse_args()
+    run(args.out.resolve(), args.compact)

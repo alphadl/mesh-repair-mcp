@@ -68,6 +68,21 @@ class ViewerTest(unittest.TestCase):
                 lines = (out / "mesh-check.txt").read_bytes().decode("ascii").split("\n")
                 self.assertEqual(lines[:2], ["MESH-CHECK/1", expected])
                 self.assertEqual(lines[4:], [""])
+                self.assertLessEqual(len(lines[3]), 512)
+                self.assertIn("Run=" + html.parent.name, lines[3])
+                self.assertNotIn(str(folder), lines[3])
+                if expected == "error":
+                    self.assertIn("Open report.html", lines[3])
+                else:
+                    self.assertIn("Mesh=" + report["fingerprint"][:12], lines[3])
+                    self.assertIn(f"Triangles={report['topology']['num_faces']}", lines[3])
+                    self.assertIn(f"Open edges={report['topology']['boundary_edges']}", lines[3])
+                if drawing == contract and expected in ("ready", "failed"):
+                    self.assertIn("Spacing=", lines[3])
+                    self.assertIn("Abs. error=", lines[3])
+                    self.assertIn("Tolerance=", lines[3])
+                    self.assertIn("Hole 1=XY (", lines[3])
+                    self.assertIn("Hole 2=XY (", lines[3])
                 return html.read_text(encoding="utf-8")
 
             self.assertIn("&amp;", send(part, contract, 0, "ready"))

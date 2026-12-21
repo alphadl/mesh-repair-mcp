@@ -26,7 +26,7 @@
 To try it without an assistant, run this [uv](https://docs.astral.sh/uv/) command in the unzipped sample folder.
 
 ```sh
-uvx --from mesh-repair-mcp==0.5.0 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.6.0 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html` for the before and after views. The folder also contains `report.json` and the verified `repaired.stl`.
@@ -37,7 +37,7 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-**CAD mode · PyPI 0.5.0**
+**CAD mode · PyPI 0.6.0**
 
 | Use it in | Get started |
 | --- | --- |
@@ -45,11 +45,14 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 | Codex | [Open Codex setup](https://liamding.cc/mesh-repair-mcp/install/#codex) to review a prefilled request or copy the terminal command. |
 | Claude Code | [Copy the project command](https://liamding.cc/mesh-repair-mcp/install/#claude-code) and run it in your CAD folder. |
 | Claude Desktop | [Download the .mcpb extension](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) and [choose your export folder](docs/desktop.md). |
+| FreeCAD | [Check a selected solid with a macro](examples/freecad/). |
+| CadQuery | [Compare a CAD inspection with the exported STL](examples/cadquery/). |
+| build123d | [Measure pin clearance after tessellation](examples/build123d/). |
 | SolidCraft desktop | [Set up Send to App](examples/solidcraft/desktop/) to check an export. [Mesh Check Viewer](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer) shows the latest result inside SolidCraft. |
 | Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
 
-[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC41LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
-[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.5.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
+[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC42LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
+[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.6.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
 
 Codex, Claude Code, Cursor and VS Code need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your PATH. If an app link is blocked, [copy the settings](https://liamding.cc/mesh-repair-mcp/install/). For guided checks, choose the [Codex or Claude Code plugin](docs/plugins.md) instead.
 
@@ -58,7 +61,7 @@ Codex, Claude Code, Cursor and VS Code need [uv](https://docs.astral.sh/uv/getti
 This command starts with the right hole 0.5 mm too far out. It checks the STL, corrects the CAD parameter once and checks a fresh export against the same drawing. No input file or external CAD engine is required.
 
 ```sh
-uvx --from mesh-repair-mcp==0.5.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
+uvx --from mesh-repair-mcp==0.6.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
 ```
 
 Open the two reports linked from `trial/trace.json`. The measured spacing changes from **40.50 mm (blocked)** to **40.00 mm (accepted)**. The [English and Chinese planning guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intent.md) explains how to keep the drawing fixed. Automatic regeneration is limited to this two-bore plate recipe. For other parts, use your own CAD source and check each export.
@@ -110,7 +113,9 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The action installs Mesh Repair MCP 0.5.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.5.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+
+For the multi-level wall checks in 0.6.0, use the [v0.6.0 action source](https://github.com/alphadl/mesh-repair-mcp/blob/v0.6.0/action.yml) after reviewing and pinning its commit, or run `mesh-repair check` with 0.6.0 installed.
 
 Have an export that passes geometry checks but misses a drawing requirement? [Share a minimal case](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml) with a synthetic model, the expected value and the measurement. Remove private geometry and local paths.
 

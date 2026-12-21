@@ -38,6 +38,9 @@ def build(folder, wit):
     run("wasm-tools", "component", "new",
         target / "wasm32-unknown-unknown/release/mesh_check_viewer.wasm", "-o", module)
     run("wasm-tools", "validate", module)
+    binary = module.read_bytes()
+    if any(path in binary for path in (str(Path.home()).encode(), str(folder).encode())):
+        raise SystemExit("Wasm includes a local path. Rebuild with rustc --remap-path-prefix.")
     archive = folder / ARCHIVE.name
     with zipfile.ZipFile(archive, "w") as package:
         for path in (ROOT / "plugin.json", module, ROOT / "NOTICE.txt"):
@@ -59,13 +62,13 @@ def test_plugin(folder, archive, reports):
     if json.loads((plugin / "plugin.json").read_bytes()) != MANIFEST:
         raise SystemExit("Archive manifest differs from source")
 
-    def case(name, payload, **expected):
+    def case(name, payload, entry="refresh", **expected):
         grant = {"name": "reports", "read": True}
         if payload is not None:
             grant["from"] = name
             (tests / name).mkdir()
             (tests / name / "mesh-check.txt").write_bytes(payload)
-        spec = {"entry": "refresh", "grants": {"folders": [grant]},
+        spec = {"entry": entry, "grants": {"folders": [grant]},
                 "expect": {"reply": {"result": expected}, "model": {"body_count": 0}}}
         (tests / f"{name}.json").write_text(json.dumps(spec), encoding="utf-8")
 
@@ -78,12 +81,34 @@ def test_plugin(folder, archive, reports):
     case("malformed", b"MESH-CHECK/1\nready\npart.stl\nOK\nextra\n", status="unavailable")
     case("control", b"MESH-CHECK/1\nready\npart.stl\n\x00\n", status="unavailable")
     case("oversize", b"MESH-CHECK/1\nready\npart.stl\n" + b"x"*513 + b"\n", status="unavailable")
+    snapshot = ("Drawing checks | Run=check-123 | Mesh=0123456789ab | Spacing=40.08 (fail)"
+                " | Failed=holes | Abs. error=0.08 | Tolerance=0.05 | Triangles=340"
+                " | Open edges=0 | Holes=2 measured | Hole 1=XY (-20.04, 0), D 5 (pass)")
+    payload = f"MESH-CHECK/1\nfailed\nplate.stl\n{snapshot}\n".encode()
+    case("details", payload, entry="details", status="failed", file="plate.stl",
+         summary=snapshot, rows=[
+             ["Verdict", "failed"], ["STL file", "plate.stl"], ["Summary", "Drawing checks"],
+             ["Run", "check-123"], ["Mesh", "0123456789ab"], ["Spacing", "40.08 (fail)"],
+             ["Failed", "holes"], ["Abs. error", "0.08"], ["Tolerance", "0.05"],
+             ["Triangles", "340"], ["Open edges", "0"], ["Holes", "2 measured"],
+             ["Hole 1", "XY (-20.04, 0), D 5 (pass)"],
+         ])
+    case("details-old", b"MESH-CHECK/1\nready\npart.stl\nOld report | Mesh 0123\n",
+         entry="details", status="ready", rows=[
+             ["Verdict", "ready"], ["STL file", "part.stl"], ["Summary", "Old report"],
+             ["Summary", "Mesh 0123"],
+         ])
+    case("details-bad", b"MESH-CHECK/1\nready\npart.stl\n", entry="details",
+         status="unavailable")
+    case("clear", payload, entry="clear", status="cleared")
     for index, report in enumerate(reports):
         raw = report.read_bytes()
         header, status, file, summary = raw.decode("ascii").splitlines()
         if header != "MESH-CHECK/1" or status not in ("ready", "failed", "needs_review", "error"):
             raise SystemExit(f"Unexpected snapshot in {report}")
-        case(f"desktop-{index}", raw, status=status, file=file, summary=summary)
+        for entry in ("refresh", "details"):
+            case(f"desktop-{index}-{entry}", raw, entry=entry,
+                 status=status, file=file, summary=summary)
     run("solidcraft-cli", "plugin", "test", plugin, "--require-cases")
 
 

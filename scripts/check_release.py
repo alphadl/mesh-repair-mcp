@@ -13,7 +13,7 @@ from agentic_mesh.io import load_mesh
 def main():
     release = distribution("mesh-repair-mcp")
     assert (
-        release.version == "0.5.0" and release.metadata["License-Expression"] == "MIT"
+        release.version == "0.6.0" and release.metadata["License-Expression"] == "MIT"
     )
     manifest = json.loads(
         (Path(__file__).resolve().parents[1] / "server.json").read_text()
@@ -39,6 +39,8 @@ def main():
         "mesh_operation_status",
         "blender_audit_attributes",
     } <= {item["name"] for item in tool_catalog()}
+    assert any(ep.name == "mesh-repair-view" and ep.value == "mesh_repair.viewer:main"
+               for ep in release.entry_points)
     assert {"LICENSE", "PROVENANCE.md"} <= {p.name for p in release.files}
     with tempfile.TemporaryDirectory() as temp:
         directory = Path(temp) / "demo"

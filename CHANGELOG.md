@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 · 2026-12-21
+
+- Measure through-holes on flat plates with additional height levels along straight walls. Compare both cap contours, check the full wall and ignore exactly collinear subdivisions. Keep incomplete coverage for unsupported geometry.
+- Install `mesh-repair-view` with the main package. Check STL exports locally, view the HTML report and optionally display a short measurement snapshot in SolidCraft with Mesh Check Viewer 0.2.0.
+- Exercise the same SolidCraft design and drawing with default and compact exports. Add a FreeCAD selection macro, a two-server CadQuery example and a build123d pin clearance comparison.
+
 ## 0.5.0 · 2026-12-20
 
 - Plan supported English or Chinese plate requirements before reading a mesh. Recheck revisions against the same plan ID and ask for clarification on incomplete drawings.

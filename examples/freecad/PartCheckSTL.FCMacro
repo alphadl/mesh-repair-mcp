@@ -1,0 +1,186 @@
+# SPDX-License-Identifier: MIT
+# Part Check STL
+#
+# Select one complete solid in the tree. Run the macro, choose a trusted
+# mesh-repair executable, a JSON drawing contract and an output folder.
+# It creates a NEW folder with the tessellated part and measurement report.
+# The selected program runs locally and receives the STL and contract paths.
+# No network calls, package installation, repair or document edits.
+# Use a recomputed Part feature or Part Design body, in millimetres. The
+# checks apply to this exact export in global coordinates, not a later one.
+# 2026-12-21  Initial release. Requires an external Mesh Repair MCP CLI.
+__Name__ = "Part Check STL"
+__Comment__ = "Check a solid's new STL export against drawing tolerances and keep a JSON report."
+__Author__ = "Mesh Repair MCP contributors"
+__Date__ = "2026-12-21"
+__Version__ = "0.1.0"
+__License__ = "MIT"
+__Web__ = "https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/freecad"
+__Wiki__ = ""
+__Icon__ = ""
+__Help__ = "Select one whole solid, then choose mesh-repair, drawing JSON and an output folder."
+__Status__ = "Beta"
+__Requires__ = "FreeCAD >= 1.0, mesh-repair-mcp >= 0.5.0 installed separately"
+__Communication__ = "https://github.com/alphadl/mesh-repair-mcp/issues"
+__Files__ = ""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+
+import FreeCAD as App
+import MeshPart
+
+
+def digest(path):
+    result = hashlib.sha256()
+    with path.open("rb") as src:
+        for chunk in iter(lambda: src.read(1024 * 1024), b""):
+            result.update(chunk)
+    return result.hexdigest()
+
+
+def placed_solid(obj):
+    if not obj.isDerivedFrom("Part::Feature") or not obj.isValid() or "Touched" in obj.State:
+        raise ValueError("Select a recomputed Part feature or Part Design body.")
+    shape = obj.Shape
+    child = shape
+    while not child.isNull() and child.ShapeType in ("Compound", "CompSolid"):
+        children = child.childShapes()
+        if len(children) != 1:
+            break
+        child = children[0]
+    if child.isNull() or child.ShapeType != "Solid" or not shape.isValid():
+        raise ValueError("The selected object must be one valid solid.")
+    # A nested body's local placement alone misses its parent Part transform.
+    copy = shape.copy()
+    copy.Placement = obj.getGlobalPlacement()
+    return copy
+
+
+def run_local(cmd, folder, env, cancel):
+    """Wait for one local process. A timeout or cancellation has no verdict."""
+    with subprocess.Popen(cmd, cwd=folder, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        try:
+            deadline = time.monotonic() + 120
+            while True:
+                try:
+                    output, errors = proc.communicate(timeout=0.1)
+                    return subprocess.CompletedProcess(cmd, proc.returncode, output, errors)
+                except subprocess.TimeoutExpired:
+                    if cancel is not None and cancel():
+                        raise RuntimeError("Check cancelled. Discard the incomplete export.")
+                    if time.monotonic() > deadline:
+                        raise RuntimeError("Check exceeded two minutes. No verdict available.")
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.communicate()
+
+
+def check_export(obj, executable, drawing, destination, cancel=None):
+    """Write a fresh STL and check exactly those bytes. Return the run folder and report."""
+    cli = Path(executable)
+    if (not cli.is_absolute() or cli.name.lower() not in ("mesh-repair", "mesh-repair.exe")
+            or not cli.is_file() or not os.access(cli, os.X_OK)):
+        raise ValueError("Select the installed mesh-repair executable by absolute path.")
+    contract = Path(drawing).resolve(strict=True)
+    if not contract.is_file() or contract.suffix.lower() != ".json":
+        raise ValueError("Choose a drawing contract in JSON format.")
+    rules = digest(contract)
+    mesh = MeshPart.meshFromShape(
+        Shape=placed_solid(obj), LinearDeflection=0.025, AngularDeflection=0.15, Relative=False
+    )
+    if not mesh.CountFacets:
+        raise ValueError("FreeCAD produced an empty mesh.")
+    folder = Path(tempfile.mkdtemp(prefix="FreeCAD-STL-", dir=str(Path(destination).resolve())))
+    stl = folder / "part.stl"
+    mesh.write(str(stl))
+    original = digest(stl)
+    # FreeCAD may ship its own Python and shared libraries. Run the external
+    # environment with its own interpreter, outside the document directory.
+    env = os.environ.copy()
+    for key in ("PYTHONHOME", "PYTHONPATH", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH",
+                "DYLD_FRAMEWORK_PATH", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH"):
+        env.pop(key, None)
+    cmd = [str(cli), "check", "--json", "--contract", str(contract), str(stl)]
+    proc = run_local(cmd, folder, env, cancel)
+    if original != digest(stl) or rules != digest(contract):
+        raise ValueError("The export or contract changed during the check. Discard this result.")
+    if proc.returncode not in (0, 1, 3):
+        message = (proc.stderr or proc.stdout).decode("utf-8", "replace")[-600:]
+        raise ValueError("Check failed to run. " + message)
+    report = json.loads(proc.stdout)
+    expected = {0: "ready", 1: "failed", 3: "needs_review"}[proc.returncode]
+    if (not isinstance(report, dict) or report.get("status") != expected
+            or report.get("input_path") != str(stl) or not report.get("fingerprint")):
+        raise ValueError("The report did not match the check or the exported file.")
+    with (folder / "report.json").open("xb") as stream:
+        stream.write(proc.stdout)
+    return folder, report
+
+
+def describe(folder, report):
+    lines = [report["status"], str(folder)]
+    holes = report.get("checks", {}).get("holes", {})
+    if holes.get("measured_spacing") is not None:
+        lines.append(f"Hole spacing {holes['measured_spacing']:.6g} mm ({holes['spacing_status']})")
+    for name in ("failed_checks", "unknown_checks"):
+        if report.get(name):
+            lines.append(name.replace("_", " ").title() + " — " + ", ".join(report[name]))
+    return "\n".join(lines)
+
+
+def run_dialog():
+    import FreeCADGui as Gui
+    try:
+        from PySide import QtCore, QtWidgets
+    except ImportError:
+        from PySide import QtCore, QtGui as QtWidgets
+
+    parent = Gui.getMainWindow()
+    dialog = QtWidgets.QFileDialog
+    try:
+        selection = Gui.Selection.getSelectionEx()
+        if len(selection) != 1 or selection[0].SubElementNames:
+            raise ValueError("Select one entire solid in the model tree.")
+        obj = selection[0].Object
+        cli, _ = dialog.getOpenFileName(parent, "Choose a trusted mesh-repair program to run")
+        if not cli:
+            return
+        contract, _ = dialog.getOpenFileName(parent, "Drawing requirements", "", "JSON (*.json)")
+        if not contract:
+            return
+        output = dialog.getExistingDirectory(parent, "Parent folder for the new export")
+        if not output:
+            return
+        progress = QtWidgets.QProgressDialog("Checking the new export…", "Cancel", 0, 0, parent)
+        progress.setWindowModality(QtCore.Qt.ApplicationModal)
+        progress.setMinimumDuration(0)
+
+        def cancelled():
+            QtWidgets.QApplication.processEvents()
+            return progress.wasCanceled()
+
+        progress.show()
+        try:
+            folder, report = check_export(obj, cli, contract, output, cancelled)
+        finally:
+            progress.close()
+        message = describe(folder, report)
+        App.Console.PrintMessage(message + "\n")
+        show = (QtWidgets.QMessageBox.information if report["status"] == "ready"
+                else QtWidgets.QMessageBox.warning)
+        show(parent, __Name__, message)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        App.Console.PrintError(str(exc) + "\n")
+        QtWidgets.QMessageBox.critical(parent, __Name__, str(exc))
+
+
+if App.GuiUp and __name__ != "<run_path>":
+    run_dialog()

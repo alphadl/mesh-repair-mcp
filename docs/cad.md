@@ -11,7 +11,7 @@ Choose a fresh demo directory. The generated plate is centered on X and Y and sp
 Z = 0 to 6 mm.
 
 ```sh
-python -m pip install mesh-repair-mcp==0.5.0
+python -m pip install mesh-repair-mcp==0.6.0
 mesh-repair doctor
 mesh-repair cad-demo --out plate-demo
 mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
@@ -74,10 +74,20 @@ with at least 0.15 mm radial clearance at the drawing position.
 ```
 
 **Measurement limits.** Use a single closed, outward-wound flat plate with two
-horizontal face levels and matching vertical walls. The rim fit needs at least
+horizontal faces and matching straight vertical walls. Since 0.6.0, the
+walls can have intermediate vertices at different heights. The checker traces
+the full walls and compares the two contours, ignoring only exact straight
+subdivisions. See the [SolidCraft replay](../examples/solidcraft/README.md).
+The rim fit needs at least
 12 samples with no angular gap above 36° and low radial residual. Blind holes,
 counterbores, chamfers, tilted walls or poor sampling can return `unknown`.
-The check covers the declared pin and bore geometry. It cannot certify a complete
+When cap contours match but a CAD kernel resamples a cylindrical wall at
+different angles, `sampled_z_cylinders` reports nominal fits only. Every wall
+vertex must lie within one part per million of its fitted radius. Each facet
+normal must be within 10° of the inward radial direction at its three vertices.
+Nonzero XY edge spans must exceed two parts per million of the radius. A request
+for pin clearance disables that fallback. Independent checks, including
+self-intersection coverage, still apply. The check covers the declared geometry. It cannot certify a complete
 assembly, a manufacturing process, or the accuracy of the original CAD program.
 
 ## Use a local agent

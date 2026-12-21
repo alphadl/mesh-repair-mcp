@@ -1,6 +1,6 @@
 # Keep the drawing fixed while the CAD changes
 
-Ask for the drawing **before** generating a part. Mesh Repair MCP 0.5.0
+Ask for the drawing **before** generating a part. Mesh Repair MCP 0.6.0
 can turn a short English or Chinese plate request into explicit checks.
 Planning runs locally and reads no mesh. Review the extracted values and
 keep the original plan ID for every revision.

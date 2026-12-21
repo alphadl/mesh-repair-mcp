@@ -38,12 +38,45 @@ fn parse(bytes: &[u8]) -> Option<(&str, &str, &str)> {
     Some((status, file, summary))
 }
 
+// The first part is the original human-readable summary. Recognize only
+// known fields in new summaries, never a second verdict or file name.
+fn rows<'a>(
+    status: &'a str,
+    file: &'a str,
+    summary: &'a str,
+    details: bool,
+) -> Vec<(&'a str, &'a str)> {
+    let mut result = vec![("Verdict", status), ("STL file", file)];
+    for part in summary.splitn(20, " | ") {
+        match part.split_once('=') {
+            Some((key @ ("Run" | "Mesh" | "Spacing" | "Failed" | "Unresolved"), value)) => {
+                result.push((key, value));
+            }
+            Some((
+                key @ ("Triangles" | "Open edges" | "Abs. error" | "Tolerance" | "Holes" | "Hole 1"
+                | "Hole 2" | "Hole 3" | "Hole 4" | "More"),
+                value,
+            )) => {
+                if details {
+                    result.push((key, value));
+                }
+            }
+            _ => result.push(("Summary", part)),
+        }
+    }
+    result
+}
+
 impl exports::craft::plugin::entry::Guest for Viewer {
     fn execute(entry: String, _: String) -> Result<String, PluginError> {
-        if entry != "refresh" {
+        if entry == "clear" {
+            ui::clear_data(PANEL)?;
+            return Ok(serde_json::json!({"status": "cleared"}).to_string());
+        }
+        if entry != "refresh" && entry != "details" {
             return Err(PluginError::InvalidInput(FieldFailure {
                 field: "entry".into(),
-                reason: "Use refresh".into(),
+                reason: "Use refresh, details or clear".into(),
             }));
         }
         let bytes = match files::read_file("reports", "mesh-check.txt") {
@@ -64,8 +97,10 @@ impl exports::craft::plugin::entry::Guest for Viewer {
                 "No report. Send an STL to mesh-repair-view first.",
             ),
         };
+        let expanded = entry == "details";
+        let display = rows(status, file, summary, expanded);
         let mut cells = Vec::new();
-        let mut row = |n: usize, field: &str, value: &str| {
+        for (n, &(field, value)) in display.iter().enumerate() {
             for (key, text) in [
                 ("id", n.to_string()),
                 ("field", field.into()),
@@ -76,16 +111,16 @@ impl exports::craft::plugin::entry::Guest for Viewer {
                     value: Value::Text(text),
                 });
             }
-        };
-        row(0, "Verdict", status);
-        row(1, "STL file", file);
-        for (i, detail) in summary.splitn(6, " | ").enumerate() {
-            row(2 + i, if i == 0 { "Summary" } else { "Detail" }, detail);
         }
         ui::clear_data(PANEL)?;
         ui::set_data(PANEL, &cells)?;
         ui::show_panel(PANEL, true)?;
-        Ok(serde_json::json!({"status": status, "file": file, "summary": summary}).to_string())
+        let reply = if expanded {
+            serde_json::json!({"status": status, "file": file, "summary": summary, "rows": display})
+        } else {
+            serde_json::json!({"status": status, "file": file, "summary": summary})
+        };
+        Ok(reply.to_string())
     }
 }
 
@@ -99,11 +134,19 @@ impl exports::craft::plugin::ui_provider::Guest for Viewer {
         let nodes = [
             Widget::Group(vec![1, 2, 3]),
             Widget::Text(NOTICE.into()),
-            Widget::Button(ButtonSpec {
-                label: "Refresh report".into(),
-                entry: "refresh".into(),
-                icon: None,
-            }),
+            Widget::Toolbar(
+                [
+                    ("Refresh report", "refresh"),
+                    ("Details", "details"),
+                    ("Clear panel", "clear"),
+                ]
+                .map(|(label, entry)| ButtonSpec {
+                    label: label.into(),
+                    entry: entry.into(),
+                    icon: None,
+                })
+                .into(),
+            ),
             Widget::Table(TableSpec {
                 bind: "/rows".into(),
                 row_id: "id".into(),

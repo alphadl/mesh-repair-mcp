@@ -216,8 +216,8 @@ def _bores(t, holes, contract):
     )
     if not rows:
         note = t(
-            "Center and diameter comparison unavailable. Check the hole count and confirm this is a two-plane plate with round holes through Z.",
-            "未能比较孔位与直径。请检查孔数，并确认模型是上下两平面、沿 Z 轴开圆形通孔的板件。",
+            "Center and diameter comparison unavailable. Check the hole count and confirm this is a flat plate with straight round holes through Z.",
+            "未能比较孔位与直径。请检查孔数，并确认模型是沿 Z 轴开圆形直通孔的平板。",
         )
         note += " " + _text(holes.get("details", ""))
     table = (

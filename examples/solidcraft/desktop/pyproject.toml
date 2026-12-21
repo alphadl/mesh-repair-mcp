@@ -4,13 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mesh-repair-view"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local STL check reports for SolidCraft Send to App"
 requires-python = ">=3.10"
-dependencies = ["mesh-repair-mcp==0.5.0"]
-
-[project.scripts]
-mesh-repair-view = "mesh_repair_view:main"
+dependencies = ["mesh-repair-mcp==0.6.0"]
 
 [tool.setuptools]
 py-modules = ["mesh_repair_view"]

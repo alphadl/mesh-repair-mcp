@@ -28,7 +28,7 @@ runs:
         venv=$(mktemp -d "$RUNNER_TEMP/mesh-check.XXXXXXXX")
         trap 'rm -rf -- "$venv"' EXIT
         python3 -I -m venv "$venv"
-        "$venv/bin/python" -I -m pip install --quiet --disable-pip-version-check --only-binary=:all: mesh-repair-mcp==0.5.0
+        "$venv/bin/python" -I -m pip install --quiet --disable-pip-version-check --only-binary=:all: mesh-repair-mcp==0.6.0
         args=(check --json)
         if [[ -n "$CONTRACT_PATH" ]]; then
           args+=("--contract=$CONTRACT_PATH")
