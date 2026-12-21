@@ -32,7 +32,8 @@ code{overflow-wrap:anywhere} .button{max-width:100%}
 <nav><a href="../">← Mesh Repair MCP</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft">Run the example on GitHub ↗</a></nav>
 <p class="eyebrow">SOLIDCRAFT 0.68.0 &nbsp; / &nbsp; MESH REPAIR MCP 0.6.0</p>
 <h1>Both holes pass. The plate fails.</h1>
-<p>Move each center outward by 0.04 mm. Both stay within their individual 0.05 mm tolerance, but the spacing reaches 40.08 mm. Changing just the <code>pitch</code> parameter in SolidCraft brings it back to 40.00 mm.</p>
+<p>Move each center outward by 0.04 mm. Both stay within their individual 0.05 mm tolerance, but the spacing reaches 40.08 mm. <a href="https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate">Open the editable plate on SolidCraft Workshop</a> and change <code>pitch</code> from 40.08 to 40.00 mm.</p>
+<p class="caption">Workshop model by @alphadl · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></p>
 <div class="links"><a class="button" download href="plate-replay.zip">Download designs and checks ↓</a><a href="#desktop">Set up SolidCraft desktop</a><a href="#zh" lang="zh">中文说明</a></div>
 <video controls playsinline preload="metadata" poster="plate.png" aria-label="24-second animated replay of the measured compact exports" aria-describedby="film"><source src="solidcraft-check.mp4" type="video/mp4"></video>
 <p class="caption" id="film">The original 24-second replay shows compact exports checked in 0.5.0. The new 0.6.0 checks below cover both default and compact exports. <a href="solidcraft-check.mp4" download>Save video</a></p>
@@ -63,7 +64,7 @@ code{overflow-wrap:anywhere} .button{max-width:100%}
 <h2>Check exports from other CAD tools</h2>
 <div class="links"><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/freecad/">FreeCAD · Selected solid</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/cadquery/">CadQuery · Hole spacing</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/build123d/">build123d · Pin clearance</a></div>
 <div lang="zh" id="zh"><h2>双孔安装板的两种导出方式</h2>
-<p>两孔分别向外偏移 0.04 毫米，单孔位置都合格，但孔距达到 40.08 毫米，超出上限 0.03 毫米。把设计参数 <code>pitch</code> 改为 40 毫米后，默认导出与紧凑导出的新文件均通过同一份图纸的检查。</p>
+<p>两孔分别向外偏移 0.04 毫米，单孔位置都合格，但孔距达到 40.08 毫米，超出上限 0.03 毫米。打开 <a href="https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate">Workshop 上的可编辑安装板</a>（@alphadl，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），把孔距参数 <code>pitch</code> 改为 40 毫米后，默认导出与紧凑导出的新文件均通过同一份图纸的检查。</p>
 <p>视频展示 0.5.0 上的紧凑导出。本次 0.6.0 分别检查了九层默认网格和两层紧凑网格。<a href="plate-replay.zip" download>下载复现包</a>，根目录和 <code>compact</code> 子目录分别包含两种导出方式的设计、STL、测量结果与文件哈希。本例以正四十边形近似圆孔，实际销孔间隙需另行确认。</p>
 <p>使用 Python 3.10 及以上版本和 pip，<a href="mesh-repair-view-setup.zip" download>下载桌面安装包</a>，查看脚本后按说明安装。根据生成的 <code>Send-to-App.txt</code> 在 SolidCraft 桌面版添加程序。</p>
 <p><strong style="color:var(--amber)">macOS 兼容性提示</strong>　SolidCraft 0.68.0 若选完程序仍显示 <code>&lt;program&gt;</code>，请停止重复选择，检查程序是否误加到了自定义切片器列表。可在解压后的示例目录运行 <code>mesh-repair-view --contract=plate.json nominal.stl</code> 或 <code>mesh-repair-view --contract=plate.json offset.stl</code>。如找不到命令，请使用 <code>Send-to-App.txt</code> 中的程序完整路径。检查自己的零件时，请换成实际导出的 STL 和对应图纸。完成后打开本地报告或点击面板中的 <strong>Refresh report</strong>。</p><p>可选装 <a href="https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer">Workshop 只读面板</a>，每次发送后刷新并核对文件名和网格指纹。</p></div>
