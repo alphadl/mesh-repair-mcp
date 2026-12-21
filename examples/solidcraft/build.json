@@ -1,0 +1,11 @@
+{
+  "commands": [
+    {"command": "parameters.add", "params": {"name": "pitch", "expression": "40.08 mm"}},
+    {"command": "sketch.create", "params": {"plane": "XY", "name": "Plate"}},
+    {"command": "sketch.rectangle.center", "params": {"center": [0, 0], "corner": [30, 20]}},
+    {"command": "sketch.polygon.inscribed", "params": {"center": ["-pitch/2", 0], "radius": 2.5, "sides": 40}},
+    {"command": "sketch.polygon.inscribed", "params": {"center": ["pitch/2", 0], "radius": 2.5, "sides": 40}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"direction": "symmetric", "distance": 6, "body_name": "Plate"}}
+  ]
+}

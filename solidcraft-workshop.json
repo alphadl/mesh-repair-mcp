@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "mesh-check-viewer",
+  "name": "Mesh Check Viewer",
+  "kind": "plugin",
+  "version": "0.1.0",
+  "licence": "MIT",
+  "min_app_version": "0.68.0",
+  "summary": "Read the latest local Mesh Repair STL verdict, spacing and mesh ID in a SolidCraft panel. Requires the separate mesh-repair-view launcher.",
+  "description": "examples/solidcraft/plugin/README.md",
+  "category": "tools",
+  "tags": ["stl", "mesh", "verification", "3d-printing", "cad"],
+  "permissions": ["files:read"],
+  "files": [
+    {"path": "examples/solidcraft/plugin/mesh-check-viewer-0.1.0.zip", "role": "package"},
+    {"path": "examples/solidcraft/plugin/cover.png", "role": "image"}
+  ]
+}

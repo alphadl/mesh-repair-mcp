@@ -11,7 +11,7 @@
 
 **Check a CAD export, repair a copy and verify the file your agent delivers.** Works locally with Codex, Claude, Cursor and other MCP clients.
 
-**[Both holes pass. Why does the plate fail?](https://liamding.cc/mesh-repair-mcp/spacing.html)** Shift each hole outward by 0.04 mm. Both centers stay within tolerance, but the spacing reaches 40.08 mm, beyond the 40.05 mm limit. [Watch the 24-second replay](https://liamding.cc/mesh-repair-mcp/plate-check.mp4) · [中文交互示例](https://liamding.cc/mesh-repair-mcp/spacing.html?lang=zh) · [Check an STL in CI](#check-an-stl-in-github-actions)
+**[Both holes pass. Why does the plate fail?](https://liamding.cc/mesh-repair-mcp/spacing.html)** Shift each hole outward by 0.04 mm. Both centers stay within tolerance, but the spacing reaches 40.08 mm, beyond the 40.05 mm limit. [Watch the SolidCraft replay](https://liamding.cc/mesh-repair-mcp/solidcraft/) · [中文交互示例](https://liamding.cc/mesh-repair-mcp/spacing.html?lang=zh) · [Check an STL in CI](#check-an-stl-in-github-actions)
 
 **[Try an STL in your browser](https://liamding.cc/mesh-repair-mcp/playground/)** · [免安装试用](https://liamding.cc/mesh-repair-mcp/playground/?lang=zh) · [Compare six CAD exports](https://liamding.cc/mesh-repair-mcp/integrations/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
 
@@ -68,7 +68,7 @@ Open the two reports linked from `trial/trace.json`. The measured spacing change
 
 ![Illustrated CAD workflow. A plate has 40.50 mm hole spacing. Correcting the source parameter removes a 0.50 mm offset and the next STL check measures 40.00 mm.](docs/images/cad-plate.gif)
 
-[15-second video](https://liamding.cc/mesh-repair-mcp/mesh-repair-cad.mp4) · [Offline demo and STLs](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip) · [中文演示](https://liamding.cc/mesh-repair-mcp/?lang=zh) · [Client setup](docs/clients.md) · [build123d and OpenSCAD](examples/integrations/README.md) · [Repair gallery](#before-and-after) · [Tool reference](docs/tools.md)
+[15-second video](https://liamding.cc/mesh-repair-mcp/mesh-repair-cad.mp4) · [Offline demo and STLs](https://liamding.cc/mesh-repair-mcp/two-hole-plate-demo.zip) · [中文演示](https://liamding.cc/mesh-repair-mcp/?lang=zh) · [Client setup](docs/clients.md) · [SolidCraft](examples/solidcraft/) · [build123d and OpenSCAD](examples/integrations/README.md) · [Repair gallery](#before-and-after) · [Tool reference](docs/tools.md)
 
 The browser demo and Hugging Face Space show recorded results. Switch from **Offset by 0.5 mm** to **As drawn** to see why the verdict changes. To run the actual checker without installing anything locally, open the [Colab notebook](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb) and choose **Runtime → Run all**. It generates the four plates in the cloud. No file upload is needed. You can also [build the demo offline](examples/plate_demo/README.md).
 
