@@ -3,13 +3,13 @@
   "exports": [
     {
       "file": "offset.stl",
-      "sha256": "314e1d940b30168d5be828d8cbd9f3abc524a203affe4bc024a911df247468fd",
+      "sha256": "3f250445131ede41082c1349d7b61361035525b7ddf46282997d263d281e66b7",
       "spacing_mm": 40.08000030517592,
       "status": "failed"
     },
     {
       "file": "nominal.stl",
-      "sha256": "9cecb9bc6010268ce1b2a793080ab864caf2e01871a5ab0298286f97104317b2",
+      "sha256": "c5572dd18db460996a8fd64ea76d33e36f4feaafc6b3f7f1d14a9056c567badd",
       "spacing_mm": 40.0,
       "status": "ready"
     }
@@ -22,7 +22,8 @@
     },
     {
       "name": "mesh-repair-auto",
-      "version": "0.5.0"
+      "version": "0.6.0"
     }
-  ]
+  ],
+  "tessellation": "default"
 }

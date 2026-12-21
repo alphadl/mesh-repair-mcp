@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SolidCraft STL checks · Mesh Repair MCP</title>
-<meta name="description" content="Replay a SolidCraft model through two local MCP servers. Compare two real STL exports, inspect hole spacing and download the editable designs.">
+<meta name="description" content="Replay a SolidCraft model through two local MCP servers. Compare default and compact STL exports, inspect hole spacing and download the editable designs.">
 <meta property="og:image" content="https://liamding.cc/mesh-repair-mcp/solidcraft/plate.png">
 <style>
 :root{color-scheme:dark;--mint:#68eed6;--muted:#bed0d7;--line:#29424c;--amber:#ffb86c}
@@ -18,25 +18,54 @@ article{border:1px solid var(--line);border-top:3px solid currentColor;backgroun
 article:first-child{color:var(--amber)}article b{display:block;font-size:clamp(26px,4vw,42px);line-height:1.35}article span,code{font:600 15px ui-monospace,monospace}
 article p{margin:10px 0 16px}article a{margin-right:20px;font-size:16px}footer{border-top:1px solid var(--line);margin-top:35px;padding-top:20px;color:var(--muted)}
 @media(max-width:630px){.cards{grid-template-columns:1fr}body{font-size:16px}main{padding-top:18px}.eyebrow{margin-top:28px}}
+.caption{font-size:14px;line-height:1.5;margin:.75em 0;color:#a6bec7}
+article h3{margin:16px 0 4px;font-size:15px;font-weight:650;color:#d2e6ef;letter-spacing:0}
+article h3:first-of-type{border-top:1px solid var(--line);padding-top:16px}
+article .downloads{display:flex;flex-wrap:wrap}
+details{padding:18px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:650}
+li{color:var(--muted);margin-bottom:12px}
+code{overflow-wrap:anywhere} .button{max-width:100%}
+@media(max-width:420px){article{padding:17px}article a{margin-right:13px}.links{gap:14px}.button{font-size:15px}}
 </style>
 </head><body><main>
 <nav><a href="../">← Mesh Repair MCP</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft">Run the example on GitHub ↗</a></nav>
-<p class="eyebrow">SOLIDCRAFT 0.68.0 &nbsp; / &nbsp; MESH REPAIR MCP 0.5.0</p>
+<p class="eyebrow">SOLIDCRAFT 0.68.0 &nbsp; / &nbsp; MESH REPAIR MCP 0.6.0</p>
 <h1>Both holes pass. The plate fails.</h1>
-<p>Move each center outward by 0.04 mm. Both are within their individual 0.05 mm tolerance, but the mounting holes are now too far apart. Watch SolidCraft rebuild the plate and Mesh Repair check the new STL against the same drawing.</p>
-<div class="links"><a class="button" download href="plate-replay.zip">Download both designs and reports ↓</a><a href="plate.json">View the drawing rules</a></div>
-<video controls playsinline preload="metadata" poster="plate.png" aria-label="24-second animated replay of the recorded STL measurements"><source src="solidcraft-check.mp4" type="video/mp4"></video>
-<h2>One parameter changes</h2>
-<p>These are measurements from a local run of two MCP servers. The allowed spacing is 39.95 to 40.05 mm. Both files are closed and have 340 triangles. Only the spacing check changes the verdict.</p>
+<p>Move each center outward by 0.04 mm. Both stay within their individual 0.05 mm tolerance, but the spacing reaches 40.08 mm. Changing just the <code>pitch</code> parameter in SolidCraft brings it back to 40.00 mm.</p>
+<div class="links"><a class="button" download href="plate-replay.zip">Download designs and checks ↓</a><a href="#desktop">Set up SolidCraft desktop</a><a href="#zh" lang="zh">中文说明</a></div>
+<video controls playsinline preload="metadata" poster="plate.png" aria-label="24-second animated replay of the measured compact exports" aria-describedby="film"><source src="solidcraft-check.mp4" type="video/mp4"></video>
+<p class="caption" id="film">The original 24-second replay shows compact exports checked in 0.5.0. The new 0.6.0 checks below cover both default and compact exports. <a href="solidcraft-check.mp4" download>Save video</a></p>
+<h2>One drawing, two export settings</h2>
+<p>The <a href="plate.json">drawing</a> allows 39.95 to 40.05 mm between centers. The default meshes have nine height levels. Compact flat faces reduce them to two. Mesh Repair checked each saved STL independently. All four are closed. Only the spacing test changes the verdict.</p>
 <div class="cards">
-<article><span>01 &nbsp; FAILED</span><b>40.08 mm</b><p>The centers are at −20.04 and +20.04 mm. The gap exceeds the upper limit by 0.03 mm.</p><a href="offset.sc" download>Design</a><a href="offset.stl" download>STL</a><a href="offset.json">Report</a></article>
-<article><span>02 &nbsp; READY</span><b>40.00 mm</b><p>Set <code>pitch</code> to 40 mm in the CAD source. The new export passes the declared checks.</p><a href="nominal.sc" download>Design</a><a href="nominal.stl" download>STL</a><a href="nominal.json">Report</a></article>
+<article><span>01 &nbsp; FAILED</span><b>40.08 mm</b><p>The centers are at −20.04 and +20.04 mm. The gap exceeds the upper limit by 0.03 mm.</p>
+<h3>Default · 2,956 triangles</h3><div class="downloads"><a href="offset.sc" download>Design</a><a href="offset.stl" download>STL</a><a href="offset.json">Report</a></div>
+<h3>Compact · 340 triangles</h3><div class="downloads"><a href="compact/offset.sc" download>Design</a><a href="compact/offset.stl" download>STL</a><a href="compact/offset.json">Report</a></div>
+</article>
+<article><span>02 &nbsp; READY</span><b>40.00 mm</b><p>Set <code>pitch</code> to 40 mm. The centers are now at −20.00 and +20.00 mm. Both exports pass.</p>
+<h3>Default · 2,870 triangles</h3><div class="downloads"><a href="nominal.sc" download>Design</a><a href="nominal.stl" download>STL</a><a href="nominal.json">Report</a></div>
+<h3>Compact · 340 triangles</h3><div class="downloads"><a href="compact/nominal.sc" download>Design</a><a href="compact/nominal.stl" download>STL</a><a href="compact/nominal.json">Report</a></div>
+</article>
 </div>
-<h2>Check the file you send</h2>
-<p>This example models each opening as a 40-sided polygon inscribed in a 5 mm circle. It uses compact flat faces to preserve two height levels. The default export can contain intermediate vertices. The checker reports <code>needs_review</code> if it cannot measure the bores reliably. A result applies only to the file checked.</p>
-<div class="links"><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop">Connect Send to App</a><a href="trace.json">Run record</a><a href="solidcraft-check.mp4" download>Save video</a></div>
-<h2>See the result in SolidCraft</h2>
-<p>Set up the local launcher above to check the export. The optional <a href="https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer">Mesh Check Viewer on SolidCraft Workshop</a> reads the latest report from a folder you choose. Refresh after each send and match the file name and mesh ID before relying on a result.</p>
-<details><summary>中文说明</summary><p>同一块双孔安装板，两孔分别向外偏移 0.04 毫米，单孔位置合格，孔距却超出上限 0.03 毫米。将设计参数 pitch 改为 40 毫米后，重新导出的 STL 通过原图纸规定的检查。示例采用内接正四十边形近似圆孔。默认导出若引入中间高度的顶点，孔距可能需要人工复核。下载包包含可编辑的设计、两份 STL、图纸约束和实测记录。配置本地检查工具后，可从 <a href="https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer">SolidCraft Workshop 安装只读面板</a>，每次发送后刷新并核对文件名和网格指纹。</p></details>
+<div class="links"><a href="trace.json">Default run and hashes</a><a href="compact/trace.json">Compact run and hashes</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/">Reproduce both runs</a></div>
+<p>This plate uses regular 40-sided openings inscribed in 5 mm circles. The width across flats is about 4.985 mm. Check pin clearance separately. Blind, angled or stepped holes and unclear wall geometry can still require review. A pass covers only the file and requirements checked.</p>
+<h2 id="desktop">Check an export from SolidCraft</h2>
+<p>Install the local launcher with Python 3.10+ and pip. Review the scripts before running them. The setup creates a fresh environment under <code>~/MeshRepairTools</code>, installs 0.6.0 from PyPI and tests two sample files.</p>
+<div class="links"><a class="button" href="mesh-repair-view-setup.zip" download>Download desktop setup ↓</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop/">Connect Send to App</a></div>
+<ol>
+<li>Extract the ZIP. Open <code>install.command</code> on macOS or <code>install.cmd</code> on Windows. On Linux run <code>python3 -I install.py</code> in the extracted folder.</li>
+<li><strong style="color:var(--amber)">macOS compatibility · SolidCraft 0.68.0</strong><br>When adding an app, if the field still shows <code>&lt;program&gt;</code> after you choose the launcher, stop there. Check whether SolidCraft added it as a custom slicer. Repeated selections can create extra entries.
+<p>You can check the STL directly. In the extracted <a href="plate-replay.zip" download>plate example</a> folder, run <code>mesh-repair-view --contract=plate.json nominal.stl</code> or <code>mesh-repair-view --contract=plate.json offset.stl</code>. Use the full executable path from <code>Send-to-App.txt</code> if needed. For your own part, use its actual STL and matching drawing. Open the local HTML report or click <strong>Refresh report</strong> in the optional panel and match the mesh ID.</p></li>
+<li>If the picker shows the correct path, use the generated <code>Send-to-App.txt</code> to register the program. Send the STL for a geometry check. Add a matching drawing when you need dimensions checked.</li>
+<li>Open the local HTML report or install <a href="https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer">Mesh Check Viewer from Workshop</a>. Grant the optional panel read access to your reports folder. Refresh after each send and match the file name and mesh ID to your export.</li>
+</ol>
+<h2>Check exports from other CAD tools</h2>
+<div class="links"><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/freecad/">FreeCAD · Selected solid</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/cadquery/">CadQuery · Hole spacing</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/build123d/">build123d · Pin clearance</a></div>
+<div lang="zh" id="zh"><h2>双孔安装板的两种导出方式</h2>
+<p>两孔分别向外偏移 0.04 毫米，单孔位置都合格，但孔距达到 40.08 毫米，超出上限 0.03 毫米。把设计参数 <code>pitch</code> 改为 40 毫米后，默认导出与紧凑导出的新文件均通过同一份图纸的检查。</p>
+<p>视频展示 0.5.0 上的紧凑导出。本次 0.6.0 分别检查了九层默认网格和两层紧凑网格。<a href="plate-replay.zip" download>下载复现包</a>，根目录和 <code>compact</code> 子目录分别包含两种导出方式的设计、STL、测量结果与文件哈希。本例以正四十边形近似圆孔，实际销孔间隙需另行确认。</p>
+<p>使用 Python 3.10 及以上版本和 pip，<a href="mesh-repair-view-setup.zip" download>下载桌面安装包</a>，查看脚本后按说明安装。根据生成的 <code>Send-to-App.txt</code> 在 SolidCraft 桌面版添加程序。</p>
+<p><strong style="color:var(--amber)">macOS 兼容性提示</strong>　SolidCraft 0.68.0 若选完程序仍显示 <code>&lt;program&gt;</code>，请停止重复选择，检查程序是否误加到了自定义切片器列表。可在解压后的示例目录运行 <code>mesh-repair-view --contract=plate.json nominal.stl</code> 或 <code>mesh-repair-view --contract=plate.json offset.stl</code>。如找不到命令，请使用 <code>Send-to-App.txt</code> 中的程序完整路径。检查自己的零件时，请换成实际导出的 STL 和对应图纸。完成后打开本地报告或点击面板中的 <strong>Refresh report</strong>。</p><p>可选装 <a href="https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer">Workshop 只读面板</a>，每次发送后刷新并核对文件名和网格指纹。</p></div>
 <footer><span>Independent community integration</span><a href="SHA256SUMS">File checksums</a></footer>
 </main></body></html>

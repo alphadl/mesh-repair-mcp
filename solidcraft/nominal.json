@@ -1,7 +1,7 @@
 {
   "input_path": "nominal.stl",
   "status": "ready",
-  "fingerprint": "9a1675e053d62a1955781acc881daf0521b5ff4309311f940bcbd07440e5cd27",
+  "fingerprint": "67336da9294be18ce09949d9cf3e0a9f0a5fcb8ca3d9a1e24605345ac3771b7f",
   "checks": {
     "topology": {
       "status": "pass",
@@ -47,7 +47,7 @@
       "absolute_tolerance": 0.001
     },
     "holes": {
-      "coverage": "two_plane_z_extrusion",
+      "coverage": "multi_level_z_extrusion",
       "expected_count": 2,
       "limitations": [
         "Fitted diameter describes the rim samples. Optional pin clearance covers only straight axial insertion into this polygonal bore."
@@ -95,8 +95,8 @@
   "unknown_checks": [],
   "review_reasons": [],
   "topology": {
-    "num_vertices": 168,
-    "num_faces": 340,
+    "num_vertices": 1433,
+    "num_faces": 2870,
     "num_components": 1,
     "is_closed": true,
     "boundary_edges": 0,

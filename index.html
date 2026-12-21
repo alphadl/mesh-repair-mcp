@@ -31,6 +31,7 @@
   "url": "https://liamding.cc/mesh-repair-mcp/",
   "description": "Verify CAD exports against a drawing, repair a copy of a triangle mesh and check the saved file with a local MCP server, CLI or Python API.",
   "image": "https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg",
+  "softwareVersion": "0.6.0",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Linux, macOS, Windows",
   "softwareRequirements": "Python 3.10 or later",
@@ -108,18 +109,21 @@ summary {font-weight:650;cursor:pointer;color:#075b52}
 pre {white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;font-size:14px;color:#143845;line-height:1.55}
 details p {margin-top:4px}
 .links a {display:inline-block}
+#cad-workflows {justify-content:start; margin:16px 0;gap:8px}
+#cad-workflows a {font-size:13px; padding:9px 11px}
 @media(max-width:385px){nav button {font-size:12px;padding:10px 5px} header strong{font-size:15px} header .row{gap:7px}}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <strong>Mesh Repair MCP · v0.5.0</strong>
+  <strong>Mesh Repair MCP · v0.6.0</strong>
   <div class="row">
     <button id="language" type="button">中文</button>
     <a id="playground" href="playground/" data-zh="在线修复 STL">Try your STL</a>
     <a href="benchmark/" data-zh="30 个评测案例">Benchmark</a>
     <a id="examples" href="integrations/" data-zh="CAD 实例">CAD examples</a>
+    <a href="solidcraft/" data-zh="SolidCraft 插件">SolidCraft</a>
     <a id="setup" href="auto/" data-zh="安装自动修复">Install Auto</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
@@ -190,22 +194,28 @@ details p {margin-top:4px}
     <a href="gallery/" data-zh="旋转查看 32 组模型">Explore 32 examples in 3D →</a>
   </div>
   <p data-zh="此处展示四个合成件的预先计算结果，无需上传文件。孔径由孔口顶点拟合，不能据此确定最小装配间隙或可打印性。">Recorded checks for four synthetic parts. No upload or live analysis. Diameters are fitted to rim vertices. Minimum clearance and printability need separate checks.</p>
+  <div class="links" id="cad-workflows">
+    <a href="solidcraft/" data-zh="SolidCraft · 桌面检测与面板">SolidCraft · Desktop checks</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/freecad/" data-zh="FreeCAD · 检查选中的实体">FreeCAD · Check a selected solid</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/cadquery/" data-zh="CadQuery · 测量孔距">CadQuery · Measure hole spacing</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/build123d/" data-zh="build123d · 检查销孔间隙">build123d · Check pin clearance</a>
+  </div>
   <details>
     <summary data-zh="试一次自动纠错">Try one CAD correction</summary>
     <p data-zh="以同一份图纸复验两个版本。右孔先偏移 0.5 毫米，验收不通过。生成器修正孔位后，孔距复验为 40.00 毫米。示例限于双通孔矩形板。">Keep the drawing fixed and check two exports. A misplaced bore fails at 40.50 mm. The corrected plate passes at 40.00 mm. This recipe is limited to a rectangular plate with two through-holes.</p>
-    <pre><code id="loop" data-zh="uvx --from mesh-repair-mcp==0.5.0 mesh-repair plate-loop --requirements '60×40×6 毫米安装板，两个直径 5 毫米的通孔，孔心 (-20,0) 和 (20,0) 毫米，孔距 40 毫米，公差 ±0.05 毫米。' --right-x 20.5 --lang zh --out trial">uvx --from mesh-repair-mcp==0.5.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial</code></pre>
+    <pre><code id="loop" data-zh="uvx --from mesh-repair-mcp==0.6.0 mesh-repair plate-loop --requirements '60×40×6 毫米安装板，两个直径 5 毫米的通孔，孔心 (-20,0) 和 (20,0) 毫米，孔距 40 毫米，公差 ±0.05 毫米。' --right-x 20.5 --lang zh --out trial">uvx --from mesh-repair-mcp==0.6.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial</code></pre>
   </details>
   <details open>
     <summary data-zh="用本地 CAD 助手复现">Reproduce the checks locally</summary>
-    <pre><code>uvx --from mesh-repair-mcp==0.5.0 mesh-repair cad-demo --out plate-demo</code></pre>
+    <pre><code>uvx --from mesh-repair-mcp==0.6.0 mesh-repair cad-demo --out plate-demo</code></pre>
     <p data-zh="需要 uv。请使用全新的输出目录。孔位有误时请更正建模参数，重新导出后复验。">Requires uv. Use a fresh directory. For a misplaced bore, correct the source parameter and recheck the next export.</p>
   </details>
   <div class="links">
     <a href="two-hole-plate-demo.zip" download data-zh="完整离线包">Offline demo + all STLs</a>
     <a id="spacing" href="spacing.html" data-zh="两孔都合格，孔距却超差？">Two holes pass. Does the spacing?</a>
     <a href="mesh-repair-cad.mp4" data-zh="15 秒视频">15-second video</a>
-    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.5.0/docs/cad.md" data-zh="英文文档">English guide</a>
-    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.5.0/docs/cad-zh.md">中文指南</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.6.0/docs/cad.md" data-zh="英文文档">English guide</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.6.0/docs/cad-zh.md">中文指南</a>
     <a href="llms.txt" data-zh="智能体文档">Agent guide (llms.txt)</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new/choose" data-zh="提交可复现案例">Share a test case</a>
   </div>
