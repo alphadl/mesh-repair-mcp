@@ -35,6 +35,8 @@ article p{margin:10px 0 16px}article a{margin-right:20px;font-size:16px}footer{b
 <h2>Check the file you send</h2>
 <p>This example models each opening as a 40-sided polygon inscribed in a 5 mm circle. It uses compact flat faces to preserve two height levels. The default export can contain intermediate vertices. The checker reports <code>needs_review</code> if it cannot measure the bores reliably. A result applies only to the file checked.</p>
 <div class="links"><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop">Connect Send to App</a><a href="trace.json">Run record</a><a href="solidcraft-check.mp4" download>Save video</a></div>
-<details><summary>中文说明</summary><p>同一块双孔安装板，两孔分别向外偏移 0.04 毫米，单孔位置合格，孔距却超出上限 0.03 毫米。将设计参数 pitch 改为 40 毫米后，重新导出的 STL 通过原图纸规定的检查。示例采用内接正四十边形近似圆孔。默认导出若引入中间高度的顶点，孔距可能需要人工复核。下载包包含可编辑的设计、两份 STL、图纸约束和实测记录。</p></details>
+<h2>See the result in SolidCraft</h2>
+<p>Set up the local launcher above to check the export. The optional <a href="https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer">Mesh Check Viewer on SolidCraft Workshop</a> reads the latest report from a folder you choose. Refresh after each send and match the file name and mesh ID before relying on a result.</p>
+<details><summary>中文说明</summary><p>同一块双孔安装板，两孔分别向外偏移 0.04 毫米，单孔位置合格，孔距却超出上限 0.03 毫米。将设计参数 pitch 改为 40 毫米后，重新导出的 STL 通过原图纸规定的检查。示例采用内接正四十边形近似圆孔。默认导出若引入中间高度的顶点，孔距可能需要人工复核。下载包包含可编辑的设计、两份 STL、图纸约束和实测记录。配置本地检查工具后，可从 <a href="https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer">SolidCraft Workshop 安装只读面板</a>，每次发送后刷新并核对文件名和网格指纹。</p></details>
 <footer><span>Independent community integration</span><a href="SHA256SUMS">File checksums</a></footer>
 </main></body></html>
