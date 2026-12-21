@@ -1,0 +1,119 @@
+{
+  "input_path": "nominal.stl",
+  "status": "ready",
+  "fingerprint": "9a1675e053d62a1955781acc881daf0521b5ff4309311f940bcbd07440e5cd27",
+  "checks": {
+    "topology": {
+      "status": "pass",
+      "coverage": "combinatorial_float",
+      "details": "Degenerate/duplicate faces, manifold incidence, orientability and consistent winding checked."
+    },
+    "self_intersections": {
+      "status": "pass",
+      "coverage": "complete_float",
+      "details": "Includes triangles sharing vertex indices; normal shared geometry is excluded after clipping."
+    },
+    "closed": {
+      "status": "pass",
+      "boundary_edges": 0,
+      "coverage": "combinatorial"
+    },
+    "components": {
+      "status": "pass",
+      "expected": 1,
+      "actual": 1,
+      "coverage": "combinatorial"
+    },
+    "genus": {
+      "status": "pass",
+      "expected": 2,
+      "actual": 2,
+      "coverage": "combinatorial",
+      "details": "Requires all components to be closed orientable manifold surfaces without duplicate or degenerate faces."
+    },
+    "dimensions": {
+      "status": "pass",
+      "coverage": "vertices_referenced_by_faces",
+      "expected": [
+        60.0,
+        40.0,
+        6.0
+      ],
+      "actual": [
+        60.0,
+        40.0,
+        6.0
+      ],
+      "absolute_tolerance": 0.001
+    },
+    "holes": {
+      "coverage": "two_plane_z_extrusion",
+      "expected_count": 2,
+      "limitations": [
+        "Fitted diameter describes the rim samples. Optional pin clearance covers only straight axial insertion into this polygonal bore."
+      ],
+      "actual_count": 2,
+      "status": "pass",
+      "measured_spacing": 40.0,
+      "spacing_error": 0.0,
+      "spacing_tolerance": 0.05,
+      "spacing_status": "pass",
+      "measurements": [
+        {
+          "center": [
+            -20.0,
+            8.569275680043254e-17
+          ],
+          "diameter": 5.000000146968165,
+          "rim_vertices": 40,
+          "max_radial_residual": 5.652544645684543e-07,
+          "expected_index": 0,
+          "center_error": 8.569275680043254e-17,
+          "diameter_error": 1.4696816474923935e-07,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "center": [
+            20.0,
+            8.38468267493138e-17
+          ],
+          "diameter": 5.000000146968166,
+          "rim_vertices": 40,
+          "max_radial_residual": 5.652544650125435e-07,
+          "expected_index": 1,
+          "center_error": 8.38468267493138e-17,
+          "diameter_error": 1.4696816563741777e-07,
+          "tolerance": 0.05,
+          "status": "pass"
+        }
+      ],
+      "details": "Checked fitted centers, diameters and any requested spacing in input coordinates."
+    }
+  },
+  "failed_checks": [],
+  "unknown_checks": [],
+  "review_reasons": [],
+  "topology": {
+    "num_vertices": 168,
+    "num_faces": 340,
+    "num_components": 1,
+    "is_closed": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inward_components": 0,
+    "degenerate_faces": 0,
+    "duplicate_faces": 0,
+    "winding_consistent": true,
+    "genus": 2,
+    "euler_characteristic": -2
+  },
+  "coverage": {
+    "intersection_search": "complete_float",
+    "surface_distance": "not_requested",
+    "thickness": "not_requested"
+  },
+  "next_step": "Declared geometry checks passed. Review any unmeasured design requirements.",
+  "scope": "declared_geometry"
+}
