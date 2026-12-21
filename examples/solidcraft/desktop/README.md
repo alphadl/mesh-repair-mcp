@@ -61,7 +61,7 @@ SolidCraft sends a copy of the whole design, including unselected bodies. Use a 
 
 Each run creates a folder under `~/MeshRepairReports` with `report.html`, `report.json`, and the new STL for a design export. The report includes local paths. Use `--out-dir=/absolute/path/to/reports` to change the location or `--no-open` to suppress the browser. Delete old folders when you no longer need them.
 
-The optional [SolidCraft panel](../plugin/) reads `mesh-check.txt` from the chosen report root. This four-line ASCII snapshot is replaced on each check. It can be stale if the viewer never started or the directory became unwritable. Use separate report roots for parallel jobs and match the filename and mesh fingerprint to the report.
+Install [Mesh Check Viewer from SolidCraft Workshop](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer) to see the latest result in the app. Follow the [panel setup](../plugin/) to grant read access to the report folder and refresh after each send. The panel reads `mesh-check.txt` from the chosen report root. This four-line ASCII snapshot is replaced on each check. It can be stale if the viewer never started or the directory became unwritable. Use separate report roots for parallel jobs and match the filename and mesh fingerprint to the report.
 
 Scripts can call [`file.apps` and `file.send_to_app`](https://docs.solidcraft.io/guide/files.html#send-to-app) after registration. Request `wait` up to 10000 ms and inspect `exit_code`. A missing exit code is inconclusive. Only 0 passes the requested checks. Code 1 means a failed check, 2 an error, and 3 incomplete coverage requiring review.
 
