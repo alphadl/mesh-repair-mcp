@@ -6,7 +6,7 @@
   "version": "0.1.0",
   "licence": "MIT",
   "min_app_version": "0.68.0",
-  "summary": "Read the latest local Mesh Repair STL verdict, spacing and mesh ID in a SolidCraft panel. Requires the separate mesh-repair-view launcher.",
+  "summary": "Read local STL reports in SolidCraft. Requires mesh-repair-view.",
   "description": "examples/solidcraft/plugin/README.md",
   "category": "tools",
   "tags": ["stl", "mesh", "verification", "3d-printing", "cad"],
