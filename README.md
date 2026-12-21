@@ -48,8 +48,10 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 | FreeCAD | [Check a selected solid with a macro](examples/freecad/). |
 | CadQuery | [Compare a CAD inspection with the exported STL](examples/cadquery/). |
 | build123d | [Measure pin clearance after tessellation](examples/build123d/). |
-| SolidCraft desktop | [Set up Send to App](examples/solidcraft/desktop/) to check an export. [Mesh Check Viewer](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer) shows the latest result inside SolidCraft. |
+| SolidCraft desktop | [Edit the Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate), [check an STL](examples/solidcraft/desktop/) and view the result in [Mesh Check Viewer](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer). |
 | Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
+
+**SolidCraft 0.68.0 on macOS** · If **Send to App** still shows `<program>` after you choose the launcher, stop there. It may have been added as a custom slicer. [Check the STL directly and remove the accidental entry](examples/solidcraft/desktop/#macos-picker-workaround). [Upstream PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893) tracks the picker issue.
 
 [cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC42LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
 [vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.6.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D

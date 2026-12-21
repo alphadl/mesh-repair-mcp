@@ -1,13 +1,25 @@
 # Mesh Check Viewer for SolidCraft
 
-Keep the last STL check beside the design. The read-only panel shows which mesh was checked, which tests failed and how far a measurement moved outside tolerance. For the [two-hole plate](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft), the first export reports **40.08 mm, failed**. Correct the pitch, export again and refresh to see **40.00 mm, ready**.
+Keep the last STL check beside the design. The read-only panel shows the mesh ID, failed checks and measured spacing. Try the [editable Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) by @alphadl ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Set `pitch` to 40.08 mm to see the spacing failure. Change it to 40.00 mm, export again and recheck to see the corrected result.
+
+## Create a report first
+
+Install the [desktop launcher](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop). From the extracted [plate example](https://liamding.cc/mesh-repair-mcp/solidcraft/plate-replay.zip), run the following command. This intentionally fails the spacing check and writes the local report, normally under `~/MeshRepairReports`.
+
+```sh
+mesh-repair-view --contract=plate.json offset.stl
+```
+
+You can use the launcher without registering **Send to App**. On macOS with SolidCraft 0.68.0, if the picker leaves `<program>` in the preview, stop selecting it. We saw the program added as a custom slicer. [Remove the accidental entry](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop#macos-picker-workaround) and use the command above. [Upstream PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893) tracks this issue.
 
 ## Open the panel
 
-1. Set up the [desktop launcher](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) and send one part. This creates a report folder, normally `~/MeshRepairReports`. Add `--no-open` to its arguments if you want to skip the browser.
-2. Download [mesh-check-viewer-0.2.0.zip](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/0.2.0/examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip). In SolidCraft desktop 0.68.0 or later, choose **Preferences → Plugins → Install plugin…** and select the ZIP.
-3. For **reports**, grant read access to just the dedicated report folder containing `mesh-check.txt`. Keep this folder private. The full HTML and JSON reports can include local paths.
-4. Choose **Model → Plugins → View STL report**. After each new send, click **Refresh report** in the **Last STL check** panel.
+1. Download [mesh-check-viewer-0.2.0.zip](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/0.2.0/examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip). In SolidCraft desktop 0.68.0 or later, choose **Preferences → Plugins → Install plugin…** and select the ZIP.
+2. For **reports**, grant read access to just the dedicated report folder containing `mesh-check.txt`. Keep this folder private. The full HTML and JSON reports can include local paths.
+3. On the **Model** ribbon, click **Mesh Check Viewer: refresh**. In the **View STL report** window, click **Run** to show the **Last STL check** panel.
+4. Choose **Details** and scroll down to see all the rows. **Clear panel** clears the display. To try the corrected part, run `mesh-repair-view --contract=plate.json nominal.stl` in the same directory and click **Refresh report**.
+
+On macOS with SolidCraft desktop 0.68.0, we used the Workshop package to read the failed check, inspect the details and clear the panel.
 
 ## Read the result
 
@@ -17,7 +29,7 @@ Keep the last STL check beside the design. The read-only panel shows which mesh 
 | Details | Read the latest snapshot again and expand the table. Available fields include absolute spacing error, tolerance, triangle count, open edges and up to four measured holes with XY centers and fitted diameters. |
 | Clear panel | Remove the displayed rows. The report files stay on disk and Refresh report can load them again. |
 
-With the launcher in [Mesh Repair MCP 0.6.0](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop), **Run** identifies the folder under your report root containing `report.html` and `report.json`. For the offset plate, Details shows a spacing error of 0.08 against a tolerance of 0.05. Lengths use STL coordinates, which are millimeters in this example. Earlier launchers still work and show only their original summary.
+With the launcher in [Mesh Repair MCP 0.6.0](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop), the **Run** row identifies the folder under your report root containing `report.html` and `report.json`. For the offset plate, Details shows a spacing error of 0.08 against a tolerance of 0.05. Lengths use STL coordinates, which are millimeters in this example. Earlier launchers still work and show only their original summary.
 
 **Match the file and mesh ID to the export.** The panel reads the last snapshot in that folder, even if a different design is open. The check runs in the launcher. The plugin has no process, network, model or write access. It does not rerun checks or watch for changes. A send that never starts or cannot write can leave an older snapshot in place. Use a separate report folder per concurrent job.
 

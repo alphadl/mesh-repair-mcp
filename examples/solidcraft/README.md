@@ -2,7 +2,22 @@
 
 A mounting plate has two holes. Each center can move 0.05 mm and the distance between the centers must be 40.00 ± 0.05 mm. Move each hole outward by 0.04 mm and both centers still pass. The spacing is now 40.08 mm.
 
-[Watch the 24-second replay](https://liamding.cc/mesh-repair-mcp/solidcraft/) · [Download the designs, STLs and reports](https://liamding.cc/mesh-repair-mcp/solidcraft/plate-replay.zip) · [Set up Send to App](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) · [Install the optional report panel](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/plugin)
+[Watch the 24-second replay](https://liamding.cc/mesh-repair-mcp/solidcraft/) · [Download the designs, STLs and reports](https://liamding.cc/mesh-repair-mcp/solidcraft/plate-replay.zip) · [Set up desktop checks](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) · [Install the optional report panel](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/plugin)
+
+## Try the editable plate
+
+Open the [Workshop model](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) by @alphadl ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Set `pitch` to 40.08 mm, export an STL, then set it to 40.00 mm and export a second STL. Check each file against the same drawing.
+
+To try the saved exports, install the [desktop viewer](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) and run either command from the extracted [example ZIP](https://liamding.cc/mesh-repair-mcp/solidcraft/plate-replay.zip). The offset part should fail with exit code 1. The nominal part should pass with exit code 0.
+
+```sh
+mesh-repair-view --contract=plate.json offset.stl
+mesh-repair-view --contract=plate.json nominal.stl
+```
+
+**macOS, SolidCraft 0.68.0** · In our desktop test, **Send to App** left the program field empty and added the launcher as a custom slicer. If you still see `<program>`, stop selecting it and use the commands above. See [how to remove the accidental entry](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop#macos-picker-workaround) and [upstream PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893).
+
+With the [Workshop panel](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer) installed, choose **Mesh Check Viewer: refresh** on the **Model** ribbon, then click **Run** in **View STL report**. After each new check, click **Refresh report**. Choose **Details** and scroll down for individual hole measurements.
 
 ## Run both MCP servers locally
 
@@ -59,6 +74,8 @@ A valid solid can still violate the drawing. Likewise, additional Z levels alone
 
 ## 中文复现
 
-先运行上面的双 MCP 脚本。两个孔分别向外偏移 0.04 毫米，单孔合格，孔距超出上限 0.03 毫米。把 SolidCraft 设计的孔距参数改为 40 毫米，重新导出并按同一份图纸复验。此例用内接正四十边形近似圆孔。0.6.0 已支持该板件的九层默认网格和两层紧凑网格。盲孔、台阶孔、斜孔和几何无法确认的孔仍需复核。只对实际检查过的文件和已声明的要求作结论。
+可直接打开 [Workshop 双孔安装板](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) 调整 `pitch`，也可以运行上面的双 MCP 脚本。两个孔分别向外偏移 0.04 毫米，单孔合格，孔距超出上限 0.03 毫米。把 SolidCraft 设计的孔距参数改为 40 毫米，重新导出并按同一份图纸复验。此例用内接正四十边形近似圆孔。0.6.0 已支持该板件的九层默认网格和两层紧凑网格。盲孔、台阶孔、斜孔和几何无法确认的孔仍需复核。只对实际检查过的文件和已声明的要求作结论。
+
+macOS 上实测 SolidCraft 0.68.0 时，选择程序后仍显示 `<program>`，程序被误加为自定义切片器。遇到此情况请勿重试。展开 **Send to Slicer**，将鼠标悬停在误加的临时条目上，核对路径后按 **Delete** 移除。直接运行上面的 `mesh-repair-view` 命令检查实际 STL。在 **Model** 功能区点 **Mesh Check Viewer: refresh**，再在 **View STL report** 窗口点 **Run**。每次复验后点 **Refresh report**，选择 **Details** 并向下滚动查看完整数据。[上游 PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893)
 
 Independent community example. Tested on macOS arm64 with SolidCraft CLI 0.68.0 and Mesh Repair MCP 0.6.0.
