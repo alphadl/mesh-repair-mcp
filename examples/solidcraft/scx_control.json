@@ -1,0 +1,12 @@
+{
+  "two_hole_pitch": {
+    "spec": "Make one 60 by 40 by 6 mm plate centered at the origin. Cut two through openings along Z, centered at (-20, 0) and (20, 0) mm. Each opening is a regular 40-gon inscribed in a 5 mm diameter circle, with one vertex pointing along +X. Allow 0.05 mm error in each center, the diameter and the 40 mm distance between centers.",
+    "bodies": [
+      {
+        "name": "Plate",
+        "volume": 14165.34830244,
+        "bbox": [[-30, -20, -3], [30, 20, 3]]
+      }
+    ]
+  }
+}

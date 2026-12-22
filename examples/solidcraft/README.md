@@ -57,6 +57,8 @@ For automation, use the individual check's exit code. Only 0 passes. Code 1 mean
 
 ## Compare two tessellations
 
+[Compare volume, bounds and hole spacing](SCX.md) on the four saved exports with a standalone Python check. Both offset plates pass the whole-body tolerances and fail the spacing check.
+
 The default 0.68.0 STL exports for this design have nine distinct Z levels. Mesh Repair MCP 0.6.0 checks the full straight walls and both outlines. The 0.5.0 checker returned `needs_review` for this case. Use a fresh output path for the optional compact export.
 
 ```sh
