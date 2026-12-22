@@ -1,25 +1,21 @@
 # Mesh Check Viewer for SolidCraft
 
-Keep the last STL check beside the design. The read-only panel shows the mesh ID, failed checks and measured spacing. Try the [editable Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) by @alphadl ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Set `pitch` to 40.08 mm to see the spacing failure. Change it to 40.00 mm, export again and recheck to see the corrected result.
+See the latest local STL check beside your design. Mesh Repair MCP runs the check through its desktop launcher. This panel reads the result and never changes the model.
 
-## Create a report first
+## Try two real exports
 
-[Download the desktop setup](https://liamding.cc/mesh-repair-mcp/solidcraft/mesh-repair-view-setup.zip) and [run the installer](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop). Open **Start-here.html** and copy the sample report folder shown under **Try the optional SolidCraft panel**. The latest sample is `nominal.stl` at 40.00 mm. Follow the steps below and use the two commands on the start page to switch samples. Each writes to that same sample folder.
+1. Open the [desktop setup guide](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) and download the setup ZIP. Extract the whole folder, review the scripts and run the installer with Python 3.10+ and pip. It installs Mesh Repair MCP 0.6.0 in a new environment.
+2. Open **Start-here.html** at the printed path. Both hole centers pass on both plates. One plate fails at 40.08 mm spacing. The corrected plate passes at 40.00 mm.
+3. Download this plugin from [Workshop](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer). In SolidCraft desktop choose **Preferences → Plugins → Install plugin…** and select the [plugin ZIP](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/0.2.0/examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip). Grant **reports** read access only to the sample report folder shown on the start page.
+4. Choose **Model → Mesh Check Viewer: refresh → Run**. Expect `nominal.stl` and `ready`. Run the offset command from the start page, click **Refresh report** and look for `offset.stl` and `failed`. Choose **Details** for the measurements.
 
-Already installed? From the extracted [plate example](https://liamding.cc/mesh-repair-mcp/solidcraft/plate-replay.zip), run the following command. This intentionally fails the spacing check and writes the local report, normally under `~/MeshRepairReports`.
+## Check your own export
 
-```sh
-mesh-repair-view --contract=plate.json offset.stl
-```
+Copy the command for your STL from the start page. To check dimensions, add a drawing that matches your part. Point the panel at the folder containing your own `mesh-check.txt` after the first check. Keep this folder private. The HTML and JSON reports can contain local paths.
 
-You can use the launcher without registering **Send to App**. On macOS with SolidCraft 0.68.0, if the picker leaves `<program>` in the preview, stop selecting it. We saw the program added as a custom slicer. [Remove the accidental entry](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop#macos-picker-workaround) and use the command above. [Upstream PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893) tracks this issue.
+Try editing `pitch` on the [two-hole Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) by @alphadl ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Export a fresh STL after each change. The start page also includes an optional MCP client configuration and a prompt for comparing both samples. Agent calls return their results in the client. Use the launcher to update the panel.
 
-## Open the panel
-
-1. Get [Mesh Check Viewer from Workshop](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer) or download [mesh-check-viewer-0.2.0.zip](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/0.2.0/examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip). In SolidCraft desktop 0.68.0 or later, choose **Preferences → Plugins → Install plugin…** and select the ZIP.
-2. For **reports**, grant read access to just the dedicated report folder containing `mesh-check.txt`. Keep this folder private. The full HTML and JSON reports can include local paths.
-3. On the **Model** ribbon, click **Mesh Check Viewer: refresh**. In the **View STL report** window, click **Run** to show the **Last STL check** panel.
-4. Choose **Details** and scroll down to see all the rows. **Clear panel** clears the display. If using the separate plate download, try the corrected part with `mesh-repair-view --contract=plate.json nominal.stl` in the same directory and click **Refresh report**.
+On macOS with SolidCraft 0.68.0 through 0.69.1, use the terminal commands first. If **Send to App** still shows `<program>` after selection, stop and [check for an accidental slicer entry](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop#macos-picker-workaround). [Upstream fix](https://github.com/tangency-labs/solidcraft/pull/35893).
 
 On macOS with SolidCraft desktop 0.68.0, we used the Workshop package to read the failed check, inspect the details and clear the panel.
 
