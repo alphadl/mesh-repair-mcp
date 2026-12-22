@@ -58,7 +58,8 @@ The [Auto page builder](../scripts/build_auto_page.py) generates
 bilingual reports and `SHA256SUMS` in the output directory.
 
 1. Run `verify` to build the wheel and source archive, validate metadata, check the installed package and assemble the offline example. The artifacts stay in Actions.
-2. After the push checks pass on the same commit, run `github` once to create the tag and attach the wheel, source archive, both desktop extensions, `sample-parts.zip`, demo, dataset and checksums.
+2. After the push checks pass on the same commit, run `github` once to create the tag and attach the wheel, source archive, both desktop extensions, `sample-parts.zip`, demo, dataset, `mesh-check-viewer.zip` and checksums.
+   The SolidCraft plugin has its own version. The build checks the Workshop archive against its manifest and copies it unchanged under the stable filename `mesh-check-viewer.zip`. Keep this name so plugin directories can distinguish it from the sample data.
 3. Configure [PyPI trusted publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) for `mesh-repair-mcp`, owner `alphadl`, repository `mesh-repair-mcp`, workflow `release.yml`, environment `pypi`. Use the existing project settings if it already exists. Run `pypi` to publish the files from the GitHub release. No package credentials belong in this repository.
 4. After PyPI shows this version and the README ownership marker, run `registry`. The job validates `server.json` and uses GitHub OIDC with the [official MCP Registry](https://modelcontextprotocol.io/registry/github-actions). Verify the published package name and version in both registries.
 

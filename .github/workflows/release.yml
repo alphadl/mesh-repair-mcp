@@ -57,7 +57,8 @@ jobs:
           python examples/plate_demo/build.py --out "$RUNNER_TEMP/plate-showcase"
           cp "$RUNNER_TEMP/plate-showcase/space/index.html" plate-demo.html
           (cd "$RUNNER_TEMP/plate-showcase/dataset" && zip -q -r "$GITHUB_WORKSPACE/plate-dataset.zip" .)
-          sha256sum dist/* mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip > SHA256SUMS
+          python -I scripts/stage_solidcraft_plugin.py
+          sha256sum dist/* mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip mesh-check-viewer.zip > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verified-artifacts
@@ -69,6 +70,7 @@ jobs:
             sample-parts.zip
             plate-demo.html
             plate-dataset.zip
+            mesh-check-viewer.zip
   github-release:
     if: inputs.destination == 'github'
     needs: build
@@ -87,8 +89,8 @@ jobs:
           sha256sum --check SHA256SUMS
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Mesh Repair MCP $TAG" --generate-notes \
-            --notes "Auto repair preserves your original, generates local HTML and JSON reports, and reopens each changed export before delivery. [Set up Auto](https://liamding.cc/mesh-repair-mcp/auto/) or download sample-parts.zip to try it. For Claude Desktop choose one bundle, mesh-repair-auto.mcpb for Auto or mesh-repair-mcp.mcpb for the four CAD tools. The plate demo and dataset are also included." \
-            dist/* SHA256SUMS mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip
+            --notes "Auto repair preserves your original, generates local HTML and JSON reports, and reopens each changed export before delivery. [Set up Auto](https://liamding.cc/mesh-repair-mcp/auto/) or download sample-parts.zip to try it. For Claude Desktop choose one bundle, mesh-repair-auto.mcpb for Auto or mesh-repair-mcp.mcpb for the four CAD tools. For SolidCraft, install mesh-check-viewer.zip and follow the [local setup guide](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop). The plate demo and dataset are also included." \
+            dist/* SHA256SUMS mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip mesh-check-viewer.zip
   pypi:
     if: inputs.destination == 'pypi'
     needs: build
