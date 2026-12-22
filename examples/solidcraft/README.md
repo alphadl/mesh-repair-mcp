@@ -4,6 +4,8 @@ A mounting plate has two holes. Each center can move 0.05 mm and the distance be
 
 [Watch the 24-second replay](https://liamding.cc/mesh-repair-mcp/solidcraft/) · [Download the designs, STLs and reports](https://liamding.cc/mesh-repair-mcp/solidcraft/plate-replay.zip) · [Set up desktop checks](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) · [Install the optional report panel](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/plugin)
 
+**First run.** [Get the desktop setup ZIP](https://liamding.cc/mesh-repair-mcp/solidcraft/mesh-repair-view-setup.zip), extract it and [run the installer](desktop/). The local start page links both checked STL reports, shows the folder to grant to the optional Workshop panel and includes a sample MCP client configuration. You can compare results before configuring Send to App.
+
 ## Try the editable plate
 
 Open the [Workshop model](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) by @alphadl ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Set `pitch` to 40.08 mm, export an STL, then set it to 40.00 mm and export a second STL. Check each file against the same drawing.
@@ -51,7 +53,7 @@ solidcraft-cli run --in offset.sc --param "pitch=40 mm" --save nominal.sc --out 
 mesh-repair check nominal.stl --contract examples/cad/plate.json --json
 ```
 
-For automation, use the individual check's exit code. Only 0 passes. Code 1 means a failed check, 2 an error and 3 incomplete coverage. [GitHub Action](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check?version=action-v1.0.0) · [Measurement limits](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/cad.md)
+For automation, use the individual check's exit code. Only 0 passes. Code 1 means a failed check, 2 an error and 3 incomplete coverage. [GitHub Actions step for these exports](https://github.com/alphadl/mesh-repair-mcp#check-an-stl-in-github-actions) · [Measurement limits](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/cad.md)
 
 ## Compare two tessellations
 

@@ -4,7 +4,9 @@ Keep the last STL check beside the design. The read-only panel shows the mesh ID
 
 ## Create a report first
 
-Install the [desktop launcher](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop). From the extracted [plate example](https://liamding.cc/mesh-repair-mcp/solidcraft/plate-replay.zip), run the following command. This intentionally fails the spacing check and writes the local report, normally under `~/MeshRepairReports`.
+[Download the desktop setup](https://liamding.cc/mesh-repair-mcp/solidcraft/mesh-repair-view-setup.zip) and [run the installer](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop). Open **Start-here.html** and copy the sample report folder shown under **Try the optional SolidCraft panel**. The latest sample is `nominal.stl` at 40.00 mm. Follow the steps below and use the two commands on the start page to switch samples. Each writes to that same sample folder.
+
+Already installed? From the extracted [plate example](https://liamding.cc/mesh-repair-mcp/solidcraft/plate-replay.zip), run the following command. This intentionally fails the spacing check and writes the local report, normally under `~/MeshRepairReports`.
 
 ```sh
 mesh-repair-view --contract=plate.json offset.stl
@@ -14,10 +16,10 @@ You can use the launcher without registering **Send to App**. On macOS with Soli
 
 ## Open the panel
 
-1. Download [mesh-check-viewer-0.2.0.zip](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/0.2.0/examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip). In SolidCraft desktop 0.68.0 or later, choose **Preferences → Plugins → Install plugin…** and select the ZIP.
+1. Get [Mesh Check Viewer from Workshop](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer) or download [mesh-check-viewer-0.2.0.zip](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/0.2.0/examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip). In SolidCraft desktop 0.68.0 or later, choose **Preferences → Plugins → Install plugin…** and select the ZIP.
 2. For **reports**, grant read access to just the dedicated report folder containing `mesh-check.txt`. Keep this folder private. The full HTML and JSON reports can include local paths.
 3. On the **Model** ribbon, click **Mesh Check Viewer: refresh**. In the **View STL report** window, click **Run** to show the **Last STL check** panel.
-4. Choose **Details** and scroll down to see all the rows. **Clear panel** clears the display. To try the corrected part, run `mesh-repair-view --contract=plate.json nominal.stl` in the same directory and click **Refresh report**.
+4. Choose **Details** and scroll down to see all the rows. **Clear panel** clears the display. If using the separate plate download, try the corrected part with `mesh-repair-view --contract=plate.json nominal.stl` in the same directory and click **Refresh report**.
 
 On macOS with SolidCraft desktop 0.68.0, we used the Workshop package to read the failed check, inspect the details and clear the panel.
 

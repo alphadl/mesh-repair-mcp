@@ -48,7 +48,7 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 | FreeCAD | [Check a selected solid with a macro](examples/freecad/). |
 | CadQuery | [Compare a CAD inspection with the exported STL](examples/cadquery/). |
 | build123d | [Measure pin clearance after tessellation](examples/build123d/). |
-| SolidCraft desktop | [Edit the Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate), [check an STL](examples/solidcraft/desktop/) and view the result in [Mesh Check Viewer](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer). |
+| SolidCraft desktop | [Try two sample checks](https://liamding.cc/mesh-repair-mcp/solidcraft/#desktop), [edit the Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) or [run both MCP servers](examples/solidcraft/#run-both-mcp-servers-locally). View the latest desktop result in [Mesh Check Viewer](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer). |
 | Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
 
 **SolidCraft 0.68.0 on macOS** · If **Send to App** still shows `<program>` after you choose the launcher, stop there. It may have been added as a custom slicer. [Check the STL directly and remove the accidental entry](examples/solidcraft/desktop/#macos-picker-workaround). [Upstream PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893) tracks the picker issue.
@@ -109,15 +109,15 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 
 ```yaml
 - name: Verify the exported plate
-  uses: alphadl/mesh-repair-mcp@a6d5169b28f96f7910277f19e952227d7b4ce174
+  uses: alphadl/mesh-repair-mcp@e483ef980893f947d5aedd8bf5abead7740a8091
   with:
     stl: out/plate.stl
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.5.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.6.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
 
-For the multi-level wall checks in 0.6.0, use the [v0.6.0 action source](https://github.com/alphadl/mesh-repair-mcp/blob/v0.6.0/action.yml) after reviewing and pinning its commit, or run `mesh-repair check` with 0.6.0 installed.
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/e483ef980893f947d5aedd8bf5abead7740a8091/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 Have an export that passes geometry checks but misses a drawing requirement? [Share a minimal case](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml) with a synthetic model, the expected value and the measurement. Remove private geometry and local paths.
 

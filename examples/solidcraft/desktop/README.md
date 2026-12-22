@@ -4,13 +4,24 @@ Check an exported STL from the terminal or register **Mesh Repair** as a local a
 
 ## Install the viewer
 
-Install Python 3.10+ with pip. [Download the setup folder](https://liamding.cc/mesh-repair-mcp/solidcraft/mesh-repair-view-setup.zip), extract it and run the installer for your system. Review the scripts first. No administrator access is needed.
+Install Python 3.10+ with pip. [Download the setup ZIP with two STL samples](https://liamding.cc/mesh-repair-mcp/solidcraft/mesh-repair-view-setup.zip) and extract the entire folder. Review the scripts first. The example runs without SolidCraft, a separate model download or administrator access.
 
-- macOS: open `install.command` or run `python3 -I install.py` in the extracted directory.
-- Windows: open `install.cmd` or run `py -3 -I install.py` in the extracted directory.
-- Linux: run `python3 -I install.py`. Some distributions package `venv` separately.
+- **macOS** — Open `install.command` or run `python3 -I install.py --open` in the extracted directory.
+- **Windows** — Open `install.cmd` or run `py -3 -I install.py --open` in the extracted directory.
+- **Linux** — Run `python3 -I install.py --open`. Some distributions package `venv` separately.
 
-The installer creates a fresh environment in `~/MeshRepairTools`, installs Mesh Repair MCP 0.6.0 and its dependencies from PyPI, and checks that both a good and a bad plate get the expected verdicts. It prints the program path and writes `Send-to-App.txt` in that environment. Keep the folder in place. Remove the target in SolidCraft before deleting the environment. Each install creates a new folder so your previous registration stays intact.
+Setup installs Mesh Repair MCP 0.6.0 and its dependencies from PyPI in a new folder under `~/MeshRepairTools`. It checks both plates against one drawing. **Start-here.html** opens with the two local reports, a command for your own STL and optional panel instructions. If no browser opens, use the path printed at the end. Omit `--open` for a terminal-only install.
+
+| Sample | Measured spacing | Expected verdict |
+| --- | --- | --- |
+| offset.stl | 40.08 mm | `failed` — the holes pass individually but exceed the spacing limit by 0.03 mm. |
+| nominal.stl | 40.00 mm | `ready` — both centers and their spacing pass. |
+
+The setup ZIP includes compact SolidCraft exports. Running the installer from a source checkout without the `sample` folder generates equivalent example dimensions locally. The start page identifies the source. The sample checks use their own `sample/reports` folder so they leave your last real check intact. To preview the samples in [Mesh Check Viewer](../plugin/), grant read access to this folder and use the two commands on the page. Refresh after each check. For your own files switch to the [regular report folder](#read-the-result).
+
+**Try the MCP server.** Expand **Try Mesh Repair MCP in an agent** on the start page. It has a client configuration with absolute paths to your installed server and a prompt containing the sample drawing. The installer leaves your client settings unchanged. The agent gets its results directly from `mesh_check`. Use `mesh-repair-view` to update the panel.
+
+Keep the new environment in place. It includes the installed program and `Send-to-App.txt` for optional registration. Remove the target in SolidCraft before deleting the environment. Each install creates a new folder so your previous registration stays intact.
 
 If you already use a virtual environment, `python -m pip install mesh-repair-mcp==0.6.0` includes the viewer. Use `command -v mesh-repair-view` on macOS/Linux or `(Get-Command mesh-repair-view).Source` in PowerShell. No separate package is required.
 
@@ -27,7 +38,7 @@ The first run should report `failed` at 40.08 mm and exit 1. The second should r
 
 ## macOS picker workaround
 
-In our SolidCraft 0.68.0 test on macOS, **Add app** left the program path empty and showed `<program>` in the command preview. The selected executable appeared in the custom slicer list. [Upstream PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893) tracks this behavior.
+On macOS with SolidCraft 0.68.0 through 0.69.1, use the terminal command in **Start-here.html**. In our 0.68.0 test, **Add app** left the program path empty and showed `<program>` in the command preview. The selected executable appeared in the custom slicer list. [Upstream PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893) has merged, but [0.69.1](https://github.com/tangency-labs/solidcraft/blob/v0.69.1/crates/ui-egui/src/dialogs_save_mesh.rs#L633-L638) does not include the fix.
 
 1. If the path stays empty, **stop choosing the program**. Repeating the selection can add extra entries.
 2. Open the **Send to Slicer** dropdown. Hover over the newly added entry and confirm that the tooltip matches the program you just selected. Press **Delete** only on that accidental entry. Leave existing slicers alone.
