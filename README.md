@@ -7,7 +7,7 @@
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![Glama](https://img.shields.io/badge/Glama-MCP%20server-6946B5)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp)
 [![MCPservers.org](https://img.shields.io/badge/MCPservers.org-374151)](https://mcpservers.org/servers/alphadl/mesh-repair-mcp)
-[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-alphadl-mesh-repair-mcp-e6e7f68f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-alphadl-mesh-repair-mcp-e6e7f68f)
+[![Mesh Repair MCP on mcprush](https://mcprush.com/badge/mesh-repair-mcp/compact.svg)](https://mcprush.com/to/mesh-repair-mcp?ref=badge)
 
 **Check a CAD export, repair a copy and verify the file your agent delivers.** Works locally with Codex, Claude, Cursor and other MCP clients.
 
