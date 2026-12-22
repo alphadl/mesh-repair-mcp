@@ -9,16 +9,20 @@ Can two exports of the same 5 mm hole fit different pins? The vertices can lie o
 From a fresh virtual environment in the repository root, use Python 3.12 and a new output directory.
 
 ```sh
-python -m pip install . "build123d==0.11.1"
+python -m pip install . "build123d==0.15.0"
 python examples/build123d/pin_fit.py fit-run
 ```
+
+The [build123d 0.15.0 run](https://github.com/alphadl/mesh-repair-mcp/actions/runs/50986203023/job/157405671318) on Ubuntu with Python 3.12 and nanocct 8.0.2.2 produced these measurements.
 
 | Export | Rim vertices per hole | Fitted diameter | Hole spacing | Minimum radial clearance | Verdict |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Coarse | 18 | 5.000 mm | 40.000 mm | 0.0120 mm | `failed` |
 | Fine | 126 | 5.000 mm | 40.000 mm | 0.0492 mm | `ready` |
 
-These results were measured on macOS arm64 with build123d 0.10.0 and 0.11.1. Tessellation may vary with the CAD kernel. The comparison succeeds only if the first export fails on clearance, the second passes, and the checks leave both files unchanged.
+The coarse mesh leaves only 0.0120 mm of radial clearance, below the required 0.0300 mm. The fine mesh clears that threshold. The script checks this difference in fit because the exact vertex counts and clearances can vary with the CAD kernel.
+
+[CI](../../.github/workflows/test.yml) runs this example with build123d 0.10.0, 0.11.1 and 0.15.0. Each job compares the Python and CLI reports, checks both exit codes and verifies that neither check changes the STL files.
 
 ## Use a result in CI
 
