@@ -85,6 +85,37 @@ jobs:
       - run: blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python tests/advanced/run_blender_benchmark.py -- --output-dir "$RUNNER_TEMP/mesh-benchmark"
       - name: Reproduce the README repair gallery
         run: python examples/repair_gallery.py "$RUNNER_TEMP/repair-gallery" --blender "$AGENTIC_MESH_BLENDER"
+  build123d-pin-fit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build123d: ['0.10.0', '0.11.1', '0.15.0']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install . "build123d==${{ matrix.build123d }}"
+      - name: Compare pin clearance in Python and the CLI
+        run: |
+          out="$RUNNER_TEMP/pin-fit"
+          python examples/build123d/pin_fit.py "$out"
+          sha256sum "$out"/*/part.stl > "$out/before.sha256"
+          for mesh in coarse fine; do
+            dir="$out/$mesh"
+            expected=0
+            if [ "$mesh" = coarse ]; then expected=1; fi
+            code=0
+            mesh-repair check "$dir/part.stl" --contract "$out/pin.json" --json > "$dir/cli.json" || code=$?
+            echo "$mesh CLI exit code: $code (expected $expected)"
+            test "$code" -eq "$expected"
+            jq -e -s 'length == 2 and .[0] == .[1]' "$dir/report.json" "$dir/cli.json"
+            jq '.checks.holes | {measured_spacing, measurements}' "$dir/report.json"
+          done
+          sha256sum -c "$out/before.sha256"
   cad-exports:
     runs-on: ubuntu-latest
     steps:
@@ -109,7 +140,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends openscad
-          python -m pip install 'build123d>=0.10,<0.12'
+          python -m pip install 'build123d==0.15.0'
           python examples/integrations/check_exports.py --native
           for engine in build123d openscad; do
             mesh-repair plate-loop --engine "$engine" --right-x 20.5 --out "$RUNNER_TEMP/$engine" \
