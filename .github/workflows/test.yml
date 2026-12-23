@@ -1,9 +1,40 @@
 name: Verify Mesh Repair MCP
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      portable: ${{ steps.scope.outputs.portable }}
+      client: ${{ steps.scope.outputs.client }}
+      blender: ${{ steps.scope.outputs.blender }}
+      cad: ${{ steps.scope.outputs.cad }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - id: scope
+        run: python scripts/ci_scope.py
+      - name: Verify release metadata and encoded install links
+        run: |
+          python scripts/sync_release.py --check
+          python -m unittest discover -s tests -p test_ci_scope.py -v
+          python -m unittest discover -s tests -p test_install_page.py -v
   portable:
+    needs: changes
+    if: needs.changes.outputs.portable == 'true'
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
@@ -20,7 +51,25 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -m unittest discover -s tests/advanced -v
       - run: python scripts/check_release.py
+      - name: Exercise persistent MCP recovery and the offline asset corpus
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-core" --mode core
+          python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-full" --mode full
+          python benchmarks/asset_regression/run.py --out "$RUNNER_TEMP/asset-regression"
+      - name: Save aggregate regression evidence
+        if: always() && matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: regression-summaries
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/recovery-core/summary.json
+            ${{ runner.temp }}/recovery-full/summary.json
+            ${{ runner.temp }}/asset-regression/results.json
   client-setup:
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -44,6 +93,8 @@ jobs:
           path: dist/mesh-repair-mcp.mcpb
           if-no-files-found: error
   blender:
+    needs: changes
+    if: needs.changes.outputs.blender == 'true'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,6 +137,8 @@ jobs:
       - name: Reproduce the README repair gallery
         run: python examples/repair_gallery.py "$RUNNER_TEMP/repair-gallery" --blender "$AGENTIC_MESH_BLENDER"
   build123d-pin-fit:
+    needs: changes
+    if: needs.changes.outputs.cad == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -117,6 +170,8 @@ jobs:
           done
           sha256sum -c "$out/before.sha256"
   cad-exports:
+    needs: changes
+    if: needs.changes.outputs.cad == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -147,3 +202,21 @@ jobs:
               --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.'
             jq -e '([.rounds[].status] == ["failed","ready"]) and ([.rounds[].plan_id] | unique | length == 1)' "$RUNNER_TEMP/$engine/trace.json"
           done
+  verified:
+    if: always()
+    needs: [changes, portable, client-setup, blender, build123d-pin-fit, cad-exports]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every selected check to succeed
+        env:
+          CHECKS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          checks = json.loads(os.environ['CHECKS'])
+          bad = {name: data['result'] for name, data in checks.items()
+                 if data['result'] not in ('success', 'skipped')}
+          if checks['changes']['result'] != 'success' or bad:
+              raise SystemExit(f'Unsuccessful checks: {bad}')
+          print('All selected checks passed.')
+          PY

@@ -87,7 +87,16 @@ class DeliveryContractTests(unittest.TestCase):
         self.assertFalse((self.directory / "bad.npz").exists())
 
     def test_sampled_evidence_stays_reviewable(self):
+        # Repair winding so the candidate differs from the initial oriented
+        # triangles. Zero observed positional distance is still only sampled.
+        with np.load(self.source, allow_pickle=False) as original:
+            vertices, faces = original["vertices"], original["faces"]
+        faces[0] = faces[0, [0, 2, 1]]
+        np.savez(self.source, vertices=vertices, faces=faces)
         sid = self.open({"max_surface_distance": 0.1, "surface_samples": 8})
+        changed = self.manager.apply(sid, "orient")
+        self.assertEqual(changed["event"]["status"], "accepted")
+        self.assertTrue(changed["event"]["changed"])
         evidence = self.manager.finalize(sid)
         self.assertEqual(evidence["delivery"]["status"], "needs_review")
         self.assertEqual(

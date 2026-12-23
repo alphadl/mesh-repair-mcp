@@ -108,7 +108,8 @@ class SurfaceDistanceIndexTests(unittest.TestCase):
 
     def test_partial_bidirectional_search_accounts_for_unfinished_samples(self):
         mesh = sparse_mesh(32)
-        metrics = _surface_deviation(mesh, mesh, 16, 38)
+        reference = MeshData(mesh.vertices + [0, 0, 0.25], mesh.faces)
+        metrics = _surface_deviation(mesh, reference, 16, 38)
         self.assertEqual(metrics["coverage"], "limited")
         self.assertGreater(metrics["normal_samples_tested"], 0)
         for row in metrics["directions"]:
@@ -119,4 +120,4 @@ class SurfaceDistanceIndexTests(unittest.TestCase):
         self.assertEqual(
             sum(row["triangle_distance_tests"] for row in metrics["directions"]), 38
         )
-        self.assertAlmostEqual(metrics["max_distance"], 0)
+        self.assertAlmostEqual(metrics["max_distance"], 0.25)

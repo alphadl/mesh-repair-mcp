@@ -18,6 +18,7 @@ if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
 from mesh_repair_advanced.runtime.runner import COMMANDS, _failure
+from mesh_repair_advanced.errors import recovery_fields
 
 _ALLOWED = {
     "scene_info": {"blend_path"},
@@ -588,10 +589,11 @@ def execute_command(command, arguments=None, *, allow_code_execution=False, live
         raise ValueError("Unknown Blender command")
     except Exception as exc:
         return _failure(
-            "blender_command_failed",
+            getattr(exc, "code", "blender_command_failed"),
             exc,
             error_type=type(exc).__name__,
             traceback=traceback.format_exc()[-8192:],
+            **recovery_fields(exc),
         )
 
 

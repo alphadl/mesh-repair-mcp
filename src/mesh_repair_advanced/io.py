@@ -17,13 +17,18 @@ from typing import Any
 import numpy as np
 
 from .models import MeshData
+from .errors import DeliveryReviewError, RecoveryError
 from .stl import check_stl, decode_stl, write_stl
 
 _FORMATS = {".npz", ".glb", ".gltf", ".obj", ".ply", ".stl"}
 
 
-class AssetIOError(ValueError):
+class AssetIOError(RecoveryError):
     code = "asset_io_error"
+
+
+class ReadbackReviewError(DeliveryReviewError, AssetIOError):
+    """A review-only saved mesh remains catchable as the existing I/O error."""
 
 
 def _path(value: str | Path) -> Path:
@@ -135,7 +140,11 @@ def load_mesh(path: str | Path, *, geometry_only: bool = False) -> MeshData:
         raise AssetIOError("geometry_only must be boolean")
     source = _path(path)
     if not source.is_file():
-        raise AssetIOError(f"Input asset does not exist: {source}")
+        raise AssetIOError(
+            f"Input asset does not exist: {source}", code="input_not_found",
+            next_step="Confirm the local file exists and correct input_path before retrying. Do not create a placeholder mesh.",
+            details={"input_path": str(source)},
+        )
     if source.suffix.lower() == ".npz":
         try:
             with np.load(source, allow_pickle=False) as data:
@@ -228,7 +237,9 @@ def staged_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool):
         raise AssetIOError("Output must differ from input, including symlink aliases")
     if target.exists() and not overwrite:
         raise AssetIOError(
-            f"Output already exists: {target}; set overwrite=True explicitly"
+            f"Output already exists: {target}", code="output_exists",
+            next_step="Choose a fresh output path. The existing file was not changed.",
+            details={"output_path": str(target)},
         )
     blender_source = mesh.metadata.get("blender_source", {})
     if (
@@ -283,8 +294,14 @@ def staged_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool):
             os.link(temporary_path, target)
             temporary_path.unlink()
     except Exception as exc:
-        if isinstance(exc, AssetIOError):
+        if isinstance(exc, RecoveryError):
             raise
+        if isinstance(exc, FileExistsError):
+            raise AssetIOError(
+                f"Output already exists: {target}", code="output_exists",
+                next_step="Choose a fresh output path. Another writer created this destination.",
+                details={"output_path": str(target)},
+            ) from exc
         raise AssetIOError(f"Cannot write {target.name}: {exc}") from exc
     finally:
         temporary_path.unlink(missing_ok=True)

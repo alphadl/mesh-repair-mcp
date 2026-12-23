@@ -38,3 +38,33 @@ The advanced workspace keeps receipts in `operations/`. The worker reserves its 
 The isolated worker and its nested Blender calls share a deadline. On POSIX a timeout stops the worker's process group, including headless Blender processes still in that group.
 
 An operation sent to a live Blender window can finish after the client times out. Look up the live bridge's own `request_id` using `blender_live_result` before attempting another scene edit. The error contains the ID, sometimes under `details`.
+
+## Recover a compact-tool failure
+
+The Auto, CAD and Core workflows report common failures as structured MCP tool
+errors. Read `structuredContent.error.code` and the accompanying `next_step`.
+`retryable: true` means the same request can be retried after the stated wait;
+`false` means an input, precondition or review must change first. It does not
+authorize overwriting files, changing the drawing or bypassing delivery checks.
+
+| Code | Meaning and next action |
+| --- | --- |
+| `input_not_found` | Confirm the local file and correct its path. Never create an empty placeholder mesh. |
+| `invalid_arguments` | Check the tool's schema and correct the supplied fields. |
+| `unknown_session` | Use an ID from the same server workspace. Reconnect to that workspace or reopen the source with an available tool. |
+| `stale_version` | Read `details.expected_version` and `details.current_version`. Reinspect or compare before using the new version. A strict delivery error also supplies both `session_ids` for `mesh_compare`. |
+| `output_exists` | Choose a fresh output path. The existing file was not replaced. |
+| `delivery_needs_review` | Read `details.review_reasons`, `unknown_checks` and `checks`; keep delivery withheld while they remain unresolved. `details.stage` distinguishes the in-memory candidate from the saved STL readback. |
+| `delivery_failed` | Inspect failed checks and repair or correct the CAD source before comparing again. |
+| `workspace_busy` | Wait for the active operation and use bounded backoff. Do not delete the lock file. |
+| `timeout` | The local worker was stopped. Reconnect and inspect current evidence and outputs before retrying: state may already have been committed. |
+| `live_timeout` | The live scene operation has an indeterminate outcome. Query its `request_id` with `blender_live_result` before another edit. |
+
+`mesh_deliver` has no review override and accepts no `accept_needs_review` or
+`overwrite` argument. A review-only candidate stays withheld even if the agent
+repeats the request. Core exposes only its five tools; recovery guidance must
+not depend on a hidden advanced tool. Other failures retain their existing
+codes and messages; these common categories are not an exhaustive taxonomy.
+
+Run the [persistent stdio recovery cases](../benchmarks/tool_selection/README.md#recovery-regressions)
+to reproduce rejected delivery, stale versions, output conflicts and reconnection.

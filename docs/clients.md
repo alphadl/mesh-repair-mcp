@@ -75,6 +75,62 @@ To test the server without configuring a client, run
   review your client settings and [merge manually](cad.md#use-a-local-agent).
   Remove any old global registration separately using the client's own controls.
 
+## Upgrade a project or change its mode
+
+Use the new package from the same project folder. Preview the change before
+upgrading an existing Auto or CAD entry to Core:
+
+```sh
+uvx --from mesh-repair-mcp==0.7.0 mesh-repair setup codex --upgrade --mode core --launcher uvx --dry-run
+uvx --from mesh-repair-mcp==0.7.0 mesh-repair setup codex --upgrade --mode core --launcher uvx
+```
+
+Replace `codex` with `claude`, `cursor` or `vscode`. For an installation in a
+persistent Python environment, update that environment's package and use
+`--launcher python`. `--dry-run` prints only this server's old and proposed
+entry; it does not start a server, create a receipt or edit files.
+
+The installer probes the new server before replacing the configuration. It
+preserves unrelated settings and Codex comments, saves the original file in a
+private backup next to it, and returns `backup_path`. If writing the setup
+receipt fails, it attempts to restore the previous configuration. If checked
+rollback cannot complete, it keeps the backup and reports its path.
+Repeating an unchanged upgrade is idempotent. Reopen the client after upgrading
+and check that Core exposes five tools.
+
+Real setup, install and uninstall calls take an exclusive
+`.mesh-repair-mcp-CLIENT.setup.lock` next to the configuration, coordinating
+installer instances that use this lock. A conflicting call stops with a retry
+message. The lock is removed when setup finishes or raises an error. If the
+process is stopped abruptly, it can leave the lock behind: confirm no setup
+process is still running, then remove that lock file and retry. Its contents
+record the process ID; setup never removes an existing lock automatically.
+Dry runs create no lock or other files.
+
+Setup rereads the configuration and receipt before committing and checks the
+configuration again before rollback. These comparisons reject changes they
+observe; they are not an atomic compare-and-swap. Another editor can still
+save between the last comparison and a replacement or removal. Close client
+settings editors while running setup. The receipt digest verifies the entry
+read by setup, and does not lock other programs out of the file.
+
+New installations save a hidden `.mesh-repair-mcp-CLIENT.setup.json` receipt
+next to the client configuration. It records the project and a digest of this
+server's entry, not unrelated settings. Keep the receipt and backups local.
+Upgrades refuse entries changed since that receipt was written. Older 0.6.0
+installations have no receipt: only an exact generated Auto/CAD/Full layout,
+using the same launcher executable, project and workspace, is recognized.
+Custom environment variables, extra flags, changed paths, edited Codex blocks
+and unknown layouts require a manual merge. Commands read from the old client
+configuration are never executed.
+
+The backup contains the complete old configuration. To roll back manually,
+close the client, restore that file to the configuration path shown in the
+result, and remove the adjacent setup receipt for that client. Review any
+later configuration edits before restoring a backup.
+
+## Remove a project server
+
 To remove the unchanged project entry created with `uvx`, run the following
 in the same project. Your meshes and sessions remain in place. For the
 persistent Python setup, use `mesh-repair uninstall codex --mode cad --launcher python`
@@ -107,7 +163,11 @@ read that path, especially when using a container or a remote editor.
 
 ## Five tools in one project
 
-Use Core when one agent needs both a one-step report and staged delivery. Install into a persistent virtual environment with `python -m pip install mesh-repair-mcp==0.7.0`, then run these commands from the target project in that environment.
+Use Core when one agent needs both a one-step report and staged delivery.
+Core is included in 0.7.0. Install it in a persistent Python environment with
+`python -m pip install mesh-repair-mcp==0.7.0`, then run these commands from the
+target project in that environment. For an existing Auto or CAD entry, use the
+[upgrade commands](#upgrade-a-project-or-change-its-mode).
 
 ```sh
 mesh-repair doctor --mcp --mode core --launcher python
@@ -124,7 +184,7 @@ Replace `codex` with `claude`, `cursor` or `vscode` as needed. Reconnect and che
 | Core | All five above | Pick the appropriate path for each job |
 | Full | All 47 standard tools | Preview, advanced sessions, Blender and other workflows |
 
-In this checkout, `setup` defaults to Auto, `install` defaults to CAD and a fresh `mcp-config` defaults to Auto. Pass `--full` to generate the full configuration. An explicit workspace with no mode, bare `mesh-repair-mcp` and existing full configurations still expose the full set. The additional code execution tool remains off unless explicitly enabled in Full.
+`setup` defaults to Auto, `install` defaults to CAD and a fresh `mcp-config` defaults to Auto. Pass `--full` to generate the full configuration. An explicit workspace with no mode, bare `mesh-repair-mcp` and existing full configurations still expose the full set. The additional code execution tool remains off unless explicitly enabled in Full.
 
 ### Run the same five tools in a container
 

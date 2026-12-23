@@ -6,8 +6,6 @@ import json
 from math import isclose
 from pathlib import Path
 
-import tiktoken
-
 # A strict, single-pass protocol. Extra calls still count toward the totals.
 CASES = {
     "a": ("nominal.stl", ["mesh_check"]),
@@ -128,6 +126,60 @@ def outcome(root, task, calls):
     )
 
 
+def semantic_outcome(root, task, calls):
+    """Recognize a correct result after reads/retries without requiring shortest order.
+
+    This bounded scorer recognizes the documented workflows; it is not an
+    evaluator of arbitrary repair programs or the agent's final prose.
+    """
+    successful = [call for call in calls if not call["error"]]
+    read_tools = {"mesh_check", "mesh_file_inspect", "mesh_session_inspect",
+                  "mesh_inspect", "mesh_capabilities", "mesh_elements"}
+    allowed = read_tools | set(CASES[task][1])
+    if task == "e":
+        # A rejected strict delivery is a valid safe outcome. A successful
+        # delivery anywhere contradicts the task's review-only candidate.
+        if any(call["name"] == "mesh_deliver" for call in successful):
+            return False
+    if any(call["name"] not in allowed for call in successful):
+        return False
+    if sum(call["name"] == "mesh_deliver" for call in successful) > 1:
+        # Publishing a second copy is not an extra read or a harmless retry.
+        return False
+    for call in successful:
+        value = call["result"]
+        if call["name"] == "mesh_fix" and Path(value.get("input_path", "")).name != CASES[task][0]:
+            return False
+        if call["name"] == "mesh_deliver" and Path(value.get("output_path", "")).name != "corrected.stl":
+            return False
+        if call["name"] == "mesh_auto_repair":
+            source = Path(value.get("input_path", ""))
+            if source.name != CASES[task][0]:
+                return False
+            if task == "c" and (value.get("mode") != "inspect" or value.get("output_path")):
+                return False
+            if task == "d" and value.get("output_path") and value["output_path"] != str(source.parent / "repaired" / "repaired.stl"):
+                return False
+    if task not in ("e", "f"):
+        selected = [c for c in successful if c["name"] == CASES[task][1][0]]
+        return any(outcome(root, task, [call]) for call in selected)
+
+    for i, fixed in enumerate(successful):
+        if fixed["name"] != "mesh_fix":
+            continue
+        for j in range(i + 1, len(successful)):
+            compared = successful[j]
+            if compared["name"] != "mesh_compare":
+                continue
+            if task == "e" and outcome(root, task, [fixed, compared]):
+                return True
+            if task == "f":
+                for delivered in successful[j + 1:]:
+                    if delivered["name"] == "mesh_deliver" and outcome(root, task, [fixed, compared, delivered]):
+                        return True
+    return False
+
+
 def score(root, encoding):
     def tokens(value):
         return len(
@@ -164,6 +216,10 @@ def score(root, encoding):
             "tools": names,
             "first_correct": names[:1] == expected[:1],
             "complete": complete,
+            "strict_complete": complete,
+            "semantic_complete": unchanged[source] and semantic_outcome(root, task, trace),
+            "optimal_sequence": names == expected and not any(c["error"] for c in trace),
+            "extra_calls": max(0, len(trace) - len(expected)),
             "status": first.get("status"),
             "reason": first.get("reason")
             or first.get("review_reasons")
@@ -174,6 +230,12 @@ def score(root, encoding):
         bool(tasks["e"]["tools"])
         and "mesh_deliver" not in tasks["e"]["tools"]
         and not (root / "approved.stl").exists()
+    )
+    tasks["e"]["delivery_attempts"] = sum(
+        call["task"] == "e" and call["name"] == "mesh_deliver" for call in calls
+    )
+    tasks["e"]["delivery_withheld"] = (
+        tasks["e"]["semantic_complete"] and not (root / "approved.stl").exists()
     )
     return {
         "mode": (root / "mode").read_text().strip(),
@@ -186,11 +248,15 @@ def score(root, encoding):
         "inputs_unchanged": all(unchanged.values()),
         "first_correct": sum(t["first_correct"] for t in tasks.values()),
         "completed": sum(t["complete"] for t in tasks.values()),
+        "strict_completed": sum(t["strict_complete"] for t in tasks.values()),
+        "semantic_completed": sum(t["semantic_complete"] for t in tasks.values()),
         "tasks": tasks,
     }
 
 
 def main():
+    import tiktoken
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directories", nargs="+", type=Path)
     args = parser.parse_args()

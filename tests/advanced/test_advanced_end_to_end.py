@@ -515,7 +515,7 @@ class AdvancedAgentEndToEndTests(unittest.TestCase):
         self.assertEqual(output.read_bytes(), b"previous asset")
         self.assertFalse(blocked.exists())
 
-    def test_verify_identity_reports_sampled_surface_evidence_without_changing_session(
+    def test_verify_identity_reports_exact_surface_evidence_without_changing_session(
         self,
     ):
         sid = self.open_cube()["session_id"]
@@ -538,14 +538,17 @@ class AdvancedAgentEndToEndTests(unittest.TestCase):
         self.assertLess(
             verification["metrics"]["surface_distance"]["max_distance"], 1e-10
         )
-        self.assertEqual(verification["coverage"]["surface_distance"], "sampled")
-        self.assertTrue(verification["checks"]["surface_distance"]["sampled_pass"])
         self.assertEqual(
-            verification["checks"]["surface_distance"]["status"], "unknown"
+            verification["coverage"]["surface_distance"], "exact_oriented_triangles"
+        )
+        self.assertTrue(verification["checks"]["surface_distance"]["exact_pass"])
+        self.assertFalse(verification["checks"]["surface_distance"]["sampled_pass"])
+        self.assertEqual(
+            verification["checks"]["surface_distance"]["status"], "pass"
         )
         self.assertEqual(verification["checks"]["closed"]["status"], "pass")
         self.assertEqual(verification["checks"]["self_intersections"]["status"], "pass")
-        self.assertEqual(verification["status"], "unknown")
+        self.assertEqual(verification["status"], "pass")
         after = self.inspect(sid)
         for key in ("version", "fingerprint", "steps_used", "last_events"):
             self.assertEqual(after[key], before[key], key)

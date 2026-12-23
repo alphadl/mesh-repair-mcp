@@ -77,6 +77,8 @@ class ProcessDeadlineTests(unittest.TestCase):
         )
         self.assertFalse(reply["ok"])
         self.assertEqual(reply["error"]["code"], "timeout", reply)
+        self.assertFalse(reply["error"]["retryable"])
+        self.assertIn("inspect", reply["error"]["next_step"])
         pid, grandchild, group, supervisor, deadline = json.loads(
             self.marker.read_text()
         )
@@ -151,6 +153,8 @@ class ProcessDeadlineTests(unittest.TestCase):
         self.assertFalse(reply["ok"])
         error = reply["error"]
         self.assertEqual(error["code"], "live_timeout", reply)
+        self.assertFalse(error["retryable"])
+        self.assertIn("blender_live_result", error["next_step"])
         details = error.get("details", error)
         self.assertEqual(details["outcome"], "indeterminate")
         self.assertEqual([details["request_id"]], claimed)

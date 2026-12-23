@@ -54,11 +54,34 @@ Each case needs a unique `id`, a local `path` and a human-readable `source` labe
 
 | Status | Meaning |
 | --- | --- |
-| `pass` | The independent verifier passed the requested checks at their documented coverage and tolerance. |
+| `pass` | The independent verifier passed the requested checks at their documented coverage and tolerance. Exactly equal oriented triangles prove zero surface and face-normal deviation, including after face reorder or vertex reindexing. |
 | `fail` | A geometric check detected a violation. Read `verification.checks` and the corresponding metrics. |
 | `unknown` | Coverage or prerequisites prevented a decision. A sampled distance check can have `sampled_pass: true` and still have an overall unknown verdict. |
 | `error` | An asset could not be evaluated, for example because its hash differed, its loader failed or an option was invalid. Other valid case IDs continue. |
 
 Each evaluated row includes its inspection, verification details, declared and effective settings, measured geometry fingerprint and elapsed seconds. Rows with input errors contain the reason and any file hashes obtained before the error. The report also records the manifest SHA-256 and counts all four statuses. The counts describe how the supplied assets fare against your constraints.
 
+For exact reference equality, both deviation checks report
+`coverage: exact_oriented_triangles` and `exact_pass: true`; no distance samples
+are needed. Equality preserves winding and triangle multiplicity, applies no
+tolerance and ignores unused vertices. Topology and intersection checks still
+run independently. Different triangulations or deformation retain sampled
+semantics even when all sampled distances are zero.
+
 The CLI exits with 0 when all cases pass, 1 when any are failed or unknown, and 2 for input, output or case errors. A mix of case errors and verification failures exits with 2 and keeps all rows in the report. A malformed top-level manifest or duplicate case ID prevents evaluation.
+
+## Run the intent and public-asset regression tier
+
+The repository includes a small [offline regression tier](../benchmarks/asset_regression/README.md)
+with licensed Box and Avocado geometry, declared intent pairs, injected winding
+and duplicate defects, cavity preservation, uncertain checks and reference
+comparisons. It reuses this evaluator and independently checks Auto exports.
+
+```sh
+python benchmarks/asset_regression/run.py --out asset-regression
+```
+
+Read the per-case expectations and separate external/synthetic metrics in its
+`results.json`. Expected unknown results count as correct abstentions, not
+successful repairs. The public-asset faults are injected or scope mismatches;
+these fixtures do not establish real-world defect prevalence or repair rates.

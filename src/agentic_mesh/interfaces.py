@@ -623,6 +623,12 @@ def main(argv=None) -> int:
             action="store_true",
             help="Preview without starting a server or editing files",
         )
+        if action != "uninstall":
+            setup.add_argument(
+                "--upgrade",
+                action="store_true",
+                help="Upgrade an unchanged project entry after testing the new server; keep a backup",
+            )
     for setup in (
         health,
         commands.choices["setup"],
@@ -793,6 +799,10 @@ def main(argv=None) -> int:
                 if not root.is_dir():
                     raise ValueError("--project-dir must be an existing directory")
                 if options.client is None:
+                    if options.upgrade:
+                        raise ValueError(
+                            "Choose a client for --upgrade, e.g. mesh-repair setup codex --upgrade --mode core --dry-run"
+                        )
                     if options.dry_run:
                         raise ValueError(
                             "Choose a client for --dry-run, e.g. mesh-repair setup codex --dry-run"
@@ -808,6 +818,7 @@ def main(argv=None) -> int:
                     mode=options.mode,
                     remove=options.command == "uninstall",
                     dry_run=options.dry_run,
+                    upgrade=getattr(options, "upgrade", False),
                 )
             print(json.dumps(result, indent=2))
             return 0
