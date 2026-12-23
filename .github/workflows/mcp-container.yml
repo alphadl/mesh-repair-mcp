@@ -1,0 +1,34 @@
+name: Verify compact MCP container
+on:
+  pull_request:
+    paths:
+      - .dockerignore
+      - Dockerfile
+      - pyproject.toml
+      - src/**
+      - .github/workflows/mcp-container.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stdio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build from this checkout
+        run: docker build -t mesh-repair-local .
+      - name: Check the default catalog over stdio without network or mounts
+        run: |
+          docker run --rm --network none -i mesh-repair-local > replies.jsonl <<'END'
+          {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}
+          {"jsonrpc":"2.0","method":"notifications/initialized"}
+          {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
+          END
+          jq -es 'length == 2 and (.[1].result.tools | map(.name) | sort) ==
+            ["mesh_auto_repair","mesh_check","mesh_compare","mesh_deliver","mesh_fix"]' replies.jsonl
+      - name: Exercise synthetic geometry and verify a repaired copy offline
+        run: docker run --rm --network none --entrypoint mesh-repair mesh-repair-local doctor --mcp --mode core --launcher python

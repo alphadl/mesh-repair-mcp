@@ -193,7 +193,7 @@ def list_repair_tools() -> list[dict[str, Any]]:
     return [
         {
             "name": "mesh_inspect",
-            "description": "Read-only geometry diagnosis of a local mesh asset; unknown checks remain unknown.",
+            "description": "Diagnose a local file with a selected backend without opening a session. Use mesh_check for drawing tolerances. Unknown checks remain unknown.",
             "parameters": {
                 "type": "object",
                 "properties": {"input_path": string_path, "backend": backend},
@@ -203,7 +203,7 @@ def list_repair_tools() -> list[dict[str, Any]]:
         },
         {
             "name": "mesh_repair",
-            "description": "Repair a local mesh into a distinct output; retain a trace and explicitly authorize attribute loss or destructive operations through policy.",
+            "description": "Run a policy or named operations on a file with a chosen backend and distinct output. May save a needs_review candidate. Use mesh_auto_repair for a conservative verified copy with reports.",
             "parameters": {
                 "type": "object",
                 "properties": {

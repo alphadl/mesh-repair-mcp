@@ -65,9 +65,20 @@ def list_agent_tools(*, allow_code_execution=False):
 
     result = list_repair_tools()
     cad_input = {
-        "input_path": text,
-        "acceptance": contract_schema(),
-        "profile": {"type": "string", "enum": ["solid", "surface"], "default": "solid"},
+        "input_path": {
+            **text,
+            "description": "Existing local mesh path. Prefer an absolute path. No URLs. Omit only when planning with mesh_check.",
+        },
+        "acceptance": {
+            **contract_schema(),
+            "description": "Fixed drawing constraints as a JSON object in mesh coordinates, not a filename. Do not derive tolerances from the mesh or combine with requirements or plan.",
+        },
+        "profile": {
+            "type": "string",
+            "enum": ["solid", "surface"],
+            "default": "solid",
+            "description": "solid requires closure. Choose surface for deliberately open geometry. Plate planning requires solid.",
+        },
     }
     drawing = {
         "requirements": {
@@ -89,11 +100,19 @@ def list_agent_tools(*, allow_code_execution=False):
     result += [
         tool(
             "mesh_check",
+            "Read-only. Check an exported file against a drawing, returning status, checks and next_step without creating a report or session. "
             "Before modeling, pass only requirements to prepare a plate drawing without a mesh. "
             "If planned, retain plan and plan.id. For read-only checks pass input_path with one of plan, requirements or acceptance. "
             "Use expected_plan_id to reject changes. Ask any returned questions before proceeding. "
             "Without requirements or a plan or acceptance, ready covers geometry only. Use reference_path for deviation checks.",
-            {**cad_input, **drawing, "reference_path": text},
+            {
+                **cad_input,
+                **drawing,
+                "reference_path": {
+                    **text,
+                    "description": "Independent local reference mesh for deviation checks. Omit if unavailable.",
+                },
+            },
         ),
         tool(
             "mesh_auto_repair",
@@ -108,31 +127,57 @@ def list_agent_tools(*, allow_code_execution=False):
             {
                 **cad_input,
                 **drawing,
-                "output_dir": text,
+                "output_dir": {
+                    **text,
+                    "description": "New local directory for reports and any verified copy. Omit for a unique folder beside the input.",
+                },
                 "mode": {
+                    "description": "inspect writes reports only. repair also attempts to save a verified copy.",
                     "type": "string",
                     "enum": ["repair", "inspect"],
                     "default": "repair",
                 },
-                "language": {"type": "string", "enum": ["en", "zh"], "default": "en"},
+                "language": {
+                    "type": "string",
+                    "enum": ["en", "zh"],
+                    "default": "en",
+                    "description": "Report language, English (en) or Chinese (zh).",
+                },
             },
             ["input_path"],
         ),
         tool(
             "mesh_fix",
-            "Try cleanup and orientation on a NumPy branch under fixed acceptance criteria. Leaves the input file unchanged. Pass the returned session_ids to mesh_compare.",
+            "Stage a repair for comparison or later delivery. Writes a baseline and candidate in the workspace, leaving the input unchanged. "
+            "Cleans and orients triangles under fixed acceptance criteria without filling holes or moving features. "
+            "Pass session_ids to mesh_compare. Keep candidate session_id and version for mesh_deliver only if ready.",
             cad_input,
             ["input_path"],
         ),
         tool(
             "mesh_deliver",
-            "Export the ready mesh_fix candidate at its expected_version to a new STL or NPZ. STL is rechecked before publication.",
-            {"session_id": sid, "expected_version": integer, "output_path": text},
+            "Publish a ready mesh_fix candidate to a new local file. Refuses the original branch, stale versions, "
+            "existing destinations and failed or unreviewed geometry. Rechecks STL before publication. "
+            "Returns output_path, version and status. Does not run a repair.",
+            {
+                "session_id": {
+                    **sid,
+                    "description": "Candidate session_id returned by mesh_fix, never original_session_id.",
+                },
+                "expected_version": {
+                    **integer,
+                    "description": "Exact reviewed candidate version from mesh_fix or mesh_compare. Reinspect on mismatch.",
+                },
+                "output_path": {
+                    **text,
+                    "description": "New writable local .stl or .npz path. Existing files are never replaced.",
+                },
+            },
             ["session_id", "expected_version", "output_path"],
         ),
         tool(
             "mesh_session_open",
-            "Open a persistent repair session. Auto reads STL by exact position. Use backend='blender' for scene imports with object selection.",
+            "Start a persistent editing session for mesh_apply and mesh_session_inspect. Auto reads STL by exact position. Use backend='blender' with object selection for scenes.",
             {
                 "input_path": text,
                 "backend": backend,
@@ -148,7 +193,7 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_session_inspect",
-            "Read current diagnostics, actual capabilities, bounded defect regions and remaining shared action budget.",
+            "Inspect a persistent session from mesh_session_open or mesh_fix. Returns diagnostics, capabilities, bounded defect regions and remaining action budget.",
             {
                 "session_id": sid,
                 "locate": boolean,
@@ -158,7 +203,7 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_apply",
-            "Apply one permitted repair to a copy; reinspect and rollback regressions. Region indices must reference current fingerprint.",
+            "Apply one named operation to an advanced session, updating its history and rolling back regressions. Region indices must match its current fingerprint.",
             {
                 "session_id": sid,
                 "operation": text,
@@ -251,13 +296,16 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_compare",
-            "Rank branches using geometry diagnostics. Pass session_ids from mesh_fix for independent delivery_status alongside raw status.",
+            "Rank 2–16 branches of the same task by geometry. Returns sorted candidates and geometric_preference. "
+            "For mesh_fix branches this also records delivery evidence. Check delivery_status separately from rank. "
+            "Does not edit or export geometry. Unrelated sessions are rejected.",
             {
                 "session_ids": {
                     "type": "array",
                     "items": sid,
                     "minItems": 2,
                     "maxItems": 16,
+                    "description": "Related session IDs with one original reference. Pass the session_ids array from one mesh_fix call.",
                 }
             },
             ["session_ids"],
@@ -308,7 +356,7 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_export",
-            "Export to a distinct asset path. STL is reloaded and checked before publication. A needs_review export requires explicit approval.",
+            "Save an advanced editing session to a distinct asset path. STL is rechecked before publication. A needs_review export requires explicit approval. Use mesh_deliver for strict CAD delivery.",
             {
                 "session_id": sid,
                 "output_path": text,
@@ -370,7 +418,7 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "blender_open_object",
-            "Snapshot a selected Blender object into a session, preserving provenance for UV/material-safe duplicate writeback.",
+            "Snapshot a saved or live Blender object for attribute-aware edits. Use its advanced session with blender_apply_candidate for duplicate writeback.",
             {
                 "blend_path": text,
                 "object_name": text,

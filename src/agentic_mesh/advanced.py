@@ -59,6 +59,7 @@ FAMILIES = {
 _FAMILY = {name: family for family, names in FAMILIES.items() for name in names}
 AUTO_TOOLS = frozenset(("mesh_check", "mesh_auto_repair"))
 CAD_TOOLS = frozenset((*FAMILIES["cad"], "mesh_compare"))
+CORE_TOOLS = CAD_TOOLS | AUTO_TOOLS
 
 
 def catalog(allow_code_execution=False):
@@ -75,7 +76,13 @@ def catalog(allow_code_execution=False):
     for tool in tools:
         if tool["name"] == "mesh_check":
             tool["annotations"] = {"readOnlyHint": True, "idempotentHint": True}
-        elif tool["name"] == "mesh_auto_repair":
+        elif tool["name"] in {
+            "mesh_auto_repair",
+            "mesh_fix",
+            "mesh_compare",
+            "mesh_deliver",
+        }:
+            # Comparison records fresh delivery evidence for mesh_fix branches.
             tool["annotations"] = {
                 "readOnlyHint": False,
                 "destructiveHint": False,

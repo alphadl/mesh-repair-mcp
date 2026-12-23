@@ -3,7 +3,7 @@
 For a repair and a visual report in one request, choose the
 [Auto installer](https://liamding.cc/mesh-repair-mcp/auto/) or use its
 [project setup and removal commands](auto.md#set-up-or-remove-a-project-server).
-The instructions below cover the four-tool CAD workflow.
+For both Auto and CAD, see [five tools in one project](#five-tools-in-one-project). The quick starts below cover the four-tool CAD workflow.
 
 Choose one setup per client. Duplicates can expose the same tools twice.
 The [client picker](https://liamding.cc/mesh-repair-mcp/install/) uses the
@@ -103,3 +103,36 @@ Expect `failed` and **40.50 mm** instead of **40.00 mm**. Check `nominal.stl`
 with the same criteria for `ready`. If you see 47 tools, reconnect with
 `--cad`. If a file is missing, check that the exporter and server can both
 read that path, especially when using a container or a remote editor.
+
+
+## Five tools in one project
+
+Use Core when one agent needs both a one-step report and staged delivery. The 0.6.0 wheel on PyPI does not support this mode. Install the reviewed checkout into a persistent virtual environment with `python -m pip install .`, then run these commands from the target project in that environment.
+
+```sh
+mesh-repair doctor --mcp --mode core --launcher python
+mesh-repair setup codex --mode core --launcher python --dry-run
+mesh-repair setup codex --mode core --launcher python
+```
+
+Replace `codex` with `claude`, `cursor` or `vscode` as needed. Reconnect and check the names below. To remove only the matching entry from the same project and environment, run `mesh-repair uninstall codex --mode core --launcher python`. To generate a configuration without installing it, use `mesh-repair mcp-config --core --launcher python`.
+
+| Mode | File and session tools | Use it for |
+| --- | --- | --- |
+| Auto | `mesh_check`, `mesh_auto_repair` | Read-only checks or a report and verified copy |
+| CAD | `mesh_check`, `mesh_fix`, `mesh_compare`, `mesh_deliver` | Compare a staged candidate before delivery |
+| Core | All five above | Pick the appropriate path for each job |
+| Full | All 47 standard tools | Preview, advanced sessions, Blender and other workflows |
+
+In this checkout, `setup` defaults to Auto, `install` defaults to CAD and a fresh `mcp-config` defaults to Auto. Pass `--full` to generate the full configuration. An explicit workspace with no mode, bare `mesh-repair-mcp` and existing full configurations still expose the full set. The additional code execution tool remains off unless explicitly enabled in Full.
+
+### Run the same five tools in a container
+
+Build locally from the repository root. This example mounts only a directory of test inputs, read-only.
+
+```sh
+docker build -t mesh-repair-local .
+docker run --rm -i --network none -v "$PWD/samples:/data:ro" mesh-repair-local
+```
+
+Connect the client over stdio. Use paths inside the container such as `/data/plate.stl`. The image runs as UID 10001 and resolves relative project inputs under `/data`. For reports and delivered copies, mount a separate directory writable by that UID at `/out` and specify a fresh output path there. The default workspace is ephemeral. Mount persistent storage at `/home/mesh` if sessions must survive container replacement. To use all standard tools, append `--full` to the image name and pass absolute paths. No image publication is required.

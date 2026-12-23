@@ -158,6 +158,10 @@ mesh-repair run part.stl --out-dir part-review --save-candidate
 
 ## Connect an MCP client
 
+**Choose the smallest set for the job.** In this checkout, a fresh `mesh-repair mcp-config` selects two tools for checking files and repairing copies. Use `--cad` for staged delivery, `--core` for both workflows, or `--full` for preview, session and Blender tools. Bare stdio and existing workspace configs retain their full catalog. The published 0.6.0 wheel predates Core and the new config default. [Set up Core from source](docs/clients.md#five-tools-in-one-project)
+
+Two agents each completed six synthetic tasks with nine calls. The five-tool catalog took 3,456 tokens compared with 11,062 for the full catalog. These counts cover tool definitions only. [Tasks, scoring and limits](benchmarks/tool_selection/README.md)
+
 Run this in the same environment as the demo. It prints the server command, arguments and absolute workspace path. For clients that use `mcpServers` JSON, copy the entry into your existing settings. For a client with a stdio setup form, enter the printed command and arguments there.
 
 ```sh
@@ -235,7 +239,7 @@ Author post & discussion: [the Avocado example and mirrored-instance winding che
 
 ## MCP tools
 
-The server exposes **47 tools** by default. A 48th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Expand any tool for an illustrated example and its before and after values. These diagrams explain the call. For measured model pairs and runnable recipes, see the [3D gallery guide](docs/visual-guide.md).
+The full server exposes **47 tools**. A 48th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Expand any tool for an illustrated example and its before and after values. These diagrams explain the call. For measured model pairs and runnable recipes, see the [3D gallery guide](docs/visual-guide.md).
 
 Use `mesh-repair tools --list` to find a tool in the terminal, or `mesh-repair tools` for the full JSON schemas. A tool can accept several geometry operations. For example, `mesh_apply` can run `fill_patch` on Blender. The advanced backends register 28 distinct operations in total. [Tool arguments](docs/tools.md) · [Geometry operations by backend](docs/advanced-operations.md)
 

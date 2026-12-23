@@ -2,6 +2,8 @@
 
 Use `mesh-repair tools --list` for names by family and `mesh-repair tools` for the full JSON schemas. In a connected client, use MCP `tools/list`. Select any tool name below to see its worked example.
 
+For file checks, reports and staged delivery, this checkout offers [five tools in one project](clients.md#five-tools-in-one-project). Inspect their exact JSON schemas with `mesh-repair tools --core`. `mesh_check` is read-only. `mesh_auto_repair` writes a report even in inspect mode. Use `mesh_fix` to stage a candidate, `mesh_compare` to record current evidence and `mesh_deliver` only for a ready candidate and a new destination.
+
 | If you want to… | Start with | Then use |
 | --- | --- | --- |
 | Repair a copy and get an offline report | `mesh_auto_repair` | [Read the report and check delivery](auto.md#try-one-request) |

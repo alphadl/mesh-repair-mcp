@@ -104,7 +104,7 @@ class InstallTests(unittest.TestCase):
                 if client == "codex"
                 else b'{"unrelated":{"enabled":true}}'
             )
-            for mode in ("auto", "cad", "full"):
+            for mode in ("auto", "cad", "core", "full"):
                 with self.subTest(client=client, mode=mode):
                     self.probe.reset_mock()
                     path.write_bytes(original)
@@ -117,6 +117,7 @@ class InstallTests(unittest.TestCase):
                     self.assertNotIn("--allow-code-execution", args)
                     self.assertEqual("--auto" in args, mode == "auto")
                     self.assertEqual("--cad" in args, mode == "cad")
+                    self.assertEqual("--core" in args, mode == "core")
                     self.assertEqual("--project-dir" in args, mode != "full")
                     if mode != "full":
                         self.assertEqual(
@@ -260,7 +261,7 @@ class InstallTests(unittest.TestCase):
         (self.project / ".cursor").symlink_to(target, target_is_directory=True)
         (self.project / ".mcp.json").symlink_to(target / "a")
         for c in ("cursor", "claude"):
-            for mode in ("auto", "cad", "full"):
+            for mode in ("auto", "cad", "core", "full"):
                 self.run_cli(c, "--mode", mode, ok=False)
                 self.run_cli(c, "--mode", mode, action="uninstall", ok=False)
         self.probe.assert_not_called()
