@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "mesh-repair-core": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mesh-repair-mcp@0.7.0", "--core", "--workspace", "~/.mesh-repair-workspace"]
+    }
+  }
+}
