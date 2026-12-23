@@ -110,7 +110,7 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 ```yaml
 - name: Verify the exported plate
   id: plate
-  uses: alphadl/mesh-repair-mcp@e85d4caa3224c832c535db90e8964cb3158815f3
+  uses: alphadl/mesh-repair-mcp@8eac73bec8fda4c7faa06911e6e86614d96d209c
   with:
     stl: out/plate.stl
     contract: cad/plate.json
@@ -120,7 +120,7 @@ Pin the action to a reviewed commit SHA for production. The pinned action above 
 
 Open the job summary to see drawing targets, measured values and deviations. The action uploads HTML and JSON reports for seven days even when verification blocks delivery. Set `upload: 'false'` for local reports only. To include recoverable model geometry in an interactive offline view, opt in with `preview: 'true'`. [Report examples and outputs](docs/action.md)
 
-The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/e85d4caa3224c832c535db90e8964cb3158815f3/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/8eac73bec8fda4c7faa06911e6e86614d96d209c/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 Have an export that passes geometry checks but misses a drawing requirement? [Share a minimal case](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml) with a synthetic model, the expected value and the measurement. Remove private geometry and local paths.
 
