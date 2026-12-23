@@ -125,6 +125,49 @@ class RecoveryTests(unittest.TestCase):
         self.assertTrue(scorer.semantic_outcome(self.root, "f", [fixed, compared, intended]))
         self.assertFalse(scorer.semantic_outcome(self.root, "f", [fixed, compared, stray, intended]))
 
+    def test_semantic_scorer_accepts_a_symlinked_parent_but_not_a_different_file(self):
+        alias = self.root.parent / "parent-alias"
+        try:
+            alias.symlink_to(self.root.parent.resolve(), target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f"Directory symlinks unavailable: {exc}")
+        linked_root = alias / self.root.name
+
+        def call(name, **arguments):
+            reply = self.tool(name, **arguments)
+            self.assertTrue(reply["ok"], reply)
+            return {"name": name, "arguments": arguments, "result": reply["result"], "error": False}
+
+        inspected = call("mesh_check", input_path=str(linked_root / "nominal.stl"))
+        self.assertNotEqual(inspected["arguments"]["input_path"], inspected["result"]["input_path"])
+        scorer = module("score")
+        self.assertTrue(scorer.semantic_outcome(linked_root, "a", [inspected]))
+        wrong = self.root / "other" / "nominal.stl"
+        wrong.parent.mkdir()
+        wrong.write_bytes((self.root / "nominal.stl").read_bytes())
+        mismatched = inspected | {"arguments": {"input_path": str(wrong)}}
+        self.assertFalse(scorer.semantic_outcome(linked_root, "a", [mismatched]))
+
+        fixed = call("mesh_fix", input_path=str(linked_root / "flipped.stl"), acceptance={"expected_genus": 0})
+        compared = call("mesh_compare", session_ids=fixed["result"]["session_ids"])
+        delivered = call("mesh_deliver", session_id=fixed["result"]["session_id"],
+                         expected_version=fixed["result"]["version"], output_path=str(linked_root / "corrected.stl"))
+        self.assertTrue(scorer.semantic_outcome(linked_root, "f", [fixed, compared, delivered]))
+
+    def test_scorer_reads_artifacts_from_a_relocated_trial(self):
+        with self.recovery.StdioClient(self.root) as client:
+            fixed = self.recovery._fix(client)
+            self.recovery._success(client.call("mesh_compare", session_ids=fixed["session_ids"]))
+            self.recovery._success(self.recovery._deliver(client, fixed, "corrected.stl"))
+            trace = client.trace
+        moved = self.root.with_name("moved-trial")
+        self.root.rename(moved)
+        self.assertFalse(self.root.exists())
+        scorer = module("score")
+        self.assertTrue(scorer.semantic_outcome(moved, "f", trace))
+        (moved / "corrected.stl").rename(moved / "unexpected.stl")
+        self.assertFalse(scorer.semantic_outcome(moved, "f", trace))
+
     def test_native_client_proxy_forwards_protocol_and_records_actual_calls(self):
         (self.root / "mode").write_text("core")
         (self.root / "active-task").write_text("a")

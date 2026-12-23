@@ -36,6 +36,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.portable == 'true'
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ['3.10', '3.12']

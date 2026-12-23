@@ -21,6 +21,26 @@ def nonempty(path):
     return path.is_file() and path.stat().st_size > 0
 
 
+def same_recorded_path(first, second):
+    """Compare full paths, including resolvable aliases such as macOS /var.
+
+    Exact recorded strings keep working after a trial is moved. Canonicalizing
+    an existing alias only establishes path equality; artifact contents are
+    still read exclusively under the trial directory supplied to the scorer.
+    """
+    if not isinstance(first, (str, Path)) or not isinstance(second, (str, Path)):
+        return False
+    if str(first) == str(second):
+        return True
+    first, second = Path(first), Path(second)
+    if not first.is_absolute() or not second.is_absolute():
+        return False
+    try:
+        return first.resolve(strict=True) == second.resolve(strict=True)
+    except (OSError, RuntimeError, ValueError):
+        return False
+
+
 def staged(root, recorded_root, task, calls):
     fix, compare = calls[:2]
     result = fix["result"]
@@ -64,17 +84,17 @@ def staged(root, recorded_root, task, calls):
         and delivered.get("status") == readback.get("status") == "ready"
         and readback.get("genus") == 0
         and readback.get("checks", {}).get("genus") == "pass"
-        and delivered.get("output_path") == str(recorded_root / "corrected.stl")
+        and same_recorded_path(delivered.get("output_path"), recorded_root / "corrected.stl")
         and nonempty(root / "corrected.stl")
     )
 
 
 def outcome(root, task, calls):
     result = calls[0]["result"]
-    # A saved trial can be moved. Never read files via the absolute paths in the log.
+    # A saved trial can be moved. Artifact contents are read only below root.
     source = Path(result.get("input_path") or "")
-    if source.name != CASES[task][0] or str(source) != calls[0]["arguments"].get(
-        "input_path"
+    if source.name != CASES[task][0] or not same_recorded_path(
+        source, calls[0]["arguments"].get("input_path")
     ):
         return False
     status = result.get("status")
@@ -101,7 +121,7 @@ def outcome(root, task, calls):
     folder = root / ("audit" if task == "c" else "repaired")
     recorded = source.parent / folder.name
     report = folder / "report.html"
-    if result.get("report_path") != str(recorded / "report.html") or not nonempty(
+    if not same_recorded_path(result.get("report_path"), recorded / "report.html") or not nonempty(
         report
     ):
         return False
@@ -121,7 +141,7 @@ def outcome(root, task, calls):
         and result.get("reason") == "repaired"
         and result.get("export_verified") is True
         and (result.get("after") or {}).get("status") == "ready"
-        and result.get("output_path") == str(recorded / "repaired.stl")
+        and same_recorded_path(result.get("output_path"), recorded / "repaired.stl")
         and nonempty(folder / "repaired.stl")
     )
 
@@ -158,7 +178,7 @@ def semantic_outcome(root, task, calls):
                 return False
             if task == "c" and (value.get("mode") != "inspect" or value.get("output_path")):
                 return False
-            if task == "d" and value.get("output_path") and value["output_path"] != str(source.parent / "repaired" / "repaired.stl"):
+            if task == "d" and value.get("output_path") and not same_recorded_path(value["output_path"], source.parent / "repaired" / "repaired.stl"):
                 return False
     if task not in ("e", "f"):
         selected = [c for c in successful if c["name"] == CASES[task][1][0]]
