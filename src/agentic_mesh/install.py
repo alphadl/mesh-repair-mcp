@@ -13,13 +13,13 @@ CLIENTS = {
     "vscode": ".vscode/mcp.json",
 }
 NAME = "mesh-repair-mcp"
-MODES = ("auto", "cad", "full")
+MODES = ("auto", "cad", "core", "full")
 
 
 def cad_entry(project, command, args, *, mode="cad"):
     """Build a project launcher. Bare stdio exposes the full, non-executing catalog."""
     if mode not in MODES:
-        raise ValueError("Choose auto, cad or full mode.")
+        raise ValueError("Choose auto, cad, core or full mode.")
     # A stable Python launcher should not import modules from a client's cwd.
     if args and args[0] == "-m":
         args = ["-I", *args]

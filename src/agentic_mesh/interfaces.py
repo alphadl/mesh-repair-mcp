@@ -21,12 +21,12 @@ from .workspace import Workspace
 
 
 def mesh_open(ws: Workspace, path: str) -> dict:
-    """Import a local triangle mesh into a new session and return its first inspection."""
+    """Start a preview session for a local triangle file. Use its ID with mesh_inspect and mesh_propose. For a read-only file check use mesh_check."""
     return ws.inspect(ws.open(load_mesh(path)))
 
 
 def mesh_inspect(ws: Workspace, session_id: str) -> dict:
-    """Read the baseline and current diagnostics, review reasons and committed version."""
+    """Read diagnostics and version for a mesh_open preview ID. For advanced IDs use mesh_session_inspect, for files use mesh_file_inspect."""
     return ws.inspect(session_id)
 
 
@@ -67,7 +67,7 @@ def mesh_export(
     accept_review: bool = False,
     expected_version: int | None = None,
 ) -> dict:
-    """Export triangles to a new file. Pass the approved expected_version; review-only geometry also requires accept_review."""
+    """Save a mesh_open preview to a new file at the approved expected_version. Review-only geometry also requires accept_review. For mesh_fix use mesh_deliver."""
     surface, state = ws.snapshot(session_id, expected_version=expected_version)
     status = state["status"]
     if status != "ready" and not (status == "needs_review" and accept_review):
@@ -83,7 +83,7 @@ def mesh_export(
 
 
 def blender_open(ws: Workspace, blend_file: str, object_name: str) -> dict:
-    """Read a named mesh object from a local Blender scene into a new session."""
+    """Start a preview of geometry from a named object in a saved .blend for blender_copy. For advanced attribute workflows use blender_open_object."""
     from .blender import import_object
 
     return import_object(ws, blend_file, object_name)
@@ -197,17 +197,25 @@ TOOLS = {
 }
 
 
-def _subset(cad, auto):
-    if cad and auto:
-        raise ValueError("Choose either --cad or --auto")
+def _subset(cad, auto, core):
+    if sum(map(bool, (cad, auto, core))) > 1:
+        raise ValueError("Choose only one of --cad, --auto or --core")
+    if core:
+        return advanced.CORE_TOOLS
     if auto:
         return advanced.AUTO_TOOLS
     return advanced.CAD_TOOLS if cad else None
 
 
-def tool_catalog(allow_code_execution=False, *, cad=False, auto=False) -> list[dict]:
+def tool_catalog(
+    allow_code_execution=False, *, cad=False, auto=False, core=False
+) -> list[dict]:
     tools = advanced.catalog(allow_code_execution)
-    names = _subset(cad, auto)
+    names = _subset(cad, auto, core)
+    if names is None or "mesh_auto_repair" in names:
+        for tool in tools:
+            if tool["name"] == "mesh_fix":
+                tool["description"] += " For a one-step report and verified copy use mesh_auto_repair."
     if names is not None:
         return [tool for tool in tools if tool["name"] in names]
     return [tool.describe() for tool in TOOLS.values()] + tools
@@ -243,6 +251,7 @@ class StdioSession:
         *,
         cad=False,
         auto=False,
+        core=False,
         project_dir=None,
         allow_code_execution=False,
         timeout=90,
@@ -251,7 +260,8 @@ class StdioSession:
         self.workspace = workspace
         self.cad = cad
         self.auto = auto
-        self.subset = _subset(cad, auto)
+        self.core = core
+        self.subset = _subset(cad, auto, core)
         self.project_dir = project_dir
         self.allow_code_execution = allow_code_execution
         self.advanced = advanced.AdvancedSession(
@@ -316,7 +326,10 @@ class StdioSession:
                 return _rpc_error(request_id, -32602, "Unknown tool cursor")
             result = {
                 "tools": tool_catalog(
-                    self.allow_code_execution, cad=self.cad, auto=self.auto
+                    self.allow_code_execution,
+                    cad=self.cad,
+                    auto=self.auto,
+                    core=self.core,
                 )
             }
         elif method == "tools/call":
@@ -368,7 +381,7 @@ class StdioSession:
                         ):
                             error["next_step"] = (
                                 "Use session_id from mesh_fix in this workspace."
-                                if self.cad
+                                if self.cad or self.core
                                 else "Use an advanced session from mesh_session_open or mesh_fix. For mesh_open preview IDs, call mesh_inspect."
                             )
                             result = _tool_result({"error": error}, failed=True)
@@ -534,6 +547,16 @@ def _mcp_launcher(launcher, revision=None):
     return sys.executable, ["-m", "agentic_mesh.interfaces", "mcp"]
 
 
+def _check_core_launcher(core, args):
+    # The first source checkout with --core still shares its version string
+    # with the pre-core wheel. Never emit a command that wheel will reject.
+    if core and args[:1] == ["mesh-repair-mcp@0.6.0"]:
+        raise ValueError(
+            "The published 0.6.0 launcher lacks --core. Use --launcher python "
+            "from this checkout, or setup --source-revision with a reviewed commit."
+        )
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["advanced"]:
@@ -610,7 +633,7 @@ def main(argv=None) -> int:
             "--mode",
             choices=MODES,
             default="auto" if setup is commands.choices["setup"] else "cad",
-            help="Auto repair + check, four CAD tools or the full safe catalog",
+            help="Two Auto tools, four CAD tools, their five-tool union (core), or the full catalog",
         )
         setup.add_argument(
             "--source-revision",
@@ -662,7 +685,7 @@ def main(argv=None) -> int:
         sub.add_argument(
             "--workspace",
             type=Path,
-            default=Path(".mesh-repair-workspace"),
+            default=None,
             help="Directory containing the session database (default: .mesh-repair-workspace)",
         )
         subset = sub.add_mutually_exclusive_group()
@@ -676,10 +699,20 @@ def main(argv=None) -> int:
             action="store_true",
             help="Expose only check, fix, compare and deliver",
         )
+        subset.add_argument(
+            "--core",
+            action="store_true",
+            help="Five local tools for both one-step reports and staged CAD delivery",
+        )
+        subset.add_argument(
+            "--full",
+            action="store_true",
+            help="Use all standard tools, including preview sessions and Blender",
+        )
         sub.add_argument(
             "--project-dir",
             type=Path,
-            help="Base for relative files with --cad or --auto. Generated configs use the current directory by default.",
+            help="Base for relative files in a compact mode. Generated configs use the current directory by default.",
         )
         sub.add_argument(
             "--allow-code-execution",
@@ -714,6 +747,12 @@ def main(argv=None) -> int:
     filters.add_argument(
         "--cad", action="store_true", help="Show only the four CAD tools"
     )
+    filters.add_argument(
+        "--core", action="store_true", help="Show Auto and CAD tools together"
+    )
+    filters.add_argument(
+        "--full", action="store_true", help="Show all standard tools (default)"
+    )
     discovery.add_argument(
         "--list",
         action="store_true",
@@ -742,6 +781,8 @@ def main(argv=None) -> int:
     try:
         if options.command in ("setup", "install", "uninstall", "doctor"):
             command, args = _mcp_launcher(options.launcher, options.source_revision)
+            if options.command != "uninstall":
+                _check_core_launcher(options.mode == "core", args)
             if options.command == "doctor":
                 from .probe import probe
 
@@ -775,10 +816,24 @@ def main(argv=None) -> int:
             blender = blender.expanduser().resolve(strict=True)
             if not blender.is_file() or not os.access(blender, os.X_OK):
                 raise ValueError("Select an executable Blender file")
+        # Keep bare stdio and workspace-based launchers compatible with preview
+        # sessions. New client configurations start with the two Auto tools.
+        if options.command == "mcp-config" and not (
+            options.cad
+            or options.core
+            or options.full
+            or options.workspace is not None
+            or blender
+            or options.live_directory
+            or options.allow_code_execution
+        ):
+            options.auto = True
+        if options.command in ("mcp", "mcp-config") and options.workspace is None:
+            options.workspace = Path(".mesh-repair-workspace")
         project_dir = getattr(options, "project_dir", None)
         if project_dir is not None:
-            if not (options.cad or options.auto):
-                raise ValueError("--project-dir requires --cad or --auto")
+            if not (options.cad or options.auto or options.core):
+                raise ValueError("--project-dir requires --cad, --auto or --core")
             project_dir = project_dir.expanduser().resolve(strict=True)
             if not project_dir.is_dir():
                 raise ValueError("--project-dir must be an existing directory")
@@ -789,6 +844,7 @@ def main(argv=None) -> int:
                 Workspace(options.workspace),
                 cad=options.cad,
                 auto=options.auto,
+                core=options.core,
                 project_dir=project_dir,
                 allow_code_execution=options.allow_code_execution,
                 timeout=options.timeout,
@@ -798,11 +854,18 @@ def main(argv=None) -> int:
         if options.command == "mcp-config":
             workspace = str(options.workspace.expanduser().resolve())
             command, args = _mcp_launcher(options.launcher)
+            _check_core_launcher(options.core, args)
+            if args[:1] == ["-m"] and (options.auto or options.core):
+                args = ["-I", *args]
             config = {"command": command, "args": [*args, "--workspace", workspace]}
-            if options.cad or options.auto:
+            if options.cad or options.auto or options.core:
                 config["args"].extend(
                     [
-                        "--auto" if options.auto else "--cad",
+                        "--auto"
+                        if options.auto
+                        else "--core"
+                        if options.core
+                        else "--cad",
                         "--project-dir",
                         str(project_dir or Path.cwd()),
                     ]
@@ -833,7 +896,10 @@ def main(argv=None) -> int:
                 result = {"mcpServers": {"mesh-repair-mcp": config}}
         elif options.command == "tools":
             result = tool_catalog(
-                options.allow_code_execution, cad=options.cad, auto=options.auto
+                options.allow_code_execution,
+                cad=options.cad,
+                auto=options.auto,
+                core=options.core,
             )
             if options.list:
                 families: dict[str, list[str]] = {}

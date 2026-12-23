@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from .advanced import AUTO_TOOLS, CAD_TOOLS
+from .advanced import AUTO_TOOLS, CAD_TOOLS, CORE_TOOLS
 from .plate_demo import CONTRACT, plate, write_stl
 
 
@@ -17,11 +17,13 @@ def _expected_tools(mode):
         return sorted(CAD_TOOLS)
     if mode == "auto":
         return sorted(AUTO_TOOLS)
+    if mode == "core":
+        return sorted(CORE_TOOLS)
     if mode == "full":
         from .interfaces import tool_catalog
 
         return sorted(tool["name"] for tool in tool_catalog())
-    raise ValueError("Choose auto, cad or full mode.")
+    raise ValueError("Choose auto, cad, core or full mode.")
 
 
 def _stage(root, command, args, mode):

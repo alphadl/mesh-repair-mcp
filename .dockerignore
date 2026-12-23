@@ -1,0 +1,10 @@
+**
+!pyproject.toml
+!PYPI.md
+!LICENSE
+!PROVENANCE.md
+!src/
+!src/**
+src/**/__pycache__
+src/**/*.pyc
+src/*.egg-info

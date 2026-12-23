@@ -61,6 +61,7 @@ def run(command, args, *, project=None, client="codex", mode="auto"):
             "自动 · 检查、修复副本并生成报告",
         ),
         tr("CAD · Check, fix, compare and deliver", "CAD · 检查、修复、比较和交付"),
+        tr("Core · Auto and CAD together", "核心 · 自动修复与 CAD 验收"),
         tr(
             "Full · All tools except Python execution",
             "完整 · 启用除执行 Python 脚本以外的所有工具",
@@ -68,6 +69,8 @@ def run(command, args, *, project=None, client="codex", mode="auto"):
     )
     for value, label in zip(MODES, labels):
         radio = ttk.Radiobutton(modes, text=label, variable=selection, value=value)
+        if value == "core" and args[:1] == ["mesh-repair-mcp@0.6.0"]:
+            continue
         radio.pack(anchor="w", pady=2)
         controls.append(radio)
 

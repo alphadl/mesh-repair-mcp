@@ -49,8 +49,8 @@ class ProbeTests(unittest.TestCase):
                 },
             )
 
-    def test_auto_and_full_repair_in_isolation(self):
-        for mode in ("auto", "full"):
+    def test_auto_core_and_full_repair_in_isolation(self):
+        for mode in ("auto", "core", "full"):
             with self.subTest(mode=mode), TemporaryDirectory() as root:
                 directory = Path(root)
                 project = directory / "project"
@@ -58,13 +58,24 @@ class ProbeTests(unittest.TestCase):
                 original = project / "duplicate.stl"
                 original.write_bytes(b"client-owned file")
                 args = ["-m", "agentic_mesh", "mcp"]
-                if mode == "auto":
-                    args.extend(["--auto", f"--project-dir={project}"])
+                if mode != "full":
+                    args.extend([f"--{mode}", f"--project-dir={project}"])
                 args.extend(["--workspace", str(directory / "sessions")])
                 result = probe(sys.executable, args, mode=mode)
                 if mode == "auto":
                     self.assertEqual(
                         result["tools"], ["mesh_auto_repair", "mesh_check"]
+                    )
+                elif mode == "core":
+                    self.assertEqual(
+                        result["tools"],
+                        [
+                            "mesh_auto_repair",
+                            "mesh_check",
+                            "mesh_compare",
+                            "mesh_deliver",
+                            "mesh_fix",
+                        ],
                     )
                 else:
                     self.assertIn("mesh_auto_repair", result["tools"])

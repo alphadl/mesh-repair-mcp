@@ -11,3 +11,4 @@ recursive-include docs/playground *.html *.css *.js
 recursive-include benchmarks/cad_verify *.py *.json
 recursive-include scripts *.js
 include solidcraft-workshop.json examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip
+recursive-include benchmarks/tool_selection *.py *.md
