@@ -1,7 +1,7 @@
 include CONTRIBUTING.md LICENSE PROVENANCE.md server.json CHANGELOG.md
 recursive-include docs *.md *.json *.svg *.png *.gif
 recursive-include examples *.FCMacro *.cmd *.command *.toml *.md *.py *.json *.obj *.scad *.html *.js *.css
-recursive-include scripts *.py
+recursive-include scripts *.py *.html
 recursive-include tests *.py
 include .claude-plugin/marketplace.json docs/install/index.html docs/auto/index.html
 include desktop/manifest.json desktop/pyproject.toml desktop/server.py

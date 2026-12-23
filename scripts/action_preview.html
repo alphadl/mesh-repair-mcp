@@ -61,6 +61,8 @@ const model = /*MODEL*/;
 const $ = id => document.getElementById(id);
 const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
 const {triangle} = meshRenderer();
+// Fragments on a shared edge can round just below zero and use the tint.
+const edgeTint = [159, 183, 193];
 const spacing = model.spacing;
 const fmt = x => Number(x.toPrecision(6)).toString();
 $("verdict").className = model.status;
@@ -118,7 +120,7 @@ function draw() {
   buffer.depth.fill(-Infinity);
   buffer.image.data.fill(0);
   const pixels = positions.map(p => p.map(n => n*px));
-  for (const [a,b,d] of model.faces) triangle(buffer,pixels[a],pixels[b],pixels[d],{});
+  for (const [a,b,d] of model.faces) triangle(buffer,pixels[a],pixels[b],pixels[d],{},edgeTint);
   ctx.putImageData(buffer.image,0,0);
 
   if (spacing && c > 0.2) {

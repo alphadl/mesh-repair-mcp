@@ -4,6 +4,7 @@ on:
     paths:
       - action.yml
       - scripts/action_*
+      - tests/action_preview.cjs
       - examples/visual_gallery/viewer/mesh.js
       - .github/workflows/stl-report.yml
   workflow_dispatch:
@@ -74,6 +75,7 @@ jobs:
           test -n "$ARTIFACT"
           test -s "$DIR/report.html"
           test -s "$DIR/preview.html"
+          node tests/action_preview.cjs "$DIR/preview.html"
           test "$REPORT" = "$DIR/report.json"
           jq -e --arg expected "$VERDICT" --arg pitch "$PITCH" '
             .status == $expected and
