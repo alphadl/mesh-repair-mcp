@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "mesh-repair-mcp",
   "display_name": "Mesh Repair MCP",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Check local CAD exports against dimensions and hole positions. Compare repairs and verify exported STL files.",
   "author": { "name": "Mesh Repair MCP contributors" },
   "repository": { "type": "git", "url": "https://github.com/alphadl/mesh-repair-mcp" },

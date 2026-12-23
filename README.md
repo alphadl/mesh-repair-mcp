@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[![PyPI](https://img.shields.io/pypi/v/mesh-repair-mcp?label=PyPI&logo=pypi&logoColor=white&color=2463A1&cacheSeconds=300&v=0.6.0)](https://pypi.org/project/mesh-repair-mcp/)
+[![PyPI](https://img.shields.io/pypi/v/mesh-repair-mcp?label=PyPI&logo=pypi&logoColor=white&color=2463A1&cacheSeconds=300&v=0.7.0)](https://pypi.org/project/mesh-repair-mcp/)
 [![GitHub Releases](https://img.shields.io/github/v/release/alphadl/mesh-repair-mcp?label=GitHub&logo=github&color=334155)](https://github.com/alphadl/mesh-repair-mcp/releases/latest)
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![Glama](https://img.shields.io/badge/Glama-MCP%20server-6946B5)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp)
@@ -26,7 +26,7 @@
 To try it without an assistant, run this [uv](https://docs.astral.sh/uv/) command in the unzipped sample folder.
 
 ```sh
-uvx --from mesh-repair-mcp==0.6.0 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.7.0 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html` for the before and after views. The folder also contains `report.json` and the verified `repaired.stl`.
@@ -37,7 +37,7 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-**CAD mode · PyPI 0.6.0**
+**CAD mode · PyPI 0.7.0**
 
 | Use it in | Get started |
 | --- | --- |
@@ -53,8 +53,8 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 
 **SolidCraft 0.68.0 on macOS** · If **Send to App** still shows `<program>` after you choose the launcher, stop there. It may have been added as a custom slicer. [Check the STL directly and remove the accidental entry](examples/solidcraft/desktop/#macos-picker-workaround). [Upstream PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893) tracks the picker issue.
 
-[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC42LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
-[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.6.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
+[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC43LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
+[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.7.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
 
 Codex, Claude Code, Cursor and VS Code need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your PATH. If an app link is blocked, [copy the settings](https://liamding.cc/mesh-repair-mcp/install/). For guided checks, choose the [Codex or Claude Code plugin](docs/plugins.md) instead.
 
@@ -63,7 +63,7 @@ Codex, Claude Code, Cursor and VS Code need [uv](https://docs.astral.sh/uv/getti
 This command starts with the right hole 0.5 mm too far out. It checks the STL, corrects the CAD parameter once and checks a fresh export against the same drawing. No input file or external CAD engine is required.
 
 ```sh
-uvx --from mesh-repair-mcp==0.6.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
+uvx --from mesh-repair-mcp==0.7.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
 ```
 
 Open the two reports linked from `trial/trace.json`. The measured spacing changes from **40.50 mm (blocked)** to **40.00 mm (accepted)**. The [English and Chinese planning guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intent.md) explains how to keep the drawing fixed. Automatic regeneration is limited to this two-bore plate recipe. For other parts, use your own CAD source and check each export.
@@ -161,7 +161,7 @@ mesh-repair run part.stl --out-dir part-review --save-candidate
 
 ## Connect an MCP client
 
-**Choose the smallest set for the job.** In this checkout, a fresh `mesh-repair mcp-config` selects two tools for checking files and repairing copies. Use `--cad` for staged delivery, `--core` for both workflows, or `--full` for preview, session and Blender tools. Bare stdio and existing workspace configs retain their full catalog. The published 0.6.0 wheel predates Core and the new config default. [Set up Core from source](docs/clients.md#five-tools-in-one-project)
+**Choose the smallest set for the job.** In this checkout, a fresh `mesh-repair mcp-config` selects two tools for checking files and repairing copies. Use `--cad` for staged delivery, `--core` for both workflows, or `--full` for preview, session and Blender tools. Bare stdio and existing workspace configs retain their full catalog. [Set up Core](docs/clients.md#five-tools-in-one-project)
 
 Two agents each completed six synthetic tasks with nine calls. The five-tool catalog took 3,456 tokens compared with 11,062 for the full catalog. These counts cover tool definitions only. [Tasks, scoring and limits](benchmarks/tool_selection/README.md)
 

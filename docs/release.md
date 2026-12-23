@@ -71,5 +71,5 @@ published files with the local builds.
 
 Keep the main branch at the release commit until publication completes. Publication
 checks that the tag resolves to the same commit. To install a release wheel
-locally, use `python -m pip install dist/mesh_repair_mcp-0.6.0-py3-none-any.whl`
+locally, use `python -m pip install dist/mesh_repair_mcp-0.7.0-py3-none-any.whl`
 and run `mesh-repair doctor`.

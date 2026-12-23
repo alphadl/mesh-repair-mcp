@@ -16,7 +16,7 @@ All six STLs are closed. The shifted part exceeds the upper limit by 0.45 mm. Th
 Unzip the [input archive](https://liamding.cc/mesh-repair-mcp/integrations/agent-examples.zip) and run this in its directory with [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uvx --from mesh-repair-mcp==0.6.0 mesh-repair auto offset.stl --contract plate.json --inspect-only
+uvx --from mesh-repair-mcp==0.7.0 mesh-repair auto offset.stl --contract plate.json --inspect-only
 ```
 
 Expect exit code 1 and a failed hole check in `offset-review/report.html`. Replace `offset.stl` with `restored.stl` and expect exit code 0. Add `--lang zh` for Chinese. Inspection writes reports only. Keep the same `plate.json` for every revision.

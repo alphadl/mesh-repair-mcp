@@ -41,10 +41,9 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(len(tool_catalog(True)), 48)
             with patch("shutil.which", return_value="/usr/bin/uvx"):
                 self.assertIn("--auto", self.config("--launcher", "uvx"))
-                if "mesh-repair-mcp@0.6.0" in self.config("--launcher", "uvx"):
-                    self.assertIn(
-                        "0.6.0", self.config("--core", "--launcher", "uvx", ok=False)
-                    )
+                args = self.config("--core", "--launcher", "uvx")
+                self.assertIn("--core", args)
+                self.assertIn("mesh-repair-mcp@0.7.0", args)
 
     def test_union_and_annotations(self):
         core = {t["name"]: t for t in tool_catalog(True, core=True)}

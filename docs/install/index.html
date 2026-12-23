@@ -43,7 +43,7 @@ footer {margin-top:22px}
 </head>
 <body>
 <header>
-  <strong>Mesh Repair MCP <small>· v0.6.0</small></strong>
+  <strong>Mesh Repair MCP <small>· v0.7.0</small></strong>
   <button id="language" hidden><span lang="en">中文</span><span lang="zh">English</span></button>
 </header>
 <main>
@@ -72,7 +72,7 @@ footer {margin-top:22px}
     <div class="row"><h2>Codex</h2><button data-copy="codex-cli" hidden></button></div>
     <p lang="en">Check <code>codex mcp list</code> first. If the name is free, run this once for your user account.</p>
     <p lang="zh">先运行 <code>codex mcp list</code>。确认没有同名服务后，运行下方命令为当前用户添加服务。</p>
-    <pre id="codex-cli">codex mcp add mesh-repair-mcp -- uvx mesh-repair-mcp@0.6.0 --cad --workspace "$HOME/.mesh-repair-workspace"</pre>
+    <pre id="codex-cli">codex mcp add mesh-repair-mcp -- uvx mesh-repair-mcp@0.7.0 --cad --workspace "$HOME/.mesh-repair-workspace"</pre>
     <small>macOS · Linux · Windows PowerShell</small>
     <div><a class="open" id="open-codex" hidden><span lang="en">Open setup request in Codex ↗</span><span lang="zh">在 Codex 中打开安装请求 ↗</span></a></div>
     <small lang="en">Opens a draft asking Codex to check for conflicts and use the command above. Review it before sending.</small>
@@ -82,14 +82,14 @@ footer {margin-top:22px}
     <div class="row"><h2>Claude Code</h2><button data-copy="claude-cli" hidden></button></div>
     <p lang="en">Run in your CAD project. Claude Code saves this connection locally for this project.</p>
     <p lang="zh">在 CAD 项目目录内运行。Claude Code 会为当前项目保存个人配置。</p>
-    <pre id="claude-cli">claude mcp add --scope local mesh-repair-mcp -- uvx mesh-repair-mcp@0.6.0 --cad --project-dir "$PWD" --workspace "$HOME/.mesh-repair-workspace"</pre>
+    <pre id="claude-cli">claude mcp add --scope local mesh-repair-mcp -- uvx mesh-repair-mcp@0.7.0 --cad --project-dir "$PWD" --workspace "$HOME/.mesh-repair-workspace"</pre>
     <small>macOS · Linux · Windows PowerShell</small>
   </section>
   <section id="cursor">
     <h2>Cursor</h2>
     <p lang="en">Review the command in Cursor and confirm installation.</p>
     <p lang="zh">在 Cursor 中核对启动命令，确认安装。</p>
-    <a id="open-cursor" class="open" href="cursor://anysphere.cursor-deeplink/mcp/install?name=mesh-repair-mcp&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC42LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19"><span lang="en">Open in Cursor ↗</span><span lang="zh">在 Cursor 中打开 ↗</span></a>
+    <a id="open-cursor" class="open" href="cursor://anysphere.cursor-deeplink/mcp/install?name=mesh-repair-mcp&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC43LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19"><span lang="en">Open in Cursor ↗</span><span lang="zh">在 Cursor 中打开 ↗</span></a>
     <details>
       <summary><span lang="en">Manual setup</span><span lang="zh">手动配置</span></summary>
       <p lang="en">Merge this entry into <code>.cursor/mcp.json</code> in your project. Keep any existing servers.</p>
@@ -98,7 +98,7 @@ footer {margin-top:22px}
   "mcpServers": {
     "mesh-repair-mcp": {
       "command": "uvx",
-      "args": ["mesh-repair-mcp@0.6.0", "--cad", "--workspace", "~/.mesh-repair-workspace"]
+      "args": ["mesh-repair-mcp@0.7.0", "--cad", "--workspace", "~/.mesh-repair-workspace"]
     }
   }
 }</pre>
@@ -109,7 +109,7 @@ footer {margin-top:22px}
     <h2>VS Code</h2>
     <p lang="en">Review the command in VS Code and confirm installation.</p>
     <p lang="zh">在 VS Code 中核对启动命令，确认安装。</p>
-    <a id="open-vscode" class="open" href="vscode:mcp/install?%7B%22name%22%3A%22mesh-repair-mcp%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.6.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D"><span lang="en">Open in VS Code ↗</span><span lang="zh">在 VS Code 中打开 ↗</span></a>
+    <a id="open-vscode" class="open" href="vscode:mcp/install?%7B%22name%22%3A%22mesh-repair-mcp%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.7.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D"><span lang="en">Open in VS Code ↗</span><span lang="zh">在 VS Code 中打开 ↗</span></a>
     <details>
       <summary><span lang="en">Manual setup</span><span lang="zh">手动配置</span></summary>
       <p lang="en">Merge this entry into <code>.vscode/mcp.json</code> in your project. Keep any existing servers.</p>
@@ -119,7 +119,7 @@ footer {margin-top:22px}
     "mesh-repair-mcp": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["mesh-repair-mcp@0.6.0", "--cad", "--workspace", "~/.mesh-repair-workspace"]
+      "args": ["mesh-repair-mcp@0.7.0", "--cad", "--workspace", "~/.mesh-repair-workspace"]
     }
   }
 }</pre>
