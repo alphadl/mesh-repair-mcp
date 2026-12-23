@@ -189,15 +189,19 @@ class UpgradeTests(unittest.TestCase):
         self.probe.side_effect = wait_for_competitor
         # The first real configure call holds the lock while its probe waits.
         # A separate Python process must reject that same project/client lock.
+        # Exercise a legacy Windows stdout encoding even under isolated Python,
+        # which ignores PYTHONIOENCODING inherited from the test runner.
         code = """
+import json
 import sys
 from agentic_mesh.install import configure
+sys.stdout.reconfigure(encoding="cp1252")
 try:
     configure("claude", sys.argv[1], sys.executable,
               ["-m", "agentic_mesh.interfaces", "mcp"],
               mode="core", upgrade=True)
 except ValueError as error:
-    print(error)
+    print(json.dumps(str(error), ensure_ascii=True))
     raise SystemExit(23)
 """
         with ThreadPoolExecutor(max_workers=1) as pool:
@@ -213,7 +217,8 @@ except ValueError as error:
                     capture_output=True, text=True, encoding="utf-8", timeout=10,
                 )
                 self.assertEqual(second.returncode, 23, second.stderr)
-                self.assertIn("Setup is locked", second.stdout)
+                diagnostic = json.loads(second.stdout)
+                self.assertIn(f"Setup is locked for claude at {lock}.", diagnostic)
                 self.assertEqual(path.read_bytes(), original.encode("utf-8"))
                 self.assertTrue(lock.exists())
             finally:

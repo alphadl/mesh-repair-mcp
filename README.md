@@ -174,7 +174,7 @@ Replace `codex` with `claude`, `cursor` or `vscode`. A new plain `mcp-config` se
 
 Already connected? Preview `mesh-repair setup codex --upgrade --mode core --dry-run`, then omit `--dry-run` to probe the new server, back up recognized settings and upgrade. Hand-edited entries are preserved for manual review. [Upgrade and rollback](docs/clients.md#upgrade-a-project-or-change-its-mode)
 
-Two agents each completed six synthetic tasks with nine calls. The five-tool catalog took 3,456 tokens compared with 11,062 for the full catalog. These counts cover tool definitions only. [Tasks, scoring and limits](benchmarks/tool_selection/README.md)
+In the original six-task trial, two agents each completed the synthetic tasks with nine calls. That trial's five-tool catalog took 3,456 tokens compared with 11,062 for the full catalog. These historical counts cover tool definitions only; rerun the scorer for the current definitions. [Tasks, scoring and limits](benchmarks/tool_selection/README.md)
 
 The [recovery suite](benchmarks/tool_selection/README.md) also exercises rejected calls and recovery over a real persistent MCP connection. The [asset regression corpus](benchmarks/asset_regression/README.md) separates licensed external geometry, injected defects and synthetic intent pairs. These bounded suites do not estimate success on arbitrary user models.
 

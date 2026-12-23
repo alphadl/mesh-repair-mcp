@@ -1,5 +1,7 @@
 # Full vs core tool selection
 
+The table below records the original six-task trial shipped with [PR #15](https://github.com/alphadl/mesh-repair-mcp/pull/15), before the subsequent recovery and verification changes. Token counts are a snapshot of that run's definitions. Re-run the scorer to measure the current catalog.
+
 Two fresh Codex subagents each ran the same six synthetic tasks, one agent per tool set. Each agent read its own `tools.json`, chose the tools and arguments, and used the CLI adapter in `trial.py` to submit real MCP calls. The adapter starts a local stdio server subprocess for each request and reuses a separate workspace per set. Tasks a–e were given together. Both agents received the same follow-up prompt f after a–e to exercise successful staged delivery.
 
 | Tool set | Tools | Tool definition tokens | Argument tokens | Result tokens | Calls | First tool correct | Completed |
