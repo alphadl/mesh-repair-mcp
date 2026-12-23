@@ -161,9 +161,22 @@ mesh-repair run part.stl --out-dir part-review --save-candidate
 
 ## Connect an MCP client
 
-**Choose the smallest set for the job.** In this checkout, a fresh `mesh-repair mcp-config` selects two tools for checking files and repairing copies. Use `--cad` for staged delivery, `--core` for both workflows, or `--full` for preview, session and Blender tools. Bare stdio and existing workspace configs retain their full catalog. [Set up Core](docs/clients.md#five-tools-in-one-project)
+Choose one mode for each client and project. All four modes are included in the same package.
 
-Two agents each completed six synthetic tasks with nine calls. The five-tool catalog took 3,456 tokens compared with 11,062 for the full catalog. These counts cover tool definitions only. [Tasks, scoring and limits](benchmarks/tool_selection/README.md)
+| Task | Mode | Tools | Project setup |
+| --- | --- | ---: | --- |
+| Check a file or request a conservative repair with a report | **Auto** | 2 | `mesh-repair setup codex --mode auto` |
+| Inspect, stage, compare and deliver a CAD candidate separately | **CAD** | 4 | `mesh-repair setup codex --mode cad` |
+| Use Auto reports and staged CAD delivery in one agent session | **Core** | 5 | `mesh-repair setup codex --mode core` |
+| Edit preview sessions, advanced assets or Blender scenes | **Full** | 47 | `mesh-repair setup codex --mode full` |
+
+Replace `codex` with `claude`, `cursor` or `vscode`. A new plain `mcp-config` selects Auto; bare stdio and existing workspace configs retain their full catalog. Code execution remains a separate explicit option. [Client setup and Core](docs/clients.md#five-tools-in-one-project)
+
+Already connected? Preview `mesh-repair setup codex --upgrade --mode core --dry-run`, then omit `--dry-run` to probe the new server, back up recognized settings and upgrade. Hand-edited entries are preserved for manual review. [Upgrade and rollback](docs/clients.md#upgrade-a-project-or-change-its-mode)
+
+In the original six-task trial, two agents each completed the synthetic tasks with nine calls. That trial's five-tool catalog took 3,456 tokens compared with 11,062 for the full catalog. These historical counts cover tool definitions only; rerun the scorer for the current definitions. [Tasks, scoring and limits](benchmarks/tool_selection/README.md)
+
+The [recovery suite](benchmarks/tool_selection/README.md) also exercises rejected calls and recovery over a real persistent MCP connection. The [asset regression corpus](benchmarks/asset_regression/README.md) separates licensed external geometry, injected defects and synthetic intent pairs. These bounded suites do not estimate success on arbitrary user models.
 
 Run this in the same environment as the demo. It prints the server command, arguments and absolute workspace path. For clients that use `mcpServers` JSON, copy the entry into your existing settings. For a client with a stdio setup form, enter the printed command and arguments there.
 

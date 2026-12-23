@@ -49,12 +49,13 @@ def _shape_change(reference, candidate):
 
         measured = _surface_deviation(candidate, reference, 128, 2_000_000)
         maximum = measured["max_distance"]
-        valid = maximum is not None and all(
-            row["samples_tested"] > 0 for row in measured["directions"]
+        exact = measured["coverage"] == "exact_oriented_triangles"
+        valid = maximum is not None and (
+            exact or all(row["samples_tested"] > 0 for row in measured["directions"])
         )
         return {
-            "method": "sampled_symmetric_surface_distance",
-            "sampled": True,
+            "method": measured["method"] if exact else "sampled_symmetric_surface_distance",
+            "sampled": not exact,
             "measurement_valid": valid,
             "max_distance": maximum,
             "p95_distance": measured["p95_distance"],

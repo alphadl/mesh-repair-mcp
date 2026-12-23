@@ -71,10 +71,18 @@ edges (normal angle above 35°) and open boundaries alongside global probes.
 Exact coordinate differences guide sampling, including after retriangulation.
 The distance is still measured to the full target triangles.
 
-The 95th percentile describes the selected probes. Finite samples can miss
-defects, so a sampled bound with no detected violation remains `unknown`.
-Equivalent subdivisions can change the probes. Reindexing still changes the
-revision fingerprint used to guard edits.
+Before sampling, the verifier checks whether the meshes contain exactly the
+same oriented triangles, including their multiplicities. This proves zero
+surface distance for identical arrays, vertex reindexing, face reordering and
+cyclic rotation of triangle indices, and reports `exact_oriented_triangles`.
+Unused vertices do not affect that surface proof. Winding changes, extra or
+missing triangles and general retriangulation do not qualify. Topology,
+self-intersection and every other requested acceptance check still run.
+
+For nonidentical surfaces, the 95th percentile describes the selected probes.
+Finite samples can miss defects, so a sampled bound with no detected violation
+remains `unknown`. Equivalent subdivisions can change the probes. Reindexing
+still changes the revision fingerprint used to guard edits.
 
 ## Export the candidate
 

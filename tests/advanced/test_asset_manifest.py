@@ -38,6 +38,10 @@ class ManifestTests(unittest.TestCase):
         self.manifest.write_text(json.dumps({"schema_version": 1, "cases": cases}))
 
     def test_independent_verdicts_and_provenance(self):
+        shifted = self.folder / "shifted.npz"
+        with np.load(self.asset) as source:
+            np.savez(shifted, vertices=source["vertices"] + 1e-9, faces=source["faces"])
+        shifted_source = {"path": shifted.name, "source": "translated fixture"}
         self.write_manifest(
             [
                 {
@@ -53,9 +57,15 @@ class ManifestTests(unittest.TestCase):
                 {
                     "id": "sampled",
                     **self.source,
-                    "reference": self.source,
+                    "reference": shifted_source,
                     "constraints": {"max_surface_distance": 0},
                     "budget": {"surface_samples": 6},
+                },
+                {
+                    "id": "exact",
+                    **self.source,
+                    "reference": self.source,
+                    "constraints": {"max_surface_distance": 0},
                 },
                 {"id": "wrong-asset", **self.source, "sha256": "0" * 64},
                 {
@@ -67,9 +77,9 @@ class ManifestTests(unittest.TestCase):
         )
         report = evaluate_manifest(self.manifest)
         self.assertEqual(
-            report["counts"], {"pass": 1, "fail": 1, "unknown": 1, "error": 2}
+            report["counts"], {"pass": 2, "fail": 1, "unknown": 1, "error": 2}
         )
-        closed, failed, sampled, mismatch, reference_mismatch = report["cases"]
+        closed, failed, sampled, exact, mismatch, reference_mismatch = report["cases"]
         self.assertEqual(closed["inspection"]["boundary_edges"], 0)
         self.assertEqual(
             closed["asset"]["geometry_fingerprint"],
@@ -83,6 +93,7 @@ class ManifestTests(unittest.TestCase):
         self.assertTrue(
             sampled["verification"]["checks"]["surface_distance"]["sampled_pass"]
         )
+        self.assertTrue(exact["verification"]["checks"]["surface_distance"]["exact_pass"])
         self.assertEqual(mismatch["asset"]["expected_sha256"], "0" * 64)
         self.assertEqual(mismatch["asset"]["sha256"], self.digest)
         self.assertNotIn("verification", mismatch)

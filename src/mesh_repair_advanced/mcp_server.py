@@ -198,6 +198,8 @@ def _isolated_dispatch(
                         "request_id": identifier,
                         "outcome": "indeterminate",
                         "message": "Live work may have started. Query blender_live_result with the request ID.",
+                        "retryable": False,
+                        "next_step": "Query blender_live_result with request_id before attempting another live edit.",
                     },
                 }
             return {
@@ -205,6 +207,8 @@ def _isolated_dispatch(
                 "error": {
                     "code": "timeout",
                     "message": f"MCP tool worker exceeded {timeout:g} seconds and was terminated",
+                    "retryable": False,
+                    "next_step": "Reconnect to the same workspace and inspect session evidence and any output before deciding whether to retry. A timeout does not prove that no state was committed.",
                 },
             }
         finally:

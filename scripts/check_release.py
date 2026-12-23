@@ -12,9 +12,7 @@ from agentic_mesh.io import load_mesh
 
 def main():
     release = distribution("mesh-repair-mcp")
-    assert (
-        release.version == "0.7.0" and release.metadata["License-Expression"] == "MIT"
-    )
+    assert release.metadata["License-Expression"] == "MIT"
     manifest = json.loads(
         (Path(__file__).resolve().parents[1] / "server.json").read_text()
     )
@@ -29,6 +27,14 @@ def main():
     assert (
         release.version == agentic_mesh.__version__ == mesh_repair_advanced.__version__
     )
+    # Verify the actual installed distribution, including every public mode.
+    # This runs outside the checkout so an editable/source import cannot hide a
+    # missing wheel file or an obsolete launcher default.
+    from agentic_mesh.advanced import AUTO_TOOLS, CAD_TOOLS, CORE_TOOLS
+
+    expected_modes = {"auto": AUTO_TOOLS, "cad": CAD_TOOLS, "core": CORE_TOOLS}
+    for mode, names in expected_modes.items():
+        assert {tool["name"] for tool in tool_catalog(**{mode: True})} == set(names)
     assert {
         "mesh_check",
         "mesh_auto_repair",
@@ -43,6 +49,17 @@ def main():
                for ep in release.entry_points)
     assert {"LICENSE", "PROVENANCE.md"} <= {p.name for p in release.files}
     with tempfile.TemporaryDirectory() as temp:
+        for mode in ("auto", "cad", "core", "full"):
+            probe = subprocess.run(
+                [sys.executable, "-I", "-m", "agentic_mesh", "doctor", "--mcp",
+                 "--mode", mode, "--launcher", "python"],
+                cwd=temp, check=True, timeout=90, capture_output=True, text=True,
+            )
+            observed = json.loads(probe.stdout)
+            assert observed["version"] == release.version, (mode, observed)
+            expected = (expected_modes[mode] if mode in expected_modes else
+                        {tool["name"] for tool in tool_catalog()})
+            assert set(observed["tools"]) == set(expected), (mode, observed)
         directory = Path(temp) / "demo"
         run = subprocess.run(
             [

@@ -6,6 +6,7 @@ from .acceptance import evaluate, freeze_contract
 from .core import RepairSession
 from .io import load_mesh
 from .models import RepairPolicy
+from .errors import RecoveryError, StaleVersionError
 
 
 def _summary(input_path, evidence):
@@ -83,6 +84,12 @@ def _check_input(path):
 
         try:
             surface = read_plain(path)
+        except FileNotFoundError as exc:
+            raise RecoveryError(
+                f"Input asset does not exist: {path}", code="input_not_found",
+                next_step="Confirm the local file exists and correct input_path before retrying. Do not create a placeholder mesh.",
+                details={"input_path": str(Path(path).expanduser().resolve())},
+            ) from exc
         except ValueError:
             return load_mesh(path)
         return MeshData(surface.points, surface.triangles)
@@ -185,4 +192,9 @@ def mesh_deliver(manager, session_id, output_path, *, expected_version):
     manifest = manager._read(session_id)
     if manifest["origin"].get("workflow") != "mesh_fix" or not manifest["parent"]:
         raise ValueError("Use the candidate session_id returned by mesh_fix")
-    return manager.export(session_id, output_path, expected_version=expected_version)
+    try:
+        return manager.export(session_id, output_path, expected_version=expected_version)
+    except StaleVersionError as exc:
+        exc.next_step = "Call mesh_compare with these session_ids, inspect the candidate's delivery_status, and use its observed version only if ready."
+        exc.details["session_ids"] = [manifest["parent"]["session_id"], session_id]
+        raise

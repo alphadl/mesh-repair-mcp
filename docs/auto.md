@@ -45,7 +45,7 @@ uvx --from mesh-repair-mcp==0.7.0 mesh-repair setup codex --mode auto --launcher
 
 The installer starts a temporary server and checks two plates against the same drawing. It then repairs a third mesh, verifies the exported copy and checks the reports before writing [client settings](clients.md#install-for-one-project). The `uvx` launcher keeps the registered server on the same package version. Review and approve the server in your client.
 
-Reinstalling the same entry repeats the checks. If a different configuration already uses the same name, setup stops. Remove the old entry using the original installer or your client settings, then run setup again. To test the new server without writing project settings, run `uvx --from mesh-repair-mcp==0.7.0 mesh-repair doctor --mcp --mode auto --launcher uvx`.
+Reinstalling the same entry repeats the checks. To update a recognized installation or switch from Auto to Core, use `setup codex --upgrade --mode core --launcher uvx --dry-run`, then repeat without `--dry-run`. The new server is tested before replacing the configuration, and the result links a backup of the original file. [Upgrade rules and rollback](clients.md#upgrade-a-project-or-change-its-mode) explain how receipts protect hand-edited settings. Unknown configurations still require a manual merge. To test the new server without writing project settings, run `uvx --from mesh-repair-mcp==0.7.0 mesh-repair doctor --mcp --mode auto --launcher uvx`.
 
 To remove the unchanged project entry, use the same folder, client and `uvx` installation. For an editor link, plugin or desktop extension, remove it in the client that installed it.
 

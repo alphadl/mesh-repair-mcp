@@ -201,8 +201,10 @@ class VerificationTests(unittest.TestCase):
     def test_missing_reference_and_distance_budget_never_fake_pass(self):
         report = verify_mesh(tetra(), options={"max_surface_distance": 1})
         self.assertEqual(report["checks"]["reference_constraints"]["status"], "unknown")
+        moved = tetra()
+        moved.vertices[:, 0] += 0.01
         report = verify_mesh(
-            tetra(),
+            moved,
             reference=tetra(),
             options={"max_surface_distance": 1, "max_distance_tests": 1},
         )

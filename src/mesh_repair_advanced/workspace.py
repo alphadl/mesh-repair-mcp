@@ -14,8 +14,9 @@ import uuid
 
 from .models import MeshData, RepairPolicy, ExecutionError
 from .core import RepairSession
-from .io import AssetIOError, load_mesh, staged_mesh
+from .io import AssetIOError, ReadbackReviewError, load_mesh, staged_mesh
 from .backends import get_backend
+from .errors import DeliveryReviewError, RecoveryError, StaleVersionError, WorkspaceBusyError
 
 
 def _json_write(path, value):
@@ -96,9 +97,7 @@ class WorkspaceManager:
                     break
                 except (BlockingIOError, OSError):
                     if time.monotonic() > deadline:
-                        raise RuntimeError(
-                            "Workspace is busy; retry after the active operation"
-                        )
+                        raise WorkspaceBusyError()
                     time.sleep(0.02)
             try:
                 yield
@@ -127,7 +126,12 @@ class WorkspaceManager:
     def _read(self, session_id):
         path = self._path(session_id)
         if not path.is_file():
-            raise ValueError("unknown session_id in this workspace")
+            raise RecoveryError(
+                "unknown session_id in this workspace",
+                code="unknown_session",
+                next_step="Use a session ID returned by this server in the same workspace. Reopen the original input if that session is unavailable.",
+                details={"session_id": session_id},
+            )
         return json.loads(path.read_text())
 
     def _blob(self, mesh):
@@ -478,8 +482,9 @@ class WorkspaceManager:
             version = manifest["current_version"]
             expected = arguments["expected_version"]
             if expected is not None and expected != version:
-                raise ValueError(
-                    "session version changed; inspect before applying an operation"
+                raise StaleVersionError(
+                    expected, version, session_id,
+                    "session version changed; inspect before applying an operation",
                 )
             session = self._session(manifest)
             job_path = self._job(manifest)
@@ -541,7 +546,7 @@ class WorkspaceManager:
                 expected_version is not None
                 and expected_version != m["current_version"]
             ):
-                raise ValueError("session version changed")
+                raise StaleVersionError(expected_version, m["current_version"], session_id)
             mesh = self._mesh(m["versions"][m["current_version"]]["mesh"])
             result = describe_elements(
                 mesh, kind, region=region, offset=offset, limit=limit
@@ -574,7 +579,7 @@ class WorkspaceManager:
                 expected_version is not None
                 and expected_version != m["current_version"]
             ):
-                raise ValueError("session version changed")
+                raise StaleVersionError(expected_version, m["current_version"], session_id)
             mesh = self._mesh(m["versions"][m["current_version"]]["mesh"])
             original = self._mesh(m["original"]) if reference == "initial" else None
             report = verify_mesh(mesh, reference=original, options=options)
@@ -629,7 +634,10 @@ class WorkspaceManager:
                 expected_version is not None
                 and expected_version != manifest["current_version"]
             ):
-                raise ValueError("session version changed before finalization")
+                raise StaleVersionError(
+                    expected_version, manifest["current_version"], session_id,
+                    "session version changed before finalization",
+                )
             evidence = self._delivery_evidence(manifest, self._session(manifest))
             self._audit(
                 manifest,
@@ -689,7 +697,7 @@ class WorkspaceManager:
                 expected_version is not None
                 and m["current_version"] != expected_version
             ):
-                raise ValueError("session version changed")
+                raise StaleVersionError(expected_version, m["current_version"], session_id)
             entry = m["versions"][m["current_version"]]
             state = deepcopy(entry["state"])
             chosen = get_backend(backend)
@@ -723,7 +731,7 @@ class WorkspaceManager:
                 expected_version is not None
                 and m["current_version"] != expected_version
             ):
-                raise ValueError("session version changed")
+                raise StaleVersionError(expected_version, m["current_version"], session_id)
             restored = deepcopy(m["versions"][version])
             restored.update({"kind": "restore", "details": {"from_version": version}})
             m["versions"].append(restored)
@@ -806,7 +814,7 @@ class WorkspaceManager:
                 expected_version is not None
                 and expected_version != m["current_version"]
             ):
-                raise ValueError("session version changed")
+                raise StaleVersionError(expected_version, m["current_version"], session_id)
             session = self._session(m)
             result = session.result()
             evidence = (
@@ -816,12 +824,19 @@ class WorkspaceManager:
             )
             status = evidence["delivery"]["status"] if evidence else result.status
             if status == "failed":
-                raise ValueError(
-                    "Failed repair or delivery checks; restore or repair before export"
+                raise RecoveryError(
+                    "Failed repair or delivery checks; restore or repair before export",
+                    code="delivery_failed",
+                    next_step="Inspect failed checks, repair or correct the CAD source, then compare again before delivery.",
+                    details={"session_id": session_id, "current_version": m["current_version"],
+                             "checks": evidence["verification"]["checks"] if evidence else {}},
                 )
             if status == "needs_review" and not accept_needs_review:
-                raise ValueError(
-                    "candidate needs review; set accept_needs_review=True to export it as a candidate"
+                raise DeliveryReviewError(
+                    session_id=session_id,
+                    version=m["current_version"],
+                    reasons=evidence["delivery"]["review_reasons"] if evidence else result.review_reasons,
+                    checks=evidence["verification"]["checks"] if evidence else {},
                 )
             target = self.check_output_path(output_path)
             original = Path(m["origin"].get("input_path", "")).expanduser().resolve()
@@ -846,8 +861,12 @@ class WorkspaceManager:
                     )
                     status = readback["status"]
                     if status == "needs_review" and not accept_needs_review:
-                        raise AssetIOError(
-                            "STL readback needs review. Set accept_needs_review=True for a candidate."
+                        raise ReadbackReviewError(
+                            session_id=session_id,
+                            version=m["current_version"],
+                            reasons=readback.get("review_reasons", []),
+                            stage="readback",
+                            checks=readback.get("checks", {}),
                         )
                     delivery["readback"] = readback
             delivery.update(status=status, candidate_only=status != "ready")
@@ -894,7 +913,7 @@ class WorkspaceManager:
                 expected_version is not None
                 and expected_version != m["current_version"]
             ):
-                raise ValueError("session version changed")
+                raise StaleVersionError(expected_version, m["current_version"], session_id)
             m["semantic_review"] = {
                 "accepted": accepted,
                 "note": note,
@@ -954,7 +973,7 @@ class WorkspaceManager:
                 expected_version is not None
                 and expected_version != m["current_version"]
             ):
-                raise ValueError("session version changed")
+                raise StaleVersionError(expected_version, m["current_version"], session_id)
             entry = deepcopy(m["versions"][m["current_version"]])
             origin = deepcopy(m["origin"])
             job = json.loads(self._job(m).read_text())

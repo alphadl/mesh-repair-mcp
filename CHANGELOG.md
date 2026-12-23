@@ -2,9 +2,13 @@
 
 ## 0.7.0 · 2026-12-24
 
-- Combine one-step reports and staged delivery with `--core`. A fresh `mcp-config` selects Auto. Existing full configurations and bare stdio keep their 47 tools.
-- Clarify tool selection, output paths and the evidence required for delivery. Include a reproducible six-task comparison and a non-root container.
-- Show drawing deviations in GitHub Actions and attach offline reports before enforcing the verdict. Interactive geometry is opt-in. The Action retains its separately pinned 0.6.0 checker.
+- Offer a five-tool Core profile for Auto reports and staged CAD delivery. New plain `mcp-config` entries default to Auto; existing workspace configurations and bare stdio retain the full catalog. Verify the non-root container over stdio without network access.
+- Add explicit project `setup --upgrade` with a dry run, new-server probe, recognized-entry checks, a private backup and rollback on receipt failure. Preserve unrelated client settings and refuse unknown or modified entries.
+- Return typed recovery information for failed tool calls. Strict delivery still refuses unreviewed candidates and no longer recommends an unsupported override. Check rejected calls and recovery over persistent MCP subprocesses.
+- Establish zero reference deviation for exact oriented-triangle equivalence, including face reorder and vertex reindex. Keep general sampled comparisons inconclusive and retain independent topology/intersection checks.
+- Add a bounded, provenance-pinned asset regression corpus and distinguish external geometry, injected defects and synthetic intent pairs. Report semantic outcomes separately from optimal tool sequences.
+- Show drawing deviations in GitHub Actions summaries and save offline inspection artifacts before enforcing verdicts. Geometry previews are opt-in; checks preserve original inputs.
+- Generate current package pins and encoded client links from `pyproject.toml`. Validate all four installed-wheel modes and verify the actual PyPI package after publishing. Deduplicate CI triggers, cancel superseded runs and keep full checks for shared geometry and releases.
 
 ## 0.6.0 · 2026-12-21
 

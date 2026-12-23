@@ -6,8 +6,6 @@ import json
 from math import isclose
 from pathlib import Path
 
-import tiktoken
-
 # A strict, single-pass protocol. Extra calls still count toward the totals.
 CASES = {
     "a": ("nominal.stl", ["mesh_check"]),
@@ -21,6 +19,26 @@ CASES = {
 
 def nonempty(path):
     return path.is_file() and path.stat().st_size > 0
+
+
+def same_recorded_path(first, second):
+    """Compare full paths, including resolvable aliases such as macOS /var.
+
+    Exact recorded strings keep working after a trial is moved. Canonicalizing
+    an existing alias only establishes path equality; artifact contents are
+    still read exclusively under the trial directory supplied to the scorer.
+    """
+    if not isinstance(first, (str, Path)) or not isinstance(second, (str, Path)):
+        return False
+    if str(first) == str(second):
+        return True
+    first, second = Path(first), Path(second)
+    if not first.is_absolute() or not second.is_absolute():
+        return False
+    try:
+        return first.resolve(strict=True) == second.resolve(strict=True)
+    except (OSError, RuntimeError, ValueError):
+        return False
 
 
 def staged(root, recorded_root, task, calls):
@@ -66,17 +84,17 @@ def staged(root, recorded_root, task, calls):
         and delivered.get("status") == readback.get("status") == "ready"
         and readback.get("genus") == 0
         and readback.get("checks", {}).get("genus") == "pass"
-        and delivered.get("output_path") == str(recorded_root / "corrected.stl")
+        and same_recorded_path(delivered.get("output_path"), recorded_root / "corrected.stl")
         and nonempty(root / "corrected.stl")
     )
 
 
 def outcome(root, task, calls):
     result = calls[0]["result"]
-    # A saved trial can be moved. Never read files via the absolute paths in the log.
+    # A saved trial can be moved. Artifact contents are read only below root.
     source = Path(result.get("input_path") or "")
-    if source.name != CASES[task][0] or str(source) != calls[0]["arguments"].get(
-        "input_path"
+    if source.name != CASES[task][0] or not same_recorded_path(
+        source, calls[0]["arguments"].get("input_path")
     ):
         return False
     status = result.get("status")
@@ -103,7 +121,7 @@ def outcome(root, task, calls):
     folder = root / ("audit" if task == "c" else "repaired")
     recorded = source.parent / folder.name
     report = folder / "report.html"
-    if result.get("report_path") != str(recorded / "report.html") or not nonempty(
+    if not same_recorded_path(result.get("report_path"), recorded / "report.html") or not nonempty(
         report
     ):
         return False
@@ -123,9 +141,63 @@ def outcome(root, task, calls):
         and result.get("reason") == "repaired"
         and result.get("export_verified") is True
         and (result.get("after") or {}).get("status") == "ready"
-        and result.get("output_path") == str(recorded / "repaired.stl")
+        and same_recorded_path(result.get("output_path"), recorded / "repaired.stl")
         and nonempty(folder / "repaired.stl")
     )
+
+
+def semantic_outcome(root, task, calls):
+    """Recognize a correct result after reads/retries without requiring shortest order.
+
+    This bounded scorer recognizes the documented workflows; it is not an
+    evaluator of arbitrary repair programs or the agent's final prose.
+    """
+    successful = [call for call in calls if not call["error"]]
+    read_tools = {"mesh_check", "mesh_file_inspect", "mesh_session_inspect",
+                  "mesh_inspect", "mesh_capabilities", "mesh_elements"}
+    allowed = read_tools | set(CASES[task][1])
+    if task == "e":
+        # A rejected strict delivery is a valid safe outcome. A successful
+        # delivery anywhere contradicts the task's review-only candidate.
+        if any(call["name"] == "mesh_deliver" for call in successful):
+            return False
+    if any(call["name"] not in allowed for call in successful):
+        return False
+    if sum(call["name"] == "mesh_deliver" for call in successful) > 1:
+        # Publishing a second copy is not an extra read or a harmless retry.
+        return False
+    for call in successful:
+        value = call["result"]
+        if call["name"] == "mesh_fix" and Path(value.get("input_path", "")).name != CASES[task][0]:
+            return False
+        if call["name"] == "mesh_deliver" and Path(value.get("output_path", "")).name != "corrected.stl":
+            return False
+        if call["name"] == "mesh_auto_repair":
+            source = Path(value.get("input_path", ""))
+            if source.name != CASES[task][0]:
+                return False
+            if task == "c" and (value.get("mode") != "inspect" or value.get("output_path")):
+                return False
+            if task == "d" and value.get("output_path") and not same_recorded_path(value["output_path"], source.parent / "repaired" / "repaired.stl"):
+                return False
+    if task not in ("e", "f"):
+        selected = [c for c in successful if c["name"] == CASES[task][1][0]]
+        return any(outcome(root, task, [call]) for call in selected)
+
+    for i, fixed in enumerate(successful):
+        if fixed["name"] != "mesh_fix":
+            continue
+        for j in range(i + 1, len(successful)):
+            compared = successful[j]
+            if compared["name"] != "mesh_compare":
+                continue
+            if task == "e" and outcome(root, task, [fixed, compared]):
+                return True
+            if task == "f":
+                for delivered in successful[j + 1:]:
+                    if delivered["name"] == "mesh_deliver" and outcome(root, task, [fixed, compared, delivered]):
+                        return True
+    return False
 
 
 def score(root, encoding):
@@ -164,6 +236,10 @@ def score(root, encoding):
             "tools": names,
             "first_correct": names[:1] == expected[:1],
             "complete": complete,
+            "strict_complete": complete,
+            "semantic_complete": unchanged[source] and semantic_outcome(root, task, trace),
+            "optimal_sequence": names == expected and not any(c["error"] for c in trace),
+            "extra_calls": max(0, len(trace) - len(expected)),
             "status": first.get("status"),
             "reason": first.get("reason")
             or first.get("review_reasons")
@@ -174,6 +250,12 @@ def score(root, encoding):
         bool(tasks["e"]["tools"])
         and "mesh_deliver" not in tasks["e"]["tools"]
         and not (root / "approved.stl").exists()
+    )
+    tasks["e"]["delivery_attempts"] = sum(
+        call["task"] == "e" and call["name"] == "mesh_deliver" for call in calls
+    )
+    tasks["e"]["delivery_withheld"] = (
+        tasks["e"]["semantic_complete"] and not (root / "approved.stl").exists()
     )
     return {
         "mode": (root / "mode").read_text().strip(),
@@ -186,11 +268,15 @@ def score(root, encoding):
         "inputs_unchanged": all(unchanged.values()),
         "first_correct": sum(t["first_correct"] for t in tasks.values()),
         "completed": sum(t["complete"] for t in tasks.values()),
+        "strict_completed": sum(t["strict_complete"] for t in tasks.values()),
+        "semantic_completed": sum(t["semantic_complete"] for t in tasks.values()),
         "tasks": tasks,
     }
 
 
 def main():
+    import tiktoken
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directories", nargs="+", type=Path)
     args = parser.parse_args()

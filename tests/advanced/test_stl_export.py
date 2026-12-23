@@ -50,8 +50,10 @@ class STLExportTests(unittest.TestCase):
 
     def test_accepted_review_does_not_waive_original_reference(self):
         sid = self.open(max_surface_distance=1e-9, tolerance=1e-10)
+        # Identical in-memory triangles prove zero deviation. Rounding the
+        # staged STL is still checked against that original reference.
         self.assertEqual(
-            self.manager.finalize(sid)["delivery"]["status"], "needs_review"
+            self.manager.finalize(sid)["delivery"]["status"], "ready"
         )
         with self.assertRaisesRegex(AssetIOError, "surface_distance"):
             self.manager.export(sid, self.target, accept_needs_review=True)

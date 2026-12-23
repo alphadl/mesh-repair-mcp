@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "box",
+      "name": "Box",
+      "credit": "Cesium",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/0b4f3a5862f3037c7092206e75c6f2a31a504ca5/Models/Box/glTF-Binary/Box.glb",
+      "credit_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/0b4f3a5862f3037c7092206e75c6f2a31a504ca5/Models/Box/README.md",
+      "source_commit": "0b4f3a5862f3037c7092206e75c6f2a31a504ca5",
+      "source_sha256": "ed52f7192b8311d700ac0ce80644e3852cd01537e4d62241b9acba023da3d54e",
+      "geometry_file": "box.json",
+      "geometry_sha256": "0e3241b784ebfeadf2e9c8f13f4252205832ef79a4a123d4498f8a73e4cda1cf",
+      "vertices": 8,
+      "faces": 12,
+      "changes": [
+        "Extract triangle positions and indices after glTF scene transforms; discard textures, materials and normals.",
+        "Merge exactly coincident positions (no tolerance), retaining every oriented face and its multiplicity."
+      ],
+      "source_kind": "external_public_asset"
+    },
+    {
+      "id": "avocado",
+      "name": "Avocado",
+      "credit": "Microsoft",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/0b4f3a5862f3037c7092206e75c6f2a31a504ca5/Models/Avocado/glTF-Binary/Avocado.glb",
+      "credit_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/0b4f3a5862f3037c7092206e75c6f2a31a504ca5/Models/Avocado/README.md",
+      "source_commit": "0b4f3a5862f3037c7092206e75c6f2a31a504ca5",
+      "source_sha256": "ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4",
+      "geometry_file": "avocado.json",
+      "geometry_sha256": "88c3614f460485730046617c01539e483d5395fcfda19dd9c7462e1908fce9f9",
+      "vertices": 363,
+      "faces": 682,
+      "changes": [
+        "Extract triangle positions and indices after glTF scene transforms; discard textures, materials and normals.",
+        "Merge exactly coincident positions (no tolerance), retaining every oriented face and its multiplicity."
+      ],
+      "source_kind": "external_public_asset"
+    }
+  ]
+}

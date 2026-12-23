@@ -2,8 +2,9 @@
 
 Shared-index triangle pairs are examined, not skipped. Surface deviation uses
 sampled points against complete target triangles, never vertex nearest-neighbor.
-Finite tolerances, search budgets, sampling and ray thickness remain explicit:
-this module does not issue exact geometry or global minimum-thickness certificates.
+Finite tolerances, search budgets, sampling and ray thickness remain explicit.
+Exact oriented-triangle equality can establish zero deviation; general surface
+deviation and minimum-thickness bounds remain sampled.
 """
 
 from __future__ import annotations
@@ -104,7 +105,7 @@ def verification_schema():
             "require_closed": {"type": "boolean", "default": False},
             "min_thickness": {"type": "number", "exclusiveMinimum": 0},
         },
-        "description": "All distances use input coordinates. Shared-index contacts are checked; finite surface/thickness samples never certify a global bound.",
+        "description": "All distances use input coordinates. Shared-index contacts are checked; finite surface/thickness samples never certify a global bound. Exact oriented-triangle equality can establish zero surface and face-normal deviation.",
     }
 
 
@@ -752,11 +753,57 @@ class _TriangleDistanceIndex:
         return best, tested, True
 
 
+def _zero_deviation(face_count, samples, budget):
+    """Evidence from equal oriented triangles, not a finite sampling estimate."""
+    return {
+        "method": "exact_oriented_triangle_equivalence",
+        "spatial_index": None,
+        "coverage": "exact_oriented_triangles",
+        "max_distance": 0.0,
+        "p95_distance": 0.0,
+        "normal_max_angle_degrees": 0.0,
+        "normal_p95_angle_degrees": 0.0,
+        "normal_samples_tested": 0,
+        "triangles_compared": face_count,
+        "directions": [
+            {
+                "direction": direction,
+                "samples_requested": samples,
+                "samples_tested": 0,
+                "triangle_distance_tests": 0,
+                "budget_exhausted": False,
+                "coverage": "exact_oriented_triangles",
+            }
+            for direction in ("candidate_to_reference", "reference_to_candidate")
+        ],
+        "budget": budget,
+        "worst_samples": [],
+        "limitations": [
+            "Exact equality of finite input coordinates and oriented triangles, including multiplicity; no tolerance or welding is applied.",
+            "Surface equality ignores unused vertices, index labels and face order. Topology, intersections and other requested checks remain independent.",
+            "This establishes matching face-interior normals, not a unique normal at edges or vertices. Materials and other asset attributes are outside this check.",
+        ],
+    }
+
+
 def _surface_deviation(mesh, reference, samples, budget):
     results = []
     directions = []
     remaining = budget
+    same_count = len(mesh.faces) == len(reference.faces)
+    valid = same_count and _valid_faces(mesh).all() and _valid_faces(reference).all()
+    if valid and np.array_equal(mesh.vertices, reference.vertices) and np.array_equal(
+        mesh.faces, reference.faces
+    ):
+        return _zero_deviation(len(mesh.faces), samples, budget)
     mesh, reference = ordered_pair(mesh, reference)
+    # Shared coordinate ranks are exact and cyclic rotation preserves winding.
+    # Compare the complete sorted rows, rather than set membership, so a changed
+    # multiplicity or one reversed triangle cannot produce an equality proof.
+    if valid and np.array_equal(
+        mesh.ranks[mesh.faces], reference.ranks[reference.faces]
+    ):
+        return _zero_deviation(len(mesh.faces), samples, budget)
     pairs = (
         ("candidate_to_reference", mesh, reference),
         ("reference_to_candidate", reference, mesh),
@@ -918,8 +965,9 @@ def _thickness(mesh, samples, tolerance):
 def verify_mesh(mesh, reference=None, options=None):
     """Run independently selected checks and return pass/fail/unknown evidence.
 
-    Unsupported options are rejected. A finite sampled constraint with no found
-    violation remains unknown, with sampled_pass=True, rather than a global pass.
+    Unsupported options are rejected. Equal oriented triangles prove zero
+    deviation. Otherwise a finite sampled constraint with no found violation
+    remains unknown, with sampled_pass=True, rather than a global pass.
     """
     mesh = _mesh(mesh)
     reference = _mesh(reference) if reference is not None else None
@@ -1094,6 +1142,7 @@ def verify_mesh(mesh, reference=None, options=None):
             mesh, reference, settings["surface_samples"], settings["max_distance_tests"]
         )
         metrics["surface_distance"] = deviation
+        exact = deviation["coverage"] == "exact_oriented_triangles"
         if "max_surface_distance" in settings:
             value = deviation["max_distance"]
             failed = (
@@ -1101,8 +1150,9 @@ def verify_mesh(mesh, reference=None, options=None):
                 and value > settings["max_surface_distance"] + tolerance
             )
             checks["surface_distance"] = {
-                "status": "fail" if failed else "unknown",
-                "sampled_pass": value is not None and not failed,
+                "status": "fail" if failed else "pass" if exact else "unknown",
+                "sampled_pass": not exact and value is not None and not failed,
+                "exact_pass": exact and not failed,
                 "coverage": deviation["coverage"],
                 "threshold": settings["max_surface_distance"],
                 "sampled_max": value,
@@ -1114,8 +1164,9 @@ def verify_mesh(mesh, reference=None, options=None):
                 and value > settings["max_normal_angle_degrees"] + 1e-7
             )
             checks["normal_deviation"] = {
-                "status": "fail" if failed else "unknown",
-                "sampled_pass": value is not None and not failed,
+                "status": "fail" if failed else "pass" if exact else "unknown",
+                "sampled_pass": not exact and value is not None and not failed,
+                "exact_pass": exact and not failed,
                 "coverage": deviation["coverage"],
                 "threshold": settings["max_normal_angle_degrees"],
                 "sampled_max_degrees": value,
@@ -1175,7 +1226,7 @@ def verify_mesh(mesh, reference=None, options=None):
             ),
         },
         "limitations": [
-            "All geometry predicates use float64 and an explicit absolute coordinate tolerance; no exact certificate is issued.",
+            "Geometric predicates use float64 and an explicit absolute coordinate tolerance. Exact oriented-triangle equality establishes only zero reference deviation, not an exact certificate for other geometric checks.",
             "Passing sampled surface or thickness observations does not prove global bounds.",
             "Geometric checks do not decide task intent, manufacturability, material integrity or assembly function.",
         ],

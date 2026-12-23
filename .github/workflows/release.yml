@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.metadata.outputs.tag }}
+      version: ${{ steps.metadata.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -33,8 +34,9 @@ jobs:
         run: |
           tag="v$(jq -er .version server.json)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
           if [ "$DESTINATION" != verify ]; then
-            gh run list --commit "$GITHUB_SHA" --event push --workflow test.yml --status success --json headSha --jq '.[].headSha' | grep -Fx "$GITHUB_SHA"
+            python scripts/check_ci_evidence.py
           fi
           if [[ "$DESTINATION" == pypi || "$DESTINATION" == registry ]]; then
             test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
@@ -42,6 +44,7 @@ jobs:
       - name: Build and smoke-test the wheel
         run: |
           python -m pip install build twine
+          python scripts/sync_release.py --check
           python -m build
           python -m twine check --strict dist/*
           python -m pip install dist/*.whl
@@ -49,6 +52,14 @@ jobs:
           mesh-repair doctor --json
           mesh-repair doctor --mcp
           mesh-repair doctor --mcp --mode auto
+          mesh-repair doctor --mcp --mode core --launcher python
+          mesh-repair doctor --mcp --mode full --launcher python
+          python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-core" --mode core
+          python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-full" --mode full
+          python benchmarks/asset_regression/run.py --out "$RUNNER_TEMP/asset-regression"
+          cp "$RUNNER_TEMP/recovery-core/summary.json" recovery-core-summary.json
+          cp "$RUNNER_TEMP/recovery-full/summary.json" recovery-full-summary.json
+          cp "$RUNNER_TEMP/asset-regression/results.json" asset-regression-summary.json
           python scripts/build_mcpb.py --out mesh-repair-mcp.mcpb
           python scripts/build_auto_page.py "$RUNNER_TEMP/auto"
           (cd "$RUNNER_TEMP/auto" && sha256sum --check SHA256SUMS)
@@ -58,7 +69,7 @@ jobs:
           cp "$RUNNER_TEMP/plate-showcase/space/index.html" plate-demo.html
           (cd "$RUNNER_TEMP/plate-showcase/dataset" && zip -q -r "$GITHUB_WORKSPACE/plate-dataset.zip" .)
           python -I scripts/stage_solidcraft_plugin.py
-          sha256sum dist/* mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip mesh-check-viewer.zip > SHA256SUMS
+          sha256sum dist/* mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip mesh-check-viewer.zip *-summary.json > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verified-artifacts
@@ -71,6 +82,7 @@ jobs:
             plate-demo.html
             plate-dataset.zip
             mesh-check-viewer.zip
+            *-summary.json
   github-release:
     if: inputs.destination == 'github'
     needs: build
@@ -87,10 +99,19 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
           sha256sum --check SHA256SUMS
+          cat > release-notes.md <<'NOTES'
+          This release adds the five-tool Core mode, structured Agent recovery errors, safe client upgrades with preview and backups, and exact verification for equivalent oriented triangle geometry. Auto, CAD and Full remain available.
+
+          [Choose a client and tool mode](https://github.com/alphadl/mesh-repair-mcp#connect-an-mcp-client) or [set up Auto](https://liamding.cc/mesh-repair-mcp/auto/). Existing installations can preview a migration with `mesh-repair setup --client codex --project . --mode core --upgrade --dry-run`.
+
+          The attached aggregate summaries record scripted persistent-MCP recovery and the offline asset corpus. The corpus combines public clean assets with injected defects and synthetic intent cases; it is not a general production repair success rate. Native model/client task accuracy is a separate evaluation.
+
+          For Claude Desktop choose one bundle: `mesh-repair-auto.mcpb` for Auto or `mesh-repair-mcp.mcpb` for the four CAD tools. `sample-parts.zip`, the plate demo and dataset are included. For SolidCraft install `mesh-check-viewer.zip` and follow the [local setup guide](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop).
+          NOTES
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Mesh Repair MCP $TAG" --generate-notes \
-            --notes "Auto repair preserves your original, generates local HTML and JSON reports, and reopens each changed export before delivery. [Set up Auto](https://liamding.cc/mesh-repair-mcp/auto/) or download sample-parts.zip to try it. For Claude Desktop choose one bundle, mesh-repair-auto.mcpb for Auto or mesh-repair-mcp.mcpb for the four CAD tools. For SolidCraft, install mesh-check-viewer.zip and follow the [local setup guide](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop). The plate demo and dataset are also included." \
-            dist/* SHA256SUMS mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip mesh-check-viewer.zip
+            --notes-file release-notes.md \
+            dist/* SHA256SUMS mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip mesh-check-viewer.zip *-summary.json
   pypi:
     if: inputs.destination == 'pypi'
     needs: build
@@ -128,3 +149,23 @@ jobs:
           ./mcp-publisher validate server.json
           ./mcp-publisher login github-oidc
           ./mcp-publisher publish
+  verify-published:
+    if: inputs.destination == 'pypi'
+    needs: [build, pypi]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install the published release from PyPI
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          python -m pip install --no-cache-dir --only-binary=:all: "mesh-repair-mcp==$VERSION" uv
+      - name: Exercise the installed package and public uvx launcher
+        run: |
+          python -I scripts/check_release.py
+          mesh-repair doctor --mcp --mode core --launcher uvx

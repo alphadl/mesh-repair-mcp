@@ -40,11 +40,17 @@ The [GitHub Actions workflow](../.github/workflows/test.yml) tests portable whee
 
 The [release workflow](../.github/workflows/release.yml) is manual. It runs on
 `main` in the upstream repository. A push or pull request never publishes a
-package. Keep `pyproject.toml`, both Python versions, `server.json`, the
-release test and changelog synchronized. Check both plugin manifests and
-launchers, both Desktop bundles, the Colab notebook and the encoded install
-links in the README and the client pages. Test against the installed wheel
-before publishing a new pin. From the repository root, choose a new output
+package. Set the package version once in `pyproject.toml`, then run
+`python scripts/sync_release.py`. It updates Python versions, registry and
+Desktop metadata, plugin launchers, current install commands and encoded
+editor links. `python scripts/sync_release.py --check` rejects drift in CI.
+Historical results, migration guards and changelog entries are not rewritten.
+The README's reviewed Action SHA and the package that SHA installs are kept
+separately in `release-links.json`; update them only after that Action commit
+has passed its workflow and its package is available.
+
+Add a changelog entry and test the installed wheel's Auto, CAD, Core and Full
+modes before publishing. From the repository root, choose a new output
 directory and generate both sets of downloads.
 
 ```sh
@@ -58,9 +64,9 @@ The [Auto page builder](../scripts/build_auto_page.py) generates
 bilingual reports and `SHA256SUMS` in the output directory.
 
 1. Run `verify` to build the wheel and source archive, validate metadata, check the installed package and assemble the offline example. The artifacts stay in Actions.
-2. After the push checks pass on the same commit, run `github` once to create the tag and attach the wheel, source archive, both desktop extensions, `sample-parts.zip`, demo, dataset, `mesh-check-viewer.zip` and checksums.
+2. After the full push or manual checks pass on the same commit, run `github` once to create the tag and attach the wheel, source archive, both desktop extensions, `sample-parts.zip`, demo, dataset, `mesh-check-viewer.zip`, aggregate recovery/asset regression summaries and checksums. Raw local traces are not release assets.
    The SolidCraft plugin has its own version. The build checks the Workshop archive against its manifest and copies it unchanged under the stable filename `mesh-check-viewer.zip`. Keep this name so plugin directories can distinguish it from the sample data.
-3. Configure [PyPI trusted publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) for `mesh-repair-mcp`, owner `alphadl`, repository `mesh-repair-mcp`, workflow `release.yml`, environment `pypi`. Use the existing project settings if it already exists. Run `pypi` to publish the files from the GitHub release. No package credentials belong in this repository.
+3. Configure [PyPI trusted publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) for `mesh-repair-mcp`, owner `alphadl`, repository `mesh-repair-mcp`, workflow `release.yml`, environment `pypi`. Use the existing project settings if it already exists. Run `pypi` to publish the files from the GitHub release. The following `verify-published` job installs that exact version from PyPI, exercises all four modes and checks the public uvx Core launcher. No package credentials belong in this repository.
 4. After PyPI shows this version and the README ownership marker, run `registry`. The job validates `server.json` and uses GitHub OIDC with the [official MCP Registry](https://modelcontextprotocol.io/registry/github-actions). Verify the published package name and version in both registries.
 
 After the pinned package is available on PyPI, run the [Desktop bundle checks](desktop.md#build-and-test-from-source)
@@ -73,3 +79,16 @@ Keep the main branch at the release commit until publication completes. Publicat
 checks that the tag resolves to the same commit. To install a release wheel
 locally, use `python -m pip install dist/mesh_repair_mcp-0.7.0-py3-none-any.whl`
 and run `mesh-repair doctor`.
+
+## CI scope
+
+Pull requests run once per update; only `main` also runs on push. A newer run
+cancels obsolete work for the same PR or branch. Documentation-only changes
+still validate release metadata and encoded install links. Client setup
+changes run portable and Windows checks. Shared geometry, package metadata,
+workflow changes and unknown paths retain the full matrix. Manual runs always
+use the full matrix, and the final `verified` job rejects failed or cancelled
+dependencies. Publication checks every expected job, including all matrix
+entries, on a successful push or manual run of the exact release SHA. A
+documentation-only success with skipped geometry jobs cannot authorize a
+release; dispatch the full workflow on that SHA first.

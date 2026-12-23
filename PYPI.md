@@ -63,7 +63,20 @@ For dimensional checks, adapt the [drawing requirements](https://github.com/alph
 
 ## Connect an MCP client
 
-Run `mesh-repair setup codex` in your project for the two Auto tools, `mesh_check` and `mesh_auto_repair`. Substitute `claude`, `cursor` or `vscode` to configure another client. Choose one mode per client. For both Auto and staged CAD delivery in five tools, run `mesh-repair setup codex --mode core` in a fresh project. Bare `mesh-repair-mcp` keeps the 47 standard tools. For separate control over each CAD step, use the following configuration.
+Run `mesh-repair setup codex` in your project for the two Auto tools, `mesh_check` and `mesh_auto_repair`. Substitute `claude`, `cursor` or `vscode` to configure another client. Choose one mode per client.
+
+| Mode | Tools | Use it for |
+| --- | ---: | --- |
+| `--mode auto` | 2 | File checks and conservative repair reports |
+| `--mode cad` | 4 | Staged comparison and verified CAD delivery |
+| `--mode core` | 5 | Both workflows in one agent session |
+| `--mode full` | 47 | Preview, advanced editing and Blender |
+
+Bare `mesh-repair-mcp` and existing full configurations keep the 47 standard tools.
+
+For example, `mesh-repair setup codex --mode core` enables Core. To migrate an existing recognized setup, preview `mesh-repair setup codex --upgrade --mode core --dry-run`, then omit `--dry-run`. The installer probes the server before replacing settings and keeps a backup. [Upgrade guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/clients.md#upgrade-a-project-or-change-its-mode)
+
+For a manual configuration with separate control over each CAD step:
 
 ```sh
 mesh-repair mcp-config --cad --client codex --workspace mesh-work
@@ -71,7 +84,7 @@ mesh-repair mcp-config --cad --client codex --workspace mesh-work
 
 Run this from your CAD project directory. With uvx, add `--launcher uvx` for a version-pinned launch command. Regenerate older configurations and give the agent absolute paths to exported files.
 
-Choose `codex`, `claude`, `cursor` or `vscode`. Add the generated settings to your client and reconnect. The focused server exposes `mesh_check`, `mesh_fix`, `mesh_compare` and `mesh_deliver`. Omit `--cad` for the full catalog.
+Choose `codex`, `claude`, `cursor` or `vscode`. Add the generated settings to your client and reconnect. CAD exposes `mesh_check`, `mesh_fix`, `mesh_compare` and `mesh_deliver`. Use `--core` for five tools or `--full` for the full catalog; a fresh plain `mcp-config` defaults to Auto. Explicit workspace configurations keep their previous full default.
 
 Hole measurements cover straight circular through-bores along Z on a single flat plate. Correct misplaced holes in the CAD source and export again. A passing result covers the specified checks only. Assembly, materials and print settings require separate review.
 

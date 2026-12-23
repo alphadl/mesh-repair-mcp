@@ -11,6 +11,7 @@ from .workspace import WorkspaceManager, _json_write, _identifier
 from .models import RepairPolicy, ExecutionError
 from .arguments import validate_arguments as _validate
 from .tools import list_repair_tools, dispatch_tool
+from .errors import RecoveryError, recovery_fields
 
 
 def _schema(properties, required=()):
@@ -830,8 +831,15 @@ def dispatch_agent_tool(
         if name not in schemas:
             raise ValueError("unknown or disabled agent tool")
         schema = schemas[name]["parameters"]
-        _validate(args, schema)
-        json.dumps(args, allow_nan=False)
+        try:
+            _validate(args, schema)
+            json.dumps(args, allow_nan=False)
+        except (TypeError, ValueError) as exc:
+            raise RecoveryError(
+                str(exc), code="invalid_arguments",
+                next_step="Read this tool's input schema and correct the arguments. Do not repeat the unchanged request.",
+                details={"tool": name},
+            ) from exc
         if name == "mesh_check":
             from .cad import mesh_check
 
@@ -1007,6 +1015,6 @@ def dispatch_agent_tool(
                 "code": getattr(exc, "code", "agent_tool_error"),
                 "message": str(exc),
                 "error_type": type(exc).__name__,
-                **({"details": exc.details} if hasattr(exc, "details") else {}),
+                **recovery_fields(exc),
             },
         }
