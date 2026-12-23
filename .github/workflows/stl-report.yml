@@ -1,0 +1,82 @@
+name: STL report examples
+on:
+  pull_request:
+    paths:
+      - action.yml
+      - scripts/action_*
+      - examples/visual_gallery/viewer/mesh.js
+      - .github/workflows/stl-report.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pitch: '40.00'
+            verdict: ready
+            code: '0'
+            outcome: success
+          - pitch: '40.08'
+            verdict: failed
+            code: '1'
+            outcome: failure
+    name: Check ${{ matrix.pitch }} mm · expect ${{ matrix.verdict }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Generate a synthetic plate with two 5 mm holes
+        env:
+          PITCH: ${{ matrix.pitch }}
+        run: |
+          python -m pip install --only-binary=:all: mesh-repair-mcp==0.6.0
+          python -I - <<'PY'
+          from pathlib import Path
+          import os
+          from agentic_mesh.plate_demo import plate_faces, write_stl
+          half = float(os.environ["PITCH"]) / 2
+          holes = [(-half, 0, 2.5), (half, 0, 2.5)]
+          write_stl(Path("plate.stl"), plate_faces([60, 40, 6], holes, split=0))
+          PY
+          sha256sum plate.stl examples/cad/plate.json > "$RUNNER_TEMP/inputs.sha256"
+      - name: Inspect the exported STL
+        id: check
+        # The offset example must block delivery. The next step checks the raw outcome.
+        continue-on-error: true
+        uses: ./
+        with:
+          stl: plate.stl
+          contract: examples/cad/plate.json
+          preview: 'true'
+      - name: Assert the gate result, original files, report and preview
+        env:
+          VERDICT: ${{ steps.check.outputs.verdict }}
+          CODE: ${{ steps.check.outputs.exit-code }}
+          OUTCOME: ${{ steps.check.outcome }}
+          DIR: ${{ steps.check.outputs.report-dir }}
+          REPORT: ${{ steps.check.outputs.report-path }}
+          ARTIFACT: ${{ steps.check.outputs.artifact-url }}
+          PITCH: ${{ matrix.pitch }}
+        run: |
+          sha256sum -c "$RUNNER_TEMP/inputs.sha256"
+          test "$OUTCOME" = "${{ matrix.outcome }}"
+          test "$VERDICT" = "${{ matrix.verdict }}"
+          test "$CODE" = "${{ matrix.code }}"
+          test -n "$ARTIFACT"
+          test -s "$DIR/report.html"
+          test -s "$DIR/preview.html"
+          test "$REPORT" = "$DIR/report.json"
+          jq -e --arg expected "$VERDICT" --arg pitch "$PITCH" '
+            .status == $expected and
+            (.checks.holes.measurements | length == 2 and all(.status == "pass")) and
+            ((.checks.holes.measured_spacing - ($pitch | tonumber)) | fabs < 0.0001)
+          ' "$REPORT"
