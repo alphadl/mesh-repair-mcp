@@ -1,5 +1,5 @@
 name: Mesh Repair MCP STL Check
-description: Verify an exported STL against an optional drawing contract and fail unless the verdict is ready.
+description: Verify an STL against an optional drawing, report measurements and fail unless the verdict is ready.
 branding:
   icon: box
   color: blue
@@ -11,26 +11,70 @@ inputs:
     description: Path to a JSON drawing contract. Omit for basic solid checks.
     required: false
     default: ''
+  upload:
+    description: Upload the JSON and offline HTML reports as a workflow artifact for seven days.
+    required: false
+    default: 'true'
+  preview:
+    description: Include recoverable model geometry in a local interactive 3D preview for supported STLs.
+    required: false
+    default: 'false'
+outputs:
+  verdict:
+    description: ready, failed, error or needs_review
+    value: ${{ steps.check.outputs.verdict }}
+  exit-code:
+    description: Checker exit code (0, 1, 2 or 3)
+    value: ${{ steps.check.outputs.exit-code }}
+  report-path:
+    description: Absolute path to report.json on the runner
+    value: ${{ steps.check.outputs.report-path }}
+  report-dir:
+    description: Directory containing report.json, report.html and any optional preview.html
+    value: ${{ steps.check.outputs.report-dir }}
+  artifact-url:
+    description: Download link when the artifact was uploaded
+    value: ${{ steps.upload.outputs.artifact-url }}
 runs:
   using: composite
   steps:
     - name: Verify STL geometry
+      id: check
       shell: bash
       env:
         STL_PATH: ${{ inputs.stl }}
         CONTRACT_PATH: ${{ inputs.contract }}
+        PREVIEW: ${{ inputs.preview }}
+        UPLOAD: ${{ inputs.upload }}
       run: |
         set -euo pipefail
-        if [[ -z "$STL_PATH" ]]; then
-          echo 'The stl input is required.' >&2
-          exit 2
-        fi
         venv=$(mktemp -d "$RUNNER_TEMP/mesh-check.XXXXXXXX")
         trap 'rm -rf -- "$venv"' EXIT
         python3 -I -m venv "$venv"
         "$venv/bin/python" -I -m pip install --quiet --disable-pip-version-check --only-binary=:all: mesh-repair-mcp==0.6.0
-        args=(check --json)
-        if [[ -n "$CONTRACT_PATH" ]]; then
-          args+=("--contract=$CONTRACT_PATH")
+        "$venv/bin/python" -I "$GITHUB_ACTION_PATH/scripts/action_report.py"
+
+    - name: Upload STL inspection report
+      id: upload
+      if: inputs.upload == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: ${{ steps.check.outputs.artifact-name }}
+        path: ${{ steps.check.outputs.report-dir }}
+        retention-days: 7
+        if-no-files-found: error
+
+    - name: Enforce the STL verdict
+      if: ${{ !cancelled() && steps.check.outcome == 'success' }}
+      shell: bash
+      env:
+        RESULT: ${{ steps.check.outputs.exit-code }}
+        ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+      run: |
+        if [[ -n "$ARTIFACT_URL" ]]; then
+          printf '[Download the STL inspection report](%s)\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
         fi
-        "$venv/bin/python" -I -m mesh_repair "${args[@]}" -- "$STL_PATH"
+        case "$RESULT" in
+          0|1|2|3) exit "$RESULT" ;;
+          *) echo 'Missing or invalid STL verdict.' >&2; exit 2 ;;
+        esac

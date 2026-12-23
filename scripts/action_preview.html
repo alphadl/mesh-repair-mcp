@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'">
+<title>STL inspection · Mesh Repair MCP</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#edf2f5;color:#17344a;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main {max-width:1140px;margin:auto;padding:clamp(12px,3vw,36px)}
+header,nav,footer,.controls,section {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header {font-weight:700;letter-spacing:.1em;font-size:13px}
+header span {display:flex;align-items:center;gap:9px}
+header span::before {content:"◩";font-size:24px;color:#087c70}
+strong {color:#865500;background:#fff1d1;border-radius:5px;padding:4px 10px}
+.ready,.pass {color:#05675e;background:#dcf4eb}
+.failed,.fail {color:#aa3916;background:#ffeadf}
+h1 {margin:14px 0;font-size:clamp(25px,4vw,34px);letter-spacing:-.04em}
+article {background:white;border:1px solid #cedde5;border-radius:15px;overflow:hidden}
+nav,section {padding:14px 20px}
+.controls {gap:5px}
+button {background:#edf3f6;color:inherit;font:600 14px system-ui;padding:8px 12px;border:0;border-radius:6px;cursor:pointer}
+button:hover {background:#d7e6ec}
+button[aria-pressed=true] {color:white;background:#145568}
+button:focus-visible,canvas:focus-visible {outline:3px solid #d98219;outline-offset:-3px}
+canvas {display:block;width:100%;height:clamp(300px,56vh,640px);cursor:grab;touch-action:none;
+background:radial-gradient(#3a5b70 0.8px,transparent 1px) 50% 50% / 20px 20px,#102638}
+canvas:active {cursor:grabbing}
+section {justify-content:flex-start;gap:12px 6%}
+small,footer {font-size:13px;color:#4a6273}
+b {display:block;font-size:18px}
+#measured {border-radius:6px;padding:4px 10px}
+footer {margin:12px 0}
+@media(max-width:600px){nav,section {padding:12px} button {padding:8px 10px} b {font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>MESH REPAIR MCP</span><strong id="verdict"></strong></header>
+<h1>STL inspection</h1>
+<article>
+<nav aria-label="View controls">
+<div class="controls"><button id="iso">Isometric</button><button id="top">Top</button><button id="front">Front</button></div>
+<div class="controls"><button id="wire" aria-pressed="false">Wireframe</button><button id="out" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="in" aria-label="Zoom in">+</button></div>
+</nav>
+<canvas tabindex="0" aria-label="Rotatable STL geometry" aria-describedby="help"></canvas>
+<noscript>Enable JavaScript to rotate the embedded mesh, or open the separate inspection report.</noscript>
+<section aria-label="Measured geometry">
+<div><small>Extents · X × Y × Z</small><b id="bounds"></b></div>
+<div><small>Triangles</small><b id="count"></b></div>
+<div id="measured" hidden><small>Hole spacing</small><b id="distance"></b></div>
+<div id="errors" hidden><small>Absolute error / tolerance</small><b id="delta"></b></div>
+</section>
+</article>
+<footer><span id="help">Drag or use arrow keys to rotate · Shift + drag to pan · Scroll to zoom</span><code id="hash"></code></footer>
+</main>
+<script>
+/*RENDERER*/
+const model = /*MODEL*/;
+const $ = id => document.getElementById(id);
+const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
+const {triangle} = meshRenderer();
+// Fragments on a shared edge can round just below zero and use the tint.
+const edgeTint = [159, 183, 193];
+const spacing = model.spacing;
+const fmt = x => Number(x.toPrecision(6)).toString();
+$("verdict").className = model.status;
+$("verdict").textContent = model.status.replace("_", " ").toUpperCase();
+$("hash").textContent = "Mesh " + model.fingerprint;
+$("bounds").textContent = model.extent.map(fmt).join(" × ") + " " + model.units;
+$("count").textContent = model.faces.length.toLocaleString("en-US");
+if (spacing) {
+  $("measured").hidden = $("errors").hidden = false;
+  $("measured").className = spacing.status;
+  $("distance").textContent = fmt(spacing.distance) + " " + model.units + " · " + spacing.status;
+  const pair = [spacing.error, spacing.tolerance];
+  let values = pair.map(x => Number(x.toPrecision(4)));
+  if (values[0] === values[1] && pair[0] !== pair[1]) values = pair;
+  $("delta").textContent = values.join(" / ") + " " + model.units;
+}
+
+let yaw, pitch, zoom, panX, panY, drag, frame, buffer;
+function draw() {
+  frame = null;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const ax = Math.cos(yaw), ay = Math.sin(yaw), c = Math.cos(pitch), s = Math.sin(pitch);
+  function rotate([x,y,z]) {
+    const horizontal = x*ax - y*ay, vertical = x*ay + y*ax;
+    return [horizontal, -vertical*c + z*s, vertical*s + z*c];
+  }
+  const points = model.vertices.map(rotate);
+  let maxX = 0, maxY = 0;
+  for (const [x,y] of points) {
+    maxX = Math.max(maxX, Math.abs(x));
+    maxY = Math.max(maxY, Math.abs(y));
+  }
+  const scale = 0.39 * zoom * Math.min(w/Math.max(maxX,0.01),h/Math.max(maxY,0.01));
+  function screen([x,y,z]) { return [x*scale+w/2+panX,y*scale+h/2+panY,z*scale]; }
+  const positions = points.map(screen);
+
+  // Bound raster work even for many overlapping faces. Preserve every triangle.
+  let area = 0;
+  for (const face of model.faces) {
+    const [a,b,d] = face.map(i => positions[i]);
+    const width = Math.min(w,Math.max(a[0],b[0],d[0])-Math.min(a[0],b[0],d[0]));
+    const height = Math.min(h,Math.max(a[1],b[1],d[1])-Math.min(a[1],b[1],d[1]));
+    area += (width+1)*(height+1);
+  }
+  const px = Math.min(2,1600/Math.max(w,h),Math.sqrt(12000000/area));
+  const width = Math.max(1,Math.round(w*px)), height = Math.max(1,Math.round(h*px));
+  if (!buffer || width!==canvas.width || height!==canvas.height) {
+    canvas.width=width;
+    canvas.height=height;
+    buffer={width,height,image:ctx.createImageData(width,height),depth:new Float32Array(width*height)};
+  }
+  buffer.px=px;
+  buffer.wire=$("wire").getAttribute("aria-pressed")==="true";
+  buffer.depth.fill(-Infinity);
+  buffer.image.data.fill(0);
+  const pixels = positions.map(p => p.map(n => n*px));
+  for (const [a,b,d] of model.faces) triangle(buffer,pixels[a],pixels[b],pixels[d],{},edgeTint);
+  ctx.putImageData(buffer.image,0,0);
+
+  if (spacing && c > 0.2) {
+    const [[x,y],[u,v]] = spacing.centers.map(p => screen(rotate(p)));
+    ctx.save();
+    ctx.setTransform(px,0,0,px,0,0);
+    ctx.strokeStyle = spacing.status==="pass" ? "#70ffe2" : "#ffb04f";
+    ctx.lineWidth=2;
+    ctx.shadowColor="#102638";
+    ctx.shadowBlur=4;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(u,v);
+    ctx.stroke();
+    for (const [a,b] of [[x,y],[u,v]]) {
+      ctx.beginPath();
+      ctx.arc(a,b,5,0,2*Math.PI);
+      ctx.fillStyle="#102638";
+      ctx.fill();
+      ctx.stroke();
+    }
+    const label = fmt(spacing.distance) + " " + model.units;
+    ctx.font="600 13px system-ui";
+    const width = ctx.measureText(label).width + 18;
+    if (Math.abs(x-u) > width + 22 || Math.abs(y-v) > 47) {
+      ctx.translate((x+u)/2,(y+v)/2);
+      ctx.fillStyle="#102638";
+      ctx.fillRect(-width/2,-13,width,26);
+      ctx.shadowBlur=0;
+      ctx.fillStyle="white";
+      ctx.textAlign="center";
+      ctx.textBaseline="middle";
+      ctx.fillText(label,0,0);
+    }
+    ctx.restore();
+  }
+}
+function update() { if (!frame) frame=requestAnimationFrame(draw); }
+function fit() { zoom=1; panX=panY=0; update(); }
+function view(name) {
+  for (const id of ["iso","top","front"]) $(id).setAttribute("aria-pressed",String(id===name));
+  if (!name) return;
+  yaw=name==="iso" ? -Math.PI/4 : 0;
+  pitch=name==="iso" ? -Math.atan(Math.SQRT2) : name==="front" ? -Math.PI/2 : 0;
+  fit();
+}
+function move(x,y,pan) {
+  if (pan) { panX+=x; panY+=y; }
+  else { yaw-=x*0.009; pitch-=y*0.009; view(null); }
+  update();
+}
+function magnify(factor) {
+  const next=Math.min(6,Math.max(0.3,zoom*factor));
+  panX*=next/zoom; panY*=next/zoom; zoom=next;
+  update();
+}
+for (const id of ["iso","top","front"]) $(id).onclick=()=>view(id);
+$("fit").onclick=fit;
+$("out").onclick=()=>magnify(1/1.25);
+$("in").onclick=()=>magnify(1.25);
+$("wire").onclick=()=>{
+  $("wire").setAttribute("aria-pressed",String($("wire").getAttribute("aria-pressed")!=="true"));
+  update();
+};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId); drag=e;};
+canvas.onlostpointercapture=()=>{drag=null;};
+canvas.onpointermove=e=>{
+  if (drag && e.pointerId===drag.pointerId) {
+    move(e.clientX-drag.clientX,e.clientY-drag.clientY,e.shiftKey);
+    drag=e;
+  }
+};
+canvas.addEventListener("wheel",e=>{
+  e.preventDefault();
+  magnify(Math.exp(Math.max(-0.35,Math.min(0.35,-e.deltaY*0.002))));
+},{passive:false});
+canvas.onkeydown=e=>{
+  const key={ArrowRight:[12,0],ArrowLeft:[-12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
+  if (key && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    move(...key,e.shiftKey);
+  }
+};
+window.onresize=update;
+view("iso");
+</script>
+</body>
+</html>
