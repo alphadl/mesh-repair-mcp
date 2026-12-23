@@ -110,17 +110,17 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 ```yaml
 - name: Verify the exported plate
   id: plate
-  uses: alphadl/mesh-repair-mcp@8eac73bec8fda4c7faa06911e6e86614d96d209c
+  uses: alphadl/mesh-repair-mcp@7402d985f3290a9a8d50a98513b0488ff7ba4f80
   with:
     stl: out/plate.stl
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.6.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.7.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
 
 Open the job summary to see drawing targets, measured values and deviations. The action uploads HTML and JSON reports for seven days even when verification blocks delivery. Set `upload: 'false'` for local reports only. To include recoverable model geometry in an interactive offline view, opt in with `preview: 'true'`. [Report examples and outputs](docs/action.md)
 
-The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/8eac73bec8fda4c7faa06911e6e86614d96d209c/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/7402d985f3290a9a8d50a98513b0488ff7ba4f80/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 Have an export that passes geometry checks but misses a drawing requirement? [Share a minimal case](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml) with a synthetic model, the expected value and the measurement. Remove private geometry and local paths.
 
