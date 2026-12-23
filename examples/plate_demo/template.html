@@ -57,6 +57,20 @@ footer p {margin-top:15px; font-size:14px}
   #reason {min-height:0}
   .links a {padding:9px 10px}
 }
+
+/* Community & mentions */
+#community {display:block; margin-top:28px; padding-top:24px; border-top:1px solid #c9d6d9}
+#community h2 {margin:0 0 6px; font-size:25px; letter-spacing:-.02em}
+#community .community-list {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; list-style:none; margin:16px 0 0; padding:0}
+#community .community-list li {min-width:0; padding:16px; border:1px solid #d4e0e3; border-radius:12px; background:white}
+#community .community-type {display:block; color:#00675c; font-size:12px; font-weight:650}
+#community h3 {margin:5px 0 7px; font-size:18px}
+#community h3 a {font-size:inherit}
+#community a {text-underline-offset:3px}
+#community a:focus-visible {outline:2px solid #008578; outline-offset:3px}
+#community li p, #community .community-discussion {font-size:14px}
+#community .community-discussion {margin-top:16px}
+@media(max-width:620px) {#community .community-list {grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -134,6 +148,36 @@ footer p {margin-top:15px; font-size:14px}
   </div>
   <p data-zh="此处展示四个合成件的预先计算结果，无需上传文件。孔径由孔口顶点拟合，不能据此确定最小装配间隙或可打印性。">Recorded checks for four synthetic parts. No upload or live analysis. Diameters are fitted to rim vertices. Minimum clearance and printability need separate checks.</p>
 </footer>
+<section id="community" aria-labelledby="community-title">
+  <h2 id="community-title" data-zh="社区与外部介绍">Community &amp; mentions</h2>
+  <p data-zh="工具介绍、社区收录与技术讨论。">Tool overviews, community listings and technical discussion.</p>
+  <ul class="community-list">
+    <li>
+      <span class="community-type" data-zh="工具介绍">Tool overview</span>
+      <h3><a href="https://www.theamericanindustrialist.com/feed/mesh-repair-mcp-0-3-1-checks-cad-stl-exports-against-drawing" target="_blank" rel="noopener noreferrer">The American Industrialist ↗</a></h3>
+      <p data-zh="介绍 v0.3.1 的 CAD 导出检查功能。">An overview of CAD export checks in the v0.3.1 release.</p>
+    </li>
+    <li>
+      <span class="community-type" data-zh="项目摘要">Project summary</span>
+      <h3><a href="https://saetab.com/en/s/mesh-repair-mcp" target="_blank" rel="noopener noreferrer">Saetab ↗</a></h3>
+      <p data-zh="概述 STL 检查、副本修复与导出复验。">A summary of STL inspection, repairs on copies and export verification.</p>
+    </li>
+    <li>
+      <span class="community-type" data-zh="社区收录">Community listing</span>
+      <h3><a href="https://github.com/agmmnn/awesome-blender" target="_blank" rel="noopener noreferrer">Awesome Blender ↗</a></h3>
+      <p data-zh="已收入社区的 MCP、智能体与技能资源分类。">Listed in the community's MCP, Agents &amp; Skills collection.</p>
+    </li>
+    <li>
+      <span class="community-type" data-zh="插件收录">Plugin listing</span>
+      <h3><a href="https://tharje.github.io/solidcraft-plugins/plugins/mesh-check-viewer/" target="_blank" rel="noopener noreferrer">SolidCraft Plugins ↗</a></h3>
+      <p data-zh="Mesh Check Viewer 插件的第三方社区目录条目。">A community directory entry for the Mesh Check Viewer plugin.</p>
+    </li>
+  </ul>
+  <p class="community-discussion">
+    <span data-zh="作者发帖与讨论：">Author post &amp; discussion:</span>
+    <a href="https://huggingface.co/posts/alphadl/220133064229494" target="_blank" rel="noopener noreferrer" data-zh="Hugging Face 上的 Avocado 示例与镜像实例面朝向检查 ↗">The Avocado example and mirrored-instance winding checks on Hugging Face ↗</a>
+  </p>
+</section>
 </main>
 <script type="application/json" id="data"><!--PLATE_DATA--></script>
 <script>

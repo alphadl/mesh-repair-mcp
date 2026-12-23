@@ -222,6 +222,17 @@ Tried a real part? [Share an integration](https://github.com/alphadl/mesh-repair
 - [Contributing](CONTRIBUTING.md) explains how to run the tests and report a reproducible mesh defect.
 - [MIT license](LICENSE) and [project provenance](PROVENANCE.md) cover the code and the example asset credits.
 
+## Community & mentions
+
+| Source | Type | What it covers |
+| --- | --- | --- |
+| [The American Industrialist](https://www.theamericanindustrialist.com/feed/mesh-repair-mcp-0-3-1-checks-cad-stl-exports-against-drawing) | Tool overview | CAD export checks in the v0.3.1 release. |
+| [Saetab](https://saetab.com/en/s/mesh-repair-mcp) | Project summary | STL inspection, repairs on copies and export verification. |
+| [Awesome Blender](https://github.com/agmmnn/awesome-blender) | Community listing | Included in the MCP, Agents & Skills collection. |
+| [SolidCraft Plugins](https://tharje.github.io/solidcraft-plugins/plugins/mesh-check-viewer/) | Plugin listing | Community directory entry for Mesh Check Viewer. |
+
+Author post & discussion: [the Avocado example and mirrored-instance winding checks on Hugging Face](https://huggingface.co/posts/alphadl/220133064229494).
+
 ## MCP tools
 
 The server exposes **47 tools** by default. A 48th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Expand any tool for an illustrated example and its before and after values. These diagrams explain the call. For measured model pairs and runnable recipes, see the [3D gallery guide](docs/visual-guide.md).
