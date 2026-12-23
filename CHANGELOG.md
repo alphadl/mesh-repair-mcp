@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 · 2026-12-24
+
+- Combine one-step reports and staged delivery with `--core`. A fresh `mcp-config` selects Auto. Existing full configurations and bare stdio keep their 47 tools.
+- Clarify tool selection, output paths and the evidence required for delivery. Include a reproducible six-task comparison and a non-root container.
+- Show drawing deviations in GitHub Actions and attach offline reports before enforcing the verdict. Interactive geometry is opt-in. The Action retains its separately pinned 0.6.0 checker.
+
 ## 0.6.0 · 2026-12-21
 
 - Measure through-holes on flat plates with additional height levels along straight walls. Compare both cap contours, check the full wall and ignore exactly collinear subdivisions. Keep incomplete coverage for unsupported geometry.

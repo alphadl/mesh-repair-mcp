@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mesh-repair-mcp"
-version = "0.6.0"
+version = "0.7.0"
 description = "Repair meshes, verify CAD exports and generate local visual reports from the CLI, Python or MCP"
 readme = "PYPI.md"
 keywords = ["mesh-repair", "mcp-server", "blender", "triangle-mesh", "stl", "obj", "geometry-processing", "cad", "openscad", "build123d", "freecad", "cadquery", "solidcraft", "3d-printing"]
