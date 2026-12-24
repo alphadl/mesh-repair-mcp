@@ -55,7 +55,7 @@ code{overflow-wrap:anywhere} .button{max-width:100%}
 <p>The desktop setup includes two real SolidCraft exports, the drawing and a viewer. Compare both results before setting up an agent or a CAD app. You need Python 3.10+ with pip and an internet connection for the installation.</p>
 <div class="links"><a class="button" href="mesh-repair-view-setup.zip" download>Get setup and sample STLs ↓</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop/">Read the installer and instructions</a></div>
 <ol>
-<li><strong>Extract the full ZIP and inspect the scripts.</strong> Open <code>install.command</code> on macOS or <code>install.cmd</code> on Windows. On Linux run <code>python3 -I install.py --open</code>. Setup installs Mesh Repair MCP 0.7.0 from PyPI in a new environment under <code>~/MeshRepairTools</code>.</li>
+<li><strong>Extract the full ZIP and inspect the scripts.</strong> Open <code>install.command</code> on macOS or <code>install.cmd</code> on Windows. On Linux run <code>python3 -I install.py --open</code>. Setup installs Mesh Repair MCP 0.7.1 from PyPI in a new environment under <code>~/MeshRepairTools</code>.</li>
 <li><strong>Compare the two reports in <code>Start-here.html</code>.</strong> The first check should fail at 40.08 mm. The second should pass at 40.00 mm. Open the printed path if the page does not open automatically.</li>
 <li><strong>Try your own export.</strong> Copy the command from the start page and replace the sample path with your STL. Add your own drawing to check dimensions. Your project reports stay separate from the examples.</li>
 </ol>
@@ -70,7 +70,7 @@ code{overflow-wrap:anywhere} .button{max-width:100%}
 <div lang="zh" id="zh"><h2>双孔安装板的两种导出方式</h2>
 <p>两孔分别向外偏移 0.04 毫米，单孔位置都合格，但孔距达到 40.08 毫米，超出上限 0.03 毫米。打开 <a href="https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate">Workshop 上的可编辑安装板</a>（@alphadl，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），把孔距参数 <code>pitch</code> 改为 40 毫米后，默认导出与紧凑导出的新文件均通过同一份图纸的检查。</p>
 <p>视频展示 0.5.0 上的紧凑导出。本次 0.6.0 分别检查了九层默认网格和两层紧凑网格。<a href="plate-replay.zip" download>下载复现包</a>，根目录和 <code>compact</code> 子目录分别包含两种导出方式的设计、STL、测量结果与文件哈希。本例以正四十边形近似圆孔，实际销孔间隙需另行确认。</p>
-<p><a href="mesh-repair-view-setup.zip" download>下载桌面安装包和两个 STL 样例</a>，完整解压后检查脚本。需要 Python 3.10 及以上版本和 pip。macOS 打开 <code>install.command</code>，Windows 打开 <code>install.cmd</code>，Linux 运行 <code>python3 -I install.py --open</code>。安装包使用 Mesh Repair MCP 0.7.0。安装完成后，打开 <code>Start-here.html</code> 对比两份本地报告。页面也提供 MCP 客户端配置和带图纸的示例提示词。</p>
+<p><a href="mesh-repair-view-setup.zip" download>下载桌面安装包和两个 STL 样例</a>，完整解压后检查脚本。需要 Python 3.10 及以上版本和 pip。macOS 打开 <code>install.command</code>，Windows 打开 <code>install.cmd</code>，Linux 运行 <code>python3 -I install.py --open</code>。安装包使用 Mesh Repair MCP 0.7.1。安装完成后，打开 <code>Start-here.html</code> 对比两份本地报告。页面也提供 MCP 客户端配置和带图纸的示例提示词。</p>
 <p>在 SolidCraft 中使用<a href="https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer">只读面板</a>时，先授权读取启动页列出的样例报告目录。每次运行后刷新，核对文件名和网格指纹。检查自己的模型时，换用自己的图纸和报告目录。</p>
 <p>macOS 上使用 SolidCraft 0.68.0 至 0.69.1 时，建议先用启动页提供的终端命令。若选择程序后仍显示 <code>&lt;program&gt;</code>，请停止重试，<a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop#macos-picker-workaround">检查是否误加了自定义切片器</a>。</p></div>
 <footer><span>Independent community integration</span><a href="SHA256SUMS">File checksums</a></footer>
