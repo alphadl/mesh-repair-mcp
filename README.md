@@ -49,9 +49,10 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 | CadQuery | [Compare a CAD inspection with the exported STL](examples/cadquery/). |
 | build123d | [Measure pin clearance after tessellation](examples/build123d/). |
 | SolidCraft desktop | [Try two sample checks](https://liamding.cc/mesh-repair-mcp/solidcraft/#desktop), [edit the Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) or [run both MCP servers](examples/solidcraft/#run-both-mcp-servers-locally). View the latest desktop result in [Mesh Check Viewer](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer). |
+| ComfyUI | [Install Mesh Repair nodes](https://github.com/alphadl/ComfyUI-MeshRepair#install) for mesh inspection, optional cleanup, reports and verification gates. Available on [Comfy Registry](https://registry.comfy.org/publishers/alphadl/nodes/comfyui-meshrepair) and listed in the [ComfyUI-Manager catalog](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797). |
 | Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
 
-**SolidCraft 0.68.0 on macOS** · If **Send to App** still shows `<program>` after you choose the launcher, stop there. It may have been added as a custom slicer. [Check the STL directly and remove the accidental entry](examples/solidcraft/desktop/#macos-picker-workaround). [Upstream PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893) tracks the picker issue.
+**SolidCraft desktop compatibility** · The **Send to App** picker issue was fixed upstream in [PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893). On older builds where the selected launcher still appears as `<program>` or is added as a custom slicer, stop and use the [documented macOS workaround](examples/solidcraft/desktop/#macos-picker-workaround) until the fix is included in your installed release.
 
 [cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC43LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
 [vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.7.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
@@ -250,6 +251,8 @@ Tried a real part? [Share an integration](https://github.com/alphadl/mesh-repair
 | [Saetab](https://saetab.com/en/s/mesh-repair-mcp) | Project summary | STL inspection, repairs on copies and export verification. |
 | [Awesome Blender](https://github.com/agmmnn/awesome-blender) | Community listing | Included in the MCP, Agents & Skills collection. |
 | [SolidCraft Plugins](https://tharje.github.io/solidcraft-plugins/plugins/mesh-check-viewer/) | Plugin listing | Community directory entry for Mesh Check Viewer. |
+| [TensorBlock Awesome MCP Servers](https://github.com/TensorBlock/awesome-mcp-servers) | Community listing | Mesh Repair MCP is listed in the Multimedia Processing collection. |
+| [Awesome CAD Agent](https://github.com/pando-ai-labs/awesome-cad-agent) | Community listing | Included in the Mechanical CAD MCP Servers collection. |
 
 Author post & discussion: [the Avocado example and mirrored-instance winding checks on Hugging Face](https://huggingface.co/posts/alphadl/220133064229494).
 
