@@ -1,5 +1,7 @@
 # Mesh Repair in Codex and Claude Code
 
+For GitHub Copilot CLI, see the [Mesh Repair Core plugin](../plugins/mesh-repair-core).
+
 Choose one plugin per client. Both use local stdio and include a skill that
 guides the assistant. Skip the plugin if you already configured a project
 server and want to keep using it.

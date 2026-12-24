@@ -1,4 +1,4 @@
-"""Verify the optional auto and CAD plugins shared by Codex and Claude Code."""
+"""Verify the optional plugins for Codex, Claude Code and GitHub Copilot CLI."""
 
 import json
 import os
@@ -19,6 +19,7 @@ from mesh_repair_advanced.agent_tools import dispatch_agent_tool
 ROOT = Path(__file__).resolve().parents[1]
 CAD = ROOT / "plugins/mesh-repair-mcp"
 AUTO = ROOT / "plugins/mesh-repair-auto"
+CORE = ROOT / "plugins/mesh-repair-core"
 
 
 def read_json(path):
@@ -62,6 +63,25 @@ class ClientPluginTests(unittest.TestCase):
             return probe(
                 sys.executable, ["-m", "agentic_mesh", "mcp", *args], mode=mode
             )
+
+    def test_copilot_core_plugin_checks_and_repairs_over_stdio(self):
+        schema = "https://agent-plugins.org/schemas/1.0.0/"
+        manifest = read_json(CORE / "plugin.json")
+        self.assertEqual(manifest["$schema"], schema + "plugin.schema.json")
+        self.assertEqual(manifest["name"], CORE.name)
+        self.assertEqual(manifest["version"], agentic_mesh.__version__)
+        self.assertTrue(skill(CORE, "verify-mesh").startswith("---\nname: verify-mesh\n"))
+        config = read_json(CORE / "mcp.json")
+        self.assertEqual(config["$schema"], schema + "mcp.schema.json")
+        self.assertEqual(list(config["mcpServers"]), [CORE.name])
+        launch = config["mcpServers"][CORE.name]
+        self.assertEqual(launch["type"], "stdio")
+        self.assertEqual(launch["command"], "uvx")
+        package, *args = launch["args"]
+        self.assertEqual(package, f"mesh-repair-mcp@{agentic_mesh.__version__}")
+        result = self.check_launcher("core", args)
+        self.assertEqual(result["measured_spacing"], 40.5)
+        self.assertTrue(result["export_verified"])
 
     def test_pinned_cad_launcher_detects_offset_plate(self):
         package, *args = self.launcher(CAD)

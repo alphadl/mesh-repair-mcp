@@ -64,10 +64,12 @@ def generated(root=ROOT):
         "server.json", "desktop/manifest.json", "desktop/auto/manifest.json",
         "plugins/mesh-repair-mcp/.claude-plugin/plugin.json",
         "plugins/mesh-repair-auto/.claude-plugin/plugin.json",
+        "plugins/mesh-repair-core/plugin.json",
     ):
         edit(path, lambda s: re.sub(r'("version"\s*:\s*")[^"]+("\s*[,}])',
                                    lambda m: m[1] + release + m[2], s))
     for path in ("plugins/mesh-repair-mcp/.mcp.json", "plugins/mesh-repair-auto/.mcp.json",
+                 "plugins/mesh-repair-core/mcp.json",
                  "desktop/pyproject.toml", "examples/solidcraft/desktop/pyproject.toml",
                  "action.yml"):
         edit(path, lambda s: pinned_text(s, release))
