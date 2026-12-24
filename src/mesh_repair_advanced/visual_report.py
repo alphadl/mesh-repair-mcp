@@ -67,7 +67,7 @@ _NAMES = {
     "genus": ("Genus", "亏格"),
     "euler_characteristic": ("Euler characteristic", "欧拉示性数"),
     "dimensions": ("Dimensions X × Y × Z", "外形尺寸 X × Y × Z"),
-    "holes": ("Through-holes", "通孔"),
+    "holes": ("Hole pattern", "通孔综合检查"),
     "bounds": ("Coordinate limits", "坐标范围"),
     "surface_distance": ("Sampled surface distance", "采样表面距离"),
     "normal_deviation": ("Sampled normal angle (°)", "采样法线夹角 (°)"),
@@ -141,8 +141,8 @@ def _spacing(t, holes, contract):
     target = request["distance"]
     tol = holes["spacing_tolerance"]
     error = actual - target
-    excess = max(0, abs(error) - tol)
-    css = "fail" if holes["spacing_status"] == "fail" else "pass"
+    excess = max(0, holes["spacing_error"] - tol)
+    css = {"pass": "pass", "fail": "fail"}.get(holes["spacing_status"], "unknown")
     cells = [
         _stat(
             t("Drawing spacing", "图纸孔中心距"), f"{_number(target)} ± {_number(tol)}"
@@ -167,7 +167,30 @@ def _bores(t, holes, contract):
     if not holes:
         return ""
     expected = contract.get("expected_holes", [])
-    rows = []
+    count = holes.get("actual_count")
+    count_status = "unknown"
+    if count is not None:
+        count_status = "pass" if count == holes["expected_count"] else "fail"
+    rows = [
+        (
+            t("Hole count", "通孔数量"),
+            _number(holes["expected_count"]),
+            _number(count),
+            "—",
+            _tag(t, count_status),
+        )
+    ]
+    if "spacing_status" in holes:
+        tol = holes["spacing_tolerance"]
+        rows.append(
+            (
+                t("Hole spacing", "孔中心距"),
+                _number(contract["expected_hole_spacing"]["distance"]),
+                _number(holes["measured_spacing"]),
+                f"{_measurement(holes['spacing_error'], tol)} / {_number(tol)}",
+                _tag(t, holes["spacing_status"]),
+            )
+        )
     for item in sorted(
         holes.get("measurements", []), key=lambda v: v["expected_index"]
     ):
@@ -214,32 +237,41 @@ def _bores(t, holes, contract):
         "XY error is center distance. Diameters are fitted to rim vertices. Pin clearance, if requested, covers straight axial insertion only.",
         "中心偏差按 XY 平面距离计算。直径由孔口顶点拟合。若指定了销径，间隙仅针对沿轴线直插。",
     )
-    if not rows:
+    if not holes.get("measurements"):
         note = t(
             "Center and diameter comparison unavailable. Check the hole count and confirm this is a flat plate with straight round holes through Z.",
             "未能比较孔位与直径。请检查孔数，并确认模型是沿 Z 轴开圆形直通孔的平板。",
         )
         note += " " + _text(holes.get("details", ""))
-    table = (
-        _table(
-            (
-                t("Feature", "特征"),
-                t("Target", "目标"),
-                t("Measured", "实测"),
-                t("Error / limit", "偏差 / 上限"),
-                t("Result", "结果"),
-            ),
-            rows,
-        )
-        if rows
-        else ""
+    table = _table(
+        (
+            t("Feature", "特征"),
+            t("Target", "目标"),
+            t("Measured", "实测"),
+            t("Error / limit", "偏差 / 上限"),
+            t("Result", "结果"),
+        ),
+        rows,
     )
     return f"<section><div class=line><h2>{title}</h2>{_tag(t, holes['status'])}</div>{table}<p>{note}</p></section>"
 
 
 def _check_values(t, key, check):
     if key == "holes":
-        return _number(check.get("expected_count")), _number(check.get("actual_count"))
+        target = t("All requested features", "所有指定特征")
+        if check["status"] == "unknown":
+            return target, t("Incomplete", "检查不完整")
+        if check["status"] == "pass":
+            return target, t("Within limits", "符合要求")
+        if check.get("actual_count") != check["expected_count"]:
+            return target, t("Wrong hole count", "通孔数量不符")
+        failures = []
+        if check.get("spacing_status") == "fail":
+            failures.append(t("Spacing", "孔距"))
+        for item in check.get("measurements", []):
+            if item["status"] == "fail":
+                failures.append(t("Hole ", "孔 ") + str(item["expected_index"] + 1))
+        return target, " · ".join(failures) or t("See measurements", "参见通孔实测")
     if key == "bounds":
         target = check["requested"]
         return (
@@ -396,7 +428,7 @@ def _advice(t, data, current):
     if "holes" in failed:
         return t(
             "Correct the hole pattern in the source CAD model and export again. Cleanup cannot restore design intent.",
-            "请在 CAD 源模型中修正孔数、孔位或孔径并重新导出。网格清理无法推断设计意图。",
+            "请在 CAD 源模型中修正未通过的通孔特征并重新导出。网格清理无法推断设计意图。",
         )
     if set(failed) & {
         "dimensions",

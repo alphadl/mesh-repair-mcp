@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Separate hole count, spacing and individual bore results in English and Chinese Auto reports. Show the spacing tolerance and excess in the terminal. The drawing checks and delivery verdicts are unchanged.
+- Reject malformed Blender source and material metadata when loading an NPZ so automated checks receive a JSON error and exit code 2.
+- Link the Blender, SolidCraft and ComfyUI examples with expected results and a bilingual integration feedback form.
+
 ## 0.7.0 · 2026-12-24
 
 - Offer a five-tool Core profile for Auto reports and staged CAD delivery. New plain `mcp-config` entries default to Auto; existing workspace configurations and bare stdio retain the full catalog. Verify the non-root container over stdio without network access.

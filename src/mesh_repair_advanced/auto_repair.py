@@ -65,12 +65,9 @@ def _read(path):
         surface = plain_io.load_mesh(path)
         return MeshData(surface.points, surface.triangles, {"source_path": str(path)})
     try:
-        mesh = load_mesh(path)
+        return load_mesh(path)
     except BadZipFile as exc:
         raise ValueError("Corrupt NPZ archive. Re-export the geometry file.") from exc
-    if not isinstance(mesh.metadata.get("blender_source", {}), dict):
-        raise ValueError("NPZ blender_source metadata must be a JSON object")
-    return mesh
 
 
 def _inspect(source, session, contract):

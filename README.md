@@ -37,19 +37,20 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-**CAD mode · PyPI 0.7.0**
+**Get started · PyPI 0.7.0** · [Compare the Blender, SolidCraft and ComfyUI examples](examples/README.md#compare-three-workflows)
 
 | Use it in | Get started |
 | --- | --- |
-| Cursor or VS Code | **[Install in Cursor][cursor-install]** · **[Install in VS Code][vscode-install]** — review the command in your editor. |
+| Cursor or VS Code | **[Install in Cursor][cursor-install]** · **[Install in VS Code][vscode-install]** — review the CAD mode command in your editor. |
 | Codex | [Open Codex setup](https://liamding.cc/mesh-repair-mcp/install/#codex) to review a prefilled request or copy the terminal command. |
 | Claude Code | [Copy the project command](https://liamding.cc/mesh-repair-mcp/install/#claude-code) and run it in your CAD folder. |
 | Claude Desktop | [Download the .mcpb extension](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) and [choose your export folder](docs/desktop.md). |
+| Blender | [Patch one opening with Full mode](docs/tools.md#cap-one-opening) and [reopen the review copy](examples/README.md#patch-a-triangular-hole-in-blender). |
 | FreeCAD | [Check a selected solid with a macro](examples/freecad/). |
 | CadQuery | [Compare a CAD inspection with the exported STL](examples/cadquery/). |
 | build123d | [Measure pin clearance after tessellation](examples/build123d/). |
 | SolidCraft desktop | [Try two sample checks](https://liamding.cc/mesh-repair-mcp/solidcraft/#desktop), [edit the Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) or [run both MCP servers](examples/solidcraft/#run-both-mcp-servers-locally). View the latest desktop result in [Mesh Check Viewer](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer). |
-| ComfyUI | [Install Mesh Repair nodes](https://github.com/alphadl/ComfyUI-MeshRepair#install) for mesh inspection, optional cleanup, reports and verification gates. Available on [Comfy Registry](https://registry.comfy.org/publishers/alphadl/nodes/comfyui-meshrepair) and listed in the [ComfyUI-Manager catalog](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797). |
+| ComfyUI | [Install the nodes](https://github.com/alphadl/ComfyUI-MeshRepair#install) and [try the demo without a model or GPU](https://github.com/alphadl/ComfyUI-MeshRepair#workflow). For Mesh Repair MCP 0.7.x, use node pack 0.1.1. Check the version in [Comfy Registry](https://registry.comfy.org/publishers/alphadl/nodes/comfyui-meshrepair) or [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797). |
 | Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
 
 **SolidCraft desktop compatibility** · The **Send to App** picker issue was fixed upstream in [PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893). On older builds where the selected launcher still appears as `<program>` or is added as a custom slicer, stop and use the [documented macOS workaround](examples/solidcraft/desktop/#macos-picker-workaround) until the fix is included in your installed release.
@@ -192,7 +193,7 @@ Reconnect your client and substitute the `session_id` from `first-repair/report.
 For a saved Blender scene, include the path to your Blender executable.
 
 ```sh
-mesh-repair mcp-config --workspace mesh-work --blender /absolute/path/to/blender
+mesh-repair mcp-config --full --workspace mesh-work --blender /absolute/path/to/blender
 ```
 
 If your client uses a setup form, copy the printed Blender environment setting as well. To repair one opening, select the object, inspect its boundary loops, patch the intended loop on a branch and compare with the original. The walkthrough includes the permissions and arguments for each call. [Cap one opening](docs/tools.md#cap-one-opening) · [Runnable MCP example](examples/repair_triangular_hole.py)

@@ -6,6 +6,7 @@ To try Mesh Repair MCP on a small mesh, start with the [project README](../READM
 
 | I want to… | Read |
 | --- | --- |
+| See what passes, fails or needs review in a first run | [Blender, SolidCraft and ComfyUI examples](../examples/README.md#compare-three-workflows) |
 | Try safe STL cleanup in a browser | [Local playground](https://liamding.cc/mesh-repair-mcp/playground/) |
 | Turn a plate request into acceptance checks and retry an export | [Drawing plans and CAD correction](intent.md) |
 | Reproduce the measurements | [30-case benchmark](benchmark.md) · [Two upstream export paths](agent-examples.md) |

@@ -161,6 +161,16 @@ def load_mesh(path: str | Path, *, geometry_only: bool = False) -> MeshData:
             raise AssetIOError(f"Invalid geometry NPZ: {exc}") from exc
         if not isinstance(metadata, dict):
             raise AssetIOError("metadata_json must contain a JSON object")
+        blender_source = metadata.get("blender_source", {})
+        if not isinstance(blender_source, dict):
+            raise AssetIOError("NPZ blender_source metadata must be a JSON object")
+        materials = blender_source.get("materials", [])
+        if not isinstance(materials, list) or any(
+            name is not None and not isinstance(name, str) for name in materials
+        ):
+            raise AssetIOError(
+                "NPZ blender_source.materials must be a JSON array of names or nulls"
+            )
         if extra_channels and not geometry_only:
             raise AssetIOError(
                 "NPZ has additional channels ("

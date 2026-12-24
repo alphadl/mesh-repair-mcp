@@ -11,7 +11,7 @@ import zlib
 
 import numpy as np
 
-from agentic_mesh.plate_demo import CONTRACT, plate, write_stl
+from agentic_mesh.plate_demo import CONTRACT, plate, plate_faces, write_stl
 from mesh_repair_advanced._report_views import projections
 from mesh_repair_advanced.auto_repair import auto_repair
 from mesh_repair_advanced.io import load_mesh
@@ -34,6 +34,10 @@ _FEEDBACK = {
 def _feedback_anchor(form):
     url = f"https://github.com/alphadl/mesh-repair-mcp/issues/new?template={form}"
     return f'<a href="{url}" rel="noreferrer noopener">'
+
+
+def _rows(page):
+    return dict(re.findall(r"<tr><th scope=row>(.*?)</th>(.*?)</tr>", page))
 
 
 def _pixels(uri):
@@ -113,6 +117,35 @@ class TestVisualReport(unittest.TestCase):
         self.assertIn("&lt;script&gt;alert(1) &amp; &quot;x&quot;", page)
         self.assert_offline(page)
 
+    def test_spacing_alone_can_fail_a_pair_of_passing_holes(self):
+        source = self.root / "pair.stl"
+        write_stl(
+            source,
+            plate_faces([60, 40, 6], [(-20.04, 0, 2.5), (20.04, 0, 2.5)], split=0),
+        )
+        data, page = self.report(source, acceptance=CONTRACT)
+        self.assertEqual(data["status"], "failed")
+        self.assertIsNone(data["output_path"])
+        rows = _rows(page)
+        for name in (
+            "Hole count", "Hole 1 · XY center", "Hole 2 · XY center",
+            "Hole 1 · Diameter", "Hole 2 · Diameter",
+        ):
+            self.assertIn('class="tag pass"', rows[name], name)
+        self.assertIn("40.08", rows["Hole spacing"])
+        self.assertIn('class="tag fail"', rows["Hole spacing"])
+        self.assertIn("Spacing", rows["Hole pattern"])
+        self.assertIn('class="tag fail"', rows["Hole pattern"])
+
+    def test_measuring_a_distance_does_not_imply_a_spacing_requirement(self):
+        source = self.root / "nominal.stl"
+        write_stl(source, plate())
+        _, page = self.report(
+            source, acceptance={"expected_holes": CONTRACT["expected_holes"]}
+        )
+        self.assertIn("Measured center spacing", page)
+        self.assertNotIn("Hole spacing", _rows(page))
+
     def test_spacing_and_diameter_are_separate_from_pin_clearance(self):
         source = self.root / "板件.stl"
         write_stl(source, plate(dx=0.5))
@@ -136,6 +169,9 @@ class TestVisualReport(unittest.TestCase):
         ):
             self.assertIn(phrase, page)
         self.assert_offline(page, zh=True)
+        rows = _rows(page)
+        self.assertIn('class="tag pass"', rows["通孔数量"])
+        self.assertIn('class="tag fail"', rows["孔中心距"])
         self.assertNotIn("通过复验", page)
         self.assertEqual(page.count("<figure>"), 1)
 
@@ -145,8 +181,18 @@ class TestVisualReport(unittest.TestCase):
         _, page = self.report(source, acceptance=CONTRACT)
         self.assertIn("Output withheld", page)
         self.assertIn("Center and diameter comparison unavailable", page)
+        rows = _rows(page)
+        self.assertIn('class="tag fail"', rows["Hole count"])
+        self.assertIn("<td>1</td>", rows["Hole count"])
+        self.assertNotIn("Hole spacing", rows)
         self.assertNotIn("Measured spacing", page)
         self.assertNotIn("Verified output", page)
+
+    def test_unmeasurable_holes_have_no_passing_count_or_spacing(self):
+        _, page = self.report(EXAMPLE, mode="inspect", acceptance=CONTRACT)
+        rows = _rows(page)
+        self.assertIn('class="tag unknown"', rows["Hole count"])
+        self.assertNotIn("Hole spacing", rows)
 
     def test_same_camera_independent_of_unused_vertices(self):
         triangle = MeshData([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1e8, 0, 0]], [[0, 1, 2]])

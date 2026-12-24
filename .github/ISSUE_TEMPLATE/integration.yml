@@ -1,21 +1,40 @@
-name: Share an integration
-description: Tell us which CAD workflow works or where setup breaks.
+name: Share an integration · 分享接入案例
+description: Share a working example or where setup stopped. 分享使用结果或安装时遇到的问题。
 title: "[Integration] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. A short description is enough. Omit private meshes, paths, credentials and unedited reports.
+
+        反馈将公开显示。简述结果即可，请勿上传私有模型、个人路径、凭据或未经脱敏的报告。
   - type: input
     id: client
     attributes:
-      label: CAD tool and agent or CI system
+      label: App and versions · 应用与版本
+      description: Include your app, Mesh Repair version and install method if known. 如方便，请说明应用、Mesh Repair 版本和安装方式。
+      placeholder: ComfyUI + Mesh Repair nodes via Manager, Blender + MCP, SolidCraft, CLI…
     validations:
       required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How far did you get? · 运行到哪一步？
+      options:
+        - Setup or first run stopped · 安装或初次运行受阻
+        - Ready · 检查通过
+        - Needs review · 需要复核
+        - Failed a check · 未通过检查
+        - Other or unsure · 其他或不确定
   - type: textarea
     id: steps
     attributes:
-      label: Workflow and first outcome
-      description: What did you export? What did you expect? Which command worked or where did you get stuck? Remove personal paths and proprietary data.
+      label: What did you try and what happened? · 操作和结果
+      description: Which example or file type did you use? Did the result match your expectation? 请说明示例或文件类型，以及结果是否符合预期。
+      placeholder: I ran the ComfyUI box demo. Cleanup removed one duplicate and the report still asked for review.
     validations:
       required: true
   - type: input
     id: link
     attributes:
-      label: Optional public example or repository
+      label: Public example or repository (optional) · 公开案例或仓库（选填）
