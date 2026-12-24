@@ -45,6 +45,7 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 | Codex | [Open Codex setup](https://liamding.cc/mesh-repair-mcp/install/#codex) to review a prefilled request or copy the terminal command. |
 | Claude Code | [Copy the project command](https://liamding.cc/mesh-repair-mcp/install/#claude-code) and run it in your CAD folder. |
 | Claude Desktop | [Download the .mcpb extension](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) and [choose your export folder](docs/desktop.md). |
+| GitHub Copilot CLI | [Load the Core plugin](plugins/mesh-repair-core/) from a checkout and use `verify-mesh` to check an STL against a drawing. |
 | Blender | [Patch one opening with Full mode](docs/tools.md#cap-one-opening) and [reopen the review copy](examples/README.md#patch-a-triangular-hole-in-blender). |
 | FreeCAD | [Check a selected solid with a macro](examples/freecad/). |
 | CadQuery | [Compare a CAD inspection with the exported STL](examples/cadquery/). |
@@ -112,17 +113,17 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 ```yaml
 - name: Verify the exported plate
   id: plate
-  uses: alphadl/mesh-repair-mcp@7402d985f3290a9a8d50a98513b0488ff7ba4f80
+  uses: alphadl/mesh-repair-mcp@9530c5af0b2f24dd942c4d3a7c3e56a45171a0c0
   with:
     stl: out/plate.stl
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.7.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.7.1 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
 
 Open the job summary to see drawing targets, measured values and deviations. The action uploads HTML and JSON reports for seven days even when verification blocks delivery. Set `upload: 'false'` for local reports only. To include recoverable model geometry in an interactive offline view, opt in with `preview: 'true'`. [Report examples and outputs](docs/action.md)
 
-The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/7402d985f3290a9a8d50a98513b0488ff7ba4f80/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/9530c5af0b2f24dd942c4d3a7c3e56a45171a0c0/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 Have an export that passes geometry checks but misses a drawing requirement? [Share a minimal case](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml) with a synthetic model, the expected value and the measurement. Remove private geometry and local paths.
 
