@@ -73,9 +73,16 @@ def summary(data):
     actual = holes.get("measured_spacing")
     target = data["acceptance"].get("expected_hole_spacing", {}).get("distance")
     if actual is not None and target is not None:
-        value = f"{actual:.6g} / {target:.6g}  (Δ {actual - target:+.6g})"
+        tolerance = holes["spacing_tolerance"]
+        verdict = holes["spacing_status"]
+        label = {"pass": "通过", "fail": "未通过"}.get(verdict, "待复核") if zh else verdict
+        value = f"{actual:.7g} / {target:.7g} ± {tolerance:.7g}  (Δ {actual - target:+.6g})"
+        if verdict == "fail":
+            excess = holes["spacing_error"] - tolerance
+            label += ("，超出公差 " if zh else ", over limit by ") + f"{excess:.5g}"
         lines.append(
-            ("实测孔距 / 目标孔距  " if zh else "Measured / required spacing  ") + value
+            ("实测孔距 / 目标孔距  " if zh else "Measured / required spacing  ")
+            + value + "  ·  " + label
         )
     for key in ("failed_checks", "unknown_checks"):
         if result[key]:

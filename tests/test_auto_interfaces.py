@@ -41,6 +41,8 @@ class AutoInterfaces(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("40.5", output)
         self.assertIn("+0.5", output)
+        self.assertIn("40 ± 0.05", output)
+        self.assertIn("未通过，超出公差 0.45", output)
         self.assertIn("未输出", output)
         self.assertFalse((self.root / "bad-review/repaired.stl").exists())
         code, output = self.cli("auto", source, "--json", "--inspect-only")

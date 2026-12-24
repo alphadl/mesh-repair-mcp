@@ -31,11 +31,12 @@ class CadToolsTests(unittest.TestCase):
         self.faces = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]
         self.write(self.faces)
 
-    def write(self, faces):
+    def write(self, faces, **extra):
         np.savez(
             self.input,
             vertices=[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
             faces=faces,
+            **extra,
         )
 
     def cli(self, *args):
@@ -156,6 +157,30 @@ class CadToolsTests(unittest.TestCase):
             self.cli("check", self.input, "--profile", "surface", "--json")[0], 0
         )
         self.assertEqual(self.cli("check", self.root / "missing.stl", "--json")[0], 2)
+
+    def test_check_rejects_malformed_npz_blender_metadata_as_json(self):
+        for source in (
+            0,
+            None,
+            [],
+            {"materials": None},
+            {"materials": "gold"},
+            {"materials": [0]},
+        ):
+            with self.subTest(source=source):
+                self.write(
+                    self.faces, metadata_json=json.dumps({"blender_source": source})
+                )
+                code, stdout = self.cli("check", self.input, "--json")
+                report = json.loads(stdout)
+                self.assertEqual((code, report["status"]), (2, "error"))
+                self.assertIn("blender_source", report["error"])
+
+        source = {"materials": [None, "gold"], "uv_layers": ["UVMap"]}
+        self.write(self.faces, metadata_json=json.dumps({"blender_source": source}))
+        code, stdout = self.cli("check", self.input, "--json")
+        self.assertEqual((code, json.loads(stdout)["status"]), (0, "ready"))
+        self.assertEqual(load_mesh(self.input).metadata["blender_source"], source)
 
     def test_missing_reference_never_uses_input_as_its_own_reference(self):
         report = mesh_check(self.input, acceptance={"max_surface_distance": 0.1})
