@@ -51,7 +51,7 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 | CadQuery | [Compare a CAD inspection with the exported STL](examples/cadquery/). |
 | build123d | [Measure pin clearance after tessellation](examples/build123d/). |
 | SolidCraft desktop | [Try two sample checks](https://liamding.cc/mesh-repair-mcp/solidcraft/#desktop), [edit the Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) or [run both MCP servers](examples/solidcraft/#run-both-mcp-servers-locally). View the latest desktop result in [Mesh Check Viewer](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer). |
-| ComfyUI | [Install the nodes](https://github.com/alphadl/ComfyUI-MeshRepair#install) and [try the demo without a model or GPU](https://github.com/alphadl/ComfyUI-MeshRepair#workflow). For Mesh Repair MCP 0.7.x, use node pack 0.1.1. Check the version in [Comfy Registry](https://registry.comfy.org/publishers/alphadl/nodes/comfyui-meshrepair) or [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797). |
+| ComfyUI | Search for **ComfyUI Mesh Repair** in [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager) or open the [Comfy Registry listing](https://registry.comfy.org/publishers/alphadl/nodes/comfyui-meshrepair). [Install the nodes](https://github.com/alphadl/ComfyUI-MeshRepair#install) to inspect and clean generated meshes before UV mapping and texturing. [Try the demo without a model or GPU](https://github.com/alphadl/ComfyUI-MeshRepair#workflow). |
 | Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
 
 **SolidCraft desktop compatibility** · The **Send to App** picker issue was fixed upstream in [PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893). On older builds where the selected launcher still appears as `<program>` or is added as a custom slicer, stop and use the [documented macOS workaround](examples/solidcraft/desktop/#macos-picker-workaround) until the fix is included in your installed release.
@@ -245,10 +245,12 @@ Tried a real part? [Share an integration](https://github.com/alphadl/mesh-repair
 - [Contributing](CONTRIBUTING.md) explains how to run the tests and report a reproducible mesh defect.
 - [MIT license](LICENSE) and [project provenance](PROVENANCE.md) cover the code and the example asset credits.
 
-## Community & mentions
+<a name="community--mentions"></a>
+## Ecosystem integrations & community
 
 | Source | Type | What it covers |
 | --- | --- | --- |
+| [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager) | Upstream integration | [Merged PR #3797](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797) added [ComfyUI Mesh Repair](https://github.com/alphadl/ComfyUI-MeshRepair#install) to the custom node catalog. |
 | [The American Industrialist](https://www.theamericanindustrialist.com/feed/mesh-repair-mcp-0-3-1-checks-cad-stl-exports-against-drawing) | Tool overview | CAD export checks in the v0.3.1 release. |
 | [Saetab](https://saetab.com/en/s/mesh-repair-mcp) | Project summary | STL inspection, repairs on copies and export verification. |
 | [Awesome Blender](https://github.com/agmmnn/awesome-blender) | Community listing | Included in the MCP, Agents & Skills collection. |
