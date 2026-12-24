@@ -51,7 +51,7 @@ runs:
         venv=$(mktemp -d "$RUNNER_TEMP/mesh-check.XXXXXXXX")
         trap 'rm -rf -- "$venv"' EXIT
         python3 -I -m venv "$venv"
-        "$venv/bin/python" -I -m pip install --quiet --disable-pip-version-check --only-binary=:all: mesh-repair-mcp==0.7.0
+        "$venv/bin/python" -I -m pip install --quiet --disable-pip-version-check --only-binary=:all: mesh-repair-mcp==0.7.1
         "$venv/bin/python" -I "$GITHUB_ACTION_PATH/scripts/action_report.py"
 
     - name: Upload STL inspection report

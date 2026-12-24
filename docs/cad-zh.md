@@ -9,19 +9,19 @@
 想直接看助手发现孔距错误、修正参数、重新导出和复验，可在有 uv 的终端运行以下命令。请用全新的输出目录。
 
 ```sh
-uvx --from mesh-repair-mcp==0.7.0 mesh-repair plate-loop --requirements '60×40×6 毫米安装板，两个直径 5 毫米的通孔，孔心 (-20,0) 和 (20,0) 毫米，孔距 40 毫米，公差 ±0.05 毫米。' --right-x 20.5 --lang zh --out trial
+uvx --from mesh-repair-mcp==0.7.1 mesh-repair plate-loop --requirements '60×40×6 毫米安装板，两个直径 5 毫米的通孔，孔心 (-20,0) 和 (20,0) 毫米，孔距 40 毫米，公差 ±0.05 毫米。' --right-x 20.5 --lang zh --out trial
 ```
 
 第一次故意把右孔放到 X = 20.5 毫米，孔距 40.50 毫米被拦截。第二次把右孔改回 X = 20 毫米，复验孔距 40.00 毫米。两次的 STL、参数和报告都保存在 `trial`，可通过 `trace.json` 对照。这个自动纠错示例限定为矩形双通孔板。其他模型可先看[如何固定图纸要求和复验](intent.md)。
 
 解压示例包，打开项目并在新对话里说「按 drawing.json 的要求修复 bracket.stl，保留原件，给我中文验收报告和复验通过的副本。」如果助手无法读取图纸要求，可将 JSON 内容贴到对话中。
 
-自动修复只做网格清理和面朝向修正。未提供图纸要求时只检查几何。原件已经合格或复验未通过时，不会另存模型。两种模式均使用 [PyPI 0.7.0](https://pypi.org/project/mesh-repair-mcp/0.7.0/)。Codex 和 Claude Code 用户可选[插件](plugins.md)。`mesh-repair-auto` 用于自动修复并生成报告，`mesh-repair-mcp` 提供下文的四个 CAD 工具。同一客户端只需选择一种接入方式。
+自动修复只做网格清理和面朝向修正。未提供图纸要求时只检查几何。原件已经合格或复验未通过时，不会另存模型。两种模式均使用 [PyPI 0.7.1](https://pypi.org/project/mesh-repair-mcp/0.7.1/)。Codex 和 Claude Code 用户可选[插件](plugins.md)。`mesh-repair-auto` 用于自动修复并生成报告，`mesh-repair-mcp` 提供下文的四个 CAD 工具。同一客户端只需选择一种接入方式。
 
 已安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 的用户也可以在示例包解压目录直接运行以下命令。
 
 ```sh
-uvx --from mesh-repair-mcp==0.7.0 mesh-repair auto bracket.stl --contract drawing.json --lang zh
+uvx --from mesh-repair-mcp==0.7.1 mesh-repair auto bracket.stl --contract drawing.json --lang zh
 ```
 
 打开 `bracket-review/report.html` 对照修复前后的模型，查看复验结果。同一目录还有 `report.json` 和复验通过的 `repaired.stl`。要在项目中启用或移除自动修复，请参阅[安装与卸载指南](auto.md#set-up-or-remove-a-project-server)。
@@ -43,7 +43,7 @@ uvx --from mesh-repair-mcp==0.7.0 mesh-repair auto bracket.stl --contract drawin
 已安装 [uv](https://docs.astral.sh/uv/) 时，在终端执行以下命令。每次运行请使用新的输出目录。
 
 ```sh
-uvx --from mesh-repair-mcp==0.7.0 mesh-repair cad-demo --out plate-demo
+uvx --from mesh-repair-mcp==0.7.1 mesh-repair cad-demo --out plate-demo
 ```
 
 演示会生成四份 STL、图纸要求 `plate.json` 和验收结果 `report.json`。图纸要求安装板外形为 60 × 40 × 6 mm，两个直径 5 mm 的通孔相距 40 mm。
@@ -64,7 +64,7 @@ uvx --from mesh-repair-mcp==0.7.0 mesh-repair cad-demo --out plate-demo
 在 Python 3.10 或更新版本的虚拟环境中安装后执行以下命令。
 
 ```sh
-python -m pip install mesh-repair-mcp==0.7.0
+python -m pip install mesh-repair-mcp==0.7.1
 mesh-repair doctor
 mesh-repair check part.stl --json
 mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
@@ -90,18 +90,18 @@ mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
 在 CAD 项目目录里执行以下命令，可将 `codex` 替换为 `claude`、`cursor` 或 `vscode`。
 
 ```sh
-uvx --from mesh-repair-mcp==0.7.0 mesh-repair setup codex --mode cad --launcher uvx --dry-run
-uvx --from mesh-repair-mcp==0.7.0 mesh-repair setup codex --mode cad --launcher uvx
+uvx --from mesh-repair-mcp==0.7.1 mesh-repair setup codex --mode cad --launcher uvx --dry-run
+uvx --from mesh-repair-mcp==0.7.1 mesh-repair setup codex --mode cad --launcher uvx
 ```
 
 第一条只预览。第二条会在临时目录启动服务，核对四个工具，再用 `mesh_check` 确认孔距为 40.00 mm 的样件通过、40.50 mm 的样件未通过。自检成功后才写入项目配置。配置包含本机路径，请勿提交到共享仓库。Codex 需先信任项目，Claude Code 首次打开需批准项目服务器。
 
-如需单独自检，运行 `uvx --from mesh-repair-mcp==0.7.0 mesh-repair doctor --mcp --mode cad --launcher uvx`。遇到同名冲突或含注释的 JSON 时，安装器会停止写入。可在客户端移除旧配置后重试，也可按下方方式手动合并。
+如需单独自检，运行 `uvx --from mesh-repair-mcp==0.7.1 mesh-repair doctor --mcp --mode cad --launcher uvx`。遇到同名冲突或含注释的 JSON 时，安装器会停止写入。可在客户端移除旧配置后重试，也可按下方方式手动合并。
 
 卸载时请在同一环境和项目中执行以下命令。会话和模型文件都会保留。
 
 ```sh
-uvx --from mesh-repair-mcp==0.7.0 mesh-repair uninstall codex --mode cad --launcher uvx
+uvx --from mesh-repair-mcp==0.7.1 mesh-repair uninstall codex --mode cad --launcher uvx
 ```
 
 ### 手动生成配置

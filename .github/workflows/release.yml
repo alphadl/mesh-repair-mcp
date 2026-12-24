@@ -100,7 +100,11 @@ jobs:
         run: |
           sha256sum --check SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          This release adds the five-tool Core mode, structured Agent recovery errors, safe client upgrades with preview and backups, and exact verification for equivalent oriented triangle geometry. Auto, CAD and Full remain available.
+          Auto reports now show hole count, individual measurements and spacing separately. For two valid holes 40.08 mm apart on a 40 ± 0.05 mm drawing, the terminal identifies the 0.03 mm spacing overrun. Acceptance rules are unchanged.
+
+          The optional [GitHub Copilot CLI plugin](https://github.com/alphadl/mesh-repair-mcp/tree/v0.7.1/plugins/mesh-repair-core) provides the five Core tools and a verify-mesh skill. Malformed Blender source or material metadata in NPZ files now produces a structured error and exit code 2 from `mesh-repair check --json`.
+
+          [Compare the Blender, SolidCraft and ComfyUI examples](https://github.com/alphadl/mesh-repair-mcp/blob/v0.7.1/examples/README.md#compare-three-workflows).
 
           [Choose a client and tool mode](https://github.com/alphadl/mesh-repair-mcp#connect-an-mcp-client) or [set up Auto](https://liamding.cc/mesh-repair-mcp/auto/). Existing installations can preview a migration with `mesh-repair setup --client codex --project . --mode core --upgrade --dry-run`.
 

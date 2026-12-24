@@ -5,8 +5,8 @@ Choose **Auto** for a report and a conservative repair in one call. Choose
 
 | Download | Tools in a new chat | Server source |
 | --- | --- | --- |
-| [Mesh Repair Auto](https://liamding.cc/mesh-repair-mcp/auto/mesh-repair-auto.mcpb) | `mesh_check`, `mesh_auto_repair` | PyPI 0.7.0 |
-| [Mesh Repair MCP (CAD)](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) | `mesh_check`, `mesh_fix`, `mesh_compare`, `mesh_deliver` | PyPI 0.7.0 |
+| [Mesh Repair Auto](https://liamding.cc/mesh-repair-mcp/auto/mesh-repair-auto.mcpb) | `mesh_check`, `mesh_auto_repair` | PyPI 0.7.1 |
+| [Mesh Repair MCP (CAD)](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) | `mesh_check`, `mesh_fix`, `mesh_compare`, `mesh_deliver` | PyPI 0.7.1 |
 
 Both bundles are custom extensions distributed by the project. They need a
 Claude Desktop version with support for the [MCPB 0.4 uv runtime](https://github.com/modelcontextprotocol/mcpb/tree/main/examples/hello-world-uv).

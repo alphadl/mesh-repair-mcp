@@ -3,5 +3,5 @@
 from .geometry import Surface
 from .workspace import Workspace
 
-__version__ = "0.7.0"
+__version__ = "0.7.1"
 __all__ = ["Surface", "Workspace"]

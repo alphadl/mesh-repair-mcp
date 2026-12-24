@@ -11,6 +11,8 @@ description: Check a local STL against drawing tolerances, diagnose hole spacing
    object as `acceptance`. Keep the same requirements and profile for every
    check. Never infer a target from the mesh. Without requirements, identify
    untested dimensions. Use the default solid profile for closed parts.
+   For `expected_hole_spacing`, supply exactly two `expected_holes`. Ask for
+   missing drawing centers, diameters or tolerances before checking spacing.
 3. Report the checked path, verdict, measurements and limits. Stop here for
    an inspection. For a requested report, use `mesh_auto_repair` in
    `inspect` mode and link the returned HTML and JSON files.

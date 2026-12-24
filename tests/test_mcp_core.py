@@ -8,6 +8,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
+from agentic_mesh import __version__
 from agentic_mesh.interfaces import StdioSession, main, tool_catalog
 from agentic_mesh.workspace import Workspace
 
@@ -43,7 +44,7 @@ class CoreTests(unittest.TestCase):
                 self.assertIn("--auto", self.config("--launcher", "uvx"))
                 args = self.config("--core", "--launcher", "uvx")
                 self.assertIn("--core", args)
-                self.assertIn("mesh-repair-mcp@0.7.0", args)
+                self.assertIn(f"mesh-repair-mcp@{__version__}", args)
 
     def test_union_and_annotations(self):
         core = {t["name"]: t for t in tool_catalog(True, core=True)}

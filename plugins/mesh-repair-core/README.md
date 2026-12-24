@@ -14,8 +14,10 @@ copilot --plugin-dir ./plugins/mesh-repair-core
 Check `/mcp` for `mesh-repair-core`. Replace the sample filename and
 measurements with those from your project.
 
-> Use verify-mesh to check plate.stl. Units are mm. The two through holes
-> should be 40 ± 0.05 mm apart, center to center. Report only.
+> Use verify-mesh to check plate.stl. Units are mm. The drawing calls for
+> two 5 mm through holes centered at (-20, 0) and (20, 0). Allow 0.05 mm
+> for each center and diameter. Check center spacing separately against
+> 40 ± 0.05 mm. Report only.
 
 A spacing of 40.08 mm fails even on a closed mesh. Correct the spacing in
 CAD and recheck the new export. For mesh cleanup, ask to compare a repair

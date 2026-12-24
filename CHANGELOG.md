@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 · 2026-12-24
 
 - Separate hole count, spacing and individual bore results in English and Chinese Auto reports. Show the spacing tolerance and excess in the terminal. The drawing checks and delivery verdicts are unchanged.
 - Reject malformed Blender source and material metadata when loading an NPZ so automated checks receive a JSON error and exit code 2.
+- Add an optional five-tool Core plugin for GitHub Copilot CLI. The verify-mesh skill separates inspection from an approved repair and verifies the exported copy.
 - Link the Blender, SolidCraft and ComfyUI examples with expected results and a bilingual integration feedback form.
 
 ## 0.7.0 · 2026-12-24
