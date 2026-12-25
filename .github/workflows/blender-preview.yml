@@ -1,0 +1,51 @@
+name: Capture native Blender comparison
+on:
+  push:
+    branches: [verify/blender-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 3238dd21055827b42dc97ee862a101b77117bf62
+          path: native
+      - name: Verify Blender 4.3.2 and build the GPL extension
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run || ! command -v xauth; then
+            sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          fi
+          curl -fLsS --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Install, show the real extension, capture the 3D Viewport
+        run: |
+          set -euo pipefail
+          export BLENDER_USER_RESOURCES="$RUNNER_TEMP/profile"
+          export BLENDER_USER_CONFIG="$RUNNER_TEMP/profile/config"
+          export BLENDER_USER_SCRIPTS="$RUNNER_TEMP/profile/scripts"
+          export BLENDER_USER_EXTENSIONS="$RUNNER_TEMP/profile/extensions"
+          mkdir -p "$BLENDER_USER_CONFIG" "$BLENDER_USER_SCRIPTS" "$BLENDER_USER_EXTENSIONS"
+          python3 native/blender/build.py --out "$RUNNER_TEMP/packages"
+          blender -b --disable-autoexec --command extension install-file --repo user_default --enable "$RUNNER_TEMP/packages/mesh_repair_mcp-0.1.0.zip"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 150 xvfb-run -a -s "-screen 0 2080x1200x24" blender --window-geometry 0 0 1920 1080 --disable-autoexec --python-exit-code 1 --python blender/preview.py -- "$RUNNER_TEMP/preview.png"
+          test -s "$RUNNER_TEMP/preview.png"
+          sha256sum "$RUNNER_TEMP/preview.png"
+          file "$RUNNER_TEMP/preview.png"
+          base64 -w 4000 "$RUNNER_TEMP/preview.png" | sed 's/^/IMAGE /'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: blender-viewport-preview
+          path: ${{ runner.temp }}/preview.png
+          if-no-files-found: error
