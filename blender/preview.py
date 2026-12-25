@@ -20,7 +20,7 @@ prefs.view.show_splash = False
 prefs.view.ui_scale = 1.28
 prefs.system.use_region_overlap = False
 # Use the built-in Face Orientation overlay with a muted front-face tint.
-prefs.themes[0].view_3d.face_front = (0.13, 0.42, 0.83, 0.27)
+prefs.themes[0].view_3d.face_front = (0.065, 0.64, 0.74, 0.19)
 prefs.themes[0].view_3d.face_back = (0.97, 0.17, 0.065, 0.90)
 bpy.context.window_manager.mesh_repair_mcp_zh = False
 
@@ -55,7 +55,7 @@ def gear():
     obj = bpy.data.objects.new("Gear", mesh)
     bpy.context.scene.collection.objects.link(obj)
     obj.rotation_euler = (radians(35), radians(-16), radians(6))
-    obj.color = (0.36, 0.58, 0.77, 1)
+    obj.color = (0.34, 0.73, 0.82, 1)
     bpy.context.view_layer.objects.active = obj
     bpy.context.view_layer.update()
     assert bpy.ops.mesh_repair_mcp.inspect() == {'FINISHED'}
@@ -100,18 +100,19 @@ def stages():
         for o in list(bpy.context.scene.objects):
             bpy.data.objects.remove(o, do_unlink=True)
         space = area.spaces.active
-        space.show_region_ui = True
+        space.show_region_ui = False
         space.show_region_toolbar = False
         space.show_region_header = False
         space.show_gizmo = False
         space.shading.type = 'SOLID'
         space.shading.color_type = 'OBJECT'
         space.shading.background_type = 'VIEWPORT'
-        space.shading.background_color = (0.027, 0.038, 0.055)
+        space.shading.background_color = (0.008, 0.024, 0.040)
         space.shading.show_cavity = True
         space.shading.cavity_type = 'BOTH'
         space.shading.show_object_outline = False
         overlay = space.overlay
+        overlay.show_object_origins = False
         overlay.show_face_orientation = True
         for option in ('show_floor', 'show_axis_x', 'show_axis_y', 'show_axis_z',
                        'show_ortho_grid', 'show_cursor', 'show_text', 'show_outline_selected'):
@@ -126,31 +127,30 @@ def stages():
     yield 1.2
     area, region, ui = areas(window)
     with bpy.context.temp_override(window=window, area=area, region=region):
-        ui.active_panel_category = "Mesh Repair"
+        area.spaces.active.show_region_ui = False
         area.tag_redraw()
     yield 1.2
     area, region, ui = areas(window)
     with bpy.context.temp_override(window=window, area=area, region=region):
         print("REGIONS", [(r.type, r.width, r.height, r.x, r.y) for r in area.regions], flush=True)
-        print("PANEL", ui.active_panel_category, flush=True)
-        assert ui.active_panel_category == 'Mesh Repair' and ui.width > 100
+        assert not area.spaces.active.show_region_ui
         view = area.spaces.active.region_3d
         view.update()
         zero = Vector((0,0,0))
         p = location_3d_to_region_2d(region, view, zero)
         q = location_3d_to_region_2d(region, view, Vector((1,0,0)))
         unit = 1 / (q.x - p.x)
-        w, h = min(ui.x - region.x, region.width), region.height
+        w, h = region.width, region.height
         def position(x, y):
             return region_2d_to_location_3d(region, view, (x*w, y*h), zero)
-        radius = min(.205*w, .305*h) * unit
+        radius = min(.214*w, .356*h) * unit
+        label("Mesh Repair MCP", position(.5, .887), .118*h*unit, (1.,1.,1.))
         for obj, x, key, title in [(source, .26, 'before', 'Original'),
                                     (candidate, .74, 'after', 'Review copy')]:
-            obj.location = position(x, .5)
+            obj.location = position(x, .475)
             obj.scale = (radius,)*3
             count = result[key]['winding_conflicts']
-            label(title, position(x, .87), .062*h*unit, (.96,.98,1))
-            label(f"{count} winding conflicts", position(x, .125), .045*h*unit, (.7,.82,.9))
+            label(f"{count} winding conflicts", position(x, .095), .059*h*unit, (.95,.94,.95) if count else (.35,1.,.76))
         bpy.context.view_layer.update()
         area.tag_redraw()
     yield 2.0
