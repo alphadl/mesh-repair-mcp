@@ -9,19 +9,26 @@
 [![MCPservers.org](https://img.shields.io/badge/MCPservers.org-374151)](https://mcpservers.org/servers/alphadl/mesh-repair-mcp)
 [![Mesh Repair MCP on mcprush](https://mcprush.com/badge/mesh-repair-mcp/compact.svg)](https://mcprush.com/to/mesh-repair-mcp?ref=badge)
 
-**Check a CAD export, repair a copy and verify the file your agent delivers.** Works locally with Codex, Claude, Cursor and other MCP clients.
+**A verification and repair layer for AI-generated 3D geometry.**
 
-**[Both holes pass. Why does the plate fail?](https://liamding.cc/mesh-repair-mcp/spacing.html)** Shift each hole outward by 0.04 mm. Both centers stay within tolerance, but the spacing reaches 40.08 mm, beyond the 40.05 mm limit. [Watch the SolidCraft replay](https://liamding.cc/mesh-repair-mcp/solidcraft/) · [中文交互示例](https://liamding.cc/mesh-repair-mcp/spacing.html?lang=zh) · [Check an STL in CI](#check-an-stl-in-github-actions)
+Mesh Repair MCP lets your agent inspect a mesh, repair a copy, and reopen the exported file to verify it against your requirements. Run it locally through MCP (Codex, Claude, Cursor), the CLI, or the Python API.
+
+- **[Repair a mesh without losing a feature](https://liamding.cc/mesh-repair-mcp/cases/)** — The repair closes a gap in a hollow collar, reducing open edges from 96 to zero while preserving the central bore.
+- **[Catch a design error in a watertight STL](https://liamding.cc/mesh-repair-mcp/spacing.html)** — Both hole centers pass individually, but their spacing measures 40.08 mm against a 40.05 mm limit. Your agent can use the reported 0.03 mm excess to revise the CAD model and check the next export.
+
+[Watch the SolidCraft replay](https://liamding.cc/mesh-repair-mcp/solidcraft/) · [中文交互示例](https://liamding.cc/mesh-repair-mcp/spacing.html?lang=zh) · [Check an STL in CI](#check-an-stl-in-github-actions)
 
 **[Try an STL in your browser](https://liamding.cc/mesh-repair-mcp/playground/)** · [免安装试用](https://liamding.cc/mesh-repair-mcp/playground/?lang=zh) · [Compare six CAD exports](https://liamding.cc/mesh-repair-mcp/integrations/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
 
 **[Set up Auto repair](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装与验收](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Verified export](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) · [Blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html)
 
-[Try the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) in your project. Ask your assistant once.
+## Try it with your agent
 
-> Repair bracket.stl against drawing.json, preserve the original and give me the visual report and any verified copy.
+[Download the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip), unzip them in your project, and ask your assistant to run this check.
 
-[Auto mode](docs/auto.md) removes duplicate faces and corrects winding, then reopens the saved file. An out-of-tolerance hole blocks delivery. Review the measured error in the report and correct the CAD source.
+> Check bracket.stl against drawing.json. Repair a copy, keep the original, and show me the before-and-after report. If the export fails, tell me which requirement it missed.
+
+[Auto mode](docs/auto.md) removes duplicate faces and corrects face winding, then reopens the saved file. Repeat the check with `offset.stl` to see how a misplaced hole blocks delivery. Without drawing requirements, Auto checks geometry alone.
 
 To try it without an assistant, run this [uv](https://docs.astral.sh/uv/) command in the unzipped sample folder.
 
