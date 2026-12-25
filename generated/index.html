@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103743">
+<meta name="description" content="Explore two topology views of generated GLBs from 3D Arena and compare six cleanup methods on controlled local surface patches.">
+<title>Generated mesh audit · Mesh Repair MCP</title>
+<style>
+:root{--ink:#103442;--mute:#506976;--rule:#d1dedf;--green:#00796b;--paper:#f5f8f7;--blue:#446589;--aqua:#63e6c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body:lang(zh){line-height:1.7}
+main{max-width:1160px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+a,button{color:var(--green);font:inherit;font-weight:650;text-underline-offset:4px;cursor:pointer}
+a:hover,button:hover:not(:disabled){color:#003d39}
+:focus-visible{outline:3px solid #ce7310;outline-offset:3px}
+button,select,input{font:inherit;font-size:14px;color:var(--ink);border:1px solid #b6cacc;border-radius:8px;background:white;padding:8px 12px;min-height:40px;min-width:0}
+button{font-weight:600}
+button:hover:not(:disabled),select:hover{border-color:var(--green)}
+button:disabled{color:#71858b;cursor:default;opacity:.65}
+select{cursor:pointer}
+header,nav,footer,.row,.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid var(--rule);font-size:14px}
+nav{gap:22px}
+header a{text-decoration:none;color:var(--ink)}
+.brand{display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.02em;font-weight:750}
+.lang{border:1px solid #bacbcc;border-radius:8px;padding:5px 12px;background:#fff}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:clamp(20px,5vw,60px);padding:44px 0 38px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(36px,4.1vw,56px);line-height:1.07;letter-spacing:-.047em;margin:14px 0 17px;text-wrap:balance}
+h1:lang(zh){line-height:1.25;letter-spacing:-.035em}
+p{color:var(--mute);text-wrap:pretty}
+.eyebrow,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.eyebrow{text-transform:uppercase;letter-spacing:.11em;color:var(--green);font-weight:bold}
+.readout{border-top:1px solid var(--rule);padding-top:15px;margin-top:19px;font-size:15px;color:var(--ink);font-weight:600}
+.eyebrow:lang(zh){font:600 13px system-ui}
+figure{background:#103743;border-radius:15px;color:white;padding:17px 19px 15px}
+figure svg{display:block;width:100%;height:auto}
+.labels{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:14px;font-weight:600}
+figcaption{border-top:1px solid #34545e;color:#c1d7db;font-size:12px;margin-top:13px;padding-top:10px}
+section{padding:28px 0 32px;border-top:1px solid var(--rule)}
+h2{font-size:clamp(22px,2.7vw,29px);letter-spacing:-.035em;line-height:1.25}
+h2:lang(zh){letter-spacing:0}
+.num{font:500 14px ui-monospace,monospace;color:var(--green);margin-right:12px;vertical-align:middle;letter-spacing:0}
+section>p,.note{font-size:14px;margin:10px 0 16px}
+.scope{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.scope label{font-weight:600}
+.panel{border:1px solid var(--rule);background:#fff;border-radius:14px;overflow:hidden}
+.chart{padding:5px 22px 13px}
+.grid{display:grid;gap:20px;grid-template-columns:1fr 1.4fr 1.4fr;align-items:center;font-size:14px;min-height:45px}
+.grid+.grid{border-top:1px solid #e6edee}
+.legend{font-weight:600;color:var(--mute);font-size:13px}
+.legend span:not(:first-child):before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--blue);margin-right:6px}
+.legend span:last-child:before{background:var(--green)}
+.bar{display:flex;align-items:center;gap:12px}
+.bar b{min-width:3ch;text-align:right}
+.rail{height:9px;background:#eef3f5;flex:1;border-radius:2px;overflow:hidden}
+.rail i{display:block;height:100%;background:var(--blue)}
+.bar:last-child i{background:var(--green)}
+.callout{font-size:15px;border-left:3px solid var(--green);padding-left:13px;color:var(--ink);margin:19px 0 4px}
+details summary{color:var(--green);font-weight:650;cursor:pointer;font-size:14px}
+details{margin-top:14px}
+details p{font-size:14px;max-width:86ch;margin-top:8px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.filters input{flex:1 1 215px}
+.filters select{max-width:100%}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid #e0e9e9;padding:11px 14px;vertical-align:middle}
+th{background:#edf3f3;color:#385562;font-size:13px;font-weight:600;line-height:1.35}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border:none}
+#samples th:nth-child(2),#samples td:nth-child(2){text-align:left}
+#samples td:nth-child(2){max-width:360px}
+#samples td,#compare td{white-space:nowrap}
+#samples tbody tr:hover{background:#f7faf9}
+#samples td:first-child{font:12px ui-monospace,monospace;color:#5a727a}
+#samples th:nth-last-child(2),.blue{color:var(--blue)}
+#samples th:last-child,.green{color:#00675c}
+.prompt{display:block;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:0;border:0;color:var(--green);background:none;min-height:0;line-height:1.4}
+.prompt:hover{text-decoration:underline}
+#samples small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.pager{padding:11px 14px;border-top:1px solid var(--rule);font-size:13px;color:var(--mute)}
+.pager button{min-height:34px;padding:5px 11px;font-size:13px}
+#compare th[colspan]{text-align:center}
+#compare th,#compare td{border-right:1px solid #e0e9e9}
+#compare td:last-child{border-right:none}
+#compare td:first-child{font-weight:650}
+#compare th:not([rowspan]){min-width:105px}
+#compare td small{color:var(--mute);font-size:13px}
+#compare td.missing{color:var(--mute)}
+#compare tr:first-child th:last-child{border-right:0}
+#compare thead tr:last-child th{text-align:right}
+#compare tbody td:nth-child(3),#compare tbody td:nth-child(5){background:#eef9f6;color:#00675c}
+.muted{font-size:13px;color:var(--mute)}
+dialog{color:var(--ink);width:min(94vw,720px);border:1px solid var(--rule);padding:24px;border-radius:15px;max-height:92vh}
+dialog::backdrop{background:#082532a8}
+dialog h2{font-size:21px;overflow-wrap:anywhere;margin:12px 0 6px}
+dialog p{margin:8px 0 12px;font-size:14px}
+dialog code{font-size:12px;overflow-wrap:anywhere}
+dialog table{margin-top:8px}
+dialog th,dialog td{padding:7px 10px}
+footer{font-size:14px;padding:22px 0 40px;border-top:1px solid var(--rule)}
+#status{padding:40px 0}
+[hidden]{display:none!important}
+@media(max-width:790px){.hero{grid-template-columns:1fr;gap:22px;padding:29px 0}.hero figure{max-width:490px;margin:auto;width:100%}.grid{gap:12px}.chart{padding-inline:12px}.filters{gap:8px}.filters input{flex-basis:100%}.filters select{flex:1 1 auto}section{padding:24px 0}.scope{width:100%}.scope select{flex:1}.brand{font-size:16px}.pager{gap:6px}}
+@media(max-width:570px){nav{gap:12px}.wide{display:none}header{padding-block:13px}.grid{grid-template-columns:1.15fr 1fr 1fr;font-size:12px;gap:9px;min-height:52px}.bar{gap:5px}.bar b{min-width:2ch}.legend{font-size:11px}.legend span:not(:first-child):before{margin-right:4px;width:7px;height:7px}.rail{height:7px}.filters{display:grid;grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.filters select{width:100%;padding-inline:6px}th,td{padding:10px 7px;font-size:12px}.prompt{font-size:13px}#samples td:nth-child(2){min-width:114px}#samples th:last-child,#samples th:nth-last-child(2){max-width:79px}#samples small{font-size:11px}.pager button{padding:4px 8px}dialog{padding:14px}#compare th:not([rowspan]){min-width:82px}#compare th:first-child,#compare td:first-child{position:sticky;left:0;background:#edf3f3;white-space:normal;min-width:99px}#compare td:first-child{background:white}#compare td small{font-size:11px}.labels{font-size:12px}}
+@media print{.filters,.pager,nav,.scope{display:none}body{background:white}.panel,figure{break-inside:avoid}.scroll{overflow:visible}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="https://liamding.cc/mesh-repair-mcp/" id="home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path fill="#00796b" d="M13 0 25 7v12L13 26 1 19V7Z"/><path d="M1 7l12 6 12-6M13 13v13M1 19 13 0l12 19" fill="none" stroke="#fff" stroke-width="1.1"/></svg>Mesh Repair MCP</a>
+<nav><a class="wide" href="#local" data-en="Patch tests" data-zh="局部测试"></a><a href="results.json" download>JSON ↓</a><a href="?lang=zh" id="lang" class="lang">中文</a></nav>
+</header>
+<p id="status" role="status">Loading results…</p>
+<noscript><a href="results.json">Open the raw results · 查看原始数据</a></noscript>
+<div id="report" hidden>
+<div class="hero">
+<div>
+<div class="eyebrow" id="count"></div>
+<h1 data-en="One mesh, two boundary counts" data-zh="同一份网格，两种边界计数"></h1>
+<p data-en="A GLB can use separate vertex IDs at a UV seam. Count edges by ID, then count again using identical coordinates. The geometry stays in place, yet a boundary can disappear." data-zh="GLB 可能在 UV 接缝两侧用不同的顶点编号。先按编号计数，再把坐标完全相同的点视为同一点。即使几何位置没变，部分边界也可能消失。"></p>
+<p id="lead" class="readout"></p>
+</div>
+<figure>
+<svg viewBox="0 0 400 138" aria-hidden="true" fill="none" stroke-linejoin="round">
+<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1" fill="#7393a0" opacity=".35"/></pattern></defs>
+<rect width="400" height="138" fill="url(#dots)"/>
+<path d="M200 10V128" stroke="#456574" stroke-dasharray="3 5"/>
+<g fill="#1c5864" stroke="#9dd1de" stroke-width="1.5">
+<path d="M15 51 139 10 56 119Z M68 126 151 17 185 84Z M222 51 346 10 382 84 263 119Z"/>
+<path d="M346 10 263 119" stroke="#63e6c7" stroke-width="3"/>
+<path d="M139 10 56 119M68 126 151 17" stroke="#ffbf70" stroke-width="3"/>
+</g>
+<g fill="#d3ecf3"><circle cx="15" cy="51" r="4"/><circle cx="185" cy="84" r="4"/><circle cx="222" cy="51" r="4"/><circle cx="382" cy="84" r="4"/></g>
+<g fill="#ffbf70"><circle cx="139" cy="10" r="4"/><circle cx="56" cy="119" r="4"/><circle cx="68" cy="126" r="4"/><circle cx="151" cy="17" r="4"/></g>
+<g fill="#63e6c7"><circle cx="346" cy="10" r="4"/><circle cx="263" cy="119" r="4"/></g>
+</svg>
+<div class="labels"><span data-en="Two boundary edges" data-zh="两条独立边界边"></span><span data-en="One shared edge" data-zh="一条共享边"></span></div>
+<figcaption data-en="Diagram of a possible seam. The gap is exaggerated for clarity." data-zh="接缝示意图。图中将重合边分开显示，便于观察。"></figcaption>
+</figure>
+</div>
+<section>
+<div class="row"><h2><span class="num">01</span><span data-en="Full GLB audit" data-zh="完整 GLB 拓扑检查"></span></h2><div class="scope"><label for="model" data-en="Model" data-zh="生成模型"></label><select id="model"></select></div></div>
+<p id="scope"></p>
+<div class="panel chart" id="chart"></div>
+<p class="callout" id="summary" aria-live="polite"></p>
+<p data-en="Matching coordinates alone cannot establish whether a seam should be welded. Both views describe the same unchanged files. UV declarations identify possible texture coordinates. Appearance and printability were not tested." data-zh="坐标相同不足以判断接缝是否应该焊接。检查过程保留源文件，UV 标记只表示文件声明了纹理坐标。本次未验证外观或可打印性。"></p>
+<details><summary data-en="Sampling and counting rules" data-zh="抽样和计数规则"></summary><p id="sample-rule"></p>
+<p data-en="Both views use the same loaded triangles. The first keeps vertex indices. The second groups exact XYZ matches with no distance tolerance. Duplicate triangles ignore winding. Zero-area faces are excluded from edge counts. A boundary edge belongs to one face, a non-manifold edge to more than two. A winding conflict occurs when two adjacent faces traverse their shared edge in the same direction." data-zh="两种视图读取相同的三角面。第一种保留原始索引，第二种只按完全相同的 XYZ 坐标分组。重复面计数忽略绕序。统计边时排除零面积面。边界边只连接一个面，非流形边连接两个以上的面。两个相邻面沿相同方向经过共享边时计为绕序冲突。"></p>
+</details>
+</section>
+<section>
+<h2><span class="num">02</span><span data-en="Explore the source meshes" data-zh="逐件查看网格数据"></span></h2>
+<p data-en="Choose a metric to compare counts. Open a prompt for the source file, its digest and the full measurements." data-zh="选择指标，对比两种视图的计数。点击提示词查看原始文件、校验值和完整测量数据。"></p>
+<div class="filters"><input type="search" id="query" autocomplete="off"><select id="metric"></select><select id="subset"></select></div>
+<div class="panel">
+<div class="scroll"><table id="samples"><thead></thead><tbody></tbody></table></div>
+<div class="pager"><span id="range" role="status"></span><div class="row"><button id="prev" data-en="Previous" data-zh="上一页"></button><button id="next" data-en="Next" data-zh="下一页"></button></div></div>
+</div>
+</section>
+<section id="local">
+<div class="row"><h2><span class="num">03</span><span data-en="Controlled patch tests" data-zh="局部网格对照测试"></span></h2><span id="local-scope" class="muted"></span></div>
+<p data-en="Each test uses a connected, open patch of 256 triangles. The original checks preservation. Its paired copy adds a duplicate face, a degenerate face and an unused vertex, and reverses one face. These results apply only to these local edits." data-zh="每个样本取一片由 256 个三角面组成的连通开放曲面。原片用于检验保真度。配对副本增加一个重复面、一个退化面和一个未使用顶点，并翻转一个面。结果仅适用于这些局部改动。"></p>
+<div class="panel scroll" id="comparison"></div>
+<p id="test-note" class="muted"></p>
+<details><summary data-en="What counts as a match?" data-zh="怎样才算匹配？"></summary>
+<p data-en="Geometry requires one-to-one vertex correspondence, maximum bidirectional vertex distance within one millionth of the reference bounding-box diagonal, and the same triangle set with multiplicity. The stricter winding column also requires every triangle to keep its original cyclic order. A whole-patch flip fails that test even if adjacent faces agree." data-zh="几何匹配要求顶点一一对应，双向最大顶点距离不超过参考包围盒对角线的百万分之一，三角面及其出现次数也要相同。绕序匹配还要求所有面的顶点循环顺序与参考面一致。即使相邻面方向协调，整体翻面也无法通过此项。"></p>
+<p data-en="Methods use different cleanup operations, numeric precision and orientation rules. Mesh Repair MCP uses its NumPy geometry backend. Texture retention, full-model recovery and end-to-end application behavior are outside this test." data-zh="各工具的清理操作、计算精度和朝向规则不同。Mesh Repair MCP 使用其 NumPy 几何后端。测试范围不含纹理保留、整件模型恢复及应用端到端行为。"></p>
+</details>
+</section>
+</div>
+<footer><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/benchmarks/generated" data-en="Methods and code ↗" data-zh="方法与代码 ↗"></a><a href="https://huggingface.co/datasets/3d-arena/3d-arena/tree/7ccea51c54a516056d45e089d0436b39dd7d8dd0/outputs">3D Arena ↗</a><a href="results.json" data-en="Raw results ↓" data-zh="原始结果 ↓"></a></footer>
+</main>
+<dialog id="detail" aria-labelledby="title"><div class="row"><span class="eyebrow" id="source"></span><form method="dialog"><button data-en="Close ×" data-zh="关闭 ×"></button></form></div><h2 id="title"></h2><div id="info"></div></dialog>
+<script>
+'use strict';
+const zh = new URL(location.href).searchParams.get('lang') === 'zh';
+const t = (en, cn) => zh ? cn : en;
+const $ = id => document.getElementById(id);
+const txt = (id, value) => { $(id).textContent = value; };
+const fmt = n => n.toLocaleString(zh ? 'zh-CN' : 'en-US');
+const label = row => String(row.prompt).replaceAll('_', ' ');
+const serial = row => String(row.id).padStart(3, '0');
+const rev = '7ccea51c54a516056d45e089d0436b39dd7d8dd0';
+const views = [t('By index','原始索引'),t('By position','坐标分组')];
+const names = {
+  boundary:t('Boundary edges','边界边'), nonmanifold:t('Non-manifold edges','非流形边'),
+  winding:t('Winding conflicts','绕序冲突'), duplicates:t('Duplicate faces','重复面'),
+  degenerate:t('Zero-area faces','零面积面'), vertices:t('Vertices','顶点'), faces:t('Faces','三角面')
+};
+const methods = {mcp:'Mesh Repair MCP',trimesh:'Trimesh',meshlib:'MeshLib',pymeshfix:'PyMeshFix',pymeshlab:'PyMeshLab',blender:'Blender'};
+const fields = Object.keys(names);
+const pageSize = 8;
+let rows = [], tests = [], scope = [], page = 0;
+
+document.documentElement.lang = zh ? 'zh-CN' : 'en';
+document.title = t('Generated mesh audit','生成网格检查') + ' · Mesh Repair MCP';
+document.querySelectorAll('[data-en]').forEach(el => { el.textContent = t(el.dataset.en,el.dataset.zh); });
+if(zh) $('home').search='?lang=zh';
+txt('lang',t('中文','English'));
+$('lang').href = zh ? '?lang=en' : '?lang=zh';
+$('lang').lang = zh ? 'en' : 'zh-CN';
+txt('status',t('Loading results…','正在读取结果…'));
+$('query').placeholder = t('Search prompts or IDs','搜索提示词或编号');
+$('query').setAttribute('aria-label',$('query').placeholder);
+$('metric').setAttribute('aria-label',t('Mesh metric','网格指标'));
+$('subset').setAttribute('aria-label',t('Filter counts','筛选计数'));
+for (const k of fields) $('metric').add(new Option(names[k],k));
+const subsets = [
+  [t('All samples','全部样本'),()=>true],
+  [t('Counts differ','计数不同'),(a,b)=>a!==b],
+  [t('Index only','仅原始索引有'),(a,b)=>a>0 && b===0],
+  [t('Position only','仅坐标分组有'),(a,b)=>a===0 && b>0],
+  [t('In both views','两种视图都有'),(a,b)=>a>0 && b>0],
+  [t('UV declared','已声明 UV'),(a,b,r)=>r.uv_declared],
+  [t('No UV declaration','未声明 UV'),(a,b,r)=>!r.uv_declared]
+];
+subsets.forEach(([name],i)=>$('subset').add(new Option(name,i)));
+
+function drawChart(){
+  const n = scope.length, uv = scope.filter(r=>r.uv_declared).length;
+  txt('scope', t('Files with at least one occurrence, out of '+n+' GLBs. '+uv+' declare UV coordinates.',
+                 '下表显示 '+n+' 个 GLB 中至少出现一次对应情况的文件数。其中 '+uv+' 个声明了 UV 坐标。'));
+  function bar(key,view){
+    const k = scope.filter(r=>r[view][key]>0).length;
+    return '<div class="bar"><span class="rail" aria-hidden="true"><i style="width:'+100*k/n+'%"></i></span><b>'+k+'</b></div>';
+  }
+  $('chart').innerHTML = '<div class="grid legend"><span>'+t('Observation','观察项')+'</span><span>'+views[0]+'</span><span>'+views[1]+'</span></div>' +
+    fields.slice(0,5).map(key=>'<div class="grid"><span>'+names[key]+'</span>'+bar(key,'indexed')+bar(key,'positions')+'</div>').join('');
+  const lost = scope.filter(r=>r.indexed.boundary>0 && !r.positions.boundary);
+  const found = lost.filter(r=>r.uv_declared).length;
+  const added = scope.filter(r=>!r.indexed.nonmanifold && r.positions.nonmanifold>0).length;
+  txt('summary', t('Only the index view shows boundaries in '+lost.length+' of '+n+' files, including '+found+' with UVs. Only the position view shows non-manifold edges in '+added+' files.',
+                   n+' 个文件中，有 '+lost.length+' 个仅在原始索引下出现边界边，其中 '+found+' 个声明了 UV。有 '+added+' 个文件仅在按坐标分组后出现非流形边。'));
+}
+
+function cell(tr, value, cls=''){
+  const el = tr.insertCell();
+  el.textContent = value;
+  el.className = cls;
+  return el;
+}
+function tableHeader(names){
+  return '<thead><tr>'+names.map(n=>'<th scope="col">'+n+'</th>').join('')+'</tr></thead>';
+}
+function drawSamples(){
+  const term = $('query').value.trim().toLowerCase().replaceAll('_',' ');
+  const match = subsets[$('subset').selectedIndex][1], k = $('metric').value;
+  const filtered = scope.filter(r=>(label(r).toLowerCase().includes(term) || serial(r).includes(term)) &&
+                                  match(r.indexed[k],r.positions[k],r));
+  const n = filtered.length, start = page * pageSize;
+  const table = $('samples');
+  table.innerHTML = tableHeader(['ID',t('Prompt and model','提示词与模型'),'<span class="wide">UV</span>',...views])+'<tbody></tbody>';
+  table.setAttribute('aria-label',names[k]);
+  for(const r of filtered.slice(start,start+pageSize)){
+    const tr = table.tBodies[0].insertRow();
+    cell(tr,serial(r));
+    const title = cell(tr,'');
+    const b = document.createElement('button');
+    b.className='prompt';
+    b.textContent=label(r);
+    b.onclick=()=>showRow(r);
+    const model = document.createElement('small');
+    model.textContent=r.model;
+    title.append(b,model);
+    cell(tr,r.uv_declared?t('Yes','有'):t('No','无'),'wide');
+    cell(tr,fmt(r.indexed[k]),'blue');
+    cell(tr,fmt(r.positions[k]),'green');
+  }
+  table.tHead.rows[0].cells[2].className='wide';
+  if (!n) cell(table.tBodies[0].insertRow(),t('No matching samples.','未找到匹配的样本。')).colSpan=5;
+  txt('range',n ? (start+1)+'–'+Math.min(start+pageSize,n)+' / '+n : '0 / 0');
+  $('prev').disabled = page===0;
+  $('next').disabled = start+pageSize>=n;
+}
+
+function showRow(r){
+  txt('source','#'+serial(r)+' · '+r.model);
+  txt('title',label(r));
+  const node = $('info');
+  node.innerHTML='<p></p><table>'+tableHeader([t('Metric','指标'),...views])+'<tbody></tbody></table>';
+  node.querySelector('p').textContent=fmt(r.size)+' '+t('bytes','字节')+' · '+(r.uv_declared?t('UV declared','已声明 UV'):t('No UV declaration','未声明 UV'));
+  const tbody=node.querySelector('tbody');
+  for(const k of fields){
+    const tr=tbody.insertRow();
+    cell(tr,names[k]);cell(tr,fmt(r.indexed[k]),'blue');cell(tr,fmt(r.positions[k]),'green');
+  }
+  const p=document.createElement('p'),code=document.createElement('code'),a=document.createElement('a');
+  code.textContent='SHA-256 '+r.sha256;
+  p.append(code);
+  a.href='https://huggingface.co/datasets/3d-arena/3d-arena/blob/'+rev+'/outputs/'+encodeURIComponent(r.model)+'/'+encodeURIComponent(r.prompt)+'.glb';
+  a.textContent=t('View the source on 3D Arena ↗','查看 3D Arena 源文件 ↗');
+  a.target='_blank';a.rel='noopener';
+  node.append(p,a);
+  const paired=tests.filter(x=>x.id===r.id);
+  if(paired.length){
+    const table=document.createElement('table');
+    table.innerHTML=tableHeader([t('Patch','局部测试'),t('Original','原片'),t('Damaged','受损副本')])+'<tbody></tbody>';
+    for(const [key,title] of Object.entries(methods)){
+      const record=paired.find(x=>x.method===key);
+      if(!record)continue;
+      const line=table.tBodies[0].insertRow();
+      cell(line,title);
+      for(const key of ['clean','damaged']){
+        const out=record[key];
+        if(!out){cell(line,'—');continue;}
+        const value=out.error?t('Error','异常'):out.oriented?t('Both match','几何和绕序匹配'):
+                    out.same?t('Geometry only','仅几何匹配'):t('No match','未匹配');
+        const td=cell(line,value,out.oriented?'green':'');
+        if(out.error)td.title=String(out.reason||out.error);
+      }
+    }
+    const detail=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent=t('Compare this 256-triangle patch','对比该样本的 256 面局部测试');
+    detail.append(summary,table);node.append(detail);
+  }
+  $('detail').showModal();
+}
+
+function drawTests(){
+  const ids = new Set(scope.map(r=>r.id));
+  const records=tests.filter(r=>ids.has(r.id));
+  const pairs=new Set(records.map(r=>r.id)).size;
+  txt('local-scope',$('model').selectedOptions[0].textContent+' · '+t(pairs+' patch pairs',pairs+' 对局部网格'));
+  const comparison=$('comparison');
+  if(!pairs){
+    comparison.innerHTML='<div style="padding:18px">'+t('No patch results available for this selection.','当前选择暂无局部测试结果。')+'</div>';
+    txt('test-note','');
+    return;
+  }
+  const sub='<th>'+t('Geometry','几何匹配')+'</th><th>'+t('+ Winding','含绕序匹配')+'</th>';
+  const columns=['clean','damaged'];
+  let html='<table id="compare"><thead><tr><th rowspan="2">'+t('Method','方法')+'</th><th colspan="2">'+t('Original preserved','原片保留')+'</th><th colspan="2">'+t('Damaged copy restored','受损副本恢复')+'</th><th rowspan="2">'+t('Errors','异常次数')+'</th></tr><tr>'+sub+sub+'</tr></thead><tbody>';
+  for(const [id,name] of Object.entries(methods)){
+    const methodsRows = records.filter(r=>r.method===id);
+    html+='<tr><td>'+name+'</td>';
+    let errors=0, count=0;
+    for(const column of columns){
+      const runs = methodsRows.map(r=>r[column]).filter(Boolean);
+      errors+=runs.filter(r=>r.error).length;
+      count+=runs.length;
+      for(const k of ['same','oriented']){
+        const hits = runs.filter(r=>!r.error && r[k]===true).length;
+        html+='<td>'+(runs.length?hits+'<small> / '+runs.length+'</small>':'—')+'</td>';
+      }
+    }
+    html+='<td>'+(count?errors:'—')+'</td></tr>';
+  }
+  comparison.innerHTML=html+'</tbody></table>';
+  txt('test-note',t('Matches / recorded runs. Errors count as misses and are summed across both inputs. A dash means no recorded run. The model selector above applies here. Sample search filters only the source table.',
+       '分数为匹配次数 / 已记录的运行次数。异常按未匹配计，最后一列汇总两类输入的异常。短横线表示无记录。此表随上方的生成模型选择更新，样本搜索只影响源文件表。'));
+}
+
+function update(){
+  scope=rows.filter(r=>!$('model').value || r.model===$('model').value);
+  page=0;
+  drawChart();drawSamples();drawTests();
+}
+
+async function start(){
+  const response=await fetch('results.json',{cache:'no-cache'});
+  if(!response.ok) throw new Error(String(response.status));
+  const data=await response.json();
+  rows=data.native;
+  tests=data.tests??[];
+  if(!Array.isArray(rows)||!rows.length||!Array.isArray(tests)||new Set(rows.map(r=>r.id)).size!==rows.length)
+    throw new Error('Invalid results');
+  if(data.revision && data.revision!==rev) throw new Error('Unexpected source revision');
+  if(rows.some(r=>typeof r.uv_declared!=='boolean'||!r.model||!r.prompt||!r.sha256||
+    ['indexed','positions'].some(v=>fields.some(k=>!Number.isInteger(r[v][k])||r[v][k]<0)))) throw new Error('Invalid GLB record');
+  if(new Set(tests.map(r=>r.method+'-'+r.id)).size!==tests.length) throw new Error('Duplicate test');
+  if(tests.some(r=>!Object.hasOwn(methods,r.method)||!rows.some(x=>x.id===r.id)||
+    ['clean','damaged'].some(k=>r[k]&&!r[k].error&&
+      (typeof r[k].same!=='boolean'||typeof r[k].oriented!=='boolean'||(r[k].oriented&&!r[k].same))))) throw new Error('Invalid test');
+  rows.sort((a,b)=>a.id-b.id);
+  const models = [...new Set(rows.map(r=>r.model))].sort();
+  $('model').add(new Option(t('All models','全部模型'),''));
+  for (const m of models) $('model').add(new Option(m,m));
+  const boundaries = view=>rows.filter(r=>r[view].boundary>0).length;
+  txt('lead',t('Across all '+rows.length+' GLBs, '+boundaries('indexed')+' show boundary edges by index and '+boundaries('positions')+' by position.',
+               '全部 '+rows.length+' 个 GLB 中，按原始索引计数时有 '+boundaries('indexed')+' 个出现边界边，按坐标分组时有 '+boundaries('positions')+' 个。'));
+  if(typeof data.run==='string' && /^https:\/\/github\.com\/alphadl\/mesh-repair-mcp\/actions\/runs\/\d+$/.test(data.run)){
+    const run=document.createElement('a');
+    run.href=data.run;run.textContent=t('CI run ↗','运行记录 ↗');
+    document.querySelector('footer').append(run);
+  }
+  txt('count','3D ARENA  /  '+rows.length+' GLB  /  '+t(models.length+' models',models.length+' 个生成模型'));
+  const shared=[...new Set(rows.map(r=>r.prompt))].filter(s=>models.every(m=>rows.some(r=>r.prompt===s&&r.model===m))).length;
+  txt('sample-rule',t('The sample uses a fixed hash order. '+shared+' prompts appear across all '+models.length+' models. Other files contribute to their model totals. The source revision and each GLB digest are pinned.',
+    '样本按固定的哈希顺序选取。'+models.length+' 个模型共有 '+shared+' 条相同提示词。额外样本计入对应模型的总数。数据源版本和各文件的校验值固定。'));
+  $('model').onchange=update;
+  for(const control of ['query','metric','subset']) $(control).oninput=()=>{page=0;drawSamples()};
+  $('prev').onclick=()=>{page--;drawSamples()};
+  $('next').onclick=()=>{page++;drawSamples()};
+  update();
+  $('report').hidden=false;
+  $('status').hidden=true;
+}
+
+start().catch(error=>{
+  console.error(error);
+  txt('status',t('The measurements could not be loaded. Open the JSON file to check the source data.','未能读取测量结果，请打开 JSON 文件检查源数据。'));
+});
+</script>
+</body>
+</html>
