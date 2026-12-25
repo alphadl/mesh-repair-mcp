@@ -5,9 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        This issue is public. A short description is enough. Omit private meshes, paths, credentials and unedited reports.
+        This issue is public. A short description is enough. Omit private meshes, textures, customer data, local paths, credentials and unredacted reports or workflows.
 
-        反馈将公开显示。简述结果即可，请勿上传私有模型、个人路径、凭据或未经脱敏的报告。
+        反馈将公开显示。简述结果即可。请勿分享私有模型、贴图、客户信息、本地路径、凭据或未经脱敏的报告和工作流。
   - type: input
     id: client
     attributes:
@@ -16,6 +16,17 @@ body:
       placeholder: ComfyUI + Mesh Repair nodes via Manager, Blender + MCP, SolidCraft, CLI…
     validations:
       required: true
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Workflow (optional) · 使用场景（选填）
+      multiple: true
+      options:
+        - Blender scene or asset repair · Blender 场景或资产修复
+        - 3D printing or slicing · 3D 打印或切片
+        - ComfyUI or Hunyuan3D mesh processing · ComfyUI 或混元 3D 网格处理
+        - CAD export checks · CAD 导出检查
+        - Other · 其他
   - type: dropdown
     id: outcome
     attributes:
@@ -30,11 +41,12 @@ body:
     id: steps
     attributes:
       label: What did you try and what happened? · 操作和结果
-      description: Which example or file type did you use? Did the result match your expectation? 请说明示例或文件类型，以及结果是否符合预期。
-      placeholder: I ran the ComfyUI box demo. Cleanup removed one duplicate and the report still asked for review.
+      description: Name the file type, what you wanted to preserve and what happened, or where setup stopped. 请说明文件类型、希望保留的特征和实际结果，或安装受阻的步骤。
+      placeholder: I expected the mounting hole to stay open. My slicer showed it filled in the repaired STL.
     validations:
       required: true
   - type: input
     id: link
     attributes:
       label: Public example or repository (optional) · 公开案例或仓库（选填）
+      description: Link only to an example you have permission to share. A small synthetic case works well. 请只贴有权公开的示例链接，合成的最小案例即可。

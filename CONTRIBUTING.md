@@ -1,5 +1,13 @@
 # Contributing to Mesh Repair MCP
 
+## Share a workflow · 分享使用案例
+
+[Browse examples](https://liamding.cc/mesh-repair-mcp/cases/) · [查看中文案例](https://liamding.cc/mesh-repair-mcp/cases/?lang=zh) · [Share a workflow / 分享使用案例](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml)
+
+Tell us what worked or where you got stuck. GitHub issues are public. A few lines of text are enough.
+
+请简述使用结果或遇到的问题。反馈会公开展示，无需上传文件。
+
 ## Reproduce a repair problem
 
 Open an [issue](https://github.com/alphadl/mesh-repair-mcp/issues) with the tool or command you ran, the result you expected and the result you got. Include the package version and backend. If Blender was involved, include its version too.

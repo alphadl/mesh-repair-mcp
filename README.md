@@ -61,6 +61,10 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 
 Codex, Claude Code, Cursor and VS Code need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your PATH. If an app link is blocked, [copy the settings](https://liamding.cc/mesh-repair-mcp/install/). For guided checks, choose the [Codex or Claude Code plugin](docs/plugins.md) instead.
 
+**[Explore mesh repair cases](https://liamding.cc/mesh-repair-mcp/cases/)** · [中文案例](https://liamding.cc/mesh-repair-mcp/cases/?lang=zh) · [Share your result / 分享使用结果](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml)
+
+Using Blender, a 3D printing slicer or Hunyuan3D? Tell us what you wanted to preserve and what happened. A short description is enough. Keep private files and paths out of public issues.
+
 ## Catch a wrong hole and regenerate the part
 
 This command starts with the right hole 0.5 mm too far out. It checks the STL, corrects the CAD parameter once and checks a fresh export against the same drawing. No input file or external CAD engine is required.
@@ -239,7 +243,7 @@ A closed mesh can still have the wrong shape. Set the checks you know, such as a
 
 ## Project guide
 
-Tried a real part? [Share an integration](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml), [report a failed check](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml) or [request a missing tool](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml) with a synthetic example. Keep proprietary geometry and personal paths private.
+[Report a failed check](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml) or [request a missing tool](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml) with a synthetic example. Keep proprietary geometry and personal paths private.
 
 - [Documentation](docs/README.md) covers the Python API, Blender integration, verification and migration.
 - [Contributing](CONTRIBUTING.md) explains how to run the tests and report a reproducible mesh defect.

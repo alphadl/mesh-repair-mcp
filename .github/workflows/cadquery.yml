@@ -1,0 +1,54 @@
+name: CadQuery MCP export regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/cadquery.yml
+      - examples/cadquery/**
+      - examples/cad/plate.json
+      - pyproject.toml
+      - src/**
+  pull_request:
+    paths:
+      - .github/workflows/cadquery.yml
+      - examples/cadquery/**
+      - examples/cad/plate.json
+      - pyproject.toml
+      - src/**
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cadquery-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  cadquery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install both MCP servers at the tested CadQuery revision
+        run: |
+          python -m pip install . 'cadquery==2.8.0' 'mcp==1.30.0' \
+            'cadquery-mcp @ git+https://github.com/CadQuery/cadquery-contrib.git@60e7f79b410166c44b06373b1a42e135be370ef6#subdirectory=mcp-server'
+      - name: Export both plates over MCP and reject only the 40.08 mm pitch
+        run: python examples/cadquery/replay.py "$RUNNER_TEMP/cadquery"
+      - name: Compare CLI exit codes and reports with MCP on the saved STLs
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/cadquery"
+          for plate in offset nominal; do
+            expected=0
+            if [ "$plate" = offset ]; then expected=1; fi
+            code=0
+            mesh-repair check "$plate.stl" --contract "$GITHUB_WORKSPACE/examples/cad/plate.json" --json > "$plate.cli.json" || code=$?
+            echo "$plate CLI exit code: $code (expected $expected)"
+            test "$code" -eq "$expected"
+            jq -e -s 'length == 2 and .[0] == .[1]' "$plate.json" "$plate.cli.json"
+          done
+          jq -r '.exports[] | "\(.sha256)  \(.file)"' trace.json | sha256sum -c -
