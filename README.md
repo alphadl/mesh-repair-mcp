@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[![PyPI v0.8.0](https://img.shields.io/badge/PyPI-v0.8.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.8.0/)
+[![PyPI v0.8.1](https://img.shields.io/badge/PyPI-v0.8.1-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.8.1/)
 [![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![GitHub Marketplace](https://img.shields.io/badge/GitHub-Marketplace-2088FF?logo=github&logoColor=white)](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check)
@@ -138,17 +138,17 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 ```yaml
 - name: Verify the exported plate
   id: plate
-  uses: alphadl/mesh-repair-mcp@7620798a3ed78d74d71de15c9b4157a974fff0fa
+  uses: alphadl/mesh-repair-mcp@f2cb7b989d5a1e7d8203b2e3563180567d54d98b
   with:
     stl: out/plate.stl
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.8.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.8.1 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
 
 Open the job summary to see drawing targets, measured values and deviations. The action uploads HTML and JSON reports for seven days even when verification blocks delivery. Set `upload: 'false'` for local reports only. To include recoverable model geometry in an interactive offline view, opt in with `preview: 'true'`. [Report examples and outputs](docs/action.md)
 
-The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/7620798a3ed78d74d71de15c9b4157a974fff0fa/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/f2cb7b989d5a1e7d8203b2e3563180567d54d98b/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 ## Repair coverage
 
