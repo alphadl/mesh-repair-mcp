@@ -8,6 +8,12 @@
 
 This branch hosts static assets only. The four synthetic STL files and the measured verdicts come from revision `24291715f73277e97b051f8f320c731aeb09abd6`. All geometry is embedded. To use the offline archive, extract it and open `open-me.html` in a browser. For your own files, run [the local checker](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.1/docs/cad.md).
 
+## Paired agent trial · 0.8.1
+
+[Python vs Python + Full MCP](./verification/#paired) · [中文](./verification/?lang=zh#paired) · [Task scores and tool traces](./verification/paired-0.8.1.json)
+
+Both arms scored 12/12 across 24 fresh Codex contexts. The MCP arm submitted fewer Python characters and ran more snippets. The comparison covers one set of small, matched inputs. It provides no token or cost estimate.
+
 ## Strict GLB checks in 0.8.1
 
 [Explore 100 complete GLBs and 12 delivery tasks](./verification/) · [中文](./verification/?lang=zh) · [Study data](./verification/study.json) · [Sample report](./verification/sample-en.html) · [中文报告](./verification/sample-zh.html)

@@ -22,7 +22,8 @@ Try `mesh-repair glb-demo --out glb-demo` or run `mesh-repair glb asset.glb --st
 
 - [GLB guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.8.1/docs/glb.md) describes supported scenes, edge counts, seam evidence and readback limits.
 - [Whole-file results](https://liamding.cc/mesh-repair-mcp/verification/) and [study data](https://liamding.cc/mesh-repair-mcp/verification/study.json) cover 100 generated GLBs. A completed self-intersection search can still have an unknown verdict.
-- [Agent evaluation](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.8.1/docs/agent-evaluation.md) explains 12 controlled tasks, independent grading and how to record an external trial.
+- [Paired agent trial](https://liamding.cc/mesh-repair-mcp/verification/#paired) and [task data](https://liamding.cc/mesh-repair-mcp/verification/paired-0.8.1.json). On one isolated 0.8.1 trial both Python and Python with Full MCP scored 12/12. The MCP arm submitted 33.8% fewer Python characters across more snippets (61 vs 48). These figures do not measure tokens, cost or generalization.
+- [Agent evaluation](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/agent-evaluation.md) explains both protocols, independent grading and how to record a new trial.
 - [Original audit](https://liamding.cc/mesh-repair-mcp/generated/) compares topology views and records cleanup tests on separate 256-triangle patches.
 
 ## CAD export checks in 0.6.0
