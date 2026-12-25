@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Four watertight STL plates, one correct drawing. See a 0.50 mm hole error, download the files and reproduce the checks locally.">
+<meta name="description" content="A verification and repair layer for AI-generated 3D geometry. Check CAD tolerances, repair a copy, and verify the export locally via MCP, CLI, or Python.">
 <meta name="theme-color" content="#00675c">
 <link rel="canonical" href="https://liamding.cc/mesh-repair-mcp/">
 <link rel="alternate" type="text/plain" title="Mesh Repair MCP documentation for agents" href="llms.txt">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mesh Repair MCP">
 <meta property="og:url" content="https://liamding.cc/mesh-repair-mcp/">
-<meta property="og:title" content="Mesh Repair MCP · Can your CAD agent catch a 0.5 mm error?">
-<meta property="og:description" content="Compare four watertight STL exports against one drawing. Verify CAD exports and repair meshes locally with MCP, Python or the CLI.">
+<meta property="og:title" content="Mesh Repair MCP · Verify and repair AI-generated 3D geometry">
+<meta property="og:description" content="A verification and repair layer for AI-generated 3D geometry. Check CAD tolerances, repair a copy, and verify the export locally via MCP, CLI, or Python.">
 <meta property="og:image" content="https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Mesh Repair MCP. A turquoise mesh covers a two-hole plate with the right bore highlighted in amber.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mesh Repair MCP · Verify CAD exports and repair meshes locally">
-<meta name="twitter:description" content="Can your CAD agent catch a hole 0.5 mm out of place? Compare four watertight STLs against one drawing.">
+<meta name="twitter:title" content="Mesh Repair MCP · Verify and repair AI-generated 3D geometry">
+<meta name="twitter:description" content="A verification and repair layer for AI-generated 3D geometry. Check CAD tolerances, repair a copy, and verify the export locally via MCP, CLI, or Python.">
 <meta name="twitter:image" content="https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg">
 <meta name="twitter:image:alt" content="Mesh Repair MCP. A turquoise mesh covers a two-hole plate with the right bore highlighted in amber.">
 <script type="application/ld+json">
@@ -29,7 +29,7 @@
   "@id": "https://liamding.cc/mesh-repair-mcp/#software",
   "name": "Mesh Repair MCP",
   "url": "https://liamding.cc/mesh-repair-mcp/",
-  "description": "Verify CAD exports against a drawing, repair a copy of a triangle mesh and check the saved file with a local MCP server, CLI or Python API.",
+  "description": "A verification and repair layer for AI-generated 3D geometry. Check CAD tolerances, repair a copy, and verify the export locally via MCP, CLI, or Python.",
   "image": "https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg",
   "softwareVersion": "0.7.1",
   "applicationCategory": "DeveloperApplication",
@@ -50,7 +50,7 @@
   }
 }
 </script>
-<title>The two-hole plate · Mesh Repair MCP</title>
+<title data-zh="Mesh Repair MCP · 验证与修复 AI 生成的三维模型">Mesh Repair MCP · Verify and repair AI-generated 3D geometry</title>
 <style>
 * {box-sizing:border-box}
 body {margin:0; color:#102e3b; background:#f5f7f7; font:16px/1.5 system-ui,sans-serif}
@@ -59,13 +59,17 @@ header, .row, .links {display:flex; align-items:center; justify-content:space-be
 header {padding-bottom:16px; border-bottom:1px solid #c9d6d9}
 header strong {font-size:17px}
 header strong::before {content:"◩"; color:#008578; margin-right:8px}
-h1 {font-size:clamp(27px,4.2vw,44px); letter-spacing:-.04em; line-height:1.14; margin:25px 0 10px}
+h1 {font-size:clamp(27px,4.2vw,44px); letter-spacing:-.04em; line-height:1.14; margin:25px 0 10px; text-wrap:balance}
+:lang(zh) h1 {letter-spacing:normal; line-height:1.3}
+.intro {max-width:81ch; text-wrap:pretty}
+.intro a {color:#00675c; text-underline-offset:3px; white-space:nowrap}
+#plate-title {font-size:clamp(19px,2.4vw,24px); line-height:1.3; margin:24px 0 4px; text-wrap:balance}
 p {margin:0; color:#405a65}
 a, button {color:inherit; font:inherit; font-weight:600; font-size:14px}
 button, .links a {background:white; border:1px solid #bed0d5; border-radius:9px; padding:11px 14px; cursor:pointer; text-decoration:none}
 header button {padding:4px 10px}
 button:hover, .links a:hover {border-color:#008578; color:#006158}
-nav {display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:22px 0 14px}
+nav {display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0}
 nav button {text-align:left; display:flex; align-items:center; gap:9px}
 nav button::before {content:attr(data-index); font:12px monospace; color:#56727a}
 button[aria-pressed=true] {background:#103341; color:white; border-color:#103341}
@@ -142,9 +146,14 @@ details p {margin-top:4px}
     <a href="https://github.com/alphadl/mesh-repair-mcp" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
 </header>
-<h1 data-zh="模型完全闭合，螺丝孔就一定对吗？">Watertight. But do the holes line up?</h1>
-<p data-zh="四块安装板均已闭合。选择一块，查看实际 STL 与双孔图纸的差异。">All four plates are closed. Pick a part to compare its STL with the same two-hole drawing.</p>
-<nav>
+<h1 data-zh="面向 AI 生成三维几何的验证与修复层">A verification and repair layer for AI-generated 3D geometry.</h1>
+<p class="intro">
+  <span data-zh="智能体可以在本地检查网格、修复副本，再重新打开导出文件，按图纸要求复验。也可直接使用命令行或 Python。">Your agent can inspect a mesh, repair a copy, and reopen the export to check it against your drawing. Run locally via MCP, the CLI, or Python.</span>
+  <a id="repair-example" href="cases/" data-zh="查看保留通孔的套环修复案例 →">See a hollow collar repair →</a>
+</p>
+<h2 id="plate-title" data-zh="网格都已闭合，哪块安装板符合图纸？">Which watertight plate matches the drawing?</h2>
+<p data-zh="四块安装板中只有一块合格。选择一个 STL，核对孔数、孔径和孔距。">Only one of these four STLs passes. Select a plate to check the hole count, diameter, and spacing.</p>
+<nav aria-labelledby="plate-title">
   <button data-index="01" data-id="nominal" data-zh="符合图纸">As drawn</button>
   <button data-index="02" data-id="missing" data-zh="缺少右孔">Missing hole</button>
   <button data-index="03" data-id="offset" data-zh="右移 0.5 mm">Offset by 0.5 mm</button>
@@ -335,7 +344,7 @@ el("language").onclick = () => {
   language = local("zh","en");
   document.documentElement.lang = language;
   el("examples").href = local("integrations/", "integrations/zh.html");
-  el("cases").search = el("spacing").search = el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
+  el("repair-example").search = el("cases").search = el("spacing").search = el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
   labels.forEach(node => node.textContent = node.dataset[language]);
   el("language").textContent = local("中文","English");
   showCase();

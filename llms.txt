@@ -1,6 +1,8 @@
 # Mesh Repair MCP
 
-> Check CAD exports against a drawing, repair triangle meshes on a copy and verify the saved file. The CLI, Python API and MCP server run locally.
+> A verification and repair layer for AI-generated 3D geometry. Use the local MCP server, CLI, or Python API to inspect a mesh, repair a copy, and verify the exported file.
+
+Supply drawing requirements to check supported dimensions and tolerances. Without them, Auto checks geometry alone. If a hole is misplaced, correct the CAD source and check the new export against the same requirements. A `needs_review` result requires review before delivery.
 
 MCP clients launch the PyPI package `mesh-repair-mcp` over stdio. The registry name is `io.github.alphadl/mesh-repair-mcp`. The project website hosts static demos and documentation. It has no remote MCP endpoint.
 

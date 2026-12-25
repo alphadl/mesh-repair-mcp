@@ -1,4 +1,8 @@
-# Mesh Repair MCP · Interactive CAD example
+# Mesh Repair MCP
+
+**A verification and repair layer for AI-generated 3D geometry.**
+
+[See a mesh repair](./cases/) that closes a gap while preserving the bore, or compare four watertight STL exports against one drawing below.
 
 [Open the demo](./index.html) · [15-second walkthrough](./mesh-repair-cad.mp4) · [Offline archive](./two-hole-plate-demo.zip) · [Source](https://github.com/alphadl/mesh-repair-mcp/tree/24291715f73277e97b051f8f320c731aeb09abd6/examples/plate_demo)
 
