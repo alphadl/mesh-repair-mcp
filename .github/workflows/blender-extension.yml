@@ -1,0 +1,35 @@
+name: Test Blender extension
+on:
+  push:
+    paths:
+      - 'blender/**'
+      - '.github/workflows/blender-extension.yml'
+  pull_request:
+    paths:
+      - 'blender/**'
+      - '.github/workflows/blender-extension.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch and verify Blender 4.3.2
+        run: |
+          curl -fLsS --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Build, install, run operators and reopen a saved scene
+        run: |
+          python3 blender/build.py --test --out "$RUNNER_TEMP/dist"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mesh-repair-blender
+          path: ${{ runner.temp }}/dist/*.zip
+          if-no-files-found: error

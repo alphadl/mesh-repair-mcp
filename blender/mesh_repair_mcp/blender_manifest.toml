@@ -1,0 +1,15 @@
+schema_version = "1.0.0"
+id = "mesh_repair_mcp"
+version = "0.1.0"
+name = "Mesh Repair MCP"
+tagline = "Inspect mesh topology and correct face winding on a copy"
+maintainer = "Mesh Repair MCP contributors"
+type = "add-on"
+website = "https://github.com/alphadl/mesh-repair-mcp/tree/main/blender"
+tags = ["Mesh"]
+blender_version_min = "4.3.0"
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 Agentic Mesh Repair contributors"]
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", ".*", "*.zip"]

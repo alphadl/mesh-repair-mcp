@@ -13,6 +13,7 @@
 
 Mesh Repair MCP lets your agent inspect a mesh, repair a copy, and reopen the exported file to verify it against your requirements. Run it locally through MCP (Codex, Claude, Cursor), the CLI, or the Python API.
 
+- **[Inspect 100 generated GLBs](https://liamding.cc/mesh-repair-mcp/generated/)** — In 52 files, boundary edges disappear when coincident positions share an index. Ten of those also gain non-manifold edges. [See the measurements and six local recovery tests](benchmarks/generated/).
 - **[Repair a mesh without losing a feature](https://liamding.cc/mesh-repair-mcp/cases/)** — The repair closes a gap in a hollow collar, reducing open edges from 96 to zero while preserving the central bore.
 - **[Catch a design error in a watertight STL](https://liamding.cc/mesh-repair-mcp/spacing.html)** — Both hole centers pass individually, but their spacing measures 40.08 mm against a 40.05 mm limit. Your agent can use the reported 0.03 mm excess to revise the CAD model and check the next export.
 
@@ -53,12 +54,12 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 | Claude Code | [Copy the project command](https://liamding.cc/mesh-repair-mcp/install/#claude-code) and run it in your CAD folder. |
 | Claude Desktop | [Download the .mcpb extension](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) and [choose your export folder](docs/desktop.md). |
 | GitHub Copilot CLI | [Load the Core plugin](plugins/mesh-repair-core/) from a checkout and use `verify-mesh` to check an STL against a drawing. |
-| Blender | [Patch one opening with Full mode](docs/tools.md#cap-one-opening) and [reopen the review copy](examples/README.md#patch-a-triangular-hole-in-blender). |
+| Blender | [Install the native extension](blender/README.md) to inspect the active mesh and fix face winding on a copy. With the MCP server, [patch one opening with Full mode](docs/tools.md#cap-one-opening) and [reopen the review copy](examples/README.md#patch-a-triangular-hole-in-blender). |
 | FreeCAD | [Check a selected solid with a macro](examples/freecad/). |
 | CadQuery | [Compare a CAD inspection with the exported STL](examples/cadquery/). |
 | build123d | [Measure pin clearance after tessellation](examples/build123d/). |
 | SolidCraft desktop | [Try two sample checks](https://liamding.cc/mesh-repair-mcp/solidcraft/#desktop), [edit the Workshop plate](https://workshop.solidcraft.io/model/alphadl/parametric-two-hole-mounting-plate) or [run both MCP servers](examples/solidcraft/#run-both-mcp-servers-locally). View the latest desktop result in [Mesh Check Viewer](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer). |
-| ComfyUI | Search for **ComfyUI Mesh Repair** in [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager) or open the [Comfy Registry listing](https://registry.comfy.org/publishers/alphadl/nodes/comfyui-meshrepair). [Install the nodes](https://github.com/alphadl/ComfyUI-MeshRepair#install) to inspect and clean generated meshes before UV mapping and texturing. [Try the demo without a model or GPU](https://github.com/alphadl/ComfyUI-MeshRepair#workflow). |
+| ComfyUI | Search for **ComfyUI Mesh Repair** in [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager) or open the [Comfy Registry listing](https://registry.comfy.org/publishers/alphadl/nodes/comfyui-meshrepair). [Install the nodes](https://github.com/alphadl/ComfyUI-MeshRepair#install) to inspect and clean generated meshes before UV mapping and texturing. [Try the demo without a model or GPU](https://github.com/alphadl/ComfyUI-MeshRepair#workflow) or [reproduce the UV and GLB checks](https://github.com/alphadl/ComfyUI-MeshRepair/blob/main/examples/hunyuan21.md#reproduce-the-cpu-checks). |
 | Python or terminal | [Install from PyPI](https://pypi.org/project/mesh-repair-mcp/) or [run the sample with uvx](#try-the-plate). |
 
 **SolidCraft desktop compatibility** · The **Send to App** picker issue was fixed upstream in [PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893). On older builds where the selected launcher still appears as `<program>` or is added as a custom slicer, stop and use the [documented macOS workaround](examples/solidcraft/desktop/#macos-picker-workaround) until the fix is included in your installed release.
@@ -246,7 +247,7 @@ Orange marks the input feature and teal marks the result. Each pair uses one cam
 
 For a geometry-only STL or triangle OBJ with duplicate faces, unused vertices or inconsistent winding, start with the CLI demo workflow. For a cap, seam, boolean or local surface edit, use a Blender session and select the affected region. For textured assets, start from the scene object so you can inspect its materials, UV seams and the repaired copy together. [Operation guide](docs/advanced-operations.md) · [Blender attribute guide](docs/attribute-audit.md)
 
-A closed mesh can still have the wrong shape. Set the checks you know, such as a target component count or [expected genus](docs/delivery.md#check-the-surface-topology). For supported plates, [declare the hole dimensions](docs/cad.md#express-the-design-requirements) in the contract. Check the coverage of each measurement before exporting. The Blender benchmark recorded the expected behavior on all 17 synthetic fixtures. Its actual geometry verdicts were **14 `needs_review` and 3 `failed`**. Success rates on real asset collections are unmeasured. [Fixture definitions](examples/advanced/benchmark_cases.json) · [Evaluate your own assets](docs/asset-evaluation.md)
+A closed mesh can still have the wrong shape. Set the checks you know, such as a target component count or [expected genus](docs/delivery.md#check-the-surface-topology). For supported plates, [declare the hole dimensions](docs/cad.md#express-the-design-requirements) in the contract. Check the coverage of each measurement before exporting. The Blender benchmark recorded the expected behavior on all 17 synthetic fixtures. Its actual geometry verdicts were **14 `needs_review` and 3 `failed`**. The [100-GLB audit](benchmarks/generated/) measures full-file topology and controlled patch recovery. Whole-asset repair rates remain unmeasured. [Fixture definitions](examples/advanced/benchmark_cases.json) · [Evaluate your own assets](docs/asset-evaluation.md)
 
 ## Project guide
 
@@ -254,7 +255,7 @@ A closed mesh can still have the wrong shape. Set the checks you know, such as a
 
 - [Documentation](docs/README.md) covers the Python API, Blender integration, verification and migration.
 - [Contributing](CONTRIBUTING.md) explains how to run the tests and report a reproducible mesh defect.
-- [MIT license](LICENSE) and [project provenance](PROVENANCE.md) cover the code and the example asset credits.
+- The main project uses the [MIT license](LICENSE). Only the [standalone Blender extension](blender/mesh_repair_mcp/) and its ZIP use [GPL-3.0-or-later](blender/mesh_repair_mcp/LICENSE). See [project provenance](PROVENANCE.md) for asset credits.
 
 <a name="community--mentions"></a>
 ## Ecosystem integrations & community
