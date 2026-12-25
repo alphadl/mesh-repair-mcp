@@ -62,6 +62,7 @@ def run(command, args, *, project=None, client="codex", mode="auto"):
         ),
         tr("CAD · Check, fix, compare and deliver", "CAD · 检查、修复、比较和交付"),
         tr("Core · Auto and CAD together", "核心 · 自动修复与 CAD 验收"),
+        tr("GLB · Inspect and clean a static scene", "GLB · 检查并清理静态场景"),
         tr(
             "Full · All tools except Python execution",
             "完整 · 启用除执行 Python 脚本以外的所有工具",
@@ -113,16 +114,19 @@ def run(command, args, *, project=None, client="codex", mode="auto"):
             show(tr("Setup stopped. ", "操作已停止。") + str(result))
         elif "probe" in result:
             probe = result["probe"]
-            offset = probe["measured_spacing"]
-            nominal = probe["nominal_spacing"]
-            checks = tr(
-                f"{offset:.2f} mm rejected · {nominal:.2f} mm accepted",
-                f"{offset:.2f} mm 已检出偏差 · {nominal:.2f} mm 符合要求",
-            )
-            if probe.get("export_verified"):
-                checks += tr(
-                    "\nRepair and STL readback passed.", "\n修复及 STL 回读通过。"
+            if probe.get("glb_verified"):
+                checks = tr("Textured GLB repair and readback passed.", "带贴图 GLB 修复及回读通过。")
+            else:
+                offset = probe["measured_spacing"]
+                nominal = probe["nominal_spacing"]
+                checks = tr(
+                    f"{offset:.2f} mm rejected · {nominal:.2f} mm accepted",
+                    f"{offset:.2f} mm 已检出偏差 · {nominal:.2f} mm 符合要求",
                 )
+                if probe.get("export_verified"):
+                    checks += tr(
+                        "\nRepair and STL readback passed.", "\n修复及 STL 回读通过。"
+                    )
             title = (
                 tr("Installed", "已安装")
                 if result["status"] == "installed"

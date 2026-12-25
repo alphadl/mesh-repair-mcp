@@ -12,7 +12,7 @@ def add_auto_parser(commands):
         help="Check, conservatively repair and generate an offline visual report",
     )
     auto.add_argument(
-        "input", type=Path, help="STL, plain triangle OBJ or geometry NPZ"
+        "input", type=Path, help="Static GLB, STL, plain triangle OBJ or geometry NPZ"
     )
     auto.add_argument(
         "--out-dir",
@@ -22,7 +22,7 @@ def add_auto_parser(commands):
     from .drawing_cli import drawing_options
 
     drawing_options(auto)
-    auto.add_argument("--profile", choices=("solid", "surface"), default="solid")
+    auto.add_argument("--profile", choices=("solid", "surface"), help="CAD profile (default solid, unavailable for GLB)")
     auto.add_argument(
         "--inspect-only",
         action="store_true",
@@ -114,11 +114,20 @@ def run_auto(options, read_contract):
         sys.stdout.reconfigure(encoding="utf-8")
 
     try:
+        if options.input.suffix.lower() == ".glb":
+            from .glb_demo import review
+
+            if any(value is not None for value in (
+                options.contract, options.plan, options.requirements, options.expect_plan_id, options.profile
+            )):
+                raise ValueError("GLB Auto cannot verify CAD constraints or --profile. Use an STL for drawing checks.")
+            return review(options.input, options.out_dir, lang=options.lang,
+                          repair=not options.inspect_only, as_json=options.json)
         data = auto_repair(
             options.input,
             output_dir=options.out_dir,
             **read_drawing(options, read_contract),
-            profile=options.profile,
+            profile=options.profile or "solid",
             mode="inspect" if options.inspect_only else "repair",
             language=options.lang,
         )

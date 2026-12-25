@@ -32,21 +32,22 @@ An existing destination is refused with exit code 2.
 ## Read the results
 
 Open `report.json` in each run directory. Exit 0 means all seven outcomes
-matched the expectations, including the required refusals. Only two files
+matched the expectations, including the required refusals. Only three files
 belong in `delivered/`.
 
 | Fixture | Before cleanup | After cleanup | Delivery |
 | --- | --- | --- | --- |
 | Nominal | `ready` | `ready` | Saved and reopened |
 | Reversed face | `failed` | `ready` | Saved and reopened |
-| Duplicate face | `failed` | `needs_review` | Withheld |
+| Duplicate face | `failed` | `ready` | Saved and reopened |
 | Offset bore | `failed` | `failed` | Withheld |
 | Missing bore | `failed` | `failed` | Withheld |
 | Undersized bore | `failed` | `failed` | Withheld |
 | Incomplete check | `needs_review` | `needs_review` | Withheld |
 
-The duplicate-face edit succeeds. Its shape comparison samples the surface,
-so the result still requires review. The incomplete-check fixture starts with
+The duplicate-face edit must prove that cleanup preserved the exact indexed
+triangle surface. The client then verifies the saved STL against the original
+drawing. The incomplete-check fixture starts with
 a separate contract that limits the self-intersection search to one test.
 A dimensional error requires a change to the CAD source and a new export.
 

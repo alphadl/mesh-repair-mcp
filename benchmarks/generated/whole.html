@@ -157,12 +157,13 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 </section>
 <section id="agents">
 <div class="row"><h2><span class="num">04</span><span data-zh="智能体交付测试">Agent delivery trials</span></h2>
-<a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.0/docs/agent-evaluation.md" data-zh="复现实验 ↗">Reproduce the trial ↗</a></div>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.1/docs/agent-evaluation.md" data-zh="复现实验 ↗">Reproduce the trial ↗</a></div>
 <p data-zh="这组独立任务使用预先给定的验收标准，检查实际文件。合格的操作可能是保留原件、修复副本或拒绝交付。例子包括同一张开放曲面在不同用途下是否合格，以及两个孔分别合格但孔距超差的安装板。">These separate tasks use fixed requirements and an independent grader that reads the files. The correct decision can be to preserve, repair or withhold. Examples include an open sheet with two different intended uses and a plate whose holes individually pass while their spacing fails.</p>
 <h3 data-zh="脚本对照组">Scripted controls</h3>
 <div id="controls" class="panel scroll"></div>
 <p class="small" data-zh="对照组不调用语言模型。不同 STL 清理方案的图纸验收策略不同，清理组在两项 GLB 任务上共用同一流程。分数只反映这些特定方案。">The controls make no model calls. The STL recipes differ in whether they enforce the drawing. Cleanup arms share the same workflow for both GLB cases. Scores describe only the tested policies.</p>
-<h3 data-zh="独立智能体试验">Independent agent trials</h3>
+<h3 data-zh="公开回归试验 · v0.8.0">Public regression trials · v0.8.0</h3>
+<p class="note" data-zh="4 道修复题的目标文件均出现在其他公开题的输入中。这组历史分数无法证明独立修复能力，也无法推断当时是否复制。新版评测逐题隔离，尚无可比的新模型成绩。">Each of the four repair targets also appeared among other public inputs. These historical results cannot establish independent repair ability or whether anyone copied a file. New evaluations isolate each task. No comparable model results are reported yet.</p>
 <div id="trials" class="panel scroll"></div>
 <p class="note" data-zh="每种工具配置各交给一个 Codex 子智能体运行一次。公开任务数量有限，结果不足以判断模型排名或泛化能力。模型与客户端信息由操作者记录。缺失的计费信息保留为空。">One Codex subagent ran each tool configuration once. The small public task set cannot establish model rankings or generalization. Model and client details are operator-reported. Missing billing data stays unreported.</p>
 <details><summary data-zh="指标定义与限制">Metric definitions and limits</summary>

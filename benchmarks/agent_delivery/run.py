@@ -19,11 +19,14 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from benchmarks.agent_delivery import cases, generated, oracle
+from benchmarks.agent_delivery import cases, generated, holdout, oracle
 from benchmarks.tool_selection.recovery import StdioClient
 
 
 def score(root, *, model=None, client=None, mode, usage=None, durations=None, errors=None):
+    """Score only the legacy shared-directory public regression."""
+    if (root / "trial.json").exists():
+        raise ValueError("Isolated variants cannot be scored as public regression")
     trial = cases.cases()
     calls = {}
     if (root / "calls.jsonl").exists():
@@ -41,6 +44,11 @@ def score(root, *, model=None, client=None, mode, usage=None, durations=None, er
                    calls=len(logs) if calls else None,
                    rejected_calls=sum(bool(entry["error"]) for entry in logs) if calls else None)
         rows.append(row)
+    return _summary(rows, mode=mode, model=model, client=client, usage=usage,
+                    unassigned=sum(len(group) for k, group in calls.items() if k not in trial))
+
+
+def _summary(rows, *, mode, model, client, usage, unassigned, trial_id=None):
     measured = [row["seconds"] for row in rows if row["seconds"] is not None]
 
     def rate(predicate, cohort=lambda r: True):
@@ -66,7 +74,8 @@ def score(root, *, model=None, client=None, mode, usage=None, durations=None, er
     return {"kind": "external_self_reported" if model else "scripted",
             "model": model, "client": client, "mode": mode, "schema_version": 1,
             "usage": usage, "metrics": metrics, "cases": rows,
-            "unassigned_calls": sum(len(group) for k, group in calls.items() if k not in trial)}
+            "protocol": holdout.PROTOCOL if trial_id else "public-regression-v1",
+            "trial_id": trial_id, "unassigned_calls": unassigned}
 
 
 def _action(directory, request, review, client):
@@ -194,7 +203,7 @@ def baseline(out, extra=()):
         subprocess.run([sys.executable, __file__, "_adapter", mode, "--out", str(out)],
                        timeout=300, check=True)
         results[mode] = json.loads((out / mode / "scores.json").read_text(encoding="utf-8"))
-    _save(out / "summary.json", results)
+    holdout.save(out / "summary.json", results)
     return (all(results[m]["metrics"]["completion"]["rate"] == 1 for m in ("python", "mcp"))
             and not any(r["metrics"]["invalid"]["count"] for r in results.values()))
 
@@ -213,18 +222,17 @@ def _usage(path):
     return data
 
 
-def _save(path, value):
-    with path.open("x", encoding="utf-8") as stream:
-        json.dump(value, stream, indent=2, allow_nan=False)
-        stream.write("\n")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cmds = parser.add_subparsers(dest="command", required=True)
     for name in ("prepare", "baseline", "generated"):
         command = cmds.add_parser(name)
         command.add_argument("--out", type=Path, required=True)
+        if name == "prepare":
+            group = command.add_mutually_exclusive_group()
+            group.add_argument("--match", type=Path, help="Reuse a private trial in a fresh arm")
+            group.add_argument("--public-regression", action="store_true",
+                               help="Legacy shared public cases with known answer leakage")
         if name == "baseline":
             for adapter in OPTIONAL:
                 command.add_argument("--with-" + adapter, action="store_true")
@@ -234,7 +242,18 @@ def main():
     command = cmds.add_parser("_adapter", help="Run one optional adapter in isolation")
     command.add_argument("adapter", choices=tuple(OPTIONAL))
     command.add_argument("--out", type=Path, required=True)
+    for name in ("stage", "collect"):
+        command = cmds.add_parser(name)
+        command.add_argument("trial", type=Path)
+        command.add_argument("--task", required=True, help="Two-digit task ID, 01 through 12")
+        if name == "stage":
+            command.add_argument("--out", type=Path, required=True)
+        else:
+            command.add_argument("--from", type=Path, dest="work", required=True)
+            command.add_argument("--failed", action="store_true",
+                                 help="Record a timeout or execution failure as invalid")
     command = cmds.add_parser("score")
+    command.add_argument("--public-regression", action="store_true")
     command.add_argument("trial", type=Path)
     command.add_argument("--model", required=True)
     command.add_argument("--client", required=True)
@@ -242,10 +261,17 @@ def main():
     command.add_argument("--usage", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        cases.prepare(args.out)
+        if args.public_regression:
+            cases.prepare(args.out)
+        else:
+            holdout.prepare(args.out, args.match)
+    elif args.command == "stage":
+        holdout.stage(args.trial, args.task, args.out)
+    elif args.command == "collect":
+        holdout.collect(args.trial, args.task, args.work, args.failed)
     elif args.command == "_adapter":
         out = args.out.resolve()
-        _save(out / args.adapter / "scores.json", _run_policy(out, args.adapter))
+        holdout.save(out / args.adapter / "scores.json", _run_policy(out, args.adapter))
     elif args.command == "generated":
         generated.run(args.inputs, args.out, args.id)
     elif args.command == "baseline":
@@ -254,9 +280,15 @@ def main():
     else:
         if not args.model.strip() or not args.client.strip():
             parser.error("Record the real client and model for external trials")
-        result = score(args.trial, mode=args.mode, model=args.model, client=args.client,
-                       usage=_usage(args.usage))
-        _save(args.trial / "summary.json", result)
+        options = dict(mode=args.mode, model=args.model, client=args.client, usage=_usage(args.usage))
+        if args.public_regression:
+            result = score(args.trial, **options)
+        else:
+            trial_id, rows = holdout.rows(args.trial)
+            counts = [row["unassigned_calls"] for row in rows]
+            result = _summary(rows, trial_id=trial_id, **options,
+                              unassigned=None if None in counts else sum(counts))
+        holdout.save(args.trial / "summary.json", result)
         print(json.dumps(result["metrics"], allow_nan=False))
 
 

@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from benchmarks.agent_delivery import cases, generated, oracle, run
+from benchmarks.agent_delivery import cases, generated, holdout, oracle, run
 
 
 class DeliveryTest(unittest.TestCase):
@@ -156,3 +156,97 @@ class DeliveryTest(unittest.TestCase):
                 run._usage(path)
         path.write_text('{"input_tokens": 42}')
         self.assertEqual(run._usage(path), {"input_tokens": 42})
+
+
+class IsolatedVariantTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.host = self.root / "host"
+        with patch.object(holdout.secrets, "token_hex", return_value="a" * 32):
+            self.cli("prepare", "--out", self.host)
+
+    def cli(self, *args):
+        with patch("sys.argv", ["run.py", *map(str, args)]), redirect_stdout(io.StringIO()):
+            return run.main()
+
+    def test_targets_disjoint_even_for_reencoded_sources(self):
+        for seed in ("a" * 32, "b" * 32):
+            specs = holdout.variants(seed)
+            holdout.check_targets(specs)
+            sources = {case.source for case in specs.values()}
+            targets = [case.target for case in specs.values()
+                       if case.target is not None and case.target != case.source]
+            self.assertEqual(len(set(targets)), 4)
+            self.assertTrue(sources.isdisjoint(targets))
+            for target in targets:
+                copied = target if target.startswith(b"glTF") else b"X" * 80 + target[80:]
+                with self.assertRaises(ValueError):
+                    holdout.check_targets({**specs, "copy": cases.Case("copy", copied, copied)})
+
+    def test_match_is_private_and_workspaces_are_single_use(self):
+        other = self.root / "other"
+        self.cli("prepare", "--match", self.host, "--out", other)
+        self.assertEqual(holdout.load(self.host), holdout.load(other))
+        with patch.object(holdout.secrets, "token_hex", return_value="b" * 32):
+            fresh = self.root / "fresh"
+            holdout.prepare(fresh)
+        self.assertNotEqual(holdout.load(self.host)[0]["trial_id"], holdout.load(fresh)[0]["trial_id"])
+        self.assertFalse(list(self.host.rglob("input.*")))
+        with self.assertRaises(ValueError):
+            run.score(self.host, mode="python")
+        work = self.root / "work"
+        with self.assertRaises(ValueError):
+            holdout.stage(self.host, "01", self.host / "work")
+        holdout.stage(self.host, "01", work)
+        self.assertTrue((work / "TASK.txt").is_file())
+        self.assertFalse((work / "trial.json").exists())
+        request = json.loads((work / "request.json").read_text())
+        self.assertFalse(set(request).intersection({"target", "expected", "outcome", "seed"}))
+        self.assertEqual(len(list(work.rglob("input.*"))), 1)
+        with self.assertRaises(ValueError):
+            holdout.stage(self.host, "02", self.root / "next")
+        with self.assertRaises(ValueError):
+            holdout.collect(self.host, "02", work)
+        with self.assertRaises(ValueError):
+            holdout.rows(self.host)
+        self.cli("collect", self.host, "--task", "01", "--from", work, "--failed")
+        row = json.loads((self.host / "01.json").read_text())["row"]
+        self.assertEqual(row["decision"], "invalid")
+        self.assertFalse(row["correct"])
+        with self.assertRaises(ValueError):
+            holdout.stage(self.host, "01", self.root / "retry")
+
+    def test_cli_all_tasks_scored_and_tamper_not_credited(self):
+        for number in range(1, 13):
+            key = f"{number:02d}"
+            work = self.root / key
+            self.cli("stage", self.host, "--task", key, "--out", work)
+            run._execute(work, "python", None)
+            if number == 1:
+                next(work.glob("input.*")).write_bytes(b"changed")
+            self.cli("collect", self.host, "--task", key, "--from", work)
+        self.cli("score", self.host, "--model", "control", "--client", "script", "--mode", "python")
+        report = json.loads((self.host / "summary.json").read_text())
+        self.assertEqual(report["protocol"], "isolated-variants-v1")
+        self.assertTrue(report["trial_id"])
+        self.assertEqual(report["metrics"]["completion"]["count"], 11, report["cases"])
+        self.assertEqual(report["metrics"]["invalid"]["count"], 1)
+        self.assertNotIn("seed", report)
+        self.assertIsNone(report["unassigned_calls"])
+
+    def test_public_copy_shortcut_is_labeled_and_opt_in(self):
+        public = self.root / "legacy"
+        self.cli("prepare", "--public-regression", "--out", public)
+        for task, donor, ext in (("03", "01", "stl"), ("07", "01", "stl"),
+                                 ("12", "01", "stl"), ("10", "04", "glb")):
+            data = (public / donor / ("input." + ext)).read_bytes()
+            (public / task / ("delivery." + ext)).write_bytes(data)
+        with self.assertRaises(FileNotFoundError):
+            holdout.rows(public)
+        self.cli("score", public, "--public-regression", "--model", "test",
+                 "--client", "copy", "--mode", "python")
+        report = json.loads((public / "summary.json").read_text())
+        self.assertEqual(report["protocol"], "public-regression-v1")
+        self.assertEqual(report["metrics"]["verified_repair"]["count"], 4)

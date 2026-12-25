@@ -14,6 +14,13 @@ python scripts/check_release.py
 
 The release script runs the CLI outside the source tree, checks the demo's exported geometry, and reconnects to the saved session over MCP. It also checks the package versions, license files and advanced tool interface.
 
+The release build extracts the latest dated section with `python scripts/release_notes.py "$(python -c 'import json;print(json.load(open("server.json"))["version"])')"`. Missing, stale, empty or duplicate release sections stop the build. In a separate Python 3.12 environment, run the same three-client check as the release workflow.
+
+```sh
+python -m pip install dist/*.whl -r examples/integrations/cad_acceptance/requirements.txt
+python -I scripts/check_cad_clients.py
+```
+
 ## Blender checks
 
 Set `AGENTIC_MESH_BLENDER` to the actual Blender executable. On macOS with Blender in Applications, use the binary inside the app bundle.
@@ -52,7 +59,7 @@ The PyPI badge and its link use this published package version. Each release
 has its own badge URL, so previewing the README during a build cannot cache
 the previous version at the new address.
 
-Add a changelog entry and test the installed wheel's Auto, CAD, Core and Full
+Add a changelog entry and test the installed wheel's Auto, CAD, Core, GLB and Full
 modes before publishing. From the repository root, choose a new output
 directory and generate both sets of downloads.
 
@@ -84,7 +91,7 @@ published files with the local builds.
 
 Keep the main branch at the release commit until publication completes. Publication
 checks that the tag resolves to the same commit. To install a release wheel
-locally, use `python -m pip install dist/mesh_repair_mcp-0.8.0-py3-none-any.whl`
+locally, use `python -m pip install dist/mesh_repair_mcp-0.8.1-py3-none-any.whl`
 and run `mesh-repair doctor`.
 
 ## CI scope

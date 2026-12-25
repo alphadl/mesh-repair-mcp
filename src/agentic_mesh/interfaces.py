@@ -197,9 +197,11 @@ TOOLS = {
 }
 
 
-def _subset(cad, auto, core):
-    if sum(map(bool, (cad, auto, core))) > 1:
-        raise ValueError("Choose only one of --cad, --auto or --core")
+def _subset(cad, auto, core, glb):
+    if sum(map(bool, (cad, auto, core, glb))) > 1:
+        raise ValueError("Choose only one of --cad, --auto, --core or --glb")
+    if glb:
+        return advanced.GLB_TOOLS
     if core:
         return advanced.CORE_TOOLS
     if auto:
@@ -208,10 +210,10 @@ def _subset(cad, auto, core):
 
 
 def tool_catalog(
-    allow_code_execution=False, *, cad=False, auto=False, core=False
+    allow_code_execution=False, *, cad=False, auto=False, core=False, glb=False
 ) -> list[dict]:
     tools = advanced.catalog(allow_code_execution)
-    names = _subset(cad, auto, core)
+    names = _subset(cad, auto, core, glb)
     if names is None or "mesh_auto_repair" in names:
         for tool in tools:
             if tool["name"] == "mesh_fix":
@@ -252,6 +254,7 @@ class StdioSession:
         cad=False,
         auto=False,
         core=False,
+        glb=False,
         project_dir=None,
         allow_code_execution=False,
         timeout=90,
@@ -261,7 +264,8 @@ class StdioSession:
         self.cad = cad
         self.auto = auto
         self.core = core
-        self.subset = _subset(cad, auto, core)
+        self.glb = glb
+        self.subset = _subset(cad, auto, core, glb)
         self.project_dir = project_dir
         self.allow_code_execution = allow_code_execution
         self.advanced = advanced.AdvancedSession(
@@ -330,6 +334,7 @@ class StdioSession:
                     cad=self.cad,
                     auto=self.auto,
                     core=self.core,
+                    glb=self.glb,
                 )
             }
         elif method == "tools/call":
@@ -582,6 +587,10 @@ def main(argv=None) -> int:
         help="Inspect files, edit sessions and run geometry benchmarks",
     )
     commands.add_parser("glb", help="Audit a static GLB and optionally check a cleanup copy")
+    example = commands.add_parser("glb-demo", help="Generate and strictly verify a textured GLB repair")
+    example.add_argument("--out", type=Path, required=True, help="New directory for the example")
+    example.add_argument("--lang", choices=("en", "zh"), default="en")
+    example.add_argument("--json", action="store_true")
     commands.add_parser("cad-demo", help="Generate and check four CAD plate fixtures")
     check = commands.add_parser(
         "check", help="Check a local mesh against a CAD contract without writing files"
@@ -610,7 +619,7 @@ def main(argv=None) -> int:
         "--blender", type=Path, help="Path to a Blender executable"
     )
     health_mode.add_argument(
-        "--mcp", action="store_true", help="Test a real CAD server with an offset plate"
+        "--mcp", action="store_true", help="Test the selected MCP mode with local fixtures"
     )
     for action in ("setup", "install", "uninstall"):
         setup = commands.add_parser(
@@ -645,7 +654,7 @@ def main(argv=None) -> int:
             "--mode",
             choices=MODES,
             default="auto" if setup is commands.choices["setup"] else "cad",
-            help="Two Auto tools, four CAD tools, their five-tool union (core), or the full catalog",
+            help="Auto (2), CAD (4), Core (5), GLB (1), or the full catalog",
         )
         setup.add_argument(
             "--source-revision",
@@ -711,6 +720,7 @@ def main(argv=None) -> int:
             action="store_true",
             help="Expose only check, fix, compare and deliver",
         )
+        subset.add_argument("--glb", action="store_true", help="Expose only the GLB audit tool")
         subset.add_argument(
             "--core",
             action="store_true",
@@ -753,6 +763,7 @@ def main(argv=None) -> int:
         "tools", help="Browse MCP tools by family or print their JSON schemas"
     )
     filters = discovery.add_mutually_exclusive_group()
+    filters.add_argument("--glb", action="store_true", help="Show only the GLB audit tool")
     filters.add_argument(
         "--auto", action="store_true", help="Show only the two auto tools"
     )
@@ -780,6 +791,10 @@ def main(argv=None) -> int:
         from .doctor import doctor
 
         return doctor(blender=options.blender, as_json=options.json)
+    if options.command == "glb-demo":
+        from .glb_demo import run_demo
+
+        return run_demo(options)
     if options.command == "auto":
         from .auto_cli import run_auto
 
@@ -838,6 +853,7 @@ def main(argv=None) -> int:
         if options.command == "mcp-config" and not (
             options.cad
             or options.core
+            or options.glb
             or options.full
             or options.workspace is not None
             or blender
@@ -849,8 +865,8 @@ def main(argv=None) -> int:
             options.workspace = Path(".mesh-repair-workspace")
         project_dir = getattr(options, "project_dir", None)
         if project_dir is not None:
-            if not (options.cad or options.auto or options.core):
-                raise ValueError("--project-dir requires --cad, --auto or --core")
+            if not (options.cad or options.auto or options.core or options.glb):
+                raise ValueError("--project-dir requires --cad, --auto, --core or --glb")
             project_dir = project_dir.expanduser().resolve(strict=True)
             if not project_dir.is_dir():
                 raise ValueError("--project-dir must be an existing directory")
@@ -862,6 +878,7 @@ def main(argv=None) -> int:
                 cad=options.cad,
                 auto=options.auto,
                 core=options.core,
+                glb=options.glb,
                 project_dir=project_dir,
                 allow_code_execution=options.allow_code_execution,
                 timeout=options.timeout,
@@ -872,16 +889,18 @@ def main(argv=None) -> int:
             workspace = str(options.workspace.expanduser().resolve())
             command, args = _mcp_launcher(options.launcher)
             _check_core_launcher(options.core, args)
-            if args[:1] == ["-m"] and (options.auto or options.core):
+            if args[:1] == ["-m"] and (options.auto or options.core or options.glb):
                 args = ["-I", *args]
             config = {"command": command, "args": [*args, "--workspace", workspace]}
-            if options.cad or options.auto or options.core:
+            if options.cad or options.auto or options.core or options.glb:
                 config["args"].extend(
                     [
                         "--auto"
                         if options.auto
                         else "--core"
                         if options.core
+                        else "--glb"
+                        if options.glb
                         else "--cad",
                         "--project-dir",
                         str(project_dir or Path.cwd()),
@@ -917,6 +936,7 @@ def main(argv=None) -> int:
                 cad=options.cad,
                 auto=options.auto,
                 core=options.core,
+                glb=options.glb,
             )
             if options.list:
                 families: dict[str, list[str]] = {}

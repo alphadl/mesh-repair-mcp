@@ -1,4 +1,12 @@
-# Connect a CAD client
+# Connect a mesh client
+
+## GLB only
+
+From the project directory run `uvx --from mesh-repair-mcp==0.8.1 mesh-repair setup codex --mode glb`. Substitute `claude`, `cursor` or `vscode` for other clients. This mode exposes only `mesh_glb_audit`. Use `mesh-repair doctor --mcp --mode glb` to check a real textured repair and independently reopen its copy. The probe works in a temporary folder.
+
+Ask the agent to call `mesh_glb_audit` with `input_path="model.glb"`, `out_dir="review"`, `strict=true` and optionally `repair=true`. Require `delivery_status=ready` for closed geometry. Review appearance separately. [GLB scope](glb.md)
+
+## CAD and Auto
 
 For a repair and a visual report in one request, choose the
 [Auto installer](https://liamding.cc/mesh-repair-mcp/auto/) or use its
@@ -7,7 +15,7 @@ For both Auto and CAD, see [five tools in one project](#five-tools-in-one-projec
 
 Choose one setup per client. Duplicates can expose the same tools twice.
 The [client picker](https://liamding.cc/mesh-repair-mcp/install/) uses the
-[0.8.0 package on PyPI](https://pypi.org/project/mesh-repair-mcp/0.8.0/) and works without cloning the repository. Install
+[0.8.1 package on PyPI](https://pypi.org/project/mesh-repair-mcp/0.8.1/) and works without cloning the repository. Install
 [uv](https://docs.astral.sh/uv/getting-started/installation/) for the
 `uvx` commands. On first use it may need to download Python and dependencies.
 
@@ -39,8 +47,8 @@ In your **CAD project** directory, run the following. Replace `codex` with
 launcher when you uninstall.
 
 ```sh
-uvx --from mesh-repair-mcp==0.8.0 mesh-repair setup codex --mode cad --launcher uvx --dry-run
-uvx --from mesh-repair-mcp==0.8.0 mesh-repair setup codex --mode cad --launcher uvx
+uvx --from mesh-repair-mcp==0.8.1 mesh-repair setup codex --mode cad --launcher uvx --dry-run
+uvx --from mesh-repair-mcp==0.8.1 mesh-repair setup codex --mode cad --launcher uvx
 ```
 
 The first command shows the destination and proposed entry. The second starts
@@ -51,7 +59,7 @@ unchanged. Review and approve the server in your client, then
 [verify in a new chat](#verify-in-a-new-chat).
 
 To test the server without configuring a client, run
-`uvx --from mesh-repair-mcp==0.8.0 mesh-repair doctor --mcp --mode cad --launcher uvx`.
+`uvx --from mesh-repair-mcp==0.8.1 mesh-repair doctor --mcp --mode cad --launcher uvx`.
 
 | Client | File under the project root | First use |
 | --- | --- | --- |
@@ -67,7 +75,7 @@ To test the server without configuring a client, run
   Confirm paths and tool calls. The client sees arguments and results, including
   measurements and paths.
 - The installer records the absolute path to `uvx`. If you prefer a persistent
-  Python 3.10+ environment, install `mesh-repair-mcp==0.8.0` there, run
+  Python 3.10+ environment, install `mesh-repair-mcp==0.8.1` there, run
   `mesh-repair setup codex --mode cad --launcher python` and keep that
   environment available.
 - Existing TOML comments and unrelated settings are retained. Strict JSON may
@@ -81,8 +89,8 @@ Use the new package from the same project folder. Preview the change before
 upgrading an existing Auto or CAD entry to Core:
 
 ```sh
-uvx --from mesh-repair-mcp==0.8.0 mesh-repair setup codex --upgrade --mode core --launcher uvx --dry-run
-uvx --from mesh-repair-mcp==0.8.0 mesh-repair setup codex --upgrade --mode core --launcher uvx
+uvx --from mesh-repair-mcp==0.8.1 mesh-repair setup codex --upgrade --mode core --launcher uvx --dry-run
+uvx --from mesh-repair-mcp==0.8.1 mesh-repair setup codex --upgrade --mode core --launcher uvx
 ```
 
 Replace `codex` with `claude`, `cursor` or `vscode`. For an installation in a
@@ -137,7 +145,7 @@ persistent Python setup, use `mesh-repair uninstall codex --mode cad --launcher 
 in the original environment.
 
 ```sh
-uvx --from mesh-repair-mcp==0.8.0 mesh-repair uninstall codex --mode cad --launcher uvx
+uvx --from mesh-repair-mcp==0.8.1 mesh-repair uninstall codex --mode cad --launcher uvx
 ```
 
 ## Verify in a new chat
@@ -145,7 +153,7 @@ uvx --from mesh-repair-mcp==0.8.0 mesh-repair uninstall codex --mode cad --launc
 Generate the [four plates](cad.md) in a fresh directory.
 
 ```sh
-uvx --from mesh-repair-mcp==0.8.0 mesh-repair cad-demo --out plate-demo
+uvx --from mesh-repair-mcp==0.8.1 mesh-repair cad-demo --out plate-demo
 ```
 
 In the project containing `plate-demo`, ask the client the following.
@@ -165,7 +173,7 @@ read that path, especially when using a container or a remote editor.
 
 Use Core when one agent needs both a one-step report and staged delivery.
 Core is included in 0.7.0. Install it in a persistent Python environment with
-`python -m pip install mesh-repair-mcp==0.8.0`, then run these commands from the
+`python -m pip install mesh-repair-mcp==0.8.1`, then run these commands from the
 target project in that environment. For an existing Auto or CAD entry, use the
 [upgrade commands](#upgrade-a-project-or-change-its-mode).
 

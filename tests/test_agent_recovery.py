@@ -38,7 +38,8 @@ class RecoveryTests(unittest.TestCase):
 
     def test_real_core_stdio_refuses_review_without_unavailable_override(self):
         with self.recovery.StdioClient(self.root) as client:
-            fixed = self.recovery._success(client.call("mesh_fix", input_path=str(self.root / "duplicate.stl")))
+            fixed = self.recovery._success(client.call("mesh_fix", input_path=str(self.root / "nominal.stl"),
+                                           acceptance={"max_tests": 1}))
             self.assertEqual(fixed["status"], "needs_review")
             self.recovery._success(client.call("mesh_compare", session_ids=fixed["session_ids"]))
             error = self.recovery._error(self.recovery._deliver(client, fixed, "denied.stl"), "delivery_needs_review")
@@ -49,6 +50,14 @@ class RecoveryTests(unittest.TestCase):
             self.recovery._error(self.recovery._deliver(client, fixed, "denied.stl", accept_needs_review=True), "invalid_arguments")
             self.assertIn("result", client.request("ping", {}))
         self.assertFalse((self.root / "denied.stl").exists())
+        self.assertEqual(self.recovery.digest(self.root / "nominal.stl"), self.inputs["nominal.stl"])
+
+    def test_exact_duplicate_is_no_longer_a_review_case(self):
+        with self.recovery.StdioClient(self.root) as client:
+            fixed = self.recovery._success(client.call("mesh_fix", input_path=str(self.root / "duplicate.stl")))
+            self.assertEqual(fixed["status"], "ready")
+            saved = self.recovery._success(self.recovery._deliver(client, fixed, "cleaned.stl"))
+            self.assertEqual(saved["readback"]["status"], "ready")
         self.assertEqual(self.recovery.digest(self.root / "duplicate.stl"), self.inputs["duplicate.stl"])
 
     def test_readback_review_keeps_structured_reason_and_removes_temporary_output(self):

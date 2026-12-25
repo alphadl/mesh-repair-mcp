@@ -9,6 +9,7 @@ import numpy as np
 from .models import MeshData, RepairPolicy, RepairResult
 from .operations import OPERATIONS, operation_specs, validate_operation
 from .backends import get_backend
+from .cleanup import check_surface, cleanup_operations
 
 
 def _json_argument(value):
@@ -612,11 +613,26 @@ class RepairSession:
             if reasons:
                 event["reasons"] = reasons
             else:
+                # Only the first, unparameterized NumPy cleanup can substitute
+                # an exact proof for the generic sampled-distance review.
+                if (
+                    not self.events
+                    and self.backend.name == "numpy"
+                    and operations == cleanup_operations()
+                ):
+                    try:
+                        check_surface(self._original, candidate)
+                    except ValueError as exc:
+                        shape["exact_indexed_surface"] = False
+                        shape["surface_error"] = str(exc)
+                    else:
+                        shape["exact_indexed_surface"] = True
                 checkpoint = self._checkpoint(candidate)
                 self._mesh = candidate
                 self._after = after
-                if (
-                    shape["sampled"]
+                if shape.get("exact_indexed_surface") is False or (
+                    shape.get("exact_indexed_surface") is None
+                    and shape["sampled"]
                     and candidate.fingerprint() != event["input_fingerprint"]
                 ):
                     self._shape_unverified = True
@@ -734,8 +750,10 @@ class RepairSession:
                 "self-intersection check is unavailable or has limited coverage"
             )
         if self._shape_unverified:
+            initial = self.events[0].get("shape_change", {}) if self.events else {}
             reasons.append(
-                "shape preservation uses a sampled surface-distance check; inspect appearance"
+                initial.get("surface_error")
+                or "shape preservation uses a sampled surface-distance check; inspect appearance"
             )
         failed_last_action = bool(
             self.events and self.events[-1]["status"] in ("error", "rejected")

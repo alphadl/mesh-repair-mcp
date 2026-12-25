@@ -8,11 +8,13 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from .advanced import AUTO_TOOLS, CAD_TOOLS, CORE_TOOLS
+from .advanced import AUTO_TOOLS, CAD_TOOLS, CORE_TOOLS, GLB_TOOLS
 from .plate_demo import CONTRACT, plate, write_stl
 
 
 def _expected_tools(mode):
+    if mode == "glb":
+        return sorted(GLB_TOOLS)
     if mode == "cad":
         return sorted(CAD_TOOLS)
     if mode == "auto":
@@ -23,7 +25,7 @@ def _expected_tools(mode):
         from .interfaces import tool_catalog
 
         return sorted(tool["name"] for tool in tool_catalog())
-    raise ValueError("Choose auto, cad, core or full mode.")
+    raise ValueError("Choose auto, cad, core, glb or full mode.")
 
 
 def _stage(root, command, args, mode):
@@ -68,15 +70,22 @@ def _stage(root, command, args, mode):
             }
         )
 
-    for filename, dx in (("offset.stl", 0.5), ("nominal.stl", 0.0)):
-        write_stl(project / filename, plate(dx=dx))
-        call("mesh_check", filename, acceptance=CONTRACT)
-    if mode != "cad":
-        vertices = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float)
-        # Duplicate a triangle so a no-op or a copy cannot pass verification.
-        faces = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3], [0, 2, 1]]
-        write_stl(project / "duplicate.stl", vertices[faces])
-        call("mesh_auto_repair", "duplicate.stl", output_dir=str(root / "result"))
+    if mode == "glb":
+        from .glb_demo import textured_sample
+
+        (project / "textured.glb").write_bytes(textured_sample())
+        call("mesh_glb_audit", "textured.glb", strict=True, repair=True,
+             out_dir="review" if bound else str(project / "review"))
+    else:
+        for filename, dx in (("offset.stl", 0.5), ("nominal.stl", 0.0)):
+            write_stl(project / filename, plate(dx=dx))
+            call("mesh_check", filename, acceptance=CONTRACT)
+        if mode != "cad":
+            vertices = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float)
+            # Duplicate a triangle so a no-op or a copy cannot pass verification.
+            faces = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3], [0, 2, 1]]
+            write_stl(project / "duplicate.stl", vertices[faces])
+            call("mesh_auto_repair", "duplicate.stl", output_dir=str(root / "result"))
     wire = "".join(json.dumps({"jsonrpc": "2.0", **m}) + "\n" for m in messages)
     return argv, wire
 
@@ -154,12 +163,12 @@ def _verify_repair(result, root):
 def _summary(stdout, mode, expected, root):
     try:
         replies = [json.loads(line) for line in stdout.splitlines()]
-        ids = [1, 2, 3, 4] if mode == "cad" else [1, 2, 3, 4, 5]
+        ids = list(range(1, {"glb": 4, "cad": 5}.get(mode, 6)))
         if [r["id"] for r in replies] != ids or any(
             r["jsonrpc"] != "2.0" or "error" in r for r in replies
         ):
             raise ValueError
-        init, catalog, offset, nominal, *repair = [r["result"] for r in replies]
+        init, catalog, *calls = [r["result"] for r in replies]
         server = init["serverInfo"]
         if (
             init["protocolVersion"] != "2025-06-18"
@@ -178,6 +187,30 @@ def _summary(stdout, mode, expected, root):
         raise ValueError(
             f"Expected {len(expected)} tools in {mode} mode. Check the launcher and server version."
         )
+    if mode == "glb":
+        from mesh_repair_advanced.glb import run_glb
+        from hashlib import sha256
+
+        try:
+            info = calls[0]["structuredContent"]
+            directory = root / "test project" / "review"
+            candidate = directory / "candidate.glb"
+            meta = json.loads((directory / "report.json").read_text(encoding="utf-8"))
+            verified = run_glb(candidate, root / "reopened", strict=True)
+            if (calls[0]["isError"] is not False or info["status"] != "repaired"
+                    or info["delivery_status"] != "ready"
+                    or verified["delivery_status"] != "ready"
+                    or info["candidate"]["sha256"] != sha256(candidate.read_bytes()).hexdigest()
+                    or meta["candidate"] != info["candidate"]
+                    or info["candidate"]["removed_faces"] != 1
+                    or info["candidate"]["readback"]["embedded_images_equal"] is not True
+                    or "<html" not in (directory / "report.html").read_text(encoding="utf-8").lower()):
+                raise ValueError
+        except (ValueError, OSError, TypeError, KeyError, RuntimeError) as exc:
+            raise ValueError("GLB probe failed strict textured copy verification.") from exc
+        return {"server": server["name"], "version": server["version"],
+                "tools": tools, "glb_verified": True}
+    offset, nominal, *repair = calls
     summary = {
         "server": server["name"],
         "version": server["version"],
@@ -200,7 +233,7 @@ def probe(command: str, args: list[str], *, mode="cad", timeout: float = 60) -> 
         with TemporaryDirectory(prefix="mesh-repair-probe-") as scratch:
             root = Path(scratch).resolve()
             argv, wire = _stage(root, command, args, mode)
-            inputs = {p: p.read_bytes() for p in (root / "test project").glob("*.stl")}
+            inputs = {p: p.read_bytes() for p in (root / "test project").iterdir() if p.is_file()}
             process = subprocess.run(
                 argv,
                 cwd=root,

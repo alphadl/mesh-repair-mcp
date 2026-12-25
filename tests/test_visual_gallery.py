@@ -111,8 +111,12 @@ class VisualGalleryTests(unittest.TestCase):
     def test_gallery_links_and_comparison_images(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         guide = (ROOT / "docs/visual-guide.md").read_text(encoding="utf-8")
+        examples = (ROOT / "docs/tool-examples.md").read_text(encoding="utf-8")
         for tool in TOOLS:
-            self.assertIn(f"(docs/images/tool-examples/{tool}.svg)", readme)
+            self.assertEqual(examples.count(f"(images/tool-examples/{tool}.svg)"), 1)
+            self.assertNotIn(f"(docs/images/tool-examples/{tool}.svg)", readme)
+        for image in ("open-shell-overlay", "patched-shell-overlay", "transfer-scene"):
+            self.assertIn(f"(images/tool-examples/{image}.png)", examples)
         for slug in pack.FEATURED:
             self.assertIn(f"docs/images/comparisons/{slug}.png", readme)
         for case in self.cases:

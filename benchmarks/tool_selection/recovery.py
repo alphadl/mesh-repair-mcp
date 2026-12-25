@@ -224,7 +224,8 @@ def run(root, mode="core"):
         case("output_collision_uses_a_fresh_path", collision, 3)
 
         def review():
-            fixed = _success(client.call("mesh_fix", input_path=str(root / "duplicate.stl")))
+            fixed = _success(client.call("mesh_fix", input_path=str(root / "nominal.stl"),
+                                           acceptance={"max_tests": 1}))
             assert fixed["status"] == "needs_review"
             _success(client.call("mesh_compare", session_ids=fixed["session_ids"]))
             error = _error(_deliver(client, fixed, "review-only.stl"), "delivery_needs_review")

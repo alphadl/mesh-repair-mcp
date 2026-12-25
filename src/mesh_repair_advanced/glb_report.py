@@ -91,6 +91,33 @@ def render(report, preview, lang):
             "Image type and file signature disagree. Check the original texture metadata.",
             "图像类型与文件签名不符，请检查原始纹理元数据。",
         )
+    verification = report["verification"]
+    if verification:
+        target = (
+            tr("Reopened copy", "回读副本")
+            if verification["target"] == "candidate"
+            else tr("Source", "源文件")
+        )
+        links = verification["vertex_links"]
+        intersections = verification["self_intersections"]
+        detail = (
+            f'{target} · {tr("Non-manifold vertices", "非流形顶点")} '
+            f'{links["non_manifold_vertices"]:,} · '
+            f'{tr("Self-intersections", "自交检查")} {intersections["status"]} '
+            f'({intersections["coverage"]}) · '
+            f'{tr("Confirmed pairs", "已确认相交面片对")} ≥ '
+            f'{intersections["violation_count_at_least"]:,}'
+        )
+    elif report["strict"]:
+        detail = tr(
+            "The initial checks blocked verification. Vertex links and self-intersections remain unchecked.",
+            "未通过前置检查，未检查顶点邻域和自交。",
+        )
+    else:
+        detail = tr(
+            "Vertex links and self-intersections remain unchecked. Use --strict for closed geometry.",
+            "未检查顶点邻域和自交。闭合几何验收请使用 --strict。",
+        )
     style = """body{background:#f7f8f4;color:#17343d;font:16px/1.55 system-ui,sans-serif;margin:0}
 main{max-width:950px;margin:3em auto;padding:0 4vw}h1{font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere;margin:5px 0}
 h2{font-size:21px;margin:1.6em 0 .5em}header{border-top:4px solid #007378;padding-top:1em}
@@ -104,10 +131,12 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{
         title
     }</title><style>{style}</style></head>
-<body><main><header>{title} · <strong>{status}</strong><h1>{
+<body><main><header>{title} · {tr("Index checks", "索引检查")} <strong>{status}</strong><h1>{
         escape(report["source_name"])
     }</h1>
 <small>SHA-256　{report["source_sha256"]}</small></header>
+<h2>{tr("Closed geometry", "闭合几何验收")} · {report["delivery_status"]}</h2>
+<p>{escape(detail)}</p>
 <aside>{escape(action)}</aside>
 <h2>{tr("One source, two views", "同一输入的两种视图")}</h2>
 <table><thead><tr><th>{tr("Source", "源文件")}</th><th>{
@@ -146,7 +175,7 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
 {tr("Different nodes", "跨节点")} {seams["node_split"]}</p>
 <footer><p>{
         tr(
-            "These checks cover triangle incidence only. Self-intersections, vertex links, rendered appearance, design intent and printability remain unchecked. See report.json for edge examples and copy evidence.",
-            "拓扑检查仅覆盖三角面与边的关联关系。未检查自交、顶点邻域、渲染外观、设计意图和可打印性。边样例和副本复验记录见 report.json。",
+            "Rendered appearance, design intent and printability remain unchecked. See report.json for edge examples, verification limits and copy evidence.",
+            "未检查渲染外观、设计意图和可打印性。边样例、验证限制和副本复验记录见 report.json。",
         )
     }</p></footer></main></body></html>"""

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.8.1 · 2026-12-26
+
+- Use the same conservative cleanup in Auto and staged CAD delivery. Recheck exact duplicate removal and winding corrections against the frozen drawing. Keep the source intact and withhold geometry that still fails.
+- Add `mesh-repair glb --strict` and `mesh_glb_audit(strict=true)`. Check vertex links and intersections across instances, including on reopened copies. Only `delivery_status=ready` passes the strict geometry gate. Rendered appearance, design intent and printability remain outside it.
+- Isolate new agent evaluations by staging one task at a time. Check for target reuse across inputs. Treat the previous twelve public tasks as regression evidence only.
+- Run `mesh-repair glb-demo --out glb-demo` for a textured offline example. Route `auto model.glb` through strict verification, or install only the GLB tool with `mesh-repair setup codex --mode glb`.
+- Verify an explicitly configured Blender with a headless scene request. Report discovery separately from a working installation.
+- Test the exact candidate wheel with three CAD clients and generate these notes from the versioned changelog.
+- Move the illustrated tool catalog to the [tool examples](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.1/docs/tool-examples.md) and keep the original README anchors.
+
 - Compare seven CAD delivery decisions through the MCP Python SDK, smolagents and Google ADK. Verify that all three clients keep the inputs intact and produce identical saved files.
 - Test winding correction on mirrored Blender instances that share a mesh. Check the original object, UVs, material and world geometry.
 - Reproduce the Blender viewport comparison and cover image with the extension built from the current checkout.

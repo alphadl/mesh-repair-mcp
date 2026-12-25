@@ -108,11 +108,15 @@ jobs:
       - run: python -m pip install ".[assets]" "mcp>=1.12,<2"
       - name: Verify Blender download
         run: |
-          curl -fLsS --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          curl -fLsS --retry 3 --retry-all-errors https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
           echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
           tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
           echo "AGENTIC_MESH_BLENDER=$RUNNER_TEMP/blender-4.3.2-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Require a real Blender worker response from doctor
+        run: |
+          mesh-repair doctor --blender "$AGENTIC_MESH_BLENDER" --json > "$RUNNER_TEMP/doctor.json"
+          python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["blender_status"]=="verified" and d["blender_version"].startswith("4.3.2")' "$RUNNER_TEMP/doctor.json"
       - name: Generate measured Blender gallery pairs
         run: |
           mkdir "$RUNNER_TEMP/visual-gallery"

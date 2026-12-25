@@ -6,6 +6,7 @@ To try Mesh Repair MCP on a small mesh, start with the [project README](../READM
 
 | I want to… | Read |
 | --- | --- |
+| Find a tool by its input and result | [Illustrated tool examples](tool-examples.md) |
 | Inspect GLB boundaries and UV seams without welding | [Static GLB reports](glb.md) · [100 full files](https://liamding.cc/mesh-repair-mcp/verification/) |
 | Compare search budgets and interpret incomplete results | [Self-intersection checks](intersections.md) |
 | Evaluate saved artifacts, preservation and refusals | [Agent trials and scripted controls](agent-evaluation.md) |

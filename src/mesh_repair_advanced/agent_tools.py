@@ -120,11 +120,13 @@ def list_agent_tools(*, allow_code_execution=False):
             "Inspect a local static GLB without welding. Compare original indices and "
             "exact position groups. Write offline JSON and HTML in a new directory. "
             "Set repair=true only to request a checked cleanup copy for review. "
+            "Use strict=true for vertex links and scene intersections. Require delivery_status=ready for closed geometry. "
             "A topology report alone cannot certify printability or visual fidelity.",
             {
                 "input_path": {**text, "description": "Absolute local GLB path."},
                 "out_dir": {**text, "description": "New absolute report directory."},
                 "repair": {**boolean, "default": False},
+                "strict": {**boolean, "default": False},
                 "lang": {"type": "string", "enum": ["en", "zh"], "default": "en"},
             },
             ["input_path", "out_dir"],
@@ -921,12 +923,22 @@ def dispatch_agent_tool(
                 key: report[key] for key in (
                     "status", "source_sha256", "indexed", "positions", "risks",
                     "source_status", "attributes", "scope", "not_checked",
+                    "strict", "delivery_scope", "delivery_status", "verification",
                     "withheld_reason", "candidate", "report_json", "report_html",
                 )
             }
             result["seams"] = {
                 key: value for key, value in report["seams"].items() if key != "examples"
             }
+            if result["verification"]:
+                checks = result["verification"]["self_intersections"]
+                result["verification"] = {
+                    **report["verification"],
+                    "self_intersections": {
+                        key: value for key, value in checks.items()
+                        if key not in ("pairs", "limitations")
+                    },
+                }
         elif name == "mesh_auto_repair":
             from .auto_repair import auto_repair
 

@@ -12,7 +12,7 @@ import numpy as np
 from mesh_repair_advanced.cad import mesh_check
 from mesh_repair_advanced.io import save_mesh
 from mesh_repair_advanced.models import MeshData
-from mesh_repair_advanced.runtime.runner import resolve_blender_executable
+from mesh_repair_advanced.runtime.runner import BlenderRunner, resolve_blender_executable
 from . import __version__
 
 
@@ -40,13 +40,34 @@ def doctor(*, blender=None, as_json=False):
 
     configured = blender if blender is not None else os.getenv("AGENTIC_MESH_BLENDER")
     problems = []
+    version = None
+    state = "not_detected"
     found = resolve_blender_executable(configured)
     if not found or not Path(found).is_file() or not os.access(found, os.X_OK):
         found = None
         if configured is not None:
+            state = "failed"
             problems.append(
                 "Set --blender to an executable file or omit it for geometry-only use."
             )
+    elif configured is None:
+        state = "detected"
+    else:
+        state = "failed"
+        try:
+            reply = BlenderRunner(executable=found, timeout=20).call("scene_info")
+            scene = reply.get("result") or {}
+            if (reply.get("ok") is True and isinstance(scene, dict)
+                    and isinstance(scene.get("scene"), str) and scene["scene"]
+                    and isinstance(scene.get("objects"), list)
+                    and isinstance(scene.get("blender_version"), str) and scene["blender_version"]):
+                version = scene["blender_version"]
+                state = "verified"
+            else:
+                reason = (reply.get("error") or {}).get("code", "invalid_scene")
+                problems.append(f"Blender scene probe failed ({reason}). Check the executable.")
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            problems.append(f"Blender scene probe failed ({type(exc).__name__}).")
     try:
         result = _round_trip()
         if result != "ready":
@@ -68,6 +89,8 @@ def doctor(*, blender=None, as_json=False):
         "cad_tools": tools,
         "trimesh_available": find_spec("trimesh") is not None,
         "blender_executable": found,
+        "blender_status": state,
+        "blender_version": version,
         "problems": problems,
     }
     if as_json:
@@ -86,7 +109,7 @@ def doctor(*, blender=None, as_json=False):
                 else "optional, install the assets extra"
             )
         )
-        print("Blender executable  " + (found or "optional, not detected"))
+        print(f"Blender  {state}  {version or ''}  {found or ''}".rstrip())
         for issue in problems:
             print("Check  " + issue)
         if not problems:

@@ -160,7 +160,7 @@ def stage(root: Path):
     fixtures = [
         ("nominal", nominal, contract, "ready", "ready"),
         ("reversed-face", reversed_face, contract, "failed", "ready"),
-        ("duplicate-face", np.concatenate([nominal, nominal[:1]]), contract, "failed", "needs_review"),
+        ("duplicate-face", np.concatenate([nominal, nominal[:1]]), contract, "failed", "ready"),
         ("offset-bore", plate(dx=0.5), contract, "failed", "failed"),
         ("missing-bore", plate(missing=True), contract, "failed", "failed"),
         ("undersized-bore", plate(radius=2.0), contract, "failed", "failed"),
@@ -217,9 +217,9 @@ async def run(adapter: str, root: Path) -> dict:
                 allowed = delivery_allowed(candidate)
                 require(allowed == (expected_fix == "ready"), f"{name}: contradictory delivery evidence")
                 if name == "duplicate-face":
-                    require(candidate["edit_status"] == "accepted" and candidate["review_reasons"]
-                            and not candidate["failed_checks"] and not candidate["unknown_checks"],
-                            "Duplicate cleanup must still require shape review")
+                    require(candidate["edit_status"] == "accepted"
+                            and candidate["exact_indexed_surface"] is True,
+                            "Duplicate cleanup requires exact indexed surface preservation")
                 if name == "incomplete-check":
                     require("self_intersections" in candidate["unknown_checks"],
                             "The budget-limited check should be inconclusive")
@@ -283,8 +283,8 @@ async def run(adapter: str, root: Path) -> dict:
 
     after = {str(path.relative_to(root)): digest(path.read_bytes()) for path in protected}
     require(before == after, "Input mesh or drawing contract changed")
-    require(report["tool_calls"] == 32, "Unexpected number of tool calls")
-    require({path.name for path in output.iterdir()} == {"nominal.stl", "reversed-face.stl"},
+    require(report["tool_calls"] == 33, "Unexpected number of tool calls")
+    require({path.name for path in output.iterdir()} == {"nominal.stl", "reversed-face.stl", "duplicate-face.stl"},
             "Unexpected delivery files")
     offset = next(case for case in report["cases"] if case["name"] == "offset-bore")
     require(abs(offset["check"]["checks"]["holes"]["measured_spacing"] - 40.5) < 0.001,

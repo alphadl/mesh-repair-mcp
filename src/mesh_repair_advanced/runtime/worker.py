@@ -355,6 +355,7 @@ def execute_command(command, arguments=None, *, allow_code_execution=False, live
                 "ok": True,
                 "result": {
                     "blend_path": bpy.data.filepath or None,
+                    "blender_version": bpy.app.version_string,
                     "scene": bpy.context.scene.name,
                     "active_object": bpy.context.active_object.name
                     if bpy.context.active_object

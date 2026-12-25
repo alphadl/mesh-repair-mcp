@@ -45,6 +45,7 @@ jobs:
         run: |
           python -m pip install build twine
           python scripts/sync_release.py --check
+          python scripts/release_notes.py "${{ steps.metadata.outputs.version }}" > release-notes.md
           python -m build
           python -m twine check --strict dist/*
           python -m pip install dist/*.whl
@@ -54,6 +55,9 @@ jobs:
           mesh-repair doctor --mcp --mode auto
           mesh-repair doctor --mcp --mode core --launcher python
           mesh-repair doctor --mcp --mode full --launcher python
+          mesh-repair doctor --mcp --mode glb --launcher python
+          mesh-repair glb-demo --out "$RUNNER_TEMP/glb-demo"
+          cp "$RUNNER_TEMP/glb-demo/textured.glb" textured.glb
           python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-core" --mode core
           python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-full" --mode full
           python benchmarks/asset_regression/run.py --out "$RUNNER_TEMP/asset-regression"
@@ -73,7 +77,13 @@ jobs:
           cp "$RUNNER_TEMP/plate-showcase/space/index.html" plate-demo.html
           (cd "$RUNNER_TEMP/plate-showcase/dataset" && zip -q -r "$GITHUB_WORKSPACE/plate-dataset.zip" .)
           python -I scripts/stage_solidcraft_plugin.py
-          sha256sum dist/* mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip mesh-check-viewer.zip *-summary.json > SHA256SUMS
+          sha256sum dist/* mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip textured.glb plate-demo.html plate-dataset.zip mesh-check-viewer.zip *-summary.json > SHA256SUMS
+      - name: Verify the exact wheel with three independent CAD clients
+        run: |
+          python -m venv "$RUNNER_TEMP/clients"
+          source "$RUNNER_TEMP/clients/bin/activate"
+          python -m pip install dist/*.whl -r examples/integrations/cad_acceptance/requirements.txt
+          python -I scripts/check_cad_clients.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verified-artifacts
@@ -83,6 +93,8 @@ jobs:
             mesh-repair-mcp.mcpb
             mesh-repair-auto.mcpb
             sample-parts.zip
+            textured.glb
+            release-notes.md
             plate-demo.html
             plate-dataset.zip
             mesh-check-viewer.zip
@@ -103,27 +115,10 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
           sha256sum --check SHA256SUMS
-          cat > release-notes.md <<'NOTES'
-          ## Inspect a complete GLB before welding
-
-          Run `mesh-repair glb model.glb --out-dir review` to inspect indexed boundaries, coincident positions, UV seams and material changes locally. Full MCP clients can call `mesh_glb_audit`. Add `--lang zh` for Chinese. Optional `--repair` writes a separate, rechecked candidate only for supported index cleanup. [Format limits](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.0/docs/glb.md) · [Sample report](https://liamding.cc/mesh-repair-mcp/verification/sample-en.html)
-
-          ## Whole-file measurements
-
-          Across 100 pinned GLBs, 21 passed the scoped checks, 44 required review, 27 retained defects and 8 produced independently checked copies. All 100 source hashes stayed intact. This does not certify rendered appearance or printability.
-
-          The separate intersection verifier uses a NumPy spatial index for large meshes and keeps unresolved contacts visible. [Explore every file, timeout and search budget](https://liamding.cc/mesh-repair-mcp/verification/) · [中文实测](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh)
-
-          ## Agent delivery tests
-
-          [Twelve artifact-graded tasks](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.0/docs/agent-evaluation.md) cover preservation, cleanup, withholding and recovery. The plain Python and Full MCP agent trials both scored 12/12 in one run each. The downloads distinguish these observations from scripted controls.
-
-          For Claude Desktop choose one bundle: `mesh-repair-auto.mcpb` for Auto or `mesh-repair-mcp.mcpb` for the four CAD tools. `sample-parts.zip`, the plate demo and dataset are included. For SolidCraft install `mesh-check-viewer.zip` and follow the [local setup guide](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop).
-          NOTES
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Mesh Repair MCP $TAG" --generate-notes \
             --notes-file release-notes.md \
-            dist/* SHA256SUMS mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip plate-demo.html plate-dataset.zip mesh-check-viewer.zip *-summary.json
+            dist/* SHA256SUMS mesh-repair-mcp.mcpb mesh-repair-auto.mcpb sample-parts.zip textured.glb plate-demo.html plate-dataset.zip mesh-check-viewer.zip *-summary.json
   pypi:
     if: inputs.destination == 'pypi'
     needs: build
@@ -181,3 +176,4 @@ jobs:
         run: |
           python -I scripts/check_release.py
           mesh-repair doctor --mcp --mode core --launcher uvx
+          mesh-repair doctor --mcp --mode glb --launcher uvx

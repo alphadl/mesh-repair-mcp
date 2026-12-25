@@ -14,9 +14,11 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from .auto_repair import _local_path, _new_directory
-from .glb_audit import audit
+from .glb_audit import audit, indexed_scene
 from .glb_io import MAX_BYTES, encode, parse
 from .glb_report import render
+from .models import MeshData
+from .verification import triangle_intersections
 
 
 def _read(path):
@@ -103,7 +105,60 @@ def _verify_copy(original, restored, kept):
     return result
 
 
-def _candidate(asset, directory):
+def _pinched_vertices(faces, vertex_count):
+    """Count disconnected rings after the closed, oriented edge check."""
+    # Each corner at a has an outgoing edge (a,b) and incoming edge (c,a).
+    # Match (a,b) to the corner at a on the opposite face with edge (b,a).
+    origins = faces.ravel()
+    prefix = origins.astype(np.int64) * vertex_count
+    outgoing = prefix + np.roll(faces, -1, axis=1).ravel()
+    incoming = prefix + np.roll(faces, 1, axis=1).ravel()
+    left, right = outgoing.argsort(), incoming.argsort()
+    if not np.array_equal(outgoing[left], incoming[right]):
+        raise ValueError("Vertex links require consistently paired edges")
+    neighbor = np.empty(len(origins), dtype=np.int32)
+    neighbor[left] = right
+    del prefix, outgoing, incoming, left, right
+    # Double the distance traversed each step. Every cycle elects its lowest
+    # corner index, even when multiple closed shells share one vertex.
+    corners = np.arange(len(origins), dtype=np.int32)
+    leaders = corners
+    for _ in range(int(np.bincount(origins).max()).bit_length()):
+        leaders = np.minimum(leaders, leaders[neighbor])
+        neighbor = neighbor[neighbor]
+    rings = np.bincount(origins[leaders == corners])
+    return int(np.count_nonzero(rings > 1))
+
+
+def _strict_verification(asset, target, digest):
+    # Only called after both topology views have cleared their scoped checks.
+    vertices, faces = indexed_scene(asset)
+    pinched = _pinched_vertices(faces, len(vertices))
+    checks = triangle_intersections(MeshData(vertices, faces), max_pairs=8)
+    if checks["violation_count_at_least"]:
+        checks["status"] = "fail"
+    elif checks["coverage"] == "complete_float" and checks["search_complete"]:
+        checks["status"] = "pass"
+    else:
+        checks["status"] = "unknown"
+    if pinched or checks["status"] == "fail":
+        status = "failed"
+    elif checks["status"] != "pass" or asset.image_mismatches:
+        status = "needs_review"
+    else:
+        status = "ready"
+    return dict(
+        target=target,
+        sha256=digest,
+        status=status,
+        vertex_links=dict(
+            status="fail" if pinched else "pass", non_manifold_vertices=pinched
+        ),
+        self_intersections=checks,
+    )
+
+
+def _candidate(asset, directory, strict):
     h = asset.header
     part = asset.parts[0]
     mesh = h["meshes"][part.mesh]
@@ -121,15 +176,15 @@ def _candidate(asset, directory):
         or h.get("extensionsRequired")
         or np.linalg.det(part.transform[:3, :3]) < 0
     ):
-        return None, "unsupported_repair_scope"
+        return None, "unsupported_repair_scope", None
     if (
         part.material is not None
         and h["materials"][part.material].get("alphaMode", "OPAQUE") != "OPAQUE"
     ):
-        return None, "alpha_material"
+        return None, "alpha_material", None
     kept = _retained(part.faces)
     if not len(kept) or len(kept) == len(part.faces):
-        return None, "no_safe_index_cleanup"
+        return None, "no_safe_index_cleanup", None
     with TemporaryDirectory(dir=directory) as temp:
         stage = Path(temp) / "staged.glb"
         payload = _patch(asset, kept)
@@ -140,12 +195,18 @@ def _candidate(asset, directory):
         restored = parse(saved)
         checked = _verify_copy(asset, restored, kept)
         if checked["risks"]:
-            return None, "unresolved_" + checked["risks"][0]
+            return None, "unresolved_" + checked["risks"][0], None
+        digest = sha256(saved).hexdigest()
+        verification = None
+        if strict:
+            verification = _strict_verification(restored, "candidate", digest)
+            if verification["status"] != "ready":
+                return None, "strict_" + verification["status"], verification
         target = directory / "candidate.glb"
         os.link(stage, target)
-    return dict(
+    candidate = dict(
         path=str(target),
-        sha256=sha256(saved).hexdigest(),
+        sha256=digest,
         removed_faces=len(part.faces) - len(kept),
         review_required=True,
         readback=dict(
@@ -158,13 +219,14 @@ def _candidate(asset, directory):
             original_bin_prefix_equal=True,
             embedded_images_equal=True,
         ),
-    ), None
+    )
+    return candidate, None, verification
 
 
-def run_glb(input_path, out_dir=None, *, repair=False, lang="en"):
+def run_glb(input_path, out_dir=None, *, repair=False, strict=False, lang="en"):
     """Inspect a local static GLB. No mode publishes a production-ready artifact."""
-    if type(repair) is not bool or lang not in ("en", "zh"):
-        raise ValueError("Expected a boolean repair flag and en or zh language")
+    if type(repair) is not bool or type(strict) is not bool or lang not in ("en", "zh"):
+        raise ValueError("Expected boolean repair and strict flags and en or zh language")
     source = _local_path(input_path)
     if source.suffix.lower() != ".glb":
         raise ValueError("Use a local .glb input")
@@ -186,13 +248,21 @@ def run_glb(input_path, out_dir=None, *, repair=False, lang="en"):
     directory = _new_directory(source, out_dir)
     json_path = directory / "report.json"
     html_path = directory / "report.html"
-    candidate = reason = None
+    candidate = reason = verification = None
     try:
         if repair:
             if status == "failed":
-                candidate, reason = _candidate(asset, directory)
+                candidate, reason, verification = _candidate(asset, directory, strict)
             else:
                 reason = "no_index_defect"
+        if strict and status == "pass":
+            verification = _strict_verification(asset, "source", digest)
+        delivery = "failed" if status == "failed" and not candidate else "needs_review"
+        not_checked = ["rendered_appearance", "design_intent", "printability"]
+        if verification:
+            delivery = verification["status"]
+        else:
+            not_checked = ["self_intersections", "vertex_links", *not_checked]
         if sha256(_read(source)).hexdigest() != digest:
             raise ValueError("Source changed during GLB inspection")
         report.update(
@@ -202,13 +272,11 @@ def run_glb(input_path, out_dir=None, *, repair=False, lang="en"):
             status="repaired" if candidate else status,
             source_status=status,
             scope="static_triangle_edge_incidence_and_index_cleanup",
-            not_checked=[
-                "self_intersections",
-                "vertex_links",
-                "rendered_appearance",
-                "design_intent",
-                "printability",
-            ],
+            strict=strict,
+            delivery_scope="closed_indexed_geometry",
+            delivery_status=delivery,
+            verification=verification,
+            not_checked=not_checked,
             repair_requested=repair,
             withheld_reason=reason,
             candidate=candidate,
@@ -240,11 +308,22 @@ def main(argv=None):
     parser.add_argument(
         "--repair", action="store_true", help="Try index cleanup on a new review copy"
     )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Require closed geometry, manifold vertex links and a complete intersection check",
+    )
     parser.add_argument("--lang", choices=("en", "zh"), default="en")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        result = run_glb(args.input, args.out_dir, repair=args.repair, lang=args.lang)
+        result = run_glb(
+            args.input,
+            args.out_dir,
+            repair=args.repair,
+            strict=args.strict,
+            lang=args.lang,
+        )
     except (ValueError, OSError) as exc:
         if args.json:
             print(json.dumps({"status": "error", "error": str(exc)}))
@@ -254,9 +333,13 @@ def main(argv=None):
     if args.json:
         print(json.dumps(result, allow_nan=False))
     else:
-        print(f"{result['status']} · {result['report_html']}")
+        print(
+            f"{result['status']} · geometry: {result['delivery_status']} · {result['report_html']}"
+        )
         if result["candidate"]:
             print("Review only:", result["candidate"]["path"])
+    if args.strict:
+        return 0 if result["delivery_status"] == "ready" else 1
     return 0 if result["status"] in ("pass", "repaired") else 1
 
 

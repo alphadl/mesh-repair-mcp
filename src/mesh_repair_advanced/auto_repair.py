@@ -11,14 +11,12 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
 
-import numpy as np
-
 from agentic_mesh import io as plain_io
-from agentic_mesh.geometry import Surface, _has_area
+from agentic_mesh.geometry import Surface
 
 from .acceptance import evaluate, freeze_contract
-from .backends.numpy_backend import _valid_faces
-from .cad import _scope, _summary
+from .cad import GLB_GUIDANCE, _scope, _summary
+from .cleanup import cleanup_operations
 from .core import RepairSession
 from .io import load_mesh, save_mesh
 from .models import MeshData, RepairPolicy
@@ -78,28 +76,6 @@ def _inspect(source, session, contract):
     return result
 
 
-def _surface(mesh):
-    """Canonicalize indexed triangles modulo orientation, duplicates and order."""
-    valid = _valid_faces(mesh)
-    # Never certify deletion of a tiny real feature rounded to zero by cleanup.
-    for face in mesh.faces[~valid]:
-        if _has_area(mesh.vertices[face].tolist(), (0, 1, 2)):
-            raise ValueError("Cleanup would discard a nonzero-area triangle")
-    used, local = np.unique(mesh.faces[valid].ravel(), return_inverse=True)
-    positions, inverse = np.unique(mesh.vertices[used], axis=0, return_inverse=True)
-    if len(positions) != len(used):
-        raise ValueError("Coincident indexed vertices may form an intentional seam")
-    triangles = inverse.ravel()[local].reshape(-1, 3)
-    return positions, np.unique(np.sort(triangles, axis=1), axis=0)
-
-
-def _check_surface(original, candidate):
-    points, faces = _surface(original)
-    new_points, new_faces = _surface(candidate)
-    if not np.array_equal(points, new_points) or not np.array_equal(faces, new_faces):
-        raise ValueError("The repair changed the indexed triangle surface")
-
-
 def _export(data, mesh, target, policy, contract):
     """Keep bytes private until both format round-trip and delivery checks pass."""
     try:
@@ -136,33 +112,29 @@ def _export(data, mesh, target, policy, contract):
     return decoded
 
 
-def _repair(data, original, session, target, contract):
-    operations = ["clean", "orient"]
-    event = session.apply_batch([{"operation": name} for name in operations])
+def _repair(data, session, target, contract):
+    operations = cleanup_operations()
+    event = session.apply_batch(operations)
+    shape = event.get("shape_change", {})
     guard = data["guard"] = {
         "status": event["status"],
         "reasons": event.get("reasons", []),
-        "shape_method": event.get("shape_change", {}).get("method"),
-        "exact_indexed_surface": None,
+        "shape_method": shape.get("method"),
+        "exact_indexed_surface": shape.get("exact_indexed_surface"),
     }
     if not event["committed"]:
         data.update(status="failed", reason="repair_blocked", details=guard["reasons"])
         return None
-    data["operations"] = operations
+    data["operations"] = [item["operation"] for item in operations]
     candidate = session.mesh
-    # The session's generic displacement guard uses samples after reindexing.
-    # Require a stronger proof before evaluating this snapshot independently.
-    try:
-        _check_surface(original, candidate)
-    except ValueError as exc:
-        guard["exact_indexed_surface"] = False
-        data["after"] = _inspect(data["input_path"], session, contract)
-        status = "failed" if data["after"]["status"] == "failed" else "needs_review"
-        data.update(status=status, reason="repair_blocked", details=[str(exc)])
+    result = data["after"] = _inspect(data["input_path"], session, contract)
+    if guard["exact_indexed_surface"] is not True:
+        status = "failed" if result["status"] == "failed" else "needs_review"
+        data.update(
+            status=status, reason="repair_blocked",
+            details=[shape.get("surface_error", "Missing indexed surface proof")],
+        )
         return candidate
-    guard["exact_indexed_surface"] = True
-    snapshot = RepairSession(candidate, backend="numpy", policy=session.policy)
-    result = data["after"] = _inspect(data["input_path"], snapshot, contract)
     if result["status"] != "ready":
         reason = (
             "checks_failed" if result["status"] == "failed" else "checks_incomplete"
@@ -210,6 +182,8 @@ def auto_repair(
     contract = freeze_contract(options, policy)
     source = _local_path(input_path)
     extension = source.suffix.lower()
+    if extension == ".glb":
+        raise ValueError(f"Auto does not support GLB. {GLB_GUIDANCE}")
     if extension not in (".stl", ".npz", ".obj"):
         raise ValueError("Use STL, geometry NPZ or a plain triangle OBJ")
     if not source.is_file():
@@ -245,7 +219,7 @@ def auto_repair(
             data["reason"] = "already_ready"
         else:
             after = _repair(
-                data, original, session, directory / f"repaired{extension}", contract
+                data, session, directory / f"repaired{extension}", contract
             )
 
     data.update(binding)

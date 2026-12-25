@@ -112,6 +112,8 @@ class TestGLB(unittest.TestCase):
         h, b, _ = fixture()
         r = self.run_case(h, b, repair=True)
         self.assertEqual("pass", r["status"])
+        self.assertEqual("needs_review", r["delivery_status"])
+        self.assertIsNone(r["verification"])
         self.assertIsNone(r["candidate"])
         self.assertEqual(r["indexed"], r["positions"])
         self.assertIn("self_intersections", r["not_checked"])
@@ -119,10 +121,87 @@ class TestGLB(unittest.TestCase):
         with self.assertRaises(ValueError):
             run_glb(self.src, self.out)
 
+    def test_strict_compares_instances_in_world_space(self):
+        h, b, _ = fixture()
+        h["scenes"][0]["nodes"].append(1)
+        h["nodes"].append({"mesh": 0, "translation": [0.16, 0.22, 0.13]})
+        r = self.run_case(h, b, strict=True, lang="zh")
+        self.assertEqual(("pass", "failed"), (r["status"], r["delivery_status"]))
+        self.assertEqual(r["source_sha256"], r["verification"]["sha256"])
+        checks = r["verification"]["self_intersections"]
+        self.assertGreater(checks["violation_count_at_least"], 0)
+        self.assertEqual("fail", checks["status"])
+        self.assertIn("自交检查", Path(r["report_html"]).read_text(encoding="utf-8"))
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(0, main([str(self.src)]))
+            self.assertEqual(1, main([str(self.src), "--strict"]))
+
+        h["nodes"][1]["translation"] = [2, 0, 0]
+        self.out = self.root / "separate"
+        r = self.run_case(h, b, strict=True)
+        self.assertEqual("ready", r["delivery_status"])
+        self.assertEqual("source", r["verification"]["target"])
+        self.assertEqual("complete_float", r["verification"]["self_intersections"]["coverage"])
+        self.assertNotIn("self_intersections", r["not_checked"])
+        self.assertIn("printability", r["not_checked"])
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(0, main([str(self.src), "--strict", "--json"]))
+
+    def test_strict_checks_reopened_copy_before_publication(self):
+        faces = np.vstack([TETRA, np.asarray(TETRA) + 4, TETRA[:1]])
+        for delta, expected in [([0.16, 0.22, 0.13], "failed"), ([2, 0, 0], "ready")]:
+            points = np.vstack([POINTS, np.asarray(POINTS) + delta])
+            h, b, _ = fixture(points, faces)
+            self.out = self.root / expected
+            r = self.run_case(h, b, strict=True, repair=True)
+            self.assertEqual("failed", r["source_status"])
+            self.assertEqual(expected, r["delivery_status"])
+            self.assertEqual("candidate", r["verification"]["target"])
+            self.assertNotEqual(r["source_sha256"], r["verification"]["sha256"])
+            if expected == "ready":
+                self.assertEqual("repaired", r["status"])
+                self.assertTrue(r["candidate"]["review_required"])
+                self.assertEqual(r["candidate"]["sha256"], r["verification"]["sha256"])
+            else:
+                self.assertEqual("strict_failed", r["withheld_reason"])
+                self.assertIsNone(r["candidate"])
+                self.assertFalse((self.out / "candidate.glb").exists())
+
+    def test_strict_blocks_partial_search_and_skipped_checks(self):
+        from mesh_repair_advanced.verification import triangle_intersections
+
+        h, b, _ = fixture(faces=TETRA + TETRA[:1])
+        with patch(
+            "mesh_repair_advanced.glb.triangle_intersections",
+            side_effect=lambda *a, **kw: triangle_intersections(*a, max_tests=1, **kw),
+        ):
+            r = self.run_case(h, b, strict=True, repair=True)
+        checks = r["verification"]["self_intersections"]
+        self.assertTrue(checks["budget_exhausted"])
+        self.assertEqual("unknown", checks["status"])
+        self.assertEqual("needs_review", r["delivery_status"])
+        self.assertFalse((self.out / "candidate.glb").exists())
+
+        h, b, _ = fixture(faces=TETRA[:1])
+        self.out = self.root / "open"
+        r = self.run_case(h, b, strict=True)
+        self.assertEqual("needs_review", r["delivery_status"])
+        self.assertIsNone(r["verification"])
+        self.assertIn("vertex_links", r["not_checked"])
+
+    def test_strict_rejects_two_closed_rings_at_one_vertex(self):
+        points = POINTS + [[-1, 0, 0], [0, -1, 0], [0, 0, -1]]
+        faces = TETRA + np.array([0, 4, 6, 5])[TETRA].tolist()
+        h, b, _ = fixture(points, faces)
+        r = self.run_case(h, b, strict=True)
+        self.assertEqual(("pass", "failed"), (r["status"], r["delivery_status"]))
+        self.assertEqual(1, r["verification"]["vertex_links"]["non_manifold_vertices"])
+
     def test_cleanup_preserves_source_and_appearance_data(self):
         h, b, _ = fixture(faces=TETRA + [[2, 1, 0], [0, 1, 1]])
         r = self.run_case(h, b, repair=True)
         self.assertEqual(("repaired", "failed"), (r["status"], r["source_status"]))
+        self.assertEqual("needs_review", r["delivery_status"])
         c = r["candidate"]
         self.assertTrue(c["review_required"])
         self.assertEqual(c["removed_faces"], 2)
@@ -161,6 +240,8 @@ class TestGLB(unittest.TestCase):
             r["attributes"]["image_mime_examples"][0]["signature"], "image/jpeg"
         )
         self.assertIn("file signature disagree", Path(r["report_html"]).read_text())
+        self.out = self.root / "strict"
+        self.assertEqual("needs_review", self.run_case(h, b, strict=True)["delivery_status"])
 
     def test_read_only_and_refused_repairs(self):
         for face, attr, repair in [

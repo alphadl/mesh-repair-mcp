@@ -4,6 +4,15 @@ A boundary in a triangle index buffer can come from a UV chart, a hard normal,
 a material change, a separate object or an actual opening. Check the original
 and grouped views before deciding what to edit.
 
+## Start with a textured sample
+
+```sh
+mesh-repair glb-demo --out glb-demo
+```
+
+Open `glb-demo/review/report.html` to inspect the included
+`glb-demo/textured.glb` example. Use a fresh output directory.
+
 ## Run a local inspection
 
 The base Python package includes this command. No Blender process, external
@@ -35,7 +44,8 @@ report = run_glb("model.glb", "review")
 print(report["indexed"], report["positions"], report["risks"])
 ```
 
-In Full MCP mode, supply absolute local paths.
+For a single MCP tool, run `mesh-repair setup codex --mode glb`. Full mode also
+includes `mesh_glb_audit`. Supply absolute local paths in either mode.
 
 ```json
 {
@@ -72,7 +82,7 @@ In Full MCP mode, supply absolute local paths.
   oriented edge incidence independently. See `manifold_mappings`. An invalid
   mapping raises an input error. Render-index boundaries remain visible.
 
-| Status | Exit | Meaning |
+| `status` | Default exit | Meaning |
 |---|---:|---|
 | `pass` | 0 | The scoped triangle and edge checks raised no flags. |
 | `repaired` | 0 | A new review copy passed the scoped readback checks. |
@@ -80,10 +90,46 @@ In Full MCP mode, supply absolute local paths.
 | `failed` | 1 | Indexed defects remain and no candidate was produced. |
 | `error` | 2 | Input, file handling or readback failed. |
 
-The GLB command does not test self-intersections, vertex links, rendered
-appearance, design intent or printability. Use
-[separate geometric verification](asset-evaluation.md) for additional
-geometry checks. Always review the final appearance in the target renderer.
+## Require closed geometry in automation
+
+```sh
+mesh-repair glb model.glb --strict --out-dir verified --json
+mesh-repair glb model.glb --strict --repair --out-dir checked-copy
+```
+
+The CLI shortcut `mesh-repair auto model.glb` requests strict verification and
+index cleanup. Add `--inspect-only` to keep strict checks and skip cleanup.
+CAD requirements do not apply to GLBs. For MCP use `mesh_glb_audit`.
+
+In Python pass `strict=True` to `run_glb`. In MCP add `"strict": true` to
+the arguments above. Require **`delivery_status == "ready"`** for this gate.
+The original `status` always describes the scoped index checks and cleanup.
+Two closed shells that cross can still have `status: pass`.
+
+| `delivery_status` | Strict exit | Meaning |
+|---|---:|---|
+| `ready` | 0 | The source or reopened review copy cleared the strict geometry checks. |
+| `needs_review` | 1 | Initial review flags, image signature mismatch, skipped checks or incomplete coverage prevent acceptance. |
+| `failed` | 1 | Unresolved indexed defect, disconnected vertex link or confirmed intersection. |
+
+Errors still exit 2. Without `--strict`, scoped exit codes stay unchanged and
+delivery never reports `ready`. Strict verification starts only after the scoped
+checks clear. It counts disconnected rings at indexed vertices and checks the
+entire selected scene for triangle intersections in world space, including
+pairs from different instances. There is no position weld. When a repair is
+attempted, the same gate runs on the reopened staged file before publication.
+A blocked copy is withheld. Inspect `verification.target` and
+`verification.sha256` to identify the checked bytes. Skipped verification
+appears as `null` with outstanding checks in `not_checked`.
+
+The floating-point search can take significantly more time and memory on
+large scenes. See `verification.self_intersections` for tolerance, search
+budgets and coverage. Only a completed `complete_float` search with zero
+violations can pass. A limited search with no confirmed intersection returns
+`unknown`. Confirmed violations still fail if the budget runs out.
+This gate does not establish outward orientation, design intent, printability
+or visual fidelity. Always review a copy in the target renderer. See
+[asset evaluation](asset-evaluation.md) for additional geometry checks.
 
 ## Request a conservative copy
 

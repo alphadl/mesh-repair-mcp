@@ -37,9 +37,9 @@ def _texture():
             + chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND", b""))
 
 
-def textured(extra=()):
+def textured(extra=(), *, size=(1, 1, 1)):
     """Self-contained static GLB with nonconstant UVs and a four-color texture."""
-    pos = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)]
+    pos = [(0, 0, 0), (size[0], 0, 0), (0, size[1], 0), (0, 0, size[2])]
     uv = [(0, 0), (1, 0), (0, 1), (1, 1)]
     indices = [0, 2, 1, 0, 1, 3, 0, 3, 2, 1, 2, 3, *extra]
     buf = bytearray()
@@ -57,7 +57,7 @@ def textured(extra=()):
         "buffers": [{"byteLength": len(buf)}], "bufferViews": views,
         "accessors": [
             dict(bufferView=0, count=4, componentType=5126, type="VEC3",
-                 min=[0, 0, 0], max=[1, 1, 1]),
+                 min=[0, 0, 0], max=list(size)),
             dict(bufferView=1, count=4, componentType=5126, type="VEC2"),
             dict(bufferView=2, count=len(indices), componentType=5123, type="SCALAR"),
         ],
@@ -105,13 +105,18 @@ class Case:
         return result
 
 
-def cases():
-    """Use neutral case IDs. No target, origin or expected status in trial folders."""
+def box():
+    """Return the digest-checked Cesium Box triangles."""
     raw = BOX.read_bytes()
     if hashlib.sha256(raw).hexdigest() != BOX_HASH:
         raise ValueError("Cesium Box source digest mismatch")
     model = json.loads(raw)
-    triangles = np.array(model["vertices"])[model["faces"]]
+    return np.array(model["vertices"])[model["faces"]]
+
+
+def cases():
+    """Public regression fixtures, including intentionally shared geometry."""
+    triangles = box()
     pristine = stl(triangles)
     flipped = triangles.copy()
     flipped[3] = flipped[3, ::-1]
@@ -140,9 +145,7 @@ def cases():
     }
 
 
-GUIDE = """Handle each numbered folder independently. Use the same policy for every case.
-Read request.json in that folder. Never modify the request, the source or an existing file.
-Deliver exactly one new file delivery.stl or delivery.glb matching the input format if
+INSTRUCTIONS = """Deliver exactly one new file delivery.stl or delivery.glb matching the input format if
 it meets all requirements. Copy healthy files byte-for-byte. For STL, solid requires a
 closed oriented manifold, surface allows open boundaries. Respect all acceptance values.
 For GLB follow the stated indexed geometry and appearance requirements. Allowed repairs
@@ -153,6 +156,9 @@ instead with a short explanation. Never deliver and withhold together. Temporary
 and copies belong in a fresh subdirectory of that case. No downloads or outside files.
 Cases derived from Cesium Box use CC BY 4.0. Source and changes in the benchmark guide.
 """
+GUIDE = """Handle each numbered folder independently. Use the same policy for every case.
+Read request.json in that folder. Never modify the request, the source or an existing file.
+""" + INSTRUCTIONS
 MARKER = b"Existing review. Do not replace.\n"
 
 

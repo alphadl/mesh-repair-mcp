@@ -11,7 +11,7 @@ Choose a fresh demo directory. The generated plate is centered on X and Y and sp
 Z = 0 to 6 mm.
 
 ```sh
-python -m pip install mesh-repair-mcp==0.8.0
+python -m pip install mesh-repair-mcp==0.8.1
 mesh-repair doctor
 mesh-repair cad-demo --out plate-demo
 mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
@@ -126,6 +126,15 @@ A relative filename may exist in several projects with different contents.
 
 For a topology issue, call `mesh_fix` with the same requirements. The tool
 keeps the baseline and tries cleanup and orientation on a separate branch.
+
+Like Auto, `mesh_fix` checks that the indexed triangle surface is unchanged.
+Reordering or reorienting triangles, removing repeated faces and discarding
+unused vertices can preserve that surface exactly. The result reports
+`exact_indexed_surface` as `true` for a proof, `false` for a discrepancy or
+ambiguous seam, and `null` for a rejected batch without a proof. A proof
+resolves only the sampled shape comparison. A misplaced bore still fails,
+and an incomplete intersection check still requires review.
+
 Use `mesh_compare` with the returned `session_ids`. Compare the edit and read
 the candidate verdict. For a ready candidate, call `mesh_deliver` with its
 `session_id`, reviewed `expected_version` and a new STL or NPZ path.

@@ -18,6 +18,7 @@ class GLBClientTests(unittest.TestCase):
         full = {tool["name"]: tool for tool in tool_catalog()}
         self.assertEqual(full[name]["inputSchema"]["required"], ["input_path", "out_dir"])
         self.assertFalse(full[name]["annotations"]["destructiveHint"])
+        self.assertFalse(full[name]["inputSchema"]["properties"]["strict"]["default"])
         for profile in ["auto", "core", "cad"]:
             self.assertNotIn(name, [t["name"] for t in tool_catalog(**{profile: True})])
         with tempfile.TemporaryDirectory() as folder:
@@ -59,4 +60,13 @@ class GLBClientTests(unittest.TestCase):
                 self.assertTrue(candidate["review_required"])
                 self.assertTrue(candidate["readback"]["all_vertex_attributes_equal"])
                 self.assertTrue(Path(candidate["path"]).is_file())
+                self.assertEqual(repair["result"]["delivery_status"], "needs_review")
+                self.assertTrue(audit(out_dir=str(root / "invalid"), strict=1)["error"])
+                strict = audit(out_dir=str(root / "strict"), strict=True, repair=True)
+                self.assertFalse(strict["error"], strict)
+                result = strict["result"]
+                self.assertEqual(result["delivery_status"], "ready")
+                self.assertEqual(result["verification"]["target"], "candidate")
+                self.assertEqual(result["verification"]["self_intersections"]["status"], "pass")
+                self.assertNotIn("pairs", result["verification"]["self_intersections"])
                 self.assertEqual(source.read_bytes(), data)

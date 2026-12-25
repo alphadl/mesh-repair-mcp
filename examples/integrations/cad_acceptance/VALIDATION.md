@@ -2,14 +2,14 @@
 
 [Run the example](README.md#run-the-example) and inspect one fresh run
 directory per adapter. The client must discover all four CAD tools. A passing
-run has 32 tool calls across seven cases.
+run has 33 tool calls across seven cases.
 
 | Tool | Calls | Evidence |
 | --- | ---: | --- |
-| `mesh_check` | 9 | Seven inputs plus both delivered STLs, reopened with their original contracts |
+| `mesh_check` | 10 | Seven inputs plus all three delivered STLs, reopened with their original contracts |
 | `mesh_fix` | 7 | One candidate and a separate original session for each fixture |
 | `mesh_compare` | 1 | The reversed-face original fails and its repaired candidate passes |
-| `mesh_deliver` | 15 | Two deliveries, two overwrite refusals, one stale version, five withheld candidates and five rejected waivers |
+| `mesh_deliver` | 15 | Three deliveries, three overwrite refusals, one stale version, four withheld candidates and four rejected waivers |
 
 ## What counts as a pass
 
@@ -39,12 +39,3 @@ installs the checkout, runs all three clients in fresh directories and compares
 the seven verdict pairs, input hashes and saved STL bytes. Its logs show
 the dependency versions, outcomes and output hashes. Full traces stay on
 the runner. [View workflow runs](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/cad-acceptance.yml).
-
-## Local reference run
-
-On 26 December 2026 the updated SDK example ran with Python 3.12.11,
-Mesh Repair MCP 0.8.0, MCP SDK 1.30.0 and NumPy 2.5.5. It passed all seven
-cases under `python -O`, including a measured bore spacing of 40.5000001 mm
-for the offset fixture. Seven host tests also passed. The run used the local
-checkout. The optional adapters have separate invocations so their results
-can be checked independently in the same environment.

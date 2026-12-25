@@ -17,8 +17,10 @@ import agentic_mesh
 from agentic_mesh.interfaces import StdioSession, main, tool_catalog
 from agentic_mesh.workspace import Workspace
 from mesh_repair_advanced.agent_tools import dispatch_agent_tool
+from mesh_repair_advanced.auto_repair import auto_repair
+from mesh_repair_advanced.backends.numpy_backend import NumpyBackend
 from mesh_repair_advanced.cad import mesh_check
-from mesh_repair_advanced.io import load_mesh
+from mesh_repair_advanced.io import AssetIOError, load_mesh
 
 
 class CadToolsTests(unittest.TestCase):
@@ -240,7 +242,88 @@ class CadToolsTests(unittest.TestCase):
         self.assertEqual(output.read_bytes(), data)
         self.assertEqual(self.input.read_bytes(), source)
 
+    def test_auto_and_staged_delivery_agree_on_downloadable_plates(self):
+        from agentic_mesh.plate_demo import CONTRACT, plate, write_stl
+
+        # Match scripts/build_auto_page.py, including mixed winding and a repeat.
+        bracket = plate()
+        bracket[2::12] = bracket[2::12, ::-1]
+        for name, triangles, status in [
+            ("bracket", np.concatenate([bracket, bracket[:1]]), "ready"),
+            ("offset", plate(dx=0.5), "failed"),
+        ]:
+            with self.subTest(name=name):
+                source = self.root / f"{name}.stl"
+                write_stl(source, triangles)
+                before = source.read_bytes()
+                auto = auto_repair(source, acceptance=CONTRACT)
+                fixed = self.tool(
+                    "mesh_fix", input_path=str(source), acceptance=CONTRACT
+                )["result"]
+                self.assertEqual((auto["status"], fixed["status"]), (status, status))
+                self.assertTrue(auto["guard"]["exact_indexed_surface"])
+                self.assertIs(fixed["exact_indexed_surface"], True)
+                compared = self.tool("mesh_compare", session_ids=fixed["session_ids"])
+                candidates = {c["session_id"]: c for c in compared["result"]["candidates"]}
+                candidate = candidates[fixed["session_id"]]
+                self.assertEqual(candidate["delivery_status"], status)
+                self.assertEqual(candidate["evidence_id"], fixed["evidence_id"])
+                target = self.root / f"{name}-delivered.stl"
+                receipt = self.tool(
+                    "mesh_deliver", session_id=fixed["session_id"],
+                    expected_version=fixed["version"], output_path=str(target),
+                )
+                self.assertEqual(source.read_bytes(), before)
+                if status == "ready":
+                    self.assertTrue(receipt["ok"])
+                    self.assertEqual(target.read_bytes(), Path(auto["output_path"]).read_bytes())
+                    self.assertEqual(mesh_check(target, acceptance=CONTRACT)["status"], "ready")
+                else:
+                    self.assertIn("holes", fixed["failed_checks"])
+                    self.assertFalse(receipt["ok"])
+                    self.assertFalse(target.exists())
+                    self.assertIsNone(auto["output_path"])
+
+    def test_small_displacement_requires_review_even_after_reopening(self):
+        self.write([self.faces[0][::-1], *self.faces[1:]])
+        apply = NumpyBackend.apply
+
+        def moved(backend, mesh, op, parameters):
+            candidate = apply(backend, mesh, op, parameters)
+            if op == "orient":
+                candidate.vertices[0, 0] += 1e-6
+            return candidate
+
+        with patch.object(NumpyBackend, "apply", moved):
+            fixed = self.tool("mesh_fix", input_path=str(self.input))["result"]
+        self.assertEqual(fixed["edit_status"], "accepted")
+        self.assertIs(fixed["exact_indexed_surface"], False)
+        self.assertEqual(fixed["status"], "needs_review")
+        self.assertIn("indexed triangle surface", " ".join(fixed["review_reasons"]))
+        target = self.root / "moved.stl"
+        receipt = self.tool(
+            "mesh_deliver", session_id=fixed["session_id"],
+            expected_version=fixed["version"], output_path=str(target),
+        )
+        self.assertFalse(receipt["ok"])
+        self.assertFalse(target.exists())
+
+    def test_unsupported_glb_has_cli_and_full_catalog_guidance(self):
+        glb = self.root / "model.GLB"
+        glb.write_bytes(b"unsupported")
+        with patch("mesh_repair_advanced.cad.load_mesh", side_effect=AssetIOError("unsupported")):
+            for function in (auto_repair, mesh_check):
+                with self.subTest(tool=function.__name__), self.assertRaises(ValueError) as error:
+                    function(glb)
+                self.assertIn("mesh-repair glb model.glb --out-dir", str(error.exception))
+                self.assertIn("mesh_glb_audit", str(error.exception))
+                self.assertIn("Full", str(error.exception))
+        with self.assertRaises(AssetIOError) as error:
+            mesh_check(self.root / "missing.glb")
+        self.assertEqual(error.exception.code, "input_not_found")
+
     def test_delivery_never_waives_failed_or_incomplete_checks(self):
+        self.write(self.faces + self.faces[:1])
         for contract, status in [
             ({"expected_components": 2}, "failed"),
             ({"max_tests": 1}, "needs_review"),
@@ -249,6 +332,7 @@ class CadToolsTests(unittest.TestCase):
                 "mesh_fix", input_path=str(self.input), acceptance=contract
             )["result"]
             self.assertEqual(fixed["status"], status)
+            self.assertIs(fixed["exact_indexed_surface"], True)
             dest = self.root / "forbidden.stl"
             args = {
                 "session_id": fixed["session_id"],

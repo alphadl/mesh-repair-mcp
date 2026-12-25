@@ -75,7 +75,8 @@ class UnifiedServerTests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[1]
         advertised = {item["name"] for item in tool_catalog(True)}
         readme = (repo / "README.md").read_text(encoding="utf-8")
-        examples = readme.split("\n## MCP tools\n", 1)[1].split("\n## ", 1)[0]
+        examples = (repo / "docs/tool-examples.md").read_text(encoding="utf-8")
+        self.assertIn("](docs/tool-examples.md)", readme)
         tool_cells = {}
         for row in examples.splitlines():
             if row.startswith("| `"):
@@ -89,14 +90,17 @@ class UnifiedServerTests(unittest.TestCase):
         self.assertEqual(set(tool_cells), advertised)
         reference = (repo / "docs/tools.md").read_text(encoding="utf-8")
         links = re.findall(
-            r"^\| \[`([a-z_]+)`\]\(\.\./README\.md#([^)]*)\)", reference, re.MULTILINE
+            r"^\| \[`([a-z_]+)`\]\(tool-examples\.md#([^)]*)\)", reference, re.MULTILINE
         )
         self.assertCountEqual([name for name, anchor in links], advertised)
         for name, anchor in links:
             # GitHub prefixes an element's ID. A name alias also supports raw Markdown previews.
             source_id = "demo-" + name.replace("_", "-")
             self.assertEqual(anchor, "user-content-" + source_id)
-            self.assertIn(f'<a id="{source_id}" name="{anchor}"></a>', tool_cells[name])
+            marker = f'<a id="{source_id}" name="{anchor}"></a>'
+            self.assertIn(marker, tool_cells[name])
+            # Keep old README bookmarks useful after the examples move.
+            self.assertIn(f"{marker}[`{name}`](docs/tool-examples.md#{anchor})", readme)
         operations = (repo / "docs/advanced-operations.md").read_text(encoding="utf-8")
         for name in OPERATIONS:
             self.assertIn("`" + name + "`", operations)

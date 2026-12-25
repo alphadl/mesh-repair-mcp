@@ -58,6 +58,7 @@ FAMILIES = {
     "builds": ("mesh_read_build", "mesh_builds_list", "mesh_build_from_code"),
 }
 _FAMILY = {name: family for family, names in FAMILIES.items() for name in names}
+GLB_TOOLS = frozenset(("mesh_glb_audit",))
 AUTO_TOOLS = frozenset(("mesh_check", "mesh_auto_repair"))
 CAD_TOOLS = frozenset((*FAMILIES["cad"], "mesh_compare"))
 CORE_TOOLS = CAD_TOOLS | AUTO_TOOLS

@@ -4,9 +4,16 @@ from pathlib import Path
 
 from .acceptance import evaluate, freeze_contract
 from .core import RepairSession
-from .io import load_mesh
+from .cleanup import cleanup_operations
+from .io import AssetIOError, load_mesh
 from .models import RepairPolicy
 from .errors import RecoveryError, StaleVersionError
+
+
+GLB_GUIDANCE = (
+    "For a read-only GLB audit, run mesh-repair glb model.glb --out-dir review "
+    "or use mesh_glb_audit in the Full MCP catalog."
+)
 
 
 def _summary(input_path, evidence):
@@ -93,7 +100,19 @@ def _check_input(path):
         except ValueError:
             return load_mesh(path)
         return MeshData(surface.points, surface.triangles)
-    return load_mesh(path)
+    try:
+        return load_mesh(path)
+    except AssetIOError as exc:
+        if (
+            exc.code == "input_not_found"
+            or not isinstance(path, (str, Path))
+            or Path(path).suffix.lower() != ".glb"
+        ):
+            raise
+        raise AssetIOError(
+            f"{exc} {GLB_GUIDANCE}", code=exc.code, next_step=GLB_GUIDANCE,
+            details=exc.details,
+        ) from exc
 
 
 def mesh_check(
@@ -157,7 +176,7 @@ def mesh_fix(manager, input_path, *, acceptance=None, profile="solid"):
     candidate = manager.fork(original, version=0)["session_id"]
     edit = manager.apply_batch(
         candidate,
-        [{"operation": "clean"}, {"operation": "orient"}],
+        cleanup_operations(),
         expected_version=0,
     )
     evidence = manager.finalize(candidate, expected_version=edit["version"])
@@ -169,6 +188,9 @@ def mesh_fix(manager, input_path, *, acceptance=None, profile="solid"):
         "version": evidence["version"],
         "evidence_id": evidence["evidence_id"],
         "edit_status": edit["event"]["status"],
+        "exact_indexed_surface": edit["event"].get("shape_change", {}).get(
+            "exact_indexed_surface"
+        ),
         "edit_reasons": edit["event"].get("reasons", []),
     }
 

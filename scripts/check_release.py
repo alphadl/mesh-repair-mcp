@@ -30,9 +30,9 @@ def main():
     # Verify the actual installed distribution, including every public mode.
     # This runs outside the checkout so an editable/source import cannot hide a
     # missing wheel file or an obsolete launcher default.
-    from agentic_mesh.advanced import AUTO_TOOLS, CAD_TOOLS, CORE_TOOLS
+    from agentic_mesh.advanced import AUTO_TOOLS, CAD_TOOLS, CORE_TOOLS, GLB_TOOLS
 
-    expected_modes = {"auto": AUTO_TOOLS, "cad": CAD_TOOLS, "core": CORE_TOOLS}
+    expected_modes = {"auto": AUTO_TOOLS, "cad": CAD_TOOLS, "core": CORE_TOOLS, "glb": GLB_TOOLS}
     for mode, names in expected_modes.items():
         assert {tool["name"] for tool in tool_catalog(**{mode: True})} == set(names)
     assert {
@@ -50,7 +50,7 @@ def main():
                for ep in release.entry_points)
     assert {"LICENSE", "PROVENANCE.md"} <= {p.name for p in release.files}
     with tempfile.TemporaryDirectory() as temp:
-        for mode in ("auto", "cad", "core", "full"):
+        for mode in ("auto", "cad", "core", "glb", "full"):
             probe = subprocess.run(
                 [sys.executable, "-I", "-m", "agentic_mesh", "doctor", "--mcp",
                  "--mode", mode, "--launcher", "python"],

@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0, str(HERE.parents[1]))
 
-from benchmarks.agent_delivery.cases import textured
+from agentic_mesh.glb_demo import textured_sample
 from mesh_repair_advanced.glb import run_glb
 
 
@@ -83,12 +83,14 @@ def build(data, dest):
     (dest / "index.html").write_text(page, encoding="utf-8")
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp).resolve()
-        source = root / "model.glb"
-        source.write_bytes(textured([0, 2, 1, 0, 0, 1]))
+        source = root / "textured.glb"
+        source.write_bytes(textured_sample())
+        (dest / source.name).write_bytes(source.read_bytes())
         for lang in ("en", "zh"):
-            result = run_glb(source, root / lang, repair=True, lang=lang)
+            result = run_glb(source, root / lang, repair=True, strict=True, lang=lang)
             html = Path(result["report_html"]).read_text(encoding="utf-8")
-            require(result["status"] == "repaired" and str(root) not in html, "Bad sample")
+            require(result["status"] == "repaired" and result["delivery_status"] == "ready"
+                    and str(root) not in html, "Bad sample")
             (dest / f"sample-{lang}.html").write_text(html, encoding="utf-8")
 
 

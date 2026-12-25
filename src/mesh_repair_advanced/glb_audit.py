@@ -193,11 +193,18 @@ def _manifold(asset):
     return reports
 
 
-def audit(asset):
+def indexed_scene(asset):
+    """Keep each instance distinct, in world space and scene traversal order."""
     parts = asset.parts
     v = np.concatenate([p.vertices for p in parts])
     offsets = np.cumsum([0] + [len(p.vertices) for p in parts[:-1]])
     f = np.concatenate([p.faces + int(start) for p, start in zip(parts, offsets)])
+    return v, f
+
+
+def audit(asset):
+    parts = asset.parts
+    v, f = indexed_scene(asset)
     # Affine transforms preserve collinearity, but world-space roundoff
     # can turn a zero cross product into a tiny nonzero one. Both views
     # retain the original face order, so they can share this local mask.
