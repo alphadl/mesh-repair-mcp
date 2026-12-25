@@ -81,11 +81,14 @@ def metrics(v, f):
                 winding=int(((count == 2) & (forward != 1)).sum()))
 
 
-def load(row):
+def load(row, *, save_to=None):
     path = f"outputs/{row['model']}/{row['prompt']}.glb"
     raw = fetch(f"{ROOT}/datasets/{REPO}/resolve/{REV}/" + quote(path), row['size'])
     if len(raw) != row["size"] or hashlib.sha256(raw).hexdigest() != row["sha256"]:
         raise ValueError("source digest mismatch")
+    if save_to is not None:
+        with Path(save_to).open("xb") as out:
+            out.write(raw)
     magic, version, size, length, tag = struct.unpack_from("<4sIII4s", raw)
     if (magic, version, size, tag) != (b"glTF", 2, len(raw), b"JSON"):
         raise ValueError("not GLB2")

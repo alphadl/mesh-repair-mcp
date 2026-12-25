@@ -58,6 +58,8 @@ jobs:
           python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-core" --mode core
           python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-full" --mode full
           python benchmarks/asset_regression/run.py --out "$RUNNER_TEMP/asset-regression"
+          python benchmarks/generated/study.py --out "$RUNNER_TEMP/verification"
+          python benchmarks/agent_delivery/run.py baseline --out "$RUNNER_TEMP/agent-delivery"
       - name: Save aggregate regression evidence
         if: always() && matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -68,6 +70,7 @@ jobs:
             ${{ runner.temp }}/recovery-core/summary.json
             ${{ runner.temp }}/recovery-full/summary.json
             ${{ runner.temp }}/asset-regression/results.json
+            ${{ runner.temp }}/agent-delivery/summary.json
   client-setup:
     needs: changes
     if: needs.changes.outputs.client == 'true'

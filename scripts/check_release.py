@@ -36,6 +36,7 @@ def main():
     for mode, names in expected_modes.items():
         assert {tool["name"] for tool in tool_catalog(**{mode: True})} == set(names)
     assert {
+        "mesh_glb_audit",
         "mesh_check",
         "mesh_auto_repair",
         "mesh_fix",

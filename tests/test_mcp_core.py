@@ -38,8 +38,8 @@ class CoreTests(unittest.TestCase):
                     {"--auto", "--cad", "--core", "--allow-code-execution"} & set(args)
                 )
             self.assertFalse(workspace.exists())
-            self.assertEqual(len(tool_catalog()), 47)
-            self.assertEqual(len(tool_catalog(True)), 48)
+            self.assertEqual(len(tool_catalog()), 48)
+            self.assertEqual(len(tool_catalog(True)), 49)
             with patch("shutil.which", return_value="/usr/bin/uvx"):
                 self.assertIn("--auto", self.config("--launcher", "uvx"))
                 args = self.config("--core", "--launcher", "uvx")

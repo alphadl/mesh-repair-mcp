@@ -43,7 +43,7 @@ def verification_schema():
             "max_broadphase_tests": {
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 10000000,
+                "maximum": 200000000,
                 "default": 2000000,
             },
             "surface_samples": {
@@ -337,11 +337,15 @@ def _triangle_pair(first, second, shared, tolerance):
                 min(others) > tolerance or max(others) < -tolerance
             ):
                 return None
+    # A shallow angle can still span more than the linear tolerance across
+    # the faces. Neither projection as coplanar nor separation is then proven.
+    plane_offset = max(float(np.abs(da).max()), float(np.abs(db).max()))
     if (
         float(da.min()) > 0
         or float(da.max()) < 0
         or float(db.min()) > 0
         or float(db.max()) < 0
+        or (length <= angular and plane_offset > tolerance)
     ):
         if not len(shared) and _separated_on_edge_axis(
             first, second, na, nb, local_scale, tolerance
@@ -356,8 +360,6 @@ def _triangle_pair(first, second, shared, tolerance):
     if length <= angular:
         # Project only numerically coplanar surfaces. A small non-zero plane
         # separation remains uncertain, rather than becoming a false overlap.
-        if max(float(np.abs(da).max()), float(np.abs(db).max())) > tolerance:
-            return None
         points, area = _coplanar_polygon(first, second, na, tolerance)
         if not points:
             if _coplanar_gap(first, second) <= tolerance:
@@ -372,8 +374,7 @@ def _triangle_pair(first, second, shared, tolerance):
             return None
         uncertainty = (
             length > 1e-13
-            or max(float(np.abs(da).max()), float(np.abs(db).max()))
-            > local_scale * np.finfo(float).eps * 32
+            or plane_offset > local_scale * np.finfo(float).eps * 32
         )
         positive_area = area > tolerance * tolerance
         return {
@@ -513,10 +514,18 @@ def triangle_intersections(
     ``complete_float`` means this floating-point search completed at the stated
     tolerance, not an exact certificate. Near-tolerance ambiguity remains limited.
     """
+    return _intersection_search(
+        mesh, max_pairs, max_tests, tolerance, max_broadphase_tests, accelerated=True
+    )
+
+
+def _intersection_search(
+    mesh, max_pairs, max_tests, tolerance, max_broadphase_tests, *, accelerated
+):
     mesh = _mesh(mesh)
     _integer(max_pairs, "max_pairs", 1, 10000)
     _integer(max_tests, "max_tests", 1, 2000000)
-    _integer(max_broadphase_tests, "max_broadphase_tests", 1, 10000000)
+    _integer(max_broadphase_tests, "max_broadphase_tests", 1, 200000000)
     tolerance = _real(tolerance, "tolerance", True)
     triangles = mesh.vertices[mesh.faces]
     minimum = triangles.min(axis=1)
@@ -527,8 +536,13 @@ def triangle_intersections(
     tested = 0
     uncertain = 0
     stopped = False
-    broad = {"examined": 0, "stopped": False, "queries": 0}
-    for first, second in _broad_pairs(
+    broad = {"examined": 0, "stopped": False, "queries": 0, "fast_rejections": 0}
+    generator = _broad_pairs
+    if accelerated and len(triangles) >= 256:
+        from .intersection_index import clip_pairs
+
+        generator = clip_pairs
+    for first, second in generator(
         mesh, triangles, minimum, maximum, tolerance, max_broadphase_tests, broad
     ):
         if tested >= max_tests:
@@ -587,6 +601,10 @@ def triangle_intersections(
         "violation_count": violations,
         "uncertain_pairs": uncertain,
         "tested_pairs": tested,
+        "search_complete": not stopped,
+        "budget_exhausted": stopped and not broad.get("query_error", False),
+        "fast_rejections": broad["fast_rejections"],
+        "internal_box_tests": broad.get("internal_box_tests", 0),
         "broadphase_pairs_examined": broad["examined"],
         "bvh_queries": broad["queries"],
         "bvh_precision_fallback": broad["bvh_precision_fallback"],
@@ -604,7 +622,7 @@ def triangle_intersections(
         "limitations": [
             "Floating-point, tolerance-dependent intersection detection; not an exact certificate.",
             "Near-coplanar/point-contact ambiguities and degenerate triangles are reported as limited.",
-            "Broadphase includes shared-index triangles; only contact confined to shared geometry is excluded.",
+            "Shared-index triangles require a geometric separation witness or clipping.",
             "Blender BVH sphere queries use a float32 rounding margin and float64 AABB filtering; they are not exact predicates.",
         ],
     }
@@ -1057,7 +1075,7 @@ def verify_mesh(mesh, reference=None, options=None):
         if intersections["coverage"] != "complete_float"
         else "pass",
         "coverage": intersections["coverage"],
-        "details": "Includes triangles sharing vertex indices; normal shared geometry is excluded after clipping.",
+        "details": "Includes shared-index triangles. Only geometric separation or clipping excludes normal shared contact.",
     }
     if settings["require_closed"]:
         checks["closed"] = {

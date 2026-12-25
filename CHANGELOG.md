@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 · 2026-12-26
+
+- Add `mesh-repair glb` and the Full-only `mesh_glb_audit` tool. Inspect indexed and coincident geometry, UVs, normals and materials in local English or Chinese reports. Reopen eligible index-only copies and verify the retained surface and attributes. Other modes retain their tool counts.
+- Accelerate large triangle searches with a NumPy hierarchy and conservative separation tests. Report traversal, search completion and unresolved near-plane contacts separately. A partial search cannot certify a clean mesh.
+- Publish per-file results for 100 original GLBs and a separate 12-task delivery benchmark with artifact grading, seven scripted controls and two single-session agent trials. Include the machine-readable results in release downloads.
+
 ## 0.7.1 · 2026-12-24
 
 - Separate hole count, spacing and individual bore results in English and Chinese Auto reports. Show the spacing tolerance and excess in the terminal. The drawing checks and delivery verdicts are unchanged.

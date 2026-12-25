@@ -1,0 +1,130 @@
+# Inspect a generated GLB before welding
+
+A boundary in a triangle index buffer can come from a UV chart, a hard normal,
+a material change, a separate object or an actual opening. Check the original
+and grouped views before deciding what to edit.
+
+## Run a local inspection
+
+The base Python package includes this command. No Blender process, external
+viewer, model download or network service is required.
+
+```sh
+mesh-repair glb model.glb --out-dir inspection --json
+mesh-repair glb model.glb --out-dir inspection-zh --lang zh
+```
+
+Open `report.html` locally. Its three projections overlay sampled source
+boundary edges in teal, original over-incident edges in purple and over-incident
+edges after grouping in orange. The background shows up to 1,600 triangles.
+Each overlay shows up to 360 edges. Use the counts and the indexed edge
+examples in `report.json` to investigate the affected area. The HTML contains
+sampled shape information. The JSON includes absolute paths and coordinates.
+Check both before sharing them.
+
+The tool uses a fresh directory for every run. Omit `--out-dir` to choose the
+next free sibling named `model-review`, `model-review-2` and so on. Paths with
+symlinks and pre-existing output directories are refused.
+
+In Python, call the same evaluator directly.
+
+```python
+from mesh_repair_advanced.glb import run_glb
+
+report = run_glb("model.glb", "review")
+print(report["indexed"], report["positions"], report["risks"])
+```
+
+In Full MCP mode, supply absolute local paths.
+
+```json
+{
+  "name": "mesh_glb_audit",
+  "arguments": {
+    "input_path": "/project/model.glb",
+    "out_dir": "/project/inspection",
+    "repair": false,
+    "lang": "en"
+  }
+}
+```
+
+## Interpret the measurements
+
+- `indexed` counts triangles by their render indices, keeping each primitive
+  instance separate. The reader applies the selected scene's node transforms.
+  It uses scene 0 when a default scene is absent.
+- `positions` groups exactly equal world coordinates across the entire selected
+  scene, including separate nodes. No distance tolerance is used. This
+  simulation never modifies the asset. A reduction in boundaries combined
+  with an increase in `nonmanifold` edges is a reason to avoid global welding.
+  See the [100-file audit](../benchmarks/generated/README.md).
+- Both views count duplicate triangles independently of winding. Edge
+  incidence excludes zero-area faces and includes duplicates. `nonmanifold`
+  counts edges incident to more than two faces. `winding` counts two-face
+  edges traversed in the same direction.
+- `seams` samples up to 1,024 groups of exactly two matching boundary edges.
+  UV and normal differences compare like-typed stored values at the aligned
+  endpoints. Distinct materials, primitives and nodes are recorded separately.
+  The counts can overlap. These clues cannot establish the intended topology.
+- When a mesh declares [EXT_mesh_manifold](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_mesh_manifold/README.md),
+  the reader checks the declared mapping, exact positional equality and
+  oriented edge incidence independently. See `manifold_mappings`. An invalid
+  mapping raises an input error. Render-index boundaries remain visible.
+
+| Status | Exit | Meaning |
+|---|---:|---|
+| `pass` | 0 | The scoped triangle and edge checks raised no flags. |
+| `repaired` | 0 | A new review copy passed the scoped readback checks. |
+| `needs_review` | 1 | Inspect boundaries, coincident positions or reflected nodes before proceeding. |
+| `failed` | 1 | Indexed defects remain and no candidate was produced. |
+| `error` | 2 | Input, file handling or readback failed. |
+
+The GLB command does not test self-intersections, vertex links, rendered
+appearance, design intent or printability. Use
+[separate geometric verification](asset-evaluation.md) for additional
+geometry checks. Always review the final appearance in the target renderer.
+
+## Request a conservative copy
+
+```sh
+mesh-repair glb model.glb --out-dir cleanup --repair
+```
+
+The only permitted edits are dropping triangles with a repeated index and
+removing redundant copies of an oriented index triple, including cyclic
+rotations. Opposite winding, distinct collinear vertices, UV splits and
+open boundaries are left for review. There is no automated welding or filling.
+
+Cleanup requires one static, indexed, opaque primitive in a single mesh,
+scene and mesh instance with no declared extensions or reflection. The
+writer appends an index buffer and retains all original binary data. It
+reopens the temporary GLB, compares the oriented triangle set independently,
+checks the retained index order, every vertex attribute, the original binary
+payload and unchanged metadata, and repeats both topology views. Any
+remaining flag withholds the copy. A file system supporting hard links is
+required for exclusive publication as `candidate.glb`.
+
+Read `source_status`, `withheld_reason` and `candidate.readback`. A clean
+source produces no redundant copy. A candidate retains the original image
+data but the report cannot certify pixel equivalence under lighting,
+materials, renderer defaults or deformation.
+
+## Input scope
+
+Use static GLB 2.0 triangle scenes with one embedded BIN chunk, float32
+positions and dense render accessors. Interleaved vertex attributes and
+non-indexed triangles are supported for inspection. The optional manifold
+index accessor can use a sparse patch. No external resources are resolved.
+Images may use embedded buffer views or base64 data URIs for PNG, JPEG, WebP
+and KTX2. Texture source references can use `EXT_texture_webp` or
+`KHR_texture_basisu`. The reader preserves image payloads without decoding their
+pixels. `attributes.image_mime_mismatches` counts mismatches between the declared
+type and the image signature separately from the topology status. Animation,
+skins, morph targets, compressed geometry, GPU instancing and unknown required
+extensions are unsupported. This reader checks the fields needed for its
+measurements. Use a dedicated glTF validator for full format conformance.
+
+The file limit is 256 MiB, with up to 16 MiB of JSON and up to eight million
+vertices and eight million triangles across instances. Large scenes can still
+require significant memory to sort edges and group positions.

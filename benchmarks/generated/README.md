@@ -4,6 +4,16 @@
 
 **Should an agent fill every open edge it sees?** In 52 of these files, boundary edges disappear when vertices at exactly the same position share an index. All 52 declare UV coordinates. Ten of the 52 also acquire edges with more than two incident faces in that view. Preserve the original indexing and check how an asset uses seams and coincident surfaces before changing it.
 
+## Version 0.8 whole-file verification
+
+[Inspect individual files](https://liamding.cc/mesh-repair-mcp/verification/) · [中文结果](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh) · [Measurements](study.json) · [GLB run](https://github.com/alphadl/mesh-repair-mcp/actions/runs/51814423226) · [Search run](https://github.com/alphadl/mesh-repair-mcp/actions/runs/51814355204)
+
+The [static GLB reader](../../docs/glb.md) reproduced both sets of counts below on all 100 files. In each of the 52 cases with disappearing boundaries, at least one sampled boundary pair differed in UV coordinates. Sampling cannot identify the reason for every boundary. Of the 100 inputs, 21 passed these edge checks, 44 needed review, 27 retained defects and 8 produced index-only copies. All eight are TripoSG files. The independent reader checked the remaining indexed surface and attribute payloads. All original hashes remained unchanged. See the [delivery protocol](../../docs/agent-evaluation.md) for the separate synthetic tasks.
+
+The [self-intersection study](../../docs/intersections.md) uses the original indexed triangles in fresh processes. Contacts between unwelded vertices can count as violations. Completion, conclusive verdicts and timeouts are separate measures. Timings describe these shared runners.
+
+Run `python benchmarks/generated/study.py --out verification-site` to validate the pinned records and rebuild the bilingual page. To recompute the measurements, use both choices in the [workflow](../../.github/workflows/whole-glb.yml) or run `whole.py delivery --out audit` and `whole.py intersections --out search` from this folder. Each output directory must be new. Retain all 100 `DELIVERY_ROW` and `INTERSECTION_ROW` records by ID, including timeouts. The JSON joins each delivery row to its pinned prompt, stores the separate `CONTROL_ROW` scores by policy and lists the two operator-reported trials separately.
+
 ## Whole-file measurements
 
 [3D Arena](https://huggingface.co/datasets/3d-arena/3d-arena/tree/7ccea51c54a516056d45e089d0436b39dd7d8dd0/outputs) provides the public source files. The sample contains 58,627,353 triangles. Each cell below counts **files** with at least one occurrence. The two numbers use the loaded indices and then exact position groups. Both describe the same input file.
@@ -35,7 +45,7 @@
 
 Each column is out of 100. All 1,200 calls returned geometry. Zero matches means the output differed from the reference under that test. Strict geometry matching requires one-to-one nearest vertices within 0.000001 times the patch bounding-box diagonal and an identical triangle multiset after reindexing. Winding also requires the original direction up to cyclic rotation. A global reversal of an open patch fails that last check even when internally consistent. A method that closes a boundary or alters connectivity can fail by design.
 
-The recipes exercise kernels directly, including the NumPy backend and Blender's BMesh operations. They bypass agent routing, the new Blender extension, export checks and review policies. Timings include conversion and any first-call imports. The samples are small and the hosts are shared. This experiment measures local preservation and recovery only. Whole-asset repair rates, texture retention and relative application speed remain unmeasured.
+The recipes exercise kernels directly, including the NumPy backend and Blender's BMesh operations. They bypass agent routing, the new Blender extension, export checks and review policies. Timings include conversion and any first-call imports. The samples are small and the hosts are shared. This experiment measures local preservation and recovery only. The separate whole-file checks above cover index cleanup. General repair success, visual fidelity and relative application speed remain open questions.
 
 ## Reproduce
 

@@ -45,6 +45,7 @@ class ToolSpec:
 
 _FAMILIES = {
     "mesh_check": ToolFamily.VALIDATION,
+    "mesh_glb_audit": ToolFamily.INSPECTION,
     "mesh_fix": ToolFamily.REPAIR,
     "mesh_auto_repair": ToolFamily.REPAIR,
     "mesh_deliver": ToolFamily.WORKSPACE,

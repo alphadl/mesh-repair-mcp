@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[![PyPI](https://img.shields.io/pypi/v/mesh-repair-mcp?label=PyPI&logo=pypi&logoColor=white&color=2463A1&cacheSeconds=300&v=0.7.1)](https://pypi.org/project/mesh-repair-mcp/)
+[![PyPI](https://img.shields.io/pypi/v/mesh-repair-mcp?label=PyPI&logo=pypi&logoColor=white&color=2463A1&cacheSeconds=300&v=0.8.0)](https://pypi.org/project/mesh-repair-mcp/)
 [![GitHub Releases](https://img.shields.io/github/v/release/alphadl/mesh-repair-mcp?label=GitHub&logo=github&color=334155)](https://github.com/alphadl/mesh-repair-mcp/releases/latest)
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![Glama](https://img.shields.io/badge/Glama-MCP%20server-6946B5)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp)
@@ -13,6 +13,7 @@
 
 Mesh Repair MCP lets your agent inspect a mesh, repair a copy, and reopen the exported file to verify it against your requirements. Run it locally through MCP (Codex, Claude, Cursor), the CLI, or the Python API.
 
+- **[Check a complete GLB](https://liamding.cc/mesh-repair-mcp/verification/)** — Compare the indexed surface with exact position groups and inspect seam evidence before editing. [中文实测](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh) · [Example report](https://liamding.cc/mesh-repair-mcp/verification/sample-en.html)
 - **[Inspect 100 generated GLBs](https://liamding.cc/mesh-repair-mcp/generated/)** — In 52 files, boundary edges disappear when coincident positions share an index. Ten of those also gain non-manifold edges. [See the measurements and six local recovery tests](benchmarks/generated/).
 - **[Repair a mesh without losing a feature](https://liamding.cc/mesh-repair-mcp/cases/)** — The repair closes a gap in a hollow collar, reducing open edges from 96 to zero while preserving the central bore.
 - **[Catch a design error in a watertight STL](https://liamding.cc/mesh-repair-mcp/spacing.html)** — Both hole centers pass individually, but their spacing measures 40.08 mm against a 40.05 mm limit. Your agent can use the reported 0.03 mm excess to revise the CAD model and check the next export.
@@ -22,6 +23,22 @@ Mesh Repair MCP lets your agent inspect a mesh, repair a copy, and reopen the ex
 **[Try an STL in your browser](https://liamding.cc/mesh-repair-mcp/playground/)** · [免安装试用](https://liamding.cc/mesh-repair-mcp/playground/?lang=zh) · [Compare six CAD exports](https://liamding.cc/mesh-repair-mcp/integrations/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
 
 **[Set up Auto repair](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装与验收](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Verified export](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) · [Blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html)
+
+## Check a generated GLB
+
+Run this in the folder containing a self-contained static GLB. Open `review/report.html` locally or read `review/report.json` in a pipeline. Use a fresh directory for each run.
+
+```sh
+uvx --from mesh-repair-mcp==0.8.0 mesh-repair glb model.glb --out-dir review
+```
+
+The default command leaves the source untouched. Full MCP clients can call `mesh_glb_audit`. Add `--lang zh` for Chinese or `--repair` to request a separate, rechecked copy. Cleanup is limited to repeated-index triangles and same-winding duplicates in supported single-primitive assets. The tool never welds UV seams. The report covers triangle and edge checks. Use the [separate intersection verifier](docs/intersections.md) and review appearance in your renderer.
+
+On [100 unmodified GLBs](benchmarks/generated/study.json), 21 passed the scoped checks, 44 needed review, 27 retained defects and 8 yielded independently checked copies. All originals kept their source hashes.
+
+At 20 seconds per file, the [indexed self-intersection search](docs/intersections.md) completed 34/100 searches, up from 0/100 with the scalar search. Timeouts also rose from 16 to 23. A completed search can still be inconclusive. The [12-task delivery evaluation](docs/agent-evaluation.md) separately measures correct edits, preservation and refusals with known answers.
+
+[GLB formats and exit codes](docs/glb.md) · [Search coverage and timeouts](https://liamding.cc/mesh-repair-mcp/verification/#search) · [Agent trials](https://liamding.cc/mesh-repair-mcp/verification/#agents)
 
 ## Try it with your agent
 
@@ -34,7 +51,7 @@ Mesh Repair MCP lets your agent inspect a mesh, repair a copy, and reopen the ex
 To try it without an assistant, run this [uv](https://docs.astral.sh/uv/) command in the unzipped sample folder.
 
 ```sh
-uvx --from mesh-repair-mcp==0.7.1 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.8.0 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html` for the before and after views. The folder also contains `report.json` and the verified `repaired.stl`.
@@ -45,7 +62,7 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-**Get started · PyPI 0.7.1** · [Compare the Blender, SolidCraft and ComfyUI examples](examples/README.md#compare-three-workflows)
+**Get started · PyPI 0.8.0** · [Compare the Blender, SolidCraft and ComfyUI examples](examples/README.md#compare-three-workflows)
 
 | Use it in | Get started |
 | --- | --- |
@@ -64,8 +81,8 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 
 **SolidCraft desktop compatibility** · The **Send to App** picker issue was fixed upstream in [PR #35893](https://github.com/tangency-labs/solidcraft/pull/35893). On older builds where the selected launcher still appears as `<program>` or is added as a custom slicer, stop and use the [documented macOS workaround](examples/solidcraft/desktop/#macos-picker-workaround) until the fix is included in your installed release.
 
-[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC43LjEiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
-[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.7.1%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
+[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC44LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
+[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.8.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
 
 Codex, Claude Code, Cursor and VS Code need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your PATH. If an app link is blocked, [copy the settings](https://liamding.cc/mesh-repair-mcp/install/). For guided checks, choose the [Codex or Claude Code plugin](docs/plugins.md) instead.
 
@@ -78,7 +95,7 @@ Using Blender, a 3D printing slicer or Hunyuan3D? Tell us what you wanted to pre
 This command starts with the right hole 0.5 mm too far out. It checks the STL, corrects the CAD parameter once and checks a fresh export against the same drawing. No input file or external CAD engine is required.
 
 ```sh
-uvx --from mesh-repair-mcp==0.7.1 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
+uvx --from mesh-repair-mcp==0.8.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
 ```
 
 Open the two reports linked from `trial/trace.json`. The measured spacing changes from **40.50 mm (blocked)** to **40.00 mm (accepted)**. The [English and Chinese planning guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intent.md) explains how to keep the drawing fixed. Automatic regeneration is limited to this two-bore plate recipe. For other parts, use your own CAD source and check each export.
@@ -183,7 +200,7 @@ Choose one mode for each client and project. All four modes are included in the 
 | Check a file or request a conservative repair with a report | **Auto** | 2 | `mesh-repair setup codex --mode auto` |
 | Inspect, stage, compare and deliver a CAD candidate separately | **CAD** | 4 | `mesh-repair setup codex --mode cad` |
 | Use Auto reports and staged CAD delivery in one agent session | **Core** | 5 | `mesh-repair setup codex --mode core` |
-| Edit preview sessions, advanced assets or Blender scenes | **Full** | 47 | `mesh-repair setup codex --mode full` |
+| Edit preview sessions, advanced assets or Blender scenes | **Full** | 48 | `mesh-repair setup codex --mode full` |
 
 Replace `codex` with `claude`, `cursor` or `vscode`. A new plain `mcp-config` selects Auto; bare stdio and existing workspace configs retain their full catalog. Code execution remains a separate explicit option. [Client setup and Core](docs/clients.md#five-tools-in-one-project)
 
@@ -247,7 +264,7 @@ Orange marks the input feature and teal marks the result. Each pair uses one cam
 
 For a geometry-only STL or triangle OBJ with duplicate faces, unused vertices or inconsistent winding, start with the CLI demo workflow. For a cap, seam, boolean or local surface edit, use a Blender session and select the affected region. For textured assets, start from the scene object so you can inspect its materials, UV seams and the repaired copy together. [Operation guide](docs/advanced-operations.md) · [Blender attribute guide](docs/attribute-audit.md)
 
-A closed mesh can still have the wrong shape. Set the checks you know, such as a target component count or [expected genus](docs/delivery.md#check-the-surface-topology). For supported plates, [declare the hole dimensions](docs/cad.md#express-the-design-requirements) in the contract. Check the coverage of each measurement before exporting. The Blender benchmark recorded the expected behavior on all 17 synthetic fixtures. Its actual geometry verdicts were **14 `needs_review` and 3 `failed`**. The [100-GLB audit](benchmarks/generated/) measures full-file topology and controlled patch recovery. Whole-asset repair rates remain unmeasured. [Fixture definitions](examples/advanced/benchmark_cases.json) · [Evaluate your own assets](docs/asset-evaluation.md)
+A closed mesh can still have the wrong shape. Set the checks you know, such as a target component count or [expected genus](docs/delivery.md#check-the-surface-topology). For supported plates, [declare the hole dimensions](docs/cad.md#express-the-design-requirements) in the contract. Check the coverage of each measurement before exporting. The Blender benchmark recorded the expected behavior on all 17 synthetic fixtures. Its actual geometry verdicts were **14 `needs_review` and 3 `failed`**. The [100-GLB audit](benchmarks/generated/) separates full-file inspection and verified index cleanup from earlier controlled patch recovery. The source files have no ground truth for general repair success. [Fixture definitions](examples/advanced/benchmark_cases.json) · [Evaluate your own assets](docs/asset-evaluation.md)
 
 ## Project guide
 
@@ -274,11 +291,24 @@ Author post & discussion: [the Avocado example and mirrored-instance winding che
 
 ## MCP tools
 
-The full server exposes **47 tools**. A 48th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Expand any tool for an illustrated example and its before and after values. These diagrams explain the call. For measured model pairs and runnable recipes, see the [3D gallery guide](docs/visual-guide.md).
+The full server exposes **48 tools**. A 49th, `mesh_build_from_code`, runs trusted Blender Python when explicitly enabled. Expand any tool for an illustrated example and its before and after values. These diagrams explain the call. For measured model pairs and runnable recipes, see the [3D gallery guide](docs/visual-guide.md).
 
 Use `mesh-repair tools --list` to find a tool in the terminal, or `mesh-repair tools` for the full JSON schemas. A tool can accept several geometry operations. For example, `mesh_apply` can run `fill_patch` on Blender. The advanced backends register 28 distinct operations in total. [Tool arguments](docs/tools.md) · [Geometry operations by backend](docs/advanced-operations.md)
 
 [Preview an edit](#preview-accept-and-undo-an-edit) · [Repair a mesh](#inspect-a-file-or-repair-a-mesh-in-a-session) · [Compare versions](#branch-compare-and-recover-work) · [Verify and export](#render-verify-and-export-a-candidate) · [Blender scenes](#work-with-blender-scenes-attributes-and-builds)
+
+### Inspect a static GLB
+
+<details>
+<summary><code>mesh_glb_audit</code> · Compare two views of the same GLB before welding</summary>
+
+![An elephant mesh has 115,504 boundary edges. Grouping exact positions removes the apparent boundary and reveals 648 edges shared by more than two faces.](docs/images/tool-examples/mesh_glb_audit.svg)
+
+| Tool | Before | After |
+| --- | --- | --- |
+| `mesh_glb_audit`<a id="demo-mesh-glb-audit" name="user-content-demo-mesh-glb-audit"></a> | In the [TRELLIS.2 elephant](benchmarks/generated/results.json#L5), 115,504 edges have a single incident face. | Grouping exact positions leaves no boundary edges but exposes 648 edges with more than two faces. Review these regions in the [offline report](docs/glb.md) before considering any weld. |
+
+</details>
 
 ### Check a CAD export
 

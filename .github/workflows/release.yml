@@ -57,6 +57,10 @@ jobs:
           python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-core" --mode core
           python benchmarks/tool_selection/recovery.py --out "$RUNNER_TEMP/recovery-full" --mode full
           python benchmarks/asset_regression/run.py --out "$RUNNER_TEMP/asset-regression"
+          python benchmarks/generated/study.py --out "$RUNNER_TEMP/verification"
+          python benchmarks/agent_delivery/run.py baseline --out "$RUNNER_TEMP/agent-delivery"
+          cp "$RUNNER_TEMP/agent-delivery/summary.json" agent-delivery-summary.json
+          cp benchmarks/generated/study.json whole-glb-summary.json
           cp "$RUNNER_TEMP/recovery-core/summary.json" recovery-core-summary.json
           cp "$RUNNER_TEMP/recovery-full/summary.json" recovery-full-summary.json
           cp "$RUNNER_TEMP/asset-regression/results.json" asset-regression-summary.json
@@ -100,15 +104,19 @@ jobs:
         run: |
           sha256sum --check SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Auto reports now show hole count, individual measurements and spacing separately. For two valid holes 40.08 mm apart on a 40 ± 0.05 mm drawing, the terminal identifies the 0.03 mm spacing overrun. Acceptance rules are unchanged.
+          ## Inspect a complete GLB before welding
 
-          The optional [GitHub Copilot CLI plugin](https://github.com/alphadl/mesh-repair-mcp/tree/v0.7.1/plugins/mesh-repair-core) provides the five Core tools and a verify-mesh skill. Malformed Blender source or material metadata in NPZ files now produces a structured error and exit code 2 from `mesh-repair check --json`.
+          Run `mesh-repair glb model.glb --out-dir review` to inspect indexed boundaries, coincident positions, UV seams and material changes locally. Full MCP clients can call `mesh_glb_audit`. Add `--lang zh` for Chinese. Optional `--repair` writes a separate, rechecked candidate only for supported index cleanup. [Format limits](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.0/docs/glb.md) · [Sample report](https://liamding.cc/mesh-repair-mcp/verification/sample-en.html)
 
-          [Compare the Blender, SolidCraft and ComfyUI examples](https://github.com/alphadl/mesh-repair-mcp/blob/v0.7.1/examples/README.md#compare-three-workflows).
+          ## Whole-file measurements
 
-          [Choose a client and tool mode](https://github.com/alphadl/mesh-repair-mcp#connect-an-mcp-client) or [set up Auto](https://liamding.cc/mesh-repair-mcp/auto/). Existing installations can preview a migration with `mesh-repair setup --client codex --project . --mode core --upgrade --dry-run`.
+          Across 100 pinned GLBs, 21 passed the scoped checks, 44 required review, 27 retained defects and 8 produced independently checked copies. All 100 source hashes stayed intact. This does not certify rendered appearance or printability.
 
-          The attached aggregate summaries record scripted persistent-MCP recovery and the offline asset corpus. The corpus combines public clean assets with injected defects and synthetic intent cases; it is not a general production repair success rate. Native model/client task accuracy is a separate evaluation.
+          The separate intersection verifier uses a NumPy spatial index for large meshes and keeps unresolved contacts visible. [Explore every file, timeout and search budget](https://liamding.cc/mesh-repair-mcp/verification/) · [中文实测](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh)
+
+          ## Agent delivery tests
+
+          [Twelve artifact-graded tasks](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.0/docs/agent-evaluation.md) cover preservation, cleanup, withholding and recovery. The plain Python and Full MCP agent trials both scored 12/12 in one run each. The downloads distinguish these observations from scripted controls.
 
           For Claude Desktop choose one bundle: `mesh-repair-auto.mcpb` for Auto or `mesh-repair-mcp.mcpb` for the four CAD tools. `sample-parts.zip`, the plate demo and dataset are included. For SolidCraft install `mesh-check-viewer.zip` and follow the [local setup guide](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop).
           NOTES

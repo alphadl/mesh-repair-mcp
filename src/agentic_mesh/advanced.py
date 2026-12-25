@@ -16,6 +16,7 @@ FAMILIES = {
     "cad": ("mesh_check", "mesh_fix", "mesh_deliver"),
     "diagnostics": (
         "mesh_inspect",
+        "mesh_glb_audit",
         "mesh_capabilities",
         "mesh_session_inspect",
         "mesh_elements",
@@ -78,6 +79,7 @@ def catalog(allow_code_execution=False):
             tool["annotations"] = {"readOnlyHint": True, "idempotentHint": True}
         elif tool["name"] in {
             "mesh_auto_repair",
+            "mesh_glb_audit",
             "mesh_fix",
             "mesh_compare",
             "mesh_deliver",

@@ -6,12 +6,12 @@
     "url": "https://github.com/alphadl/mesh-repair-mcp",
     "source": "github"
   },
-  "version": "0.7.1",
+  "version": "0.8.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "mesh-repair-mcp",
-      "version": "0.7.1",
+      "version": "0.8.0",
       "transport": {
         "type": "stdio"
       }

@@ -56,8 +56,12 @@ directory and generate both sets of downloads.
 ```sh
 python scripts/build_mcpb.py --out mesh-repair-mcp.mcpb
 python scripts/build_auto_page.py auto-site
+python benchmarks/generated/study.py --out verification-site
+python benchmarks/agent_delivery/run.py baseline --out delivery-evidence
 python -m unittest discover -s tests -p 'test_*page.py' -v
 ```
+
+The [study builder](../benchmarks/generated/study.py) checks the pinned per-file results and generates the bilingual `gh-pages/verification/` directory with two self-contained reports. Run the controlled trials with the installed wheel. Network-backed full-file measurements use the separate manual workflow.
 
 The [Auto page builder](../scripts/build_auto_page.py) generates
 `mesh-repair-auto.mcpb`, macOS and Windows launchers, the example parts,
@@ -77,7 +81,7 @@ published files with the local builds.
 
 Keep the main branch at the release commit until publication completes. Publication
 checks that the tag resolves to the same commit. To install a release wheel
-locally, use `python -m pip install dist/mesh_repair_mcp-0.7.1-py3-none-any.whl`
+locally, use `python -m pip install dist/mesh_repair_mcp-0.8.0-py3-none-any.whl`
 and run `mesh-repair doctor`.
 
 ## CI scope

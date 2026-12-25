@@ -327,6 +327,22 @@ def examples():
         ),
     )
     yield (
+        "mesh_glb_audit",
+        "Static GLB",
+        (
+            side(
+                "Original indices",
+                annotated(file_icon("GLB"), "115,504", "Boundary edges"),
+                "TRELLIS.2 · an_elephant",
+            ),
+            side(
+                "Same positions grouped",
+                list_icon(["0 boundary edges", "648 non-manifold edges", "100 repeated faces"]),
+                "Inspect before welding",
+            ),
+        ),
+    )
+    yield (
         "mesh_auto_repair",
         "Auto repair",
         (

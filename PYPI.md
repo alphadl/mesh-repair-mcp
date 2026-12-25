@@ -7,6 +7,8 @@ Check the STL on disk against the drawing, preview repairs on copies and
 verify the exported mesh. The core checks run locally with Python 3.10+
 and NumPy. They require no model upload, API key or Blender installation.
 
+**Inspect a static GLB locally.** Run `mesh-repair glb model.glb --out-dir review` to compare indexed edges, exact position groups and UV seam evidence. Open `review/report.html` or read `report.json`. Optional `--repair` can produce a rechecked copy for a narrow set of redundant indices. Self-intersections and appearance need separate checks. [100 whole GLBs and 12 delivery tasks](https://liamding.cc/mesh-repair-mcp/verification/) · [中文报告](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh)
+
 **[Try an STL in your browser](https://liamding.cc/mesh-repair-mcp/playground/)** · [免安装试用](https://liamding.cc/mesh-repair-mcp/playground/?lang=zh) · [Compare six CAD exports](https://liamding.cc/mesh-repair-mcp/integrations/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
 
 **[Set up Auto repair](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装与验收](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Verified export](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) · [Blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html)
@@ -14,7 +16,7 @@ and NumPy. They require no model upload, API key or Blender installation.
 [Download the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) and run this command in the unzipped folder with [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uvx --from mesh-repair-mcp==0.7.1 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.8.0 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html` to compare the original and the verified export. The same folder contains `report.json` and `repaired.stl`. Try `offset.stl` to see a failed drawing check. Auto leaves the original intact and withholds the copy.
@@ -33,7 +35,7 @@ Open `bracket-review/report.html` to compare the original and the verified expor
 
 ## Check a CAD export
 
-Installing 0.7.1 also provides `mesh-repair-view`. Send it an STL to open a local measurement report. Add `--contract=plate.json` to compare against your own drawing. A model can be closed and still miss a tolerance.
+Installing 0.8.0 also provides `mesh-repair-view`. Send it an STL to open a local measurement report. Add `--contract=plate.json` to compare against your own drawing. A model can be closed and still miss a tolerance.
 
 [SolidCraft desktop and panel](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) · [FreeCAD macro](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/freecad) · [CadQuery and two MCP servers](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/cadquery) · [build123d pin clearance](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/build123d)
 
@@ -70,9 +72,9 @@ Run `mesh-repair setup codex` in your project for the two Auto tools, `mesh_chec
 | `--mode auto` | 2 | File checks and conservative repair reports |
 | `--mode cad` | 4 | Staged comparison and verified CAD delivery |
 | `--mode core` | 5 | Both workflows in one agent session |
-| `--mode full` | 47 | Preview, advanced editing and Blender |
+| `--mode full` | 48 | Preview, advanced editing and Blender |
 
-Bare `mesh-repair-mcp` and existing full configurations keep the 47 standard tools.
+Bare `mesh-repair-mcp` and existing full configurations keep the 48 standard tools.
 
 For example, `mesh-repair setup codex --mode core` enables Core. To migrate an existing recognized setup, preview `mesh-repair setup codex --upgrade --mode core --dry-run`, then omit `--dry-run`. The installer probes the server before replacing settings and keeps a backup. [Upgrade guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/clients.md#upgrade-a-project-or-change-its-mode)
 
@@ -95,7 +97,7 @@ Hole measurements cover straight circular through-bores along Z on a single flat
 This command starts with the right hole 0.5 mm too far out. It checks the STL, corrects the CAD parameter once and checks a fresh export against the same drawing. No input file or external CAD engine is required.
 
 ```sh
-uvx --from mesh-repair-mcp==0.7.1 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
+uvx --from mesh-repair-mcp==0.8.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
 ```
 
 Open the two reports linked from `trial/trace.json`. The measured spacing changes from **40.50 mm (blocked)** to **40.00 mm (accepted)**. The [English and Chinese planning guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intent.md) explains how to keep the drawing fixed. Automatic regeneration is limited to this two-bore plate recipe. For other parts, use your own CAD source and check each export.

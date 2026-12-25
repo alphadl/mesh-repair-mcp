@@ -1,0 +1,66 @@
+# Verify self-intersections on whole triangle meshes
+
+The independent verifier checks whether a triangle pair intersects beyond its shared geometry. It works on the indexed mesh it receives. Renders, material boundaries and intended openings are outside this check. Two vertices in the same location can have different indices, so an unwelded seam can produce a contact. Investigate the original file before changing any indices.
+
+## Run a search
+
+Use Python and the base installation to call the intersection kernel directly on arrays of positions and triangle indices.
+
+```python
+from mesh_repair_advanced.models import MeshData
+from mesh_repair_advanced.verification import triangle_intersections
+
+mesh = MeshData(vertices, faces)
+result = triangle_intersections(mesh)
+print(result["coverage"], result["violation_count_at_least"])
+if result["budget_exhausted"]:
+    print("Check the pair counts before increasing the search budgets.")
+```
+
+For an [asset manifest](asset-evaluation.md), supply the same pair limits under each case's `budget`. The manifest also runs topology checks. For an advanced session, pass them in the options of `mesh_verify`. Review `metrics.intersections` in the verification response.
+
+| Control | Default | Maximum | Meaning |
+| --- | ---: | ---: | --- |
+| `max_broadphase_tests` | 2,000,000 | 200,000,000 | Individual face-box comparisons in the broad phase |
+| `max_tests` | 200,000 | 2,000,000 | Pairs sent to the scalar triangle clipper |
+| `max_pairs` | 200 | 10,000 | Contact records retained in the response |
+
+The pair limits do not bound total CPU time or memory. Tree construction uses linear memory, and the number of potential pairs can grow quadratically for heavily overlapping geometry. Use a process deadline when running a collection. Increase limits deliberately. A different search order can reveal a different subset of defects when either search budget runs out.
+
+## Interpret the evidence
+
+- A nonzero `violation_count_at_least` fails the check even when the search ended early.
+- With zero violations, only `coverage: complete_float` passes. A pass refers to the stated tolerance and floating-point algorithm. A degenerate face, inadequate numerical resolution, uncertain contact or incomplete search gives `limited` coverage and leaves the verdict unknown.
+- `search_complete` means the search ran to completion. It can be true while the verdict is unknown. `budget_exhausted` identifies a comparison limit. A query error also prevents completion.
+- `truncated` can mean either a stopped search or a complete search with too many records to return. Check `search_complete` and `candidate_count` separately.
+- `broadphase_pairs_examined` counts individual face-box comparisons. `internal_box_tests` counts tree traversal separately. `fast_rejections` counts pairs resolved by geometric separation tests. `tested_pairs` counts scalar clipping calls.
+
+## Algorithm and limits
+
+The 0.8 verifier uses a float64 hierarchy for meshes with at least 256 triangles. Morton codes order triangle-box centers for spatial locality. The actual bounds retain their full float64 coordinates. The self-query descends through overlapping nodes and visits the upper triangle of the pair matrix in bounded batches. NumPy executes the batch operations. Small inputs retain the sweep or Blender BVH path.
+
+Sharing a vertex or edge alone never eliminates a pair. For a single shared vertex, a separating plane through that point must put the other two corners of each face strictly on opposite sides. For a shared edge, the verifier tests the projected rays of the remaining corners and the distance from the other triangle's plane. For independent triangles, a resolved gap on a projection axis can prove separation. Unresolved pairs go through the scalar clipper, including shared-vertex crossings, coplanar overlaps and duplicate faces. The tests include a 32,768-triangle planar grid, translated contact fixtures, randomized crossings and a brute-force comparison of the index with all box pairs.
+
+## Reproduce the whole-file study
+
+From the repository root, install the versions in the [workflow](../.github/workflows/whole-glb.yml). The following command downloads one hash-checked GLB from the [generated sample](../benchmarks/generated/README.md), evaluates its original indices and removes temporary geometry afterward. Use a fresh output directory.
+
+```sh
+python benchmarks/generated/whole.py intersections --id 4 --out elephant-run
+```
+
+The `INTERSECTION_ROW` JSON records each independent worker. `baseline` uses the retained scalar search and `optimized` uses the new search with the same default limits. `extended` also raises the comparison limits to the supported maxima and receives a longer deadline. Compare default profiles for algorithm changes. The extended profile measures the effect of additional resources. All three evaluate only the self-intersection kernel, without running repair, rendering or full asset acceptance.
+
+`kernel_s` covers the search call. `wall_s` also includes process startup and input loading. `rss_mib` is the worker's peak resident memory where available. Timeout and error rows remain in the denominator. They omit unavailable measurements. Report search completion and conclusive verdicts separately. Never treat a timeout as a clean mesh.
+
+## Results on the 100 pinned inputs
+
+[Review the rows](../benchmarks/generated/study.json) · [GitHub Actions measurement](https://github.com/alphadl/mesh-repair-mcp/actions/runs/51814355204)
+
+| Search | Deadline | Search complete | Pass | Fail | Unknown | Timeout |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Scalar baseline | 20 s | 0 | 0 | 59 | 25 | 16 |
+| Indexed, default budgets | 20 s | 34 | 0 | 44 | 33 | 23 |
+| Indexed, higher budgets | 50 s | 77 | 6 | 47 | 24 | 23 |
+
+Search completion overlaps with the four outcome columns. The indexed search finished more files at equal limits, but also timed out more often and returned fewer early failures. An incomplete search can find a violation. A different order can reach a different set of contacts before stopping. Twenty-four completed extended searches remained inconclusive. The six passes apply only to this floating-point check on indexed geometry. These measurements do not establish a universal speedup or a repair rate.

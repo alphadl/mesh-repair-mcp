@@ -116,6 +116,20 @@ def list_agent_tools(*, allow_code_execution=False):
             },
         ),
         tool(
+            "mesh_glb_audit",
+            "Inspect a local static GLB without welding. Compare original indices and "
+            "exact position groups. Write offline JSON and HTML in a new directory. "
+            "Set repair=true only to request a checked cleanup copy for review. "
+            "A topology report alone cannot certify printability or visual fidelity.",
+            {
+                "input_path": {**text, "description": "Absolute local GLB path."},
+                "out_dir": {**text, "description": "New absolute report directory."},
+                "repair": {**boolean, "default": False},
+                "lang": {"type": "string", "enum": ["en", "zh"], "default": "en"},
+            },
+            ["input_path", "out_dir"],
+        ),
+        tool(
             "mesh_auto_repair",
             "Use for a requested repair or visual report on one local STL, NPZ or plain triangle OBJ. "
             "Never modifies the source. Writes report.html and report.json in a fresh folder beside the input "
@@ -894,7 +908,26 @@ def dispatch_agent_tool(
             "blender_apply_candidate": manager.apply_to_blender,
             "mesh_build_from_code": lambda **kw: _build(manager, **kw),
         }
-        if name == "mesh_auto_repair":
+        if name == "mesh_glb_audit":
+            from .glb import run_glb
+
+            for key in ("input_path", "out_dir"):
+                if not Path(args[key]).is_absolute():
+                    raise ValueError(f"Use an absolute local path for {key}.")
+            manager.check_output_path(args["out_dir"])
+            report = run_glb(**args)
+            # Keep region detail in the offline reports, outside model context.
+            result = {
+                key: report[key] for key in (
+                    "status", "source_sha256", "indexed", "positions", "risks",
+                    "source_status", "attributes", "scope", "not_checked",
+                    "withheld_reason", "candidate", "report_json", "report_html",
+                )
+            }
+            result["seams"] = {
+                key: value for key, value in report["seams"].items() if key != "examples"
+            }
+        elif name == "mesh_auto_repair":
             from .auto_repair import auto_repair
 
             source = Path(args["input_path"]).expanduser()

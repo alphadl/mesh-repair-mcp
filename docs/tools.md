@@ -23,6 +23,14 @@ Use `--auto` for just `mesh_check` and `mesh_auto_repair`. The full server inclu
 | --- | --- | --- |
 | [`mesh_auto_repair`](../README.md#user-content-demo-mesh-auto-repair) | `input_path` | Accepts a local STL, geometry NPZ or plain triangle OBJ. Set `mode` to `repair` (default) or `inspect`. Optional `acceptance`, `profile`, new `output_dir` and `language` (`en` or `zh`). Writes HTML and JSON. A changed mesh is published only after verification on readback. |
 
+## Static GLB inspection
+
+Use the full catalog. The [GLB guide](glb.md) explains which assets support an optional cleanup copy and what the readback proves.
+
+| Tool | Required arguments | Result |
+| --- | --- | --- |
+| [`mesh_glb_audit`](../README.md#user-content-demo-mesh-glb-audit) | `input_path`, `out_dir` | Compare indexed and position-grouped topology without welding. Use absolute paths and a fresh directory. Optional `repair` defaults to false. Set `lang` to `en` or `zh`. Returns report paths and any checked candidate. |
+
 ## CAD checks
 
 Use `--cad` for this group and [mesh_compare](../README.md#user-content-demo-mesh-compare). The full server includes all four. [Try a complete example](cad.md).

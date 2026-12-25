@@ -347,7 +347,7 @@ class StdioSession:
                 if name in TOOLS:
                     result = _tool_result(TOOLS[name].invoke(self.workspace, arguments))
                 else:
-                    if self.subset is not None or name == "mesh_auto_repair":
+                    if self.subset is not None or name in {"mesh_auto_repair", "mesh_glb_audit"}:
                         # Keep workers in the launcher's cwd. Only asset paths
                         # use the CAD project, independently of session storage.
                         paths = arguments.copy()
@@ -356,6 +356,7 @@ class StdioSession:
                             "reference_path",
                             "output_path",
                             "output_dir",
+                            "out_dir",
                         ):
                             path = paths.get(key)
                             if isinstance(path, str) and path:
@@ -559,6 +560,10 @@ def _check_core_launcher(core, args):
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["glb"]:
+        from mesh_repair_advanced.glb import main as audit_glb
+
+        return audit_glb(argv[1:])
     if argv[:1] == ["advanced"]:
         from mesh_repair_advanced.__main__ import main as advanced_cli
 
@@ -576,6 +581,7 @@ def main(argv=None) -> int:
         "advanced",
         help="Inspect files, edit sessions and run geometry benchmarks",
     )
+    commands.add_parser("glb", help="Audit a static GLB and optionally check a cleanup copy")
     commands.add_parser("cad-demo", help="Generate and check four CAD plate fixtures")
     check = commands.add_parser(
         "check", help="Check a local mesh against a CAD contract without writing files"

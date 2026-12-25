@@ -1,0 +1,79 @@
+name: Whole GLB verification
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Whole-file study
+        type: choice
+        required: true
+        options: [intersections, delivery]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      KIND: ${{ inputs.kind }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==1.26.4 trimesh==4.7.4 .
+      - name: Measure complete, hash-checked files
+        shell: bash
+        run: |
+          python benchmarks/generated/whole.py "$KIND" --out "$RUNNER_TEMP/files" \
+            --shard "${{ matrix.shard }}" --total 20 | tee "$RUNNER_TEMP/rows.log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: ${{ env.KIND }}-${{ matrix.shard }}
+          retention-days: 14
+          path: ${{ runner.temp }}/rows.log
+  comparisons:
+    if: inputs.kind == 'delivery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install pinned geometry adapters
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libopengl0 libgl1 libglu1-mesa libxrender1 libxfixes3 libxi6 libxkbcommon-x11-0 libsm6 libxext6 libxxf86vm1
+          grep -Ev '^(meshlib|pymeshfix)==' benchmarks/generated/requirements.txt > "$RUNNER_TEMP/pins.txt"
+          python -m pip install . -r "$RUNNER_TEMP/pins.txt"
+      - name: Compare saved outputs under the same independent grader
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python benchmarks/agent_delivery/run.py baseline --out "$RUNNER_TEMP/trial" \
+            --with-trimesh --with-pymeshlab --with-blender
+      - name: Retain sanitized case-level scores
+        if: always()
+        run: |
+          python - "$RUNNER_TEMP/trial/summary.json" <<'PY'
+          import json, sys
+          for name, entry in json.load(open(sys.argv[1])).items():
+              print("CONTROL_ROW",json.dumps({"name": name, "result": entry}, separators=(",", ":")))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: agent-delivery
+          path: ${{ runner.temp }}/trial/summary.json

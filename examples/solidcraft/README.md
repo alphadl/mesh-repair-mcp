@@ -26,7 +26,7 @@ With the [Workshop panel](https://workshop.solidcraft.io/plugin/alphadl/mesh-che
 Install [SolidCraft CLI 0.68.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.68.0) for your platform and put `solidcraft-cli` on PATH. Activate a Python 3.10+ environment and start in the repository root or the unpacked replay folder.
 
 ```sh
-python -m pip install mesh-repair-mcp==0.7.1
+python -m pip install mesh-repair-mcp==0.8.0
 python examples/solidcraft/replay.py plate-run
 ```
 
