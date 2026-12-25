@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix the gap. Keep the bore. · Mesh Repair MCP</title>
+<meta name="description" content="Compare a hollow collar before and after repair, see what was verified, and share a tricky mesh from Blender, Hunyuan3D or a slicer. A text description is enough.">
+<link rel="canonical" href="https://liamding.cc/mesh-repair-mcp/cases/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://liamding.cc/mesh-repair-mcp/cases/">
+<meta property="og:title" content="Fix the gap. Keep the bore. · Mesh Repair MCP">
+<meta property="og:description" content="96 open edges became zero. All 480 original triangles stayed in place. What should a repair leave alone in your mesh?">
+<meta property="og:image" content="https://liamding.cc/mesh-repair-mcp/cases/collar.png">
+<meta property="og:image:width" content="1550">
+<meta property="og:image:height" content="596">
+<meta property="og:image:alt" content="The missing band is highlighted in orange on the left and the added faces in green on the right.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://liamding.cc/mesh-repair-mcp/cases/collar.png">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f39;--muted:#48636a;--green:#00675c;--rule:#cddcd9;--paper:#f6f9f7}
+body{margin:0;color:var(--ink);font:17px/1.57 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--paper)}
+main{width:min(100% - 40px,1020px);margin:auto}
+header,footer,nav,.actions,.legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:20px 0;font-size:15px}
+header{border-bottom:1px solid var(--rule)}
+a{color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #ce6925;outline-offset:4px}
+.brand{font-weight:750;text-decoration:none;color:var(--ink);letter-spacing:-.025em;font-size:18px}
+h1,h2,h3,p{margin:0}
+h1,h2{line-height:1.1;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(36px,6.2vw,71px);margin:9px 0 14px}
+h2{font-size:clamp(29px,4vw,44px);margin:8px 0 14px}
+h3{font-size:21px;letter-spacing:-.02em;line-height:1.3}
+section{padding:42px 0;border-bottom:1px solid var(--rule)}
+.kicker{font:600 13px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--green)}
+.intro{max-width:74ch;font-size:clamp(17px,2vw,20px)}
+figure{margin:24px 0 16px;background:white;border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+img{width:100%;height:auto;display:block}
+figcaption{padding:15px 20px;border-top:1px solid var(--rule);font-size:15px}
+.actions{font-size:16px;gap:12px 20px;margin-top:20px}
+.cta{background:var(--green);padding:12px 18px;color:#fff;font-weight:650;border-radius:8px;text-decoration:none}
+.cta:hover{background:#104740}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px}
+article{border-top:2px solid var(--green);padding-top:16px}
+article p{font-size:16px;margin:10px 0}
+article a{font-size:15px}
+ul{padding-left:21px}li{padding-left:3px;margin:6px 0}
+small{display:block;color:var(--muted);font-size:15px;margin-top:15px;max-width:88ch}
+#share{scroll-margin-top:10px}
+html[lang=zh] h1,html[lang=zh] h2{letter-spacing:0}
+@media(max-width:680px){main{width:calc(100% - 32px)}.grid{grid-template-columns:1fr}header,nav{gap:12px}section{padding:30px 0}figcaption{padding:12px 14px}.brand{font-size:16px}nav{font-size:14px}figure{margin:20px -6px 0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" id="home" href="../">Mesh Repair MCP</a>
+<nav><a href="#share" data-zh="分享案例">Share a case</a><a href="?lang=zh" id="lang" lang="zh">中文</a><a href="https://github.com/alphadl/mesh-repair-mcp">GitHub ↗</a></nav>
+</header>
+<section>
+<p class="kicker" data-zh="合成样例  /  空心套筒">Synthetic example / Hollow collar</p>
+<h1 data-zh="补上缺口，保留通孔。">Fix the gap. Keep the bore.</h1>
+<p class="intro" data-zh="一圈缺失的材料让套筒断成两截。分别连接内壁和外壁，用 96 个新三角面补齐缺口，保留全部 480 个原始三角面和中间的通孔。">A missing band split the part in two. Bridging the inner and outer walls separately added 96 triangles, kept all 480 original triangles and left the central bore open.</p>
+<figure>
+<img src="collar.png" width="1550" height="596" alt="Before and after repair. Orange marks 96 open boundary edges. Green marks the bridge joining the two halves." id="pair">
+<figcaption data-zh="左图橙色为 96 条开放边，右图绿色为新增面。修复后开放边为 0，两个部分连成一个整体。自相交尚未排除，仍需复核。">Open edges fell from 96 to 0 and two components became one. The result still needs review because the self-intersection check was inconclusive.</figcaption>
+</figure>
+<div class="actions">
+<a class="cta" href="../gallery/#missing-collar" data-zh="旋转查看两个模型 ↗">Rotate both models ↗</a>
+<a href="../gallery/cases/missing-collar/before.obj" download data-zh="原始 OBJ">Before OBJ</a>
+<a href="../gallery/cases/missing-collar/after.obj" download data-zh="修复候选 OBJ">Candidate OBJ</a>
+<a href="../gallery/cases/missing-collar/recipe.json" data-zh="复核记录 JSON">Evidence JSON</a>
+</div>
+</section>
+<section id="share">
+<p class="kicker" data-zh="征集真实工作流">Call for real workflows</p>
+<h2 data-zh="你的模型里，哪些地方不能改？">What should a repair leave alone?</h2>
+<p class="intro" data-zh="欢迎分享一次意外结果。写明应用和版本、文件格式、出问题的步骤，以及预期和实际结果。几句话就够了，无需上传模型。">Tell us about a surprising result. Include your app and version, file format, the step that went wrong, what you expected and what you saw. A few lines are enough. No model upload needed.</p>
+<ul>
+<li><b>Hunyuan3D / ComfyUI</b> · <span data-zh="生成后、展 UV 前，是否有独立零件被当成碎片删除？">Did cleanup remove a separate part you needed before UV unwrapping?</span></li>
+<li><b>Blender</b> · <span data-zh="修复镜像实例时，共用的源网格是否也发生变化？">Did fixing a mirrored instance change the original shared mesh?</span></li>
+<li><b data-zh="3D 打印">3D printing</b> · <span data-zh="切片预览里，排液孔、螺丝孔或薄壁是否消失了？">Did a drain hole, screw hole or thin wall disappear in the slicer preview?</span></li>
+</ul>
+<div class="actions"><a class="cta" href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" data-zh="在 GitHub 分享案例 ↗">Share a case on GitHub ↗</a><a href="https://github.com/alphadl/mesh-repair-mcp/issues" data-zh="查看已有反馈">Check existing reports</a></div>
+<small data-zh="GitHub 问题会公开显示。请省略私有模型、客户信息、贴图、本地路径、凭据和未经脱敏的工作流或报告。如需附示例，请仅使用有权公开的最小复现。">GitHub issues are public. Leave out private meshes, client details, textures, local paths, credentials and unredacted workflows or reports. Only link a minimal example you have permission to share.</small>
+</section>
+<section>
+<p class="kicker" data-zh="两种工作流">Two more workflows</p>
+<h2 data-zh="导出后，再检查一次。">Check the file you actually saved.</h2>
+<div class="grid">
+<article><h3>ComfyUI</h3>
+<p data-zh="在 CPU 测试中，清理后的合成方盒有 12 个三角面，原件仍为 13 个。重新读取导出的 PLY 后，指定检查通过。该测试没有运行混元 3D 推理。">In a CPU test, cleanup left 12 triangles on a synthetic box and all 13 on the original. The reopened PLY passed the requested checks. This test ran without Hunyuan3D inference.</p>
+<a href="https://github.com/alphadl/ComfyUI-MeshRepair" data-zh="试用节点">Try the nodes</a> · <a href="https://github.com/alphadl/ComfyUI-MeshRepair/actions/runs/51795663322" data-zh="队列测试">Queue tests</a> · <a href="https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797" data-zh="Manager 目录">Manager listing</a>
+</article>
+<article><h3>SolidCraft</h3>
+<p data-zh="两个孔各向外偏移 0.04 mm，单个孔位仍在公差内。实际孔距为 40.08 mm，超过 40.05 mm 的上限。SolidCraft 的文档演示其内置测量工具。下方复验用 Mesh Repair MCP 单独检查导出的 STL。">Move each hole outward by 0.04 mm. Both positions pass, yet the spacing is 40.08 mm against a 40.05 mm limit. SolidCraft documents its built-in measurement. Our separate replay checks the exported STL with Mesh Repair MCP.</p>
+<a id="spacing" href="../spacing.html" data-zh="查看孔距">See the dimensions</a> · <a href="../solidcraft/" data-zh="复验 STL">Replay the STLs</a> · <a href="https://github.com/tangency-labs/solidcraft/pull/37534" data-zh="文档贡献">Docs contribution</a>
+</article>
+</div>
+</section>
+<footer><a id="auto" href="../auto/" data-zh="本地试用自动修复">Try Auto locally</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/gallery.md" data-zh="生成步骤与局限">Reproduction and limits ↗</a></footer>
+</main>
+<script>
+if(new URLSearchParams(location.search).get("lang")==="zh"){
+  document.documentElement.lang="zh";
+  document.title="补上缺口，保留通孔。 · Mesh Repair MCP";
+  document.querySelectorAll("[data-zh]").forEach(el=>el.textContent=el.dataset.zh);
+  document.getElementById("pair").alt="左图标出 96 条开放边，右图用绿色显示连起两部分的新增面。";
+  const lang=document.getElementById("lang");
+  lang.href="./";lang.lang="en";lang.textContent="English";
+  for(const id of ["home","spacing","auto"])document.getElementById(id).search="?lang=zh";
+}
+</script>
+</body>
+</html>

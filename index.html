@@ -205,6 +205,7 @@ details p {margin-top:4px}
     <a id="drawing" data-zh="图纸 JSON">Drawing JSON</a>
     <a id="report" data-zh="验收报告 JSON">Check report</a>
     <a id="cad" href="install/" data-zh="安装四工具 CAD 模式">Install CAD mode →</a>
+    <a id="cases" href="cases/" data-zh="修复前后对比与案例征集">Before &amp; after · Share a case →</a>
     <a href="gallery/" data-zh="旋转查看 32 组模型">Explore 32 examples in 3D →</a>
   </div>
   <p data-zh="此处展示四个合成件的预先计算结果，无需上传文件。孔径由孔口顶点拟合，不能据此确定最小装配间隙或可打印性。">Recorded checks for four synthetic parts. No upload or live analysis. Diameters are fitted to rim vertices. Minimum clearance and printability need separate checks.</p>
@@ -231,7 +232,7 @@ details p {margin-top:4px}
     <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.7.1/docs/cad.md" data-zh="英文文档">English guide</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.7.1/docs/cad-zh.md">中文指南</a>
     <a href="llms.txt" data-zh="智能体文档">Agent guide (llms.txt)</a>
-    <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new/choose" data-zh="提交可复现案例">Share a test case</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" data-zh="提交可复现案例">Share a test case</a>
   </div>
 </footer>
 <section id="community" aria-labelledby="community-title">
@@ -334,7 +335,7 @@ el("language").onclick = () => {
   language = local("zh","en");
   document.documentElement.lang = language;
   el("examples").href = local("integrations/", "integrations/zh.html");
-  el("spacing").search = el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
+  el("cases").search = el("spacing").search = el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
   labels.forEach(node => node.textContent = node.dataset[language]);
   el("language").textContent = local("中文","English");
   showCase();
