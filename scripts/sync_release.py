@@ -83,8 +83,6 @@ def generated(root=ROOT):
     for path in ("PYPI.md", "examples/solidcraft/desktop/README.md", "examples/solidcraft/plugin/README.md"):
         output[path] = re.sub(r"(Installing |Setup installs Mesh Repair MCP |It installs Mesh Repair MCP |from Mesh Repair MCP )" + VERSION,
                               lambda m: m[1] + release, output[path])
-    output["README.md"] = re.sub(r"cacheSeconds=300&v=" + VERSION,
-                                  "cacheSeconds=300&v=" + release, output["README.md"])
     output["docs/install/index.html"] = re.sub(r"· v" + VERSION,
                                                "· v" + release, output["docs/install/index.html"])
     output["docs/intent.md"] = re.sub(r"Mesh Repair MCP " + VERSION,
@@ -113,6 +111,15 @@ def generated(root=ROOT):
     commit, checker = links["action_commit"], links["action_package_version"]
     if not re.fullmatch(r"[0-9a-f]{40}", commit) or not re.fullmatch(VERSION, checker):
         raise ValueError("The README Action requires a reviewed full SHA and package version")
+    # The Action pin advances after PyPI publication. A dynamic badge fetched
+    # while staging a release can cache the previous package under the new URL.
+    badge = (f"[![PyPI v{checker}](https://img.shields.io/badge/PyPI-v{checker}-2463A1"
+             f"?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/{checker}/)")
+    output["README.md"], count = re.subn(
+        r"^\[!\[PyPI(?: v[\d.]+)?\]\([^)\n]+\)\]\([^)\n]+\)$",
+        badge, output["README.md"], flags=re.M)
+    if count != 1:
+        raise ValueError("Expected one PyPI badge in README.md")
     output["README.md"] = re.sub(r"(uses: alphadl/mesh-repair-mcp@)[0-9a-f]{40}",
                                   lambda m: m[1] + commit, output["README.md"])
     output["README.md"] = re.sub(r"(mesh-repair-mcp/blob/)[0-9a-f]{40}(/action.yml)",

@@ -46,8 +46,11 @@ Desktop metadata, plugin launchers, current install commands and encoded
 editor links. `python scripts/sync_release.py --check` rejects drift in CI.
 Historical results, migration guards and changelog entries are not rewritten.
 The README's reviewed Action SHA and the package that SHA installs are kept
-separately in `release-links.json`; update them only after that Action commit
-has passed its workflow and its package is available.
+in `release-links.json`. After the Action checks pass and the package is available
+on PyPI, update both fields and run `python scripts/sync_release.py` again.
+The PyPI badge and its link use this published package version. Each release
+has its own badge URL, so previewing the README during a build cannot cache
+the previous version at the new address.
 
 Add a changelog entry and test the installed wheel's Auto, CAD, Core and Full
 modes before publishing. From the repository root, choose a new output
