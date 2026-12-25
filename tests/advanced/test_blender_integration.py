@@ -88,6 +88,45 @@ class BlenderIntegrationTests(unittest.TestCase):
         )
         self.assertFalse(copy["repair_attribute_loss"])
 
+    def test_linked_reflection_and_real_inward_faces_are_distinct(self):
+        """An instance reflection must not trigger a flip of shared source data."""
+        from mesh_repair_advanced.runtime.scene_ops import _world_mesh
+
+        backend = BlenderBackend()
+        for inward in (False, True):
+            with self.subTest(inward=inward):
+                source = self.cube(inward=inward)
+                self.add_material_uv(source)
+                mirror = source.copy()
+                self.created.append(mirror)
+                bpy.context.scene.collection.objects.link(mirror)
+                mirror.scale.x *= -1
+                bpy.context.view_layer.update()
+                self.assertEqual(source.data, mirror.data)
+                self.assertLess(mirror.matrix_world.determinant(), 0)
+                matrix = mirror.matrix_world.copy()
+                source_hash = from_object(source).fingerprint()
+                original_uv = self.uv_by_face_vertex(source.data)
+
+                local = from_object(mirror)
+                for mesh in (local, _world_mesh(mirror)):
+                    report = backend.inspect(mesh)
+                    self.assertEqual(report["inward_components"], int(inward))
+
+                result = backend.apply(local, "orient", {})
+                candidate = apply_to_object(mirror, result)
+                self.created.append(candidate)
+                bpy.context.view_layer.update()
+                self.assertNotEqual(candidate.data, source.data)
+                self.assertEqual(candidate.matrix_world, matrix)
+                for mesh in (from_object(candidate), _world_mesh(candidate)):
+                    self.assertEqual(backend.inspect(mesh)["inward_components"], 0)
+                self.assertEqual(self.uv_by_face_vertex(candidate.data), original_uv)
+                self.assertEqual(mirror.data, source.data)
+                self.assertEqual(mirror.matrix_world, matrix)
+                self.assertEqual(from_object(source).fingerprint(), source_hash)
+                self.assertEqual(self.uv_by_face_vertex(source.data), original_uv)
+
     def test_orientation_preserves_quad_uv_corner_correspondence(self):
         obj = self.cube(inward=True)
         self.add_material_uv(obj)
