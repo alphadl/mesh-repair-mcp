@@ -52,3 +52,13 @@ python3 blender/build.py --test --out dist/blender
 ```
 
 Use `--blender /path/to/blender` to choose a specific executable. The build uses Blender's own extension packager and validator. With `--test`, it installs the ZIP into a temporary user profile, invokes the actual operators in background mode, exercises refusal and rollback cases, saves a temporary scene and reopens it. [CI](../.github/workflows/blender-extension.yml) uses Blender 4.3.2 on Linux.
+
+## Reproduce the viewport comparison
+
+[See the gear in Blender](https://liamding.cc/mesh-repair-mcp/blender/) · [Run the capture workflow](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/blender-preview.yml)
+
+In GitHub Actions, choose **Capture native Blender comparison → Run workflow**. Download the `blender-viewport-preview` artifact from the completed run. It includes a sidebar view (`preview.png`), a cover (`cover.png`) and the measured counts for each image in the matching JSON file. The workflow checks the images and the geometry. Pixel colors can vary across graphics drivers.
+
+The [fixture](preview.py) reverses 124 faces on a procedural 1,536-quad gear. Blender's installed extension counts 86 winding conflicts on the original and zero on the review copy. The run uses a disposable Blender profile and a fresh virtual X display for each view. The script is outside the installable ZIP. Run it only through the [isolated capture steps](../.github/workflows/blender-preview.yml).
+
+在 GitHub Actions 中运行 **Capture native Blender comparison**，完成后下载 `blender-viewport-preview`。压缩包内含带侧栏的视图、封面及各自的 JSON 实测记录。示例齿轮保留了全部 1,536 个四边面，副本修正了 124 个面的朝向，冲突边从 86 条降到 0 条。截图在临时配置和独立虚拟显示器内生成。请勿在个人 Blender 会话中运行截图脚本。

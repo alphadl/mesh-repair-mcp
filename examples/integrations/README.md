@@ -58,6 +58,10 @@ Keep the OpenSCAD warnings alongside the JSON result.
 
 ## Hand the result back to the agent
 
+The [three-client example](cad_acceptance/README.md) runs this handoff through
+the MCP Python SDK, smolagents and Google ADK, including refused deliveries
+and saved-file checks.
+
 If both tools can read the same file, the client can call `mesh_check` instead
 of the CLI. Set `input_path` to the exported path and `acceptance` to the
 **contents** of the contract JSON. No session ID is needed.

@@ -9,6 +9,7 @@ To try Mesh Repair MCP on a small mesh, start with the [project README](../READM
 | Inspect GLB boundaries and UV seams without welding | [Static GLB reports](glb.md) · [100 full files](https://liamding.cc/mesh-repair-mcp/verification/) |
 | Compare search budgets and interpret incomplete results | [Self-intersection checks](intersections.md) |
 | Evaluate saved artifacts, preservation and refusals | [Agent trials and scripted controls](agent-evaluation.md) |
+| Check the same CAD drawing through three MCP clients | [Python SDK, smolagents and Google ADK](../examples/integrations/cad_acceptance/README.md) |
 | See what passes, fails or needs review in a first run | [Blender, SolidCraft and ComfyUI examples](../examples/README.md#compare-three-workflows) |
 | Try safe STL cleanup in a browser | [Local playground](https://liamding.cc/mesh-repair-mcp/playground/) |
 | Turn a plate request into acceptance checks and retry an export | [Drawing plans and CAD correction](intent.md) |

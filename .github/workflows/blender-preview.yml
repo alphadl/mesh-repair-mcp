@@ -1,0 +1,57 @@
+name: Capture native Blender comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'blender/preview.py'
+      - 'blender/build.py'
+      - 'blender/mesh_repair_mcp/**'
+      - '.github/workflows/blender-preview.yml'
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare Xvfb and verify Blender 4.3.2
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run || ! command -v xauth || ! command -v import; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri imagemagick
+          fi
+          curl -fLsS --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Install this checkout's extension and capture the verified gear
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d "$RUNNER_TEMP/gear.XXXXXX")"
+          export BLENDER_USER_RESOURCES="$root"
+          export BLENDER_USER_CONFIG="$root/config"
+          export BLENDER_USER_SCRIPTS="$root/scripts"
+          export BLENDER_USER_EXTENSIONS="$root/extensions"
+          mkdir "$root"/{config,scripts,extensions,capture}
+          python3 blender/build.py --out "$root/packages"
+          blender -b --disable-autoexec --command extension install-file --repo user_default --enable "$root"/packages/mesh_repair_mcp-*.zip
+          for variant in preview cover; do
+            timeout 150 xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
+              env LIBGL_ALWAYS_SOFTWARE=1 MESH_REPAIR_PREVIEW_ROOT="$root" \
+              blender --window-geometry 0 0 1920 1080 --disable-autoexec \
+              --python-exit-code 1 --python blender/preview.py -- "$variant"
+            test -s "$root/capture/$variant.png"
+            test -s "$root/capture/$variant.json"
+          done
+          echo "capture=$root/capture" >> "$GITHUB_OUTPUT"
+        id: gear
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: blender-viewport-preview
+          path: ${{ steps.gear.outputs.capture }}
+          retention-days: 14
+          if-no-files-found: error

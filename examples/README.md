@@ -2,6 +2,8 @@
 
 [Run the four-plate CAD demo](../docs/cad.md) · [Verify native CAD exports](integrations/README.md)
 
+[Compare the MCP Python SDK, smolagents and Google ADK](integrations/cad_acceptance/README.md) on seven plate checks. Each client starts its own local server, keeps the drawing fixed and reopens the saved parts. The example needs no model or API key.
+
 Run these from the repository root after installing the package with `python -m pip install .` in a virtual environment. Give each run a new output directory so you can compare it with an earlier run.
 
 ## Compare three workflows

@@ -71,6 +71,7 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 | Claude Code | [Copy the project command](https://liamding.cc/mesh-repair-mcp/install/#claude-code) and run it in your CAD folder. |
 | Claude Desktop | [Download the .mcpb extension](https://liamding.cc/mesh-repair-mcp/install/mesh-repair-mcp.mcpb) and [choose your export folder](docs/desktop.md). |
 | GitHub Copilot CLI | [Load the Core plugin](plugins/mesh-repair-core/) from a checkout and use `verify-mesh` to check an STL against a drawing. |
+| MCP Python SDK, smolagents or Google ADK | [Run seven CAD delivery cases](examples/integrations/cad_acceptance/) through a local server. Check the saved STLs and see why a successful tool call can still block delivery. |
 | Blender | [Install the native extension](blender/README.md) to inspect the active mesh and fix face winding on a copy. With the MCP server, [patch one opening with Full mode](docs/tools.md#cap-one-opening) and [reopen the review copy](examples/README.md#patch-a-triangular-hole-in-blender). |
 | FreeCAD | [Check a selected solid with a macro](examples/freecad/). |
 | CadQuery | [Compare a CAD inspection with the exported STL](examples/cadquery/). |

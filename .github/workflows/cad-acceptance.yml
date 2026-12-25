@@ -1,0 +1,69 @@
+name: CAD delivery across MCP clients
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/cad-acceptance.yml'
+      - 'examples/integrations/cad_acceptance/**'
+      - 'src/agentic_mesh/plate_demo.py'
+      - 'src/agentic_mesh/interfaces.py'
+      - 'src/mesh_repair_advanced/cad.py'
+  pull_request:
+    paths:
+      - '.github/workflows/cad-acceptance.yml'
+      - 'examples/integrations/cad_acceptance/**'
+      - 'src/agentic_mesh/plate_demo.py'
+      - 'src/agentic_mesh/interfaces.py'
+      - 'src/mesh_repair_advanced/cad.py'
+permissions:
+  contents: read
+jobs:
+  adapters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      EXAMPLE: examples/integrations/cad_acceptance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install the checkout and optional client dependencies
+        run: python -m pip install . -r "$EXAMPLE/requirements.txt"
+      - name: Test refusal and file protection
+        run: python -m unittest discover -s "$EXAMPLE" -p 'test_delivery_gate.py' -v
+      - name: Run all three clients against separate local stdio servers
+        shell: bash
+        run: |
+          status=0
+          for client in mcp smolagents adk; do
+            python "$EXAMPLE/cad_acceptance_demo.py" --adapter "$client" \
+              --out "$RUNNER_TEMP/cad-$client" || status=1
+          done
+          exit "$status"
+      - name: Compare verdicts, unchanged inputs and the two delivered STLs
+        run: |
+          python - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+
+          reference = None
+          for client in ("mcp", "smolagents", "adk"):
+              folder = Path(os.environ["RUNNER_TEMP"]) / ("cad-" + client)
+              report = json.loads((folder / "report.json").read_text())
+              assert report["adapter"] == client and report["result"] == "passed"
+              cases = [(r["name"], r["check"]["status"], r["fixed"]["status"], r["delivered"])
+                       for r in report["cases"]]
+              outputs = {f.name: sha256(f.read_bytes()).hexdigest() for f in (folder / "delivered").iterdir()}
+              assert len(cases) == 7 and set(outputs) == {"nominal.stl", "reversed-face.stl"}
+              assert report["tool_calls"] == len((folder / "calls.jsonl").read_text().splitlines())
+              observed = (cases, report["protected_file_sha256"], outputs)
+              if reference is not None:
+                  assert reference == observed, f"Results differ for {client}"
+              reference = observed
+              print(client, report["versions"], report["tool_calls"], "calls", outputs)
+          PY

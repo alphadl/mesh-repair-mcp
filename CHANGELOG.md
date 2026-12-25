@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Compare seven CAD delivery decisions through the MCP Python SDK, smolagents and Google ADK. Verify that all three clients keep the inputs intact and produce identical saved files.
+- Test winding correction on mirrored Blender instances that share a mesh. Check the original object, UVs, material and world geometry.
+- Reproduce the Blender viewport comparison and cover image with the extension built from the current checkout.
+
 ## 0.8.0 · 2026-12-26
 
 - Add `mesh-repair glb` and the Full-only `mesh_glb_audit` tool. Inspect indexed and coincident geometry, UVs, normals and materials in local English or Chinese reports. Reopen eligible index-only copies and verify the retained surface and attributes. Other modes retain their tool counts.
