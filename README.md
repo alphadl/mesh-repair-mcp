@@ -3,11 +3,16 @@
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
 [![PyPI v0.8.0](https://img.shields.io/badge/PyPI-v0.8.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.8.0/)
-[![GitHub Releases](https://img.shields.io/github/v/release/alphadl/mesh-repair-mcp?label=GitHub&logo=github&color=334155)](https://github.com/alphadl/mesh-repair-mcp/releases/latest)
+[![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
-[![Glama](https://img.shields.io/badge/Glama-MCP%20server-6946B5)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp)
-[![MCPservers.org](https://img.shields.io/badge/MCPservers.org-374151)](https://mcpservers.org/servers/alphadl/mesh-repair-mcp)
-[![Mesh Repair MCP on mcprush](https://mcprush.com/badge/mesh-repair-mcp/compact.svg)](https://mcprush.com/to/mesh-repair-mcp?ref=badge)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub-Marketplace-2088FF?logo=github&logoColor=white)](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check)
+[![Glama TDQS A, 4.3 out of 5 for five tool definitions](https://img.shields.io/badge/Glama_TDQS-A_4.3%2F5-15803D)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp#tool-definition-quality)
+<br>
+[![100 complete GLBs audited](https://img.shields.io/badge/GLB_audit-100_models-087F8C)](https://liamding.cc/mesh-repair-mcp/verification/)
+[![58.6 million triangles audited](https://img.shields.io/badge/Triangles_audited-58.6M-087F8C)](benchmarks/generated/study.json)
+[![Tested with Blender 4.3.2](https://img.shields.io/badge/Blender-4.3.2_tested-D66B12?logo=blender&logoColor=white)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/blender-extension.yml)
+[![Companion nodes listed in ComfyUI-Manager](https://img.shields.io/badge/ComfyUI--Manager-Listed-6366F1)](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797)
+[![CAD acceptance across 3 clients and 7 cases](https://img.shields.io/badge/CAD-3_clients_%C3%97_7_cases-2563EB)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/cad-acceptance.yml)
 
 **A verification and repair layer for AI-generated 3D geometry.**
 
@@ -62,7 +67,7 @@ Open `bracket-review/report.html` for the before and after views. The folder als
 
 **[Try the browser demo](https://liamding.cc/mesh-repair-mcp/)** · **[Run in Google Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb)** · [Hugging Face Space](https://huggingface.co/spaces/alphadl/mesh-repair-mcp) · [STL dataset](https://huggingface.co/datasets/alphadl/mesh-repair-plates) · [中文指南](docs/cad-zh.md) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-**Get started · PyPI 0.8.0** · [Compare the Blender, SolidCraft and ComfyUI examples](examples/README.md#compare-three-workflows)
+**Get started · PyPI 0.8.0** · [Latest GitHub release](https://github.com/alphadl/mesh-repair-mcp/releases/latest) · [Compare the Blender, SolidCraft and ComfyUI examples](examples/README.md#compare-three-workflows)
 
 | Use it in | Get started |
 | --- | --- |
@@ -278,8 +283,13 @@ A closed mesh can still have the wrong shape. Set the checks you know, such as a
 <a name="community--mentions"></a>
 ## Ecosystem integrations & community
 
+[![MCPservers.org](https://img.shields.io/badge/MCPservers.org-374151)](https://mcpservers.org/servers/alphadl/mesh-repair-mcp)
+[![Mesh Repair MCP on mcprush](https://mcprush.com/badge/mesh-repair-mcp/compact.svg)](https://mcprush.com/to/mesh-repair-mcp?ref=badge)
+[![TensorBlock MCP Index](https://img.shields.io/badge/TensorBlock-MCP_Index-475569)](https://www.tensorblock.co/mcp/servers/github-alphadl-mesh-repair-mcp-e6e7f68f)
+
 | Source | Type | What it covers |
 | --- | --- | --- |
+| [Glama](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp#tool-definition-quality) | Tool definition quality | The December 2026 TDQS grade covers the five Core tool definitions. |
 | [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager) | Upstream integration | [Merged PR #3797](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797) added [ComfyUI Mesh Repair](https://github.com/alphadl/ComfyUI-MeshRepair#install) to the custom node catalog. |
 | [The American Industrialist](https://www.theamericanindustrialist.com/feed/mesh-repair-mcp-0-3-1-checks-cad-stl-exports-against-drawing) | Tool overview | CAD export checks in the v0.3.1 release. |
 | [Saetab](https://saetab.com/en/s/mesh-repair-mcp) | Project summary | STL inspection, repairs on copies and export verification. |
