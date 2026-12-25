@@ -21,8 +21,8 @@ jobs:
       - name: Verify Blender 4.3.2 and build the GPL extension
         run: |
           set -euo pipefail
-          if ! command -v xvfb-run || ! command -v xauth; then
-            sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          if ! command -v xvfb-run || ! command -v xauth || ! command -v import; then
+            sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri imagemagick
           fi
           curl -fLsS --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
           echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
@@ -39,7 +39,7 @@ jobs:
           python3 native/blender/build.py --out "$RUNNER_TEMP/packages"
           blender -b --disable-autoexec --command extension install-file --repo user_default --enable "$RUNNER_TEMP/packages/mesh_repair_mcp-0.1.0.zip"
           export LIBGL_ALWAYS_SOFTWARE=1
-          timeout 150 xvfb-run -a -s "-screen 0 2080x1200x24" blender --window-geometry 0 0 1920 1080 --disable-autoexec --python-exit-code 1 --python blender/preview.py -- "$RUNNER_TEMP/preview.png"
+          timeout 150 xvfb-run -a -s "-screen 0 1920x1080x24" blender --window-geometry 0 0 1920 1080 --disable-autoexec --python-exit-code 1 --python blender/preview.py -- "$RUNNER_TEMP/preview.png"
           test -s "$RUNNER_TEMP/preview.png"
           sha256sum "$RUNNER_TEMP/preview.png"
           file "$RUNNER_TEMP/preview.png"

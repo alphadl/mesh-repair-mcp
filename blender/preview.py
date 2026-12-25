@@ -6,6 +6,7 @@ from math import cos, pi, sin, radians
 from pathlib import Path
 import json
 import sys
+import subprocess
 import traceback
 
 import bpy
@@ -155,7 +156,10 @@ def stages():
     yield 2.0
     area, region, ui = areas(window)
     with bpy.context.temp_override(window=window, area=area, region=region):
-        assert bpy.ops.screen.screenshot_area(filepath=str(OUT)) == {'FINISHED'}
+        # The OpenGL readback can be blank under Mesa/Xvfb. Capture the
+        # dedicated 1920 by 1080 X11 screen directly after the final redraw.
+        subprocess.run(["import", "-silent", "-window", "root", "png24:" + str(OUT)], check=True)
+        assert OUT.stat().st_size > 50_000, "Empty display capture"
         print("SCREENSHOT", OUT, OUT.stat().st_size, flush=True)
     yield 0.2
 
