@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesh Repair MCP · Blender</title>
+<meta name="description" content="Inspect face winding in Blender and correct it on a separate copy. Runs offline, with no server or external Python.">
+<style>
+:root{color-scheme:light;--ink:#132d3d;--teal:#00695f;--mist:#edf6f4;--rule:#cfdcde;--dim:#466070}
+*{box-sizing:border-box}
+body{margin:0;background:#f8fbfb;color:var(--ink);font:17px/1.62 system-ui,-apple-system,"PingFang SC",sans-serif}
+main{width:min(1090px,92%);margin:auto}
+a{color:var(--teal);text-underline-offset:4px}
+a:hover{color:#0b4168}a:focus-visible,button:focus-visible{outline:3px solid #de872b;outline-offset:5px}
+nav,footer,.actions{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+nav{justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--rule);font-size:16px;font-weight:700}
+nav a{text-decoration:none}
+#language{padding:.15rem .75rem;border:1px solid var(--rule);background:white;border-radius:8px}
+h1,h2,p,figure{margin:0}
+header{padding:clamp(30px,5vw,62px) 0 28px}
+small{color:var(--teal);font:650 14px ui-monospace,monospace;letter-spacing:.06em}
+h1{max-width:20em;margin:12px 0 18px;font-size:clamp(35px,4.6vw,58px);line-height:1.15;letter-spacing:-.032em;text-wrap:balance}
+header p{max-width:47em;color:var(--dim);font-size:clamp(17px,2vw,20px)}
+.actions{margin-top:24px}
+.download{display:inline-block;border-radius:9px;background:var(--teal);color:white;text-decoration:none;font-weight:650;padding:.75rem 1.3rem}
+.download:hover{background:#004f48;color:white}
+img{display:block;width:100%;height:auto;border-radius:14px}
+figcaption,footer,.meta{color:var(--dim);font-size:15px;margin-top:12px}
+section{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;margin:36px 0 22px}
+article{padding:28px;background:white;border:1px solid var(--rule);border-radius:14px}
+article:nth-child(2){background:var(--mist)}
+h2{font-size:23px;line-height:1.3;margin-bottom:15px}
+ol{margin:0;padding-left:23px}li+li{margin-top:9px}article p+p{margin-top:16px}
+code{font-size:.91em;overflow-wrap:anywhere}
+footer{margin-top:30px;border-top:1px solid var(--rule);padding:22px 0 44px}
+:lang(zh) h1{letter-spacing:0}
+html[lang=en] [lang=zh],html[lang=zh] [lang=en]{display:none}
+@media(max-width:720px){section{grid-template-columns:1fr}article{padding:20px}nav{font-size:15px}header{padding-top:32px}.actions{gap:12px 17px}figure{margin-inline:-1%}}
+</style>
+<script>if(new URLSearchParams(location.search).get('lang')==='zh')document.documentElement.lang='zh'</script>
+</head>
+<body>
+<main>
+<nav><a id="home" href="../">← Mesh Repair MCP</a><a href="?lang=zh" id="language"><span lang="en">中文</span><span lang="zh">English</span></a></nav>
+<header>
+<small>BLENDER 4.3+ &nbsp; / &nbsp; v0.1.0</small>
+<h1 lang="en">Fix reversed faces on a copy in Blender</h1><h1 lang="zh">在 Blender 副本上修复反向面</h1>
+<p lang="en">Inspect the active mesh in the sidebar. Keep the original and its linked instances intact while you compare the result. Runs offline with Blender’s own tools.</p>
+<p lang="zh">在侧栏检查当前网格，保留原件和共享网格的其他实例。使用 Blender 自带工具离线运行，无需额外安装 Python 或启动 MCP 服务。</p>
+<div class="actions">
+<a class="download" href="mesh_repair_mcp-0.1.0.zip" download><span lang="en">Download extension</span><span lang="zh">下载插件</span> ↓ ZIP</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/blender"><span lang="en">Guide and source</span><span lang="zh">双语指南与源码</span> ↗</a>
+<a href="mesh_repair_mcp-0.1.0.zip.sha256">SHA-256</a>
+</div>
+</header>
+<figure>
+<a href="preview.png"><img src="preview.png" width="1920" height="1080" alt="Blender Face Orientation overlay. A gear has 86 winding conflicts on the left and none on the corrected copy on the right."></a>
+<figcaption lang="en">Blender 4.3.2 · The red regions show reversed faces. Correcting 124 faces reduced winding conflicts from 86 to zero. Both gears have 1,536 faces. <a href="https://github.com/alphadl/mesh-repair-mcp/actions/runs/51803624576">View the test run</a>.</figcaption>
+<figcaption lang="zh">Blender 4.3.2 实测 · 左侧齿轮的红色区域为反向面。副本修正了 124 个面，朝向冲突从 86 降到 0。两件齿轮均保留 1,536 个面。<a href="https://github.com/alphadl/mesh-repair-mcp/actions/runs/51803624576">查看运行记录</a></figcaption>
+</figure>
+<section>
+<article>
+<div lang="en"><h2>Try it on a cube</h2>
+<ol><li>Open <strong>Edit → Preferences → Add-ons</strong>. Choose <strong>Install from Disk</strong> in the upper-right menu, select the intact ZIP and enable Mesh Repair MCP.</li>
+<li>In Edit Mode, select one face of a test cube and use <strong>Mesh → Normals → Flip</strong>.</li>
+<li>Return to Object Mode and press <strong>N → Mesh Repair → Inspect</strong>. You should see four winding conflicts.</li>
+<li>Choose <strong>Fix Winding on Copy</strong>. Hide the source and unhide the new <code>_Winding</code> object in the Outliner. Turn on Face Orientation to compare. The copy is excluded from renders by default.</li></ol></div>
+<div lang="zh"><h2>用立方体试一次</h2>
+<ol><li>打开「编辑 → 偏好设置 → 插件」，在右上角菜单选择「从磁盘安装」，直接选 ZIP 并启用 Mesh Repair MCP。</li>
+<li>在编辑模式中选择立方体的一个面，使用「网格 → 法向 → 翻转」。</li>
+<li>回到物体模式，按 <strong>N</strong> 打开 <strong>Mesh Repair</strong>，切到「中文」，点击「检查网格」。应显示 4 条朝向冲突边。</li>
+<li>点击「在副本上修复面朝向」。在大纲视图隐藏原件并显示名称带有 <code>_Winding</code> 的副本。启用面朝向叠加显示，对比结果。副本默认不参与渲染。</li></ol></div>
+</article>
+<article>
+<div lang="en"><h2>When to review manually</h2><p>Inspection reads the base mesh before modifiers. Winding correction requires one closed, orientable shell of triangles or quads.</p><p>Open surfaces, mirrored transforms, modifiers and shape keys require review. The extension leaves openings intact. It does not check self-intersections or printability.</p><p>For larger workflows, see the <a href="https://github.com/alphadl/mesh-repair-mcp#readme">CLI and MCP tools</a>.</p></div>
+<div lang="zh"><h2>哪些情况需要人工复核</h2><p>检查对象是应用修改器之前的基础网格。修复面朝向只适用于单个封闭、可定向、由三角面或四边面组成的壳体。</p><p>开口曲面、镜像变换、修改器和形态键等情况需人工复核。插件保留开口，不检查自相交或可打印性。</p><p>更多操作请参阅 <a href="https://github.com/alphadl/mesh-repair-mcp#readme">CLI 与 MCP 工具</a>。</p></div>
+</article>
+</section>
+<footer><a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/blender/mesh_repair_mcp/LICENSE">GPL-3.0-or-later</a><a href="https://github.com/alphadl/mesh-repair-mcp/actions/runs/51803744307"><span lang="en">Installation test</span><span lang="zh">安装实测</span></a><a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml"><span lang="en">Report an issue</span><span lang="zh">反馈问题</span></a></footer>
+</main>
+<script>
+if(document.documentElement.lang==='zh'){
+ document.getElementById('language').href='?lang=en';
+ document.getElementById('home').href='../?lang=zh';
+ document.querySelector('img').alt='Blender 齿轮面朝向对比。左侧原件有 86 条冲突边，右侧副本为零。';
+}
+</script>
+</body>
+</html>
