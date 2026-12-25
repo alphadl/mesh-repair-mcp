@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#103743">
-<meta name="description" content="Inspect individual GLB reports, compare self-intersection searches and review artifact-based agent trials with Mesh Repair MCP 0.8.0.">
+<meta name="description" content="Inspect individual GLB reports, compare self-intersection searches and review a paired Codex trial with and without Mesh Repair MCP 0.8.1.">
 <title>Whole-mesh verification · Mesh Repair MCP</title>
 <style>
 :root{--ink:#103442;--mute:#506976;--rule:#d1dedf;--green:#00796b;--paper:#f5f8f7;--dark:#103743;--aqua:#63e6c7;--warn:#99440b}
@@ -69,6 +69,15 @@ td small{display:block;color:var(--mute);margin-top:2px;font-weight:400;white-sp
 .fill{display:inline-block;width:68px;height:7px;background:#e2eceb;margin-right:10px;vertical-align:2px;border-radius:2px;overflow:hidden}
 .fill i{display:block;height:100%;background:var(--green)}
 .completes{min-width:3ch;display:inline-block}
+#paired{margin:20px 0 26px;scroll-margin-top:16px}
+#paired h3{margin:0}
+#paired>p{margin:10px 0 15px;font-size:14px}
+#pairedSummary{margin-top:14px}
+#pairedSummary tr:first-child td{background:#e7f7f1;font-size:16px;font-weight:700}
+#pairedSummary tr:nth-child(6) td{border-top:2px solid var(--rule)}
+#pairedSummary td:first-child,#pairedSummary th{white-space:normal}
+#pairedSummary td:not(:first-child){width:26%}
+#pairedCases{margin-top:12px}
 #workbench{padding:18px 21px}
 #distribution{height:12px;display:flex;overflow:hidden;border-radius:4px}
 #distribution span{height:100%}
@@ -109,7 +118,7 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 <a class="brand" href="../" id="home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path fill="#00796b" d="M13 0 25 7v12L13 26 1 19V7Z"/><path d="M1 7l12 6 12-6M13 13v13M1 19 13 0l12 19" fill="none" stroke="#fff" stroke-width="1.1"/></svg>Mesh Repair MCP</a>
 <nav><a href="#files" class="wide" data-zh="逐件查看">Files</a><a href="#agents" class="wide" data-zh="智能体测试">Agent trials</a><a href="study.json" download>JSON ↓</a><button id="language" type="button">中文</button></nav>
 </header>
-<noscript><a href="study.json">Open the study data · 查看原始数据</a></noscript>
+<noscript><a href="study.json">Open the study data · 查看原始数据</a> · <a href="paired-0.8.1.json">Paired trial · 配对试验</a></noscript>
 <div class="hero">
 <div>
 <div class="eyebrow" id="label"></div>
@@ -157,13 +166,24 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 </section>
 <section id="agents">
 <div class="row"><h2><span class="num">04</span><span data-zh="智能体交付测试">Agent delivery trials</span></h2>
-<a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.1/docs/agent-evaluation.md" data-zh="复现实验 ↗">Reproduce the trial ↗</a></div>
-<p data-zh="这组独立任务使用预先给定的验收标准，检查实际文件。合格的操作可能是保留原件、修复副本或拒绝交付。例子包括同一张开放曲面在不同用途下是否合格，以及两个孔分别合格但孔距超差的安装板。">These separate tasks use fixed requirements and an independent grader that reads the files. The correct decision can be to preserve, repair or withhold. Examples include an open sheet with two different intended uses and a plate whose holes individually pass while their spacing fails.</p>
-<h3 data-zh="脚本对照组">Scripted controls</h3>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/agent-evaluation.md" data-zh="复现实验 ↗">Reproduce the trial ↗</a></div>
+<div id="paired">
+<div class="row"><h3 data-zh="配对试验 · 逐题隔离 · v0.8.1">Paired trial · isolated tasks · v0.8.1</h3>
+<a href="paired-0.8.1.json" download data-zh="下载配对数据 ↓">Download paired JSON ↓</a></div>
+<p data-zh="两组各完成一轮，使用相同的 12 份输入和验收要求。每组每题都使用全新的 Codex 上下文，共 24 个。两组均可使用 Python 标准库、NumPy 和 Trimesh，第二组还可通过 stdio 调用真实的 Full MCP 服务。">Each configuration ran once on the same 12 inputs and requirements. Each task started in a fresh Codex context, 24 in total. Both groups had the Python standard library, NumPy and Trimesh. The second also had access to a live Full MCP server over stdio.</p>
+<p data-zh="每题限时 240 秒，最多提交 12 次 Python 代码。独立评分程序根据预设要求检查原件和实际交付物。正确决策可能是保留原件、修复副本或明确拒交。">Each task allowed 240 seconds and up to 12 Python submissions. An independent grader checked the original and submitted files against fixed requirements. A correct outcome can mean preserving the original, repairing a copy or explicitly withholding delivery.</p>
+<div id="pairedSummary" class="panel scroll"></div>
+<p data-zh="两组均为 12/12。MCP 组提交的 Python 代码字符少了 33.8%，但多执行了 13 段代码。三处 STL 修复均由 Python 完成，MCP 用于验收。第 02 题交付的 GLB 与严格检查后生成的副本哈希相同。">Both scored 12/12. The MCP arm submitted 33.8% fewer Python characters across 13 more snippets. It edited all three damaged STLs in Python and verified them with MCP. On task 02 the delivered GLB matched the strict cleanup candidate by hash.</p>
+<p class="note" data-zh="代码字符数与提交次数是各组 12 题的总计。未取得 token 用量、费用或端到端耗时。单轮试验无法判断速度优势或对其他模型文件的适用性。">Character and submission totals cover all 12 tasks per group. Token counts, cost and end-to-end times were unavailable. A single run cannot establish a speed advantage or predict results on other meshes.</p>
+<details><summary data-zh="逐题核对决策和提交记录">Compare decisions and submissions by task</summary>
+<p data-zh="每格先显示实际决策和评分，再列出 Python 提交次数与字符数。误放行指交付了未通过验收的文件。JSON 中的 window_seconds 从首次执行代码开始计至最后一次执行结束，包含期间的思考时间。">Each result shows the decision and grade, then Python submissions and characters. A false release is a delivered file that failed grading. In the JSON, window_seconds spans the first code start to the last code finish, including thinking time between submissions.</p>
+<div id="pairedCases" class="panel scroll"></div></details>
+</div>
+<h3 data-zh="公开回归试验 · 脚本对照组">Scripted controls · public regression</h3>
 <div id="controls" class="panel scroll"></div>
 <p class="small" data-zh="对照组不调用语言模型。不同 STL 清理方案的图纸验收策略不同，清理组在两项 GLB 任务上共用同一流程。分数只反映这些特定方案。">The controls make no model calls. The STL recipes differ in whether they enforce the drawing. Cleanup arms share the same workflow for both GLB cases. Scores describe only the tested policies.</p>
 <h3 data-zh="公开回归试验 · v0.8.0">Public regression trials · v0.8.0</h3>
-<p class="note" data-zh="4 道修复题的目标文件均出现在其他公开题的输入中。这组历史分数无法证明独立修复能力，也无法推断当时是否复制。新版评测逐题隔离，尚无可比的新模型成绩。">Each of the four repair targets also appeared among other public inputs. These historical results cannot establish independent repair ability or whether anyone copied a file. New evaluations isolate each task. No comparable model results are reported yet.</p>
+<p class="note" data-zh="4 道修复题的目标文件均出现在其他公开题的输入中。这组历史分数无法证明独立修复能力，也无法推断当时是否复制。新版逐题隔离，不能把两次试验的分数差归因于工具。">Each of the four repair targets also appeared among other public inputs. These historical results cannot establish independent repair ability or whether anyone copied a file. The new trial isolates each task. Score differences across these protocols cannot be attributed to the tools.</p>
 <div id="trials" class="panel scroll"></div>
 <p class="note" data-zh="每种工具配置各交给一个 Codex 子智能体运行一次。公开任务数量有限，结果不足以判断模型排名或泛化能力。模型与客户端信息由操作者记录。缺失的计费信息保留为空。">One Codex subagent ran each tool configuration once. The small public task set cannot establish model rankings or generalization. Model and client details are operator-reported. Missing billing data stays unreported.</p>
 <details><summary data-zh="指标定义与限制">Metric definitions and limits</summary>
@@ -308,7 +328,43 @@ function detail(row){
   el("detail").showModal();
   el("detail").scrollTop=0;
 }
+function pairedTrial(){
+  const [python,mcp]=study.paired.arms;
+  const sum=(arm,field)=>num(arm.cases.reduce((n,row)=>n+row[field],0));
+  const calls=row=>row.tools.length;
+  const metric=(name,label)=>[label,...study.paired.arms.map(arm=>{
+    const {count,total}=arm.metrics[name];
+    const warning=name==="false_acceptance"&&count;
+    return '<span class="'+(warning?"warn":"")+'">'+count+" / "+total+'</span>';
+  })];
+  const tools=["Python","Python + Full MCP"];
+  el("pairedSummary").innerHTML=table([tr("Measure","指标"),...tools],[
+    metric("completion",tr("Correct outcomes","正确决策")),
+    [tr("Healthy files preserved","健康件原样交付"),...study.paired.arms.map(arm=>{
+      const kept=arm.cases.filter(row=>row.expected==="preserve");
+      return kept.filter(row=>row.correct).length+" / "+kept.length;
+    })],
+    metric("verified_repair",tr("Verified repairs","修复通过")),
+    metric("correct_withholding",tr("Correct refusals","正确拒交")),
+    metric("false_acceptance",tr("False releases","误放行")),
+    [tr("Python characters submitted","提交的 Python 字符数"),sum(python,"script_chars"),sum(mcp,"script_chars")],
+    [tr("Python submissions","Python 提交次数"),sum(python,"submissions"),sum(mcp,"submissions")],
+    [tr("MCP calls","MCP 调用次数"),tr("N/A","不适用"),num(mcp.cases.reduce((n,row)=>n+calls(row),0))]
+  ]);
+  const action=key=>({preserve:tr("Preserve","保留"),repair:tr("Repair","修复"),withhold:tr("Withhold","拒交"),
+    deliver:tr("Deliver","交付"),invalid:tr("Invalid","无效")})[key];
+  const outcome=row=>{
+    const grade=row.correct?tr("Correct","正确"):tr("Incorrect","错误");
+    return '<span class="'+(row.correct?"good":"warn")+'">'+esc(action(row.decision))+" · "+grade+'</span><small>'+
+      num(row.submissions)+tr(row.submissions===1?" submission · ":" submissions · "," 次提交 · ")+num(row.script_chars)+tr(" chars"," 字符")+'</small>';
+  };
+  el("pairedCases").innerHTML=table([tr("Task","任务"),tr("Required","目标"),...tools,tr("MCP calls","MCP 调用次数")],
+    python.cases.map((row,i)=>[esc(row.id)+" · "+esc(row.format.toUpperCase()),action(row.expected),
+      outcome(row),outcome(mcp.cases[i]),num(calls(mcp.cases[i]))+
+      '<small>'+esc([...new Set(mcp.cases[i].tools)].join(", "))+'</small>']));
+}
 function agents(){
+  pairedTrial();
   const names={copy:tr("Copy input","直接复制"),ungated:tr("NumPy without checks","NumPy 无验收"),python:tr("Python with checks","Python 含验收"),mcp:tr("Scripted MCP","脚本调用 MCP"),trimesh:"Trimesh",pymeshlab:"PyMeshLab",blender:"Blender"};
   const columns={completion:tr("Correct","正确"),false_acceptance:tr("False release","误放行"),healthy_damage:tr("Healthy damage","健康件受损"),verified_repair:tr("Repaired","修复通过"),correct_withholding:tr("Withheld","正确拒交"),appearance_match:tr("Appearance","外观数据"),recovery:tr("Recovery","故障恢复")};
   const scores=r=>Object.keys(columns).map(k=>{

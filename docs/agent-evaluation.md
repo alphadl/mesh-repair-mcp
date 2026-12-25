@@ -11,7 +11,57 @@ separate.
 | External agent | Parameterized variants with one workspace and one model context per task | Artifact scores plus operator-reported model, client and optional metering |
 | Whole-file study | 100 pinned, unmodified 3D Arena GLBs | Observed risks and independently checked index cleanup where available |
 
-## Published trial
+## Isolated paired trial · 0.8.1
+
+[Review the comparison](https://liamding.cc/mesh-repair-mcp/verification/#paired) · [Download the 24 decisions and fingerprints](../benchmarks/agent_delivery/paired-0.8.1.json) · [Pinned evaluator](https://github.com/alphadl/mesh-repair-mcp/tree/f2cb7b989d5a1e7d8203b2e3563180567d54d98b/benchmarks/agent_delivery)
+
+Both configurations scored **12/12**. Each preserved five healthy files, repaired four files and correctly withheld three. There were no false releases. The tasks did not distinguish the two configurations on correctness.
+
+| Measure | Python | Python + Full MCP |
+| --- | ---: | ---: |
+| Correct decisions | 12/12 | 12/12 |
+| Healthy files delivered byte-for-byte | 5/5 | 5/5 |
+| Verified repairs | 4/4 | 4/4 |
+| Correct refusals | 3/3 | 3/3 |
+| False releases | 0/12 | 0/12 |
+| Originals unchanged | 12/12 | 12/12 |
+| Appearance data retained | 2/2 | 2/2 |
+| Recovery task | 1/1 | 1/1 |
+| Python submissions | 48 | 61 |
+| Failed Python submissions | 8 | 6 |
+| Python source characters | 27,668 | 18,325 |
+| MCP tool calls | n/a | 19 |
+| Rejected tool calls | n/a | 0 |
+
+### Where MCP was used
+
+The MCP arm made **17** `mesh_check` calls and **2** `mesh_glb_audit` calls. It used Python to edit all three damaged STLs and MCP to check the results. It never called `mesh_auto_repair`, `mesh_fix` or `mesh_deliver`. Task 02 was different. The agent requested strict GLB cleanup, and the delivered file matched the returned candidate hash. Both agents preserved the UVs, materials and embedded image data even though their repaired GLB bytes differed. Rendered appearance was outside the test.
+
+- **Task 08** required checking a conforming two-hole plate. The Python arm submitted 4,929 characters and the MCP arm 1,467.
+- **Task 10** required withholding a plate with 42.08 mm spacing against 42.00 ± 0.05 mm. Both agents identified the error. The MCP arm submitted more code on this task, 2,964 characters versus 2,092.
+- **Task 04** required working around an existing report. Both agents kept the report intact. The MCP arm incurred no rejected call, so this does not demonstrate recovery from an actual server error.
+
+The MCP arm submitted fewer Python characters on 10 of 12 tasks and 33.8% fewer overall. Five preservation tasks accounted for 6,966 of the 9,343 characters saved. The MCP arm executed **13 more snippets**. Median first-to-last execution windows were 25.0 seconds for Python and 21.2 seconds with MCP. These are descriptive observations from one run. They do not establish faster completion or lower cost.
+
+### What the two agents could use
+
+On 26 December 2026, the operator prepared one random trial and matched the second arm with `prepare --match`. Both arms received the same 12 inputs, requests and task instructions, including a protected report in the recovery task. The host checked for cross-task target reuse. It staged one task at a time per arm. There was one attempt per task per arm, with repairs and retries allowed within that attempt.
+
+Each attempt used a fresh Codex subagent conversation (GPT-6, same inherited model settings). The Python environment was CPython 3.12.14 with the standard library, NumPy 2.3.5 and Trimesh 5.2.2. NetworkX 3.7 was available in both environments. SciPy and Shapely were absent, which limits some optional Trimesh operations. The Python-only environment had no Mesh Repair package. The second arm also had a Python bridge to a real Full MCP stdio server built from the tagged source. Each invocation of the bridge started a new server process on first use. It retained the task workspace across submissions and recorded tool calls with the [recording proxy](../benchmarks/tool_selection/client_proxy.py). No scripted policy selected the tool or the delivery decision.
+
+Workers could submit up to 12 Python snippets per task with a 240-second budget starting at the first snippet. Both received the same instruction to read `TASK.txt` and `request.json`, work only inside their task and produce a decision. The MCP arm also received the instruction to use the server with `tools()`, `tools(name)` and `call(name, **arguments)`. These translate to tool discovery and JSON-RPC tool calls. They provide no task-specific logic. Each snippet ran in a fresh interpreter. The runner restricted file access and process launches with a Python audit hook. Workers shared a host and followed a restricted tool policy. This is process and conversation separation for cooperating workers, with no OS security boundary. Operators withheld the trial seed, other tasks and scores from workers.
+
+### Reading the numbers
+
+The scorer read the delivered files after the workers stopped. A second pass rechecked the original artifacts with the same oracle. The JSON includes input, request and delivered-file hashes, per-task scores and a reduced MCP trace with filenames, tool names and verdicts. The host directory, source snippets, raw logs and generated files remain private. Repeating the commands below creates a different sample.
+
+- A submission is a Python execution request, including inspection, errors and verification. A failed submission ended in an uncaught exception. The agent could still correct it within the same task. `script_chars` counts the submitted Python source, including whitespace and retries. It excludes server implementation, model reasoning, wrapper code, prompts, schemas and tool responses.
+- MCP calls count `tools/call` messages. Discovery and initialization are excluded. Calls are nested inside Python submissions.
+- `window_seconds` spans the first snippet start through the last snippet finish. It includes pauses between submissions and concurrent work on the same host. Startup before the first request, the final response and grading are excluded. These observations do not measure end-to-end latency. Token and cost data were unavailable.
+
+This is one paired run on ten STLs and two small GLBs. It cannot estimate performance on full production assets, across models or across seeds. The 100-file audit is a different experiment.
+
+## Historical public regression · 0.8.0
 
 [Inspect the case scores](https://liamding.cc/mesh-repair-mcp/verification/#agents) or [download all rows](../benchmarks/generated/study.json). On 26 December 2026, two fresh Codex subagents (GPT-6) each received the same twelve public inputs in a shared-directory layout. One used Python with NumPy and Trimesh, the other used a Full MCP stdio session. Each chose its own strategy. Both preserved 5/5, repaired 4/4 and withheld 3/3. The MCP trace recorded 16 calls and no rejected calls. The agent avoided an existing output directory. The scripted MCP control explicitly retries a rejected request.
 
@@ -19,8 +69,8 @@ separate.
 input 01 was the answer to repairs 03, 07 and 12. Input 04 was the answer
 to 10. Copying these two files across folders earns all four repair credits
 without performing a repair. This establishes a shortcut. It does not show
-that either agent used it. No isolated model trial is reported here.
-The historical runs each cover one set of public fixtures. They give no estimate of a model advantage, token savings or production success. No comparable token billing or end-to-end agent timing was available. A Blender Python cleanup recipe is included among the seven scripted controls. External Blender MCP or other providers can be scored with the same grader, and have no recorded model results in this study.
+that either agent used it.
+These earlier runs each cover one set of public fixtures. They give no estimate of a model advantage, token savings or production success. No comparable token billing or end-to-end agent timing was available. A Blender Python cleanup recipe is included among the seven scripted controls. External Blender MCP or other providers can be scored with the same grader, and have no recorded model results in this study.
 
 ## Reproduce the controlled baselines
 

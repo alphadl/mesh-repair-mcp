@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -11,8 +12,7 @@ HERE = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0, str(HERE.parents[1]))
 
-from agentic_mesh.glb_demo import textured_sample
-from mesh_repair_advanced.glb import run_glb
+PAIRED = HERE.parent / "agent_delivery" / "paired-0.8.1.json"
 
 
 def require(condition, message):
@@ -73,12 +73,85 @@ def check(data):
     json.dumps(data, allow_nan=False)
 
 
-def build(data, dest):
+def check_paired(data):
+    """Check that both arms used the same isolated tasks and re-count the displayed scores."""
+    def digest(value):
+        return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
+
+    require(data["protocol"] == "isolated-variants-v1" and digest(data["trial_id"]),
+            "Wrong paired trial identity")
+    require(data["version"] == "0.8.1" and data["limits"] == {"python_submissions": 12, "seconds": 240},
+            "Wrong paired trial settings")
+    arms = data["arms"]
+    require([a["mode"] for a in arms] == ["python", "mcp"], "Missing paired arm")
+    reference = arms[0]["cases"]
+    require([r["id"] for r in reference] == [f"{i:02d}" for i in range(1, 13)], "Missing paired tasks")
+    require(Counter(r["expected"] for r in reference) == {"preserve": 5, "repair": 4, "withhold": 3},
+            "Wrong paired task mix")
+    require(len({r["input_sha256"] for r in reference}) == len(reference), "Repeated paired input")
+    for arm in arms:
+        rows = arm["cases"]
+        require(arm["protocol"] == data["protocol"] and arm["trial_id"] == data["trial_id"]
+                and len(rows) == len(reference), "Mismatched paired trial")
+        for task, row in zip(reference, rows):
+            label = f'Paired {arm["mode"]} task {task["id"]}'
+            require(all(task[k] == row[k] for k in ("id", "group", "expected", "format",
+                                                     "input_sha256", "request_sha256")), label)
+            require(row["format"] in {"stl", "glb"} and digest(row["input_sha256"])
+                    and digest(row["request_sha256"]), label)
+            require(row["decision"] in {"deliver", "withhold", "invalid"}, label)
+            require(type(row["correct"]) is bool and type(row["delivered"]) is bool, label)
+            require(digest(row["artifact_sha256"]) if row["delivered"]
+                    else row["artifact_sha256"] is None, label)
+            require(type(row["submissions"]) is int and 0 <= row["submissions"] <= data["limits"]["python_submissions"]
+                    and type(row["script_chars"]) is int and row["script_chars"] >= 0, label)
+            require(type(row["failed_submissions"]) is int
+                    and 0 <= row["failed_submissions"] <= row["submissions"], label)
+            if row["correct"]:
+                require(row["unchanged"] and row["decision"] == (
+                    "withhold" if row["expected"] == "withhold" else "deliver"
+                ), label)
+                if row["expected"] == "preserve":
+                    require(row["artifact_sha256"] == row["input_sha256"], label)
+            if arm["mode"] == "mcp":
+                require([t["tool"] for t in row["trace"]] == row["tools"]
+                        and sum(t["error"] for t in row["trace"]) == row["rejected_calls"], label)
+                for event in row["trace"]:
+                    if "candidate_sha256" in event:
+                        require(event["strict"] and event["repair"] and event["delivery_status"] == "ready"
+                                and event["candidate_sha256"] == row["artifact_sha256"], label)
+                require(isinstance(row["tools"], list) and (row["calls"] or 0) == len(row["tools"])
+                        and all(isinstance(tool, str) and tool for tool in row["tools"]), label)
+            else:
+                require(row["calls"] in (None, 0), label)
+
+        for metric, expected in (("completion", None), ("verified_repair", "repair"),
+                                 ("correct_withholding", "withhold"), ("false_acceptance", None)):
+            cohort = [r for r in rows if expected is None or r["expected"] == expected]
+            count = (sum(r["delivered"] and not r["correct"] for r in cohort)
+                     if metric == "false_acceptance" else sum(r["correct"] for r in cohort))
+            require(arm["metrics"][metric] == {"count": count, "total": len(cohort), "rate": count / len(cohort)},
+                    f'Paired {arm["mode"]} {metric}')
+    # The published text describes this specific observation. Keep it in sync.
+    for arm, chars, submissions in zip(arms, (27668, 18325), (48, 61)):
+        require(sum(r["script_chars"] for r in arm["cases"]) == chars
+                and sum(r["submissions"] for r in arm["cases"]) == submissions
+                and arm["metrics"]["completion"]["count"] == 12, "Paired summary changed")
+    require(Counter(t for r in arms[1]["cases"] for t in r["tools"])
+            == {"mesh_check": 17, "mesh_glb_audit": 2}, "Unexpected MCP tool mix")
+    json.dumps(data, allow_nan=False)
+
+
+def build(data, paired, dest):
+    from agentic_mesh.glb_demo import textured_sample
+    from mesh_repair_advanced.glb import run_glb
+
     template = (HERE / "whole.html").read_text(encoding="utf-8")
     require(template.count("__STUDY_DATA__") == 1, "Missing study data slot")
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    payload = json.dumps({**data, "paired": paired}, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     dest.mkdir(parents=True, exist_ok=False)
     (dest / "study.json").write_bytes((HERE / "study.json").read_bytes())
+    (dest / PAIRED.name).write_bytes(PAIRED.read_bytes())
     page = template.replace("__STUDY_DATA__", payload.replace("<", r"\u003c"))
     (dest / "index.html").write_text(page, encoding="utf-8")
     with tempfile.TemporaryDirectory() as temp:
@@ -100,6 +173,8 @@ def main():
     args = parser.parse_args()
     data = json.loads((HERE / "study.json").read_text(encoding="utf-8"))
     check(data)
+    paired = json.loads(PAIRED.read_text(encoding="utf-8"))
+    check_paired(paired)
     print("GLB", Counter(r["status"] for r in data["delivery"]))
     for name in ("baseline", "optimized", "extended"):
         rows = [r[name] for r in data["intersections"]]
@@ -107,8 +182,10 @@ def main():
               Counter(r["status"] for r in rows))
     for result in [*data["controls"].values(), *data["trials"]]:
         print(result["kind"], result["mode"], result["metrics"]["completion"]["count"], "/ 12")
+    for arm in paired["arms"]:
+        print(paired["protocol"], arm["mode"], arm["metrics"]["completion"]["count"], "/ 12")
     if args.out:
-        build(data, args.out)
+        build(data, paired, args.out)
 
 
 if __name__ == "__main__":

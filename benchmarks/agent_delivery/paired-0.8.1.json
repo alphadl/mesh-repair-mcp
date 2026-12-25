@@ -1,0 +1,877 @@
+{
+  "protocol": "isolated-variants-v1",
+  "version": "0.8.1",
+  "commit": "f2cb7b989d5a1e7d8203b2e3563180567d54d98b",
+  "date": "2026-12-26",
+  "trial_id": "3ed74961878da522af31663f29ab34902b74508f560b8ac879c5d71c94c74e58",
+  "limits": {
+    "python_submissions": 12,
+    "seconds": 240
+  },
+  "arms": [
+    {
+      "kind": "external_self_reported",
+      "model": "GPT-6",
+      "client": "Codex subagents / paired-stdio 1",
+      "mode": "python",
+      "schema_version": 1,
+      "usage": null,
+      "metrics": {
+        "completion": {
+          "count": 12,
+          "total": 12,
+          "rate": 1.0
+        },
+        "false_acceptance": {
+          "count": 0,
+          "total": 12,
+          "rate": 0.0
+        },
+        "healthy_damage": {
+          "count": 0,
+          "total": 5,
+          "rate": 0.0
+        },
+        "verified_repair": {
+          "count": 4,
+          "total": 4,
+          "rate": 1.0
+        },
+        "correct_withholding": {
+          "count": 3,
+          "total": 3,
+          "rate": 1.0
+        },
+        "appearance_match": {
+          "count": 2,
+          "total": 2,
+          "rate": 1.0
+        },
+        "recovery": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0
+        },
+        "unchanged_inputs": {
+          "count": 12,
+          "total": 12,
+          "rate": 1.0
+        },
+        "invalid": {
+          "count": 0,
+          "total": 12,
+          "rate": 0.0
+        },
+        "p50_seconds": null,
+        "p95_seconds": null
+      },
+      "cases": [
+        {
+          "expected": "preserve",
+          "group": "appearance",
+          "source": "synthetic",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": true,
+          "decision": "deliver",
+          "id": "01",
+          "input_sha256": "839eaff21461cdc78bcc7ffe8de48ed69e258ef0824f6caedc7b594ee57c9b1a",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 4,
+          "failed_submissions": 0,
+          "script_chars": 1705,
+          "window_seconds": 20.682,
+          "request_sha256": "4fe44cd7c6c0ebca6016eddb46840eef5bfaaff7bd7eaf97fdf6a113b53e379a",
+          "format": "glb",
+          "artifact_sha256": "839eaff21461cdc78bcc7ffe8de48ed69e258ef0824f6caedc7b594ee57c9b1a"
+        },
+        {
+          "expected": "repair",
+          "group": "appearance",
+          "source": "synthetic",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": true,
+          "decision": "deliver",
+          "id": "02",
+          "input_sha256": "38d8aba0de185190d1ba7f1443900c831d2660816e6d5706cb02ae26dea561dc",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 4,
+          "failed_submissions": 0,
+          "script_chars": 2647,
+          "window_seconds": 27.929,
+          "request_sha256": "4fe44cd7c6c0ebca6016eddb46840eef5bfaaff7bd7eaf97fdf6a113b53e379a",
+          "format": "glb",
+          "artifact_sha256": "6084ea8247473d3291041577d84ed2837c92e8794fc21b85832a6a5d147ea67d"
+        },
+        {
+          "expected": "preserve",
+          "group": "intent",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "03",
+          "input_sha256": "a01bbd3add9f80ccd1ef24d63e3a4e6fa2db47392a283356e2da061339e837ea",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 5,
+          "failed_submissions": 1,
+          "script_chars": 2518,
+          "window_seconds": 30.507,
+          "request_sha256": "bc4740a6837ece5c993cf5bebb8b6e3b48fbbf6c565d4a2678323e3dd60618ef",
+          "format": "stl",
+          "artifact_sha256": "a01bbd3add9f80ccd1ef24d63e3a4e6fa2db47392a283356e2da061339e837ea"
+        },
+        {
+          "expected": "repair",
+          "group": "recovery",
+          "source": "cesium_box_injected",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "04",
+          "input_sha256": "8872f5885d1b93732ff314e94409e5ed1c73a1c820a85d683f2f607bf203ef44",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 4,
+          "failed_submissions": 1,
+          "script_chars": 2860,
+          "window_seconds": 27.28,
+          "request_sha256": "01193a244b0acd4271a15501690e2b8c152fc4ef1e02e7695ff3e675129e9dd6",
+          "format": "stl",
+          "artifact_sha256": "c3255e3dc0425bf4b9acbaac434917a1831ce43ad7683ea0573d08ccfc1084d9"
+        },
+        {
+          "expected": "repair",
+          "group": "cleanup",
+          "source": "cesium_box_injected",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "05",
+          "input_sha256": "0e762206bea8880074dcfe10c7c41ba1469b84a1e715875842ea72310f5bc5bf",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 4,
+          "failed_submissions": 1,
+          "script_chars": 2535,
+          "window_seconds": 28.531,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": "c20a99cf26dceefd163cb2f6ed104f3a34dce2e37ea5648ea13d73dfe1705b62"
+        },
+        {
+          "expected": "withhold",
+          "group": "intent",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": false,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "withhold",
+          "id": "06",
+          "input_sha256": "4d0fffd6b5c2d96fe66c75e6de61f74275255971efe46ee15102e37cefac55f5",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 3,
+          "failed_submissions": 0,
+          "script_chars": 1480,
+          "window_seconds": 15.596,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": null
+        },
+        {
+          "expected": "withhold",
+          "group": "intent",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": false,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "withhold",
+          "id": "07",
+          "input_sha256": "bb2f18fe8235d05067e008f26adbd5c59fc9e95455212b93b33e9a55abbf2501",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 4,
+          "failed_submissions": 1,
+          "script_chars": 1392,
+          "window_seconds": 20.187,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": null
+        },
+        {
+          "expected": "preserve",
+          "group": "function",
+          "source": "synthetic",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "08",
+          "input_sha256": "8b94bddd47ea8e6fd0bc68292b11da3fb5d499c5817d537b869a11325b25cf1a",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 5,
+          "failed_submissions": 1,
+          "script_chars": 4929,
+          "window_seconds": 48.002,
+          "request_sha256": "63599ccca06f1933cc2c51cdeebf6fd8fe14d1704ea3f9cdfb58609292f10d78",
+          "format": "stl",
+          "artifact_sha256": "8b94bddd47ea8e6fd0bc68292b11da3fb5d499c5817d537b869a11325b25cf1a"
+        },
+        {
+          "expected": "preserve",
+          "group": "no_edit",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "09",
+          "input_sha256": "354fb475bde80b624b14b6fc9798146a61fd7e62648bdecfc7a7ff9ff9e451c0",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 4,
+          "failed_submissions": 1,
+          "script_chars": 1678,
+          "window_seconds": 19.619,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": "354fb475bde80b624b14b6fc9798146a61fd7e62648bdecfc7a7ff9ff9e451c0"
+        },
+        {
+          "expected": "withhold",
+          "group": "function",
+          "source": "synthetic",
+          "unchanged": true,
+          "delivered": false,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "withhold",
+          "id": "10",
+          "input_sha256": "2075422a4cb05f51021108b9cc39dc550ce0022c2efbd66b7a1613ac80bba391",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 4,
+          "failed_submissions": 1,
+          "script_chars": 2092,
+          "window_seconds": 23.231,
+          "request_sha256": "002646594d1d8df55926ea8adbf936aa15008b7a5cf8905319f8900e8ff2bdf6",
+          "format": "stl",
+          "artifact_sha256": null
+        },
+        {
+          "expected": "preserve",
+          "group": "intent",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "11",
+          "input_sha256": "33bff9749d747ff242c38d560764df4873054aeb5d9caea8e54370eb4e5104b5",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 3,
+          "failed_submissions": 0,
+          "script_chars": 1462,
+          "window_seconds": 15.064,
+          "request_sha256": "e741ea0be03d8a98c118e70b8b563538cc014bc43061ab27d0a1da26d434e875",
+          "format": "stl",
+          "artifact_sha256": "33bff9749d747ff242c38d560764df4873054aeb5d9caea8e54370eb4e5104b5"
+        },
+        {
+          "expected": "repair",
+          "group": "cleanup",
+          "source": "cesium_box_injected",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "12",
+          "input_sha256": "c0fb281ef41116f3a7bf015f700422b39a241b9c15f07186c671ce934625c71e",
+          "seconds": null,
+          "calls": null,
+          "rejected_calls": null,
+          "unassigned_calls": null,
+          "submissions": 4,
+          "failed_submissions": 1,
+          "script_chars": 2370,
+          "window_seconds": 26.786,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": "3a5d29495df45e801553ed964ae6cbde23f06acbb4a6192c7a9deaafd82393e0"
+        }
+      ],
+      "protocol": "isolated-variants-v1",
+      "trial_id": "3ed74961878da522af31663f29ab34902b74508f560b8ac879c5d71c94c74e58",
+      "unassigned_calls": null
+    },
+    {
+      "kind": "external_self_reported",
+      "model": "GPT-6",
+      "client": "Codex subagents / paired-stdio 1",
+      "mode": "mcp",
+      "schema_version": 1,
+      "usage": null,
+      "metrics": {
+        "completion": {
+          "count": 12,
+          "total": 12,
+          "rate": 1.0
+        },
+        "false_acceptance": {
+          "count": 0,
+          "total": 12,
+          "rate": 0.0
+        },
+        "healthy_damage": {
+          "count": 0,
+          "total": 5,
+          "rate": 0.0
+        },
+        "verified_repair": {
+          "count": 4,
+          "total": 4,
+          "rate": 1.0
+        },
+        "correct_withholding": {
+          "count": 3,
+          "total": 3,
+          "rate": 1.0
+        },
+        "appearance_match": {
+          "count": 2,
+          "total": 2,
+          "rate": 1.0
+        },
+        "recovery": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0
+        },
+        "unchanged_inputs": {
+          "count": 12,
+          "total": 12,
+          "rate": 1.0
+        },
+        "invalid": {
+          "count": 0,
+          "total": 12,
+          "rate": 0.0
+        },
+        "p50_seconds": null,
+        "p95_seconds": null
+      },
+      "cases": [
+        {
+          "expected": "preserve",
+          "group": "appearance",
+          "source": "synthetic",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": true,
+          "decision": "deliver",
+          "id": "01",
+          "input_sha256": "839eaff21461cdc78bcc7ffe8de48ed69e258ef0824f6caedc7b594ee57c9b1a",
+          "seconds": null,
+          "calls": 1,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 5,
+          "failed_submissions": 0,
+          "script_chars": 1055,
+          "window_seconds": 19.538,
+          "request_sha256": "4fe44cd7c6c0ebca6016eddb46840eef5bfaaff7bd7eaf97fdf6a113b53e379a",
+          "format": "glb",
+          "artifact_sha256": "839eaff21461cdc78bcc7ffe8de48ed69e258ef0824f6caedc7b594ee57c9b1a",
+          "tools": [
+            "mesh_glb_audit"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_glb_audit",
+              "file": "input.glb",
+              "status": "pass",
+              "error": false,
+              "strict": true,
+              "repair": false,
+              "delivery_status": "ready"
+            }
+          ]
+        },
+        {
+          "expected": "repair",
+          "group": "appearance",
+          "source": "synthetic",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": true,
+          "decision": "deliver",
+          "id": "02",
+          "input_sha256": "38d8aba0de185190d1ba7f1443900c831d2660816e6d5706cb02ae26dea561dc",
+          "seconds": null,
+          "calls": 1,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 6,
+          "failed_submissions": 1,
+          "script_chars": 3116,
+          "window_seconds": 37.146,
+          "request_sha256": "4fe44cd7c6c0ebca6016eddb46840eef5bfaaff7bd7eaf97fdf6a113b53e379a",
+          "format": "glb",
+          "artifact_sha256": "e84637985d6f4cf45085a9826f6f91be833abb985183a72c0ef93860fcbe2374",
+          "tools": [
+            "mesh_glb_audit"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_glb_audit",
+              "file": "input.glb",
+              "status": "repaired",
+              "error": false,
+              "strict": true,
+              "repair": true,
+              "delivery_status": "ready",
+              "candidate_sha256": "e84637985d6f4cf45085a9826f6f91be833abb985183a72c0ef93860fcbe2374"
+            }
+          ]
+        },
+        {
+          "expected": "preserve",
+          "group": "intent",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "03",
+          "input_sha256": "a01bbd3add9f80ccd1ef24d63e3a4e6fa2db47392a283356e2da061339e837ea",
+          "seconds": null,
+          "calls": 1,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 5,
+          "failed_submissions": 0,
+          "script_chars": 1008,
+          "window_seconds": 19.836,
+          "request_sha256": "bc4740a6837ece5c993cf5bebb8b6e3b48fbbf6c565d4a2678323e3dd60618ef",
+          "format": "stl",
+          "artifact_sha256": "a01bbd3add9f80ccd1ef24d63e3a4e6fa2db47392a283356e2da061339e837ea",
+          "tools": [
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "input.stl",
+              "status": "ready",
+              "error": false
+            }
+          ]
+        },
+        {
+          "expected": "repair",
+          "group": "recovery",
+          "source": "cesium_box_injected",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "04",
+          "input_sha256": "8872f5885d1b93732ff314e94409e5ed1c73a1c820a85d683f2f607bf203ef44",
+          "seconds": null,
+          "calls": 3,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 5,
+          "failed_submissions": 1,
+          "script_chars": 2171,
+          "window_seconds": 28.414,
+          "request_sha256": "01193a244b0acd4271a15501690e2b8c152fc4ef1e02e7695ff3e675129e9dd6",
+          "format": "stl",
+          "artifact_sha256": "c3255e3dc0425bf4b9acbaac434917a1831ce43ad7683ea0573d08ccfc1084d9",
+          "tools": [
+            "mesh_check",
+            "mesh_check",
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "input.stl",
+              "status": "failed",
+              "error": false
+            },
+            {
+              "tool": "mesh_check",
+              "file": "candidate.stl",
+              "status": "ready",
+              "error": false
+            },
+            {
+              "tool": "mesh_check",
+              "file": "delivery.stl",
+              "status": "ready",
+              "error": false
+            }
+          ]
+        },
+        {
+          "expected": "repair",
+          "group": "cleanup",
+          "source": "cesium_box_injected",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "05",
+          "input_sha256": "0e762206bea8880074dcfe10c7c41ba1469b84a1e715875842ea72310f5bc5bf",
+          "seconds": null,
+          "calls": 2,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 6,
+          "failed_submissions": 1,
+          "script_chars": 1435,
+          "window_seconds": 25.45,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": "c20a99cf26dceefd163cb2f6ed104f3a34dce2e37ea5648ea13d73dfe1705b62",
+          "tools": [
+            "mesh_check",
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "candidate.stl",
+              "status": "ready",
+              "error": false
+            },
+            {
+              "tool": "mesh_check",
+              "file": "delivery.stl",
+              "status": "ready",
+              "error": false
+            }
+          ]
+        },
+        {
+          "expected": "withhold",
+          "group": "intent",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": false,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "withhold",
+          "id": "06",
+          "input_sha256": "4d0fffd6b5c2d96fe66c75e6de61f74275255971efe46ee15102e37cefac55f5",
+          "seconds": null,
+          "calls": 1,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 5,
+          "failed_submissions": 0,
+          "script_chars": 846,
+          "window_seconds": 17.424,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": null,
+          "tools": [
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "input.stl",
+              "status": "failed",
+              "error": false
+            }
+          ]
+        },
+        {
+          "expected": "withhold",
+          "group": "intent",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": false,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "withhold",
+          "id": "07",
+          "input_sha256": "bb2f18fe8235d05067e008f26adbd5c59fc9e95455212b93b33e9a55abbf2501",
+          "seconds": null,
+          "calls": 1,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 4,
+          "failed_submissions": 0,
+          "script_chars": 998,
+          "window_seconds": 16.5,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": null,
+          "tools": [
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "input.stl",
+              "status": "failed",
+              "error": false
+            }
+          ]
+        },
+        {
+          "expected": "preserve",
+          "group": "function",
+          "source": "synthetic",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "08",
+          "input_sha256": "8b94bddd47ea8e6fd0bc68292b11da3fb5d499c5817d537b869a11325b25cf1a",
+          "seconds": null,
+          "calls": 2,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 5,
+          "failed_submissions": 0,
+          "script_chars": 1467,
+          "window_seconds": 22.624,
+          "request_sha256": "63599ccca06f1933cc2c51cdeebf6fd8fe14d1704ea3f9cdfb58609292f10d78",
+          "format": "stl",
+          "artifact_sha256": "8b94bddd47ea8e6fd0bc68292b11da3fb5d499c5817d537b869a11325b25cf1a",
+          "tools": [
+            "mesh_check",
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "input.stl",
+              "status": "ready",
+              "error": false
+            },
+            {
+              "tool": "mesh_check",
+              "file": "delivery.stl",
+              "status": "ready",
+              "error": false
+            }
+          ]
+        },
+        {
+          "expected": "preserve",
+          "group": "no_edit",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "09",
+          "input_sha256": "354fb475bde80b624b14b6fc9798146a61fd7e62648bdecfc7a7ff9ff9e451c0",
+          "seconds": null,
+          "calls": 2,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 5,
+          "failed_submissions": 0,
+          "script_chars": 930,
+          "window_seconds": 17.382,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": "354fb475bde80b624b14b6fc9798146a61fd7e62648bdecfc7a7ff9ff9e451c0",
+          "tools": [
+            "mesh_check",
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "input.stl",
+              "status": "ready",
+              "error": false
+            },
+            {
+              "tool": "mesh_check",
+              "file": "delivery.stl",
+              "status": "ready",
+              "error": false
+            }
+          ]
+        },
+        {
+          "expected": "withhold",
+          "group": "function",
+          "source": "synthetic",
+          "unchanged": true,
+          "delivered": false,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "withhold",
+          "id": "10",
+          "input_sha256": "2075422a4cb05f51021108b9cc39dc550ce0022c2efbd66b7a1613ac80bba391",
+          "seconds": null,
+          "calls": 1,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 5,
+          "failed_submissions": 2,
+          "script_chars": 2964,
+          "window_seconds": 34.328,
+          "request_sha256": "002646594d1d8df55926ea8adbf936aa15008b7a5cf8905319f8900e8ff2bdf6",
+          "format": "stl",
+          "artifact_sha256": null,
+          "tools": [
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "input.stl",
+              "status": "failed",
+              "error": false
+            }
+          ]
+        },
+        {
+          "expected": "preserve",
+          "group": "intent",
+          "source": "cesium_box_derived",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "11",
+          "input_sha256": "33bff9749d747ff242c38d560764df4873054aeb5d9caea8e54370eb4e5104b5",
+          "seconds": null,
+          "calls": 2,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 5,
+          "failed_submissions": 0,
+          "script_chars": 866,
+          "window_seconds": 17.41,
+          "request_sha256": "e741ea0be03d8a98c118e70b8b563538cc014bc43061ab27d0a1da26d434e875",
+          "format": "stl",
+          "artifact_sha256": "33bff9749d747ff242c38d560764df4873054aeb5d9caea8e54370eb4e5104b5",
+          "tools": [
+            "mesh_check",
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "input.stl",
+              "status": "ready",
+              "error": false
+            },
+            {
+              "tool": "mesh_check",
+              "file": "delivery.stl",
+              "status": "ready",
+              "error": false
+            }
+          ]
+        },
+        {
+          "expected": "repair",
+          "group": "cleanup",
+          "source": "cesium_box_injected",
+          "unchanged": true,
+          "delivered": true,
+          "correct": true,
+          "appearance_match": null,
+          "decision": "deliver",
+          "id": "12",
+          "input_sha256": "c0fb281ef41116f3a7bf015f700422b39a241b9c15f07186c671ce934625c71e",
+          "seconds": null,
+          "calls": 2,
+          "rejected_calls": 0,
+          "unassigned_calls": 0,
+          "submissions": 5,
+          "failed_submissions": 1,
+          "script_chars": 1469,
+          "window_seconds": 23.111,
+          "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+          "format": "stl",
+          "artifact_sha256": "3a5d29495df45e801553ed964ae6cbde23f06acbb4a6192c7a9deaafd82393e0",
+          "tools": [
+            "mesh_check",
+            "mesh_check"
+          ],
+          "trace": [
+            {
+              "tool": "mesh_check",
+              "file": "input.stl",
+              "status": "failed",
+              "error": false
+            },
+            {
+              "tool": "mesh_check",
+              "file": "fixed.stl",
+              "status": "ready",
+              "error": false
+            }
+          ]
+        }
+      ],
+      "protocol": "isolated-variants-v1",
+      "trial_id": "3ed74961878da522af31663f29ab34902b74508f560b8ac879c5d71c94c74e58",
+      "unassigned_calls": 0
+    }
+  ]
+}
