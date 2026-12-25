@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>静态 GLB 检查</title><style>body{background:#f7f8f4;color:#17343d;font:16px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:950px;margin:3em auto;padding:0 4vw}h1{font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere;margin:5px 0}
+h2{font-size:21px;margin:1.6em 0 .5em}header{border-top:4px solid #007378;padding-top:1em}
+small,code{overflow-wrap:anywhere;color:#415c64}strong{color:#075d62}aside{padding:16px;background:#e1eeeb;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px;border-bottom:1px solid #c5d3d6}th{color:white;background:#203e48}
+td:first-child,th:first-child{text-align:left}section{display:flex;text-align:center;background:white}section div{width:33.33%}
+svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-top:1px solid #c5d3d6}
+@media(max-width:600px){section{display:block}section div{width:100%}td,th{padding:5px;font-size:14px}}</style></head>
+<body><main><header>静态 GLB 检查 · <strong>repaired</strong><h1>model.glb</h1>
+<small>SHA-256　2938fcc73ef535b93a02715764c95d94437861d74b6595d97cc91470f65ad3b8</small></header>
+<aside>使用前请检查 candidate.glb。已移除 2 个面。回读确认保留面的索引与绕序、所有顶点属性、材质和内嵌图像字节一致。 请另行检查用途与外观。</aside>
+<h2>同一输入的两种视图</h2>
+<table><thead><tr><th>源文件</th><th>原始索引</th><th>精确坐标分组</th></tr></thead>
+<tbody><tr><td>顶点</td><td>4</td><td>4</td></tr><tr><td>三角面</td><td>6</td><td>6</td></tr><tr><td>边界边</td><td>0</td><td>0</td></tr><tr><td>超过两面共用的边</td><td>3</td><td>3</td></tr><tr><td>重复三角面</td><td>1</td><td>1</td></tr><tr><td>零面积三角面</td><td>1</td><td>1</td></tr><tr><td>绕序冲突</td><td>0</td><td>0</td></tr></tbody></table>
+<p>坐标分组仅用于模拟。仅凭边界消失无法区分 UV 接缝、硬边与重合部件。</p>
+<h2>世界坐标中的抽样边</h2>
+<section><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,275.0 25.0,25.0 275.0,275.0ZM25.0,275.0 275.0,275.0 25.0,275.0ZM25.0,275.0 25.0,275.0 25.0,25.0ZM275.0,275.0 25.0,25.0 25.0,275.0ZM25.0,275.0 25.0,25.0 275.0,275.0ZM25.0,275.0 25.0,275.0 275.0,275.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d="M25.0,275.0 275.0,275.0M25.0,275.0 25.0,25.0M275.0,275.0 25.0,25.0"/><path fill="none" stroke="#d84613" stroke-width="1.8" d="M25.0,275.0 25.0,25.0M25.0,275.0 275.0,275.0M25.0,25.0 275.0,275.0"/></svg>XY</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,275.0 25.0,275.0 275.0,275.0ZM25.0,275.0 275.0,275.0 25.0,25.0ZM25.0,275.0 25.0,25.0 25.0,275.0ZM275.0,275.0 25.0,275.0 25.0,25.0ZM25.0,275.0 25.0,275.0 275.0,275.0ZM25.0,275.0 25.0,275.0 275.0,275.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d="M25.0,275.0 275.0,275.0M25.0,275.0 25.0,275.0M275.0,275.0 25.0,275.0"/><path fill="none" stroke="#d84613" stroke-width="1.8" d="M25.0,275.0 25.0,275.0M25.0,275.0 275.0,275.0M25.0,275.0 275.0,275.0"/></svg>XZ</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,275.0 275.0,275.0 25.0,275.0ZM25.0,275.0 25.0,275.0 25.0,25.0ZM25.0,275.0 25.0,25.0 275.0,275.0ZM25.0,275.0 275.0,275.0 25.0,25.0ZM25.0,275.0 275.0,275.0 25.0,275.0ZM25.0,275.0 25.0,275.0 25.0,275.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d="M25.0,275.0 25.0,275.0M25.0,275.0 275.0,275.0M25.0,275.0 275.0,275.0"/><path fill="none" stroke="#d84613" stroke-width="1.8" d="M25.0,275.0 275.0,275.0M25.0,275.0 25.0,275.0M275.0,275.0 25.0,275.0"/></svg>YZ</div></section>
+<p><span style="color:#007378">原始边界</span> ·
+<span style="color:#a13b95">原始超过两面共边</span> ·
+<span style="color:#bd380c">分组后超过两面共边</span></p>
+<h2>属性和接缝证据</h2>
+<p>1 个节点 · 1 个图元 ·
+1 种材质 · 1 张图像 ·
+1 套 UV · 0 个图元含法线</p>
+<p>同位置边界配对抽样 0 / 0 ·
+UV 拆点 0 · 法线拆点 0 ·
+跨材质 0 · 跨图元 0 ·
+跨节点 0</p>
+<footer><p>拓扑检查仅覆盖三角面与边的关联关系。未检查自交、顶点邻域、渲染外观、设计意图和可打印性。边样例和副本复验记录见 report.json。</p></footer></main></body></html>

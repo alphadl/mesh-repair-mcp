@@ -124,6 +124,7 @@ footer{font-size:14px;padding:22px 0 40px;border-top:1px solid var(--rule)}
 <h1 data-en="One mesh, two boundary counts" data-zh="同一份网格，两种边界计数"></h1>
 <p data-en="A GLB can use separate vertex IDs at a UV seam. Count edges by ID, then count again using identical coordinates. The geometry stays in place, yet a boundary can disappear." data-zh="GLB 可能在 UV 接缝两侧用不同的顶点编号。先按编号计数，再把坐标完全相同的点视为同一点。即使几何位置没变，部分边界也可能消失。"></p>
 <p id="lead" class="readout"></p>
+<a id="verification" href="https://liamding.cc/mesh-repair-mcp/verification/" data-en="See the follow-up study of whole-file checks and agent delivery →" data-zh="查看后续研究中的整件模型验证与智能体交付测试 →"></a>
 </div>
 <figure>
 <svg viewBox="0 0 400 138" aria-hidden="true" fill="none" stroke-linejoin="round">
@@ -163,7 +164,7 @@ footer{font-size:14px;padding:22px 0 40px;border-top:1px solid var(--rule)}
 </div>
 </section>
 <section id="local">
-<div class="row"><h2><span class="num">03</span><span data-en="Controlled patch tests" data-zh="局部网格对照测试"></span></h2><span id="local-scope" class="muted"></span></div>
+<div class="row"><h2><span class="num">03</span><span data-en="Controlled tests on 256-triangle patches" data-zh="256 个三角面的局部网格对照测试"></span></h2><span id="local-scope" class="muted"></span></div>
 <p data-en="Each test uses a connected, open patch of 256 triangles. The original checks preservation. Its paired copy adds a duplicate face, a degenerate face and an unused vertex, and reverses one face. These results apply only to these local edits." data-zh="每个样本取一片由 256 个三角面组成的连通开放曲面。原片用于检验保真度。配对副本增加一个重复面、一个退化面和一个未使用顶点，并翻转一个面。结果仅适用于这些局部改动。"></p>
 <div class="panel scroll" id="comparison"></div>
 <p id="test-note" class="muted"></p>
@@ -900,7 +901,7 @@ let rows = [], tests = [], scope = [], page = 0;
 document.documentElement.lang = zh ? 'zh-CN' : 'en';
 document.title = t('Generated mesh audit','生成网格检查') + ' · Mesh Repair MCP';
 document.querySelectorAll('[data-en]').forEach(el => { el.textContent = t(el.dataset.en,el.dataset.zh); });
-if(zh) $('home').search='?lang=zh';
+if(zh) $('home').search=$('verification').search='?lang=zh';
 txt('lang',t('中文','English'));
 $('lang').href = zh ? '?lang=en' : '?lang=zh';
 $('lang').lang = zh ? 'en' : 'zh-CN';

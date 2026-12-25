@@ -6,7 +6,7 @@ Supply drawing requirements to check supported dimensions and tolerances. Withou
 
 MCP clients launch the PyPI package `mesh-repair-mcp` over stdio. The registry name is `io.github.alphadl/mesh-repair-mcp`. The project website hosts static demos and documentation. It has no remote MCP endpoint.
 
-With uv installed, run `uvx --from mesh-repair-mcp==0.7.1 mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
+With uv installed, run `uvx --from mesh-repair-mcp==0.8.0 mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
 
 ## Install and use
 
@@ -15,6 +15,15 @@ With uv installed, run `uvx --from mesh-repair-mcp==0.7.1 mesh-repair cad-demo -
 - [MCP tool reference](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/tools.md): Tool arguments, operations and session examples.
 - [Python API](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/api.md): Use mesh checks and repairs from Python.
 - [中文指南](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/cad-zh.md): 安装、图纸验收和本地示例。
+
+## Static GLB checks and agent trials in 0.8.0
+
+Run `mesh-repair glb asset.glb --out-dir audit` in a new output directory or use `mesh_glb_audit` in Full MCP mode. Inspect `audit/report.html` and `audit/report.json` locally. Equal positions alone cannot establish whether a seam should be welded. The optional `--repair` flag requests a review copy with limited index cleanup. Check appearance in the target renderer. The GLB command excludes self-intersection testing.
+
+- [GLB guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.8.0/docs/glb.md) describes supported scenes, edge counts, seam evidence and readback limits.
+- [Whole-file results](https://liamding.cc/mesh-repair-mcp/verification/) and [study data](https://liamding.cc/mesh-repair-mcp/verification/study.json) cover 100 generated GLBs. A completed self-intersection search can still have an unknown verdict.
+- [Agent evaluation](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.8.0/docs/agent-evaluation.md) explains 12 controlled tasks, independent grading and how to record an external trial.
+- [Original audit](https://liamding.cc/mesh-repair-mcp/generated/) compares topology views and records cleanup tests on separate 256-triangle patches.
 
 ## CAD export checks in 0.6.0
 

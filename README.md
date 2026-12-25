@@ -6,7 +6,15 @@
 
 [Open the demo](./index.html) · [15-second walkthrough](./mesh-repair-cad.mp4) · [Offline archive](./two-hole-plate-demo.zip) · [Source](https://github.com/alphadl/mesh-repair-mcp/tree/24291715f73277e97b051f8f320c731aeb09abd6/examples/plate_demo)
 
-This branch hosts static assets only. The four synthetic STL files and the measured verdicts come from revision `24291715f73277e97b051f8f320c731aeb09abd6`. All geometry is embedded. To use the offline archive, extract it and open `open-me.html` in a browser. For your own files, run [the local checker](https://github.com/alphadl/mesh-repair-mcp/blob/v0.7.1/docs/cad.md).
+This branch hosts static assets only. The four synthetic STL files and the measured verdicts come from revision `24291715f73277e97b051f8f320c731aeb09abd6`. All geometry is embedded. To use the offline archive, extract it and open `open-me.html` in a browser. For your own files, run [the local checker](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.0/docs/cad.md).
+
+## Static GLB checks and agent trials in 0.8.0
+
+[Explore 100 complete GLBs and 12 delivery tasks](./verification/) · [中文](./verification/?lang=zh) · [Study data](./verification/study.json) · [Sample report](./verification/sample-en.html) · [中文报告](./verification/sample-zh.html)
+
+Run `mesh-repair glb asset.glb --out-dir audit` with the installed package. Use a fresh output directory and open `audit/report.html`. Compare the original indices with vertices grouped by exact position before deciding whether to weld. The [GLB guide](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.0/docs/glb.md) explains the optional index cleanup and readback checks.
+
+The study records self-intersection searches separately from the GLB command. The 12 controlled tasks score the agents’ saved files and decisions to withhold delivery. The [original audit](./generated/) includes a separate repair comparison on 256-triangle patches.
 
 ## CAD workflows in 0.6.0
 
@@ -18,17 +26,17 @@ Mesh Repair MCP 0.6.0 checked both the default and compact exports of a two-hole
 - [CadQuery](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/cadquery/) checks hole spacing in exports with identical part volumes and bounding boxes.
 - [build123d](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/build123d/) checks how tessellation changes the minimum clearance for a straight pin.
 
-## Auto repair · 0.7.1
+## Auto repair · 0.8.0
 
 [Choose a client](./auto/) · [中文](./auto/?lang=zh) · [Try the sample models](./auto/sample-parts.zip)
 
-The launchers, editor links and Claude Desktop bundle use [Mesh Repair MCP 0.7.1](https://pypi.org/project/mesh-repair-mcp/0.7.1/). To rebuild, install the [release](https://github.com/alphadl/mesh-repair-mcp/releases/tag/v0.7.1) and run `python scripts/build_auto_page.py NEW_FOLDER` from its source checkout.
+The launchers, editor links and Claude Desktop bundle use [Mesh Repair MCP 0.8.0](https://pypi.org/project/mesh-repair-mcp/0.8.0/). To rebuild, install the [release](https://github.com/alphadl/mesh-repair-mcp/releases/tag/v0.8.0) and run `python scripts/build_auto_page.py NEW_FOLDER` from its source checkout.
 
 ## Client setup
 
 [Choose a client](./install/) · [中文](./install/?lang=zh)
 
-The setup page and Claude Desktop extension use the released 0.7.1 server.
+The setup page and Claude Desktop extension use the released 0.8.0 server.
 Refresh the page from `docs/install/index.html` and run
 `python scripts/build_mcpb.py --out PATH_TO_PAGES/install/mesh-repair-mcp.mcpb`
 from the source checkout. Verify the links and regenerate `SHA256SUMS` before publishing.
@@ -43,4 +51,4 @@ Extract the ZIP and open `index.html`. The viewer runs locally. Each pair has a 
 
 [Try an STL locally](./playground/) · [Compare six exports](./integrations/) · [Review all 30 synthetic cases](./benchmark/)
 
-The browser inspects STL topology. For drawing checks, freeze a [plate plan](https://github.com/alphadl/mesh-repair-mcp/blob/v0.7.1/docs/intent.md) and recheck the actual saved export.
+The browser inspects STL topology. For drawing checks, freeze a [plate plan](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.0/docs/intent.md) and recheck the actual saved export.
