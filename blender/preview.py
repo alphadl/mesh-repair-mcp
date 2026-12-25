@@ -81,6 +81,7 @@ def gear(sidebar):
     check(bpy.ops.mesh_repair_mcp.winding_copy() == {'FINISHED'}, "Copy failed")
     result = json.loads(manager.mesh_repair_mcp_snapshot)
     before, after = result['before'], result['after']
+    print("Measured gear", before, after, flush=True)
     check(inspection == before and before['flips'] == 124 and before['winding_conflicts'] == 86,
           "Incorrect repair plan")
     check(before['faces'] == after['faces'] == 1536 and
@@ -146,12 +147,11 @@ def capture(path, result):
     # The OpenGL readback can be blank under Mesa. Read the isolated X display.
     subprocess.run(['import', '-silent', '-window', 'root', 'png24:' + str(path)],
                    timeout=25, check=True)
-    image = bpy.data.images.load(str(path), check_existing=False)
-    check(tuple(image.size) == (1920, 1080), "Unexpected capture size")
-    image.colorspace_settings.name = 'Non-Color'
-    pixels = np.empty(len(image.pixels), dtype=np.float32)
-    image.pixels.foreach_get(pixels)
-    r, g, b = pixels.reshape(1080, 1920, 4)[180:900, :, :3].transpose(2, 0, 1)
+    size = subprocess.check_output(['identify', '-format', '%wx%h', str(path)], timeout=10)
+    check(size == b'1920x1080', "Unexpected capture size")
+    rgb = subprocess.check_output(['convert', str(path), '-depth', '8', 'rgb:-'], timeout=15)
+    pixels = np.frombuffer(rgb, dtype=np.uint8).reshape(1080, 1920, 3)
+    r, g, b = pixels[180:900].astype(np.float32).transpose(2, 0, 1) / 255
     # Catch blank frames, missing gears and stale overlays in either layout.
     red = (r > .5) & (r > g + .25) & (r > b + .25)
     blue = (b > r + .09) & (g > r + .07) & (b > .3)
@@ -167,7 +167,8 @@ def capture(path, result):
         json.dump(result, out, indent=2, allow_nan=False)
 
 
-def stages(path, sidebar):
+def configure(sidebar):
+    # Set UI preferences before the first redraw, separately from the fullscreen operator.
     prefs = bpy.context.preferences
     prefs.view.show_splash = False
     prefs.view.ui_scale = 1.28
@@ -176,6 +177,9 @@ def stages(path, sidebar):
     theme.face_front = (.13, .42, .83, .27) if sidebar else (.065, .64, .74, .19)
     theme.face_back = (.97, .17, .065, .90)
     bpy.context.window_manager.mesh_repair_mcp_zh = False
+
+
+def stages(path, sidebar):
     window = bpy.context.window_manager.windows[0]
     area, region, _ = areas(window)
     with bpy.context.temp_override(window=window, area=area, region=region):
@@ -183,7 +187,7 @@ def stages(path, sidebar):
     yield .8
     area, region, _ = areas(window)
     with bpy.context.temp_override(window=window, area=area, region=region):
-        for obj in bpy.context.scene.objects:
+        for obj in list(bpy.context.scene.objects):
             obj.hide_set(True)
         space = area.spaces.active
         space.show_region_ui = sidebar
@@ -223,10 +227,14 @@ def stages(path, sidebar):
         layout(area, region, ui, sidebar, source, copy, result)
     yield 2.0
     capture(path, result)
+    yield .2
 
 
 def main():
-    steps = stages(*session())
+    path, sidebar = session()
+    print("Preparing", path.name, flush=True)
+    configure(sidebar)
+    steps = stages(path, sidebar)
 
     def task():
         try:
