@@ -32,7 +32,7 @@ jobs:
           python-version: '3.12'
       - name: Generate demonstration STLs
         run: |
-          python -m pip install mesh-repair-mcp==0.8.1
+          python -m pip install mesh-repair-mcp==0.9.0
           mesh-repair cad-demo --generate-only --out plate-demo
       - name: Check the plate
         uses: ./
@@ -49,7 +49,7 @@ jobs:
 ```
 
 Use a Linux runner with Bash and Python 3.10+ with `venv` and pip.
-Each check installs the PyPI release `mesh-repair-mcp==0.8.1` into an
+Each check installs the PyPI release `mesh-repair-mcp==0.9.0` into an
 isolated temporary environment. The example installs it separately for
 the fixture generator. A normal consumer needs only the check step after
 checkout, Python setup and export. No PR comment or write permission is needed.

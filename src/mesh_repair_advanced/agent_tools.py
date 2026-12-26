@@ -117,16 +117,29 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_glb_audit",
-            "Inspect a local static GLB without welding. Compare original indices and "
-            "exact position groups. Write offline JSON and HTML in a new directory. "
-            "Set repair=true only to request a checked cleanup copy for review. "
-            "Use strict=true for vertex links and scene intersections. Require delivery_status=ready for closed geometry. "
-            "A topology report alone cannot certify printability or visual fidelity.",
+            "Inspect a local static GLB or clean its indices on a copy. Writes JSON and HTML. "
+            "By default only reports are written. For requested index cleanup, review=true "
+            "removes faces with a zero float64 cross product on stored local POSITION values "
+            "and later cyclic repeats of oriented index triples. Keeps opposite winding, order, "
+            "vertex IDs, attributes, seams and texture bytes. Reopens candidate.path to verify "
+            "the exact sequence and non-index payload. Inspect candidate.residual_risks. "
+            "For closed geometry require strict=true and delivery_status=ready. "
+            "Check appearance and printability separately.",
             {
                 "input_path": {**text, "description": "Absolute local GLB path."},
                 "out_dir": {**text, "description": "New absolute report directory."},
-                "repair": {**boolean, "default": False},
-                "strict": {**boolean, "default": False},
+                "review": {
+                    **boolean, "default": False,
+                    "description": "Write a checked copy for human review if eligible. The original stays intact. Other issues may remain. Never grants delivery. Incompatible with strict.",
+                },
+                "repair": {
+                    **boolean, "default": False,
+                    "description": "Request conservative cleanup on a copy. Combine with strict for closed geometry.",
+                },
+                "strict": {
+                    **boolean, "default": False,
+                    "description": "Check closed geometry, vertex links and scene intersections. Incompatible with review.",
+                },
                 "lang": {"type": "string", "enum": ["en", "zh"], "default": "en"},
             },
             ["input_path", "out_dir"],
@@ -823,6 +836,35 @@ def _build(manager, code, parent_build_id=None, label=None):
     return result
 
 
+def _glb_follow_up(result, arguments):
+    """Offer an opt-in copy only after inspection. Never relax a strict request."""
+    if arguments.get("strict"):
+        return
+    if arguments.get("review"):
+        if result["candidate"]:
+            result["next_step"] = (
+                "Review candidate.path and candidate.residual_risks. Keep the source. "
+                "This index cleanup does not certify closed geometry or appearance."
+            )
+        else:
+            result["next_step"] = (
+                "Preserve the original bytes. Inspect withheld_reason and the report "
+                "before considering other edits."
+            )
+    elif not arguments.get("repair") and result.get("review_eligible"):
+        # Use a new child of this call's fresh report directory. The worker
+        # revalidates the source and refuses any existing destination on use.
+        destination = Path(result["report_json"]).parent / "index-review"
+        result["review_option"] = {
+            "name": "mesh_glb_audit",
+            "arguments": dict(arguments, review=True, out_dir=str(destination)),
+        }
+        result["next_step"] = (
+            "If index cleanup is authorized for review, try review_option.arguments. "
+            "A copy may be withheld. Keep any strict delivery requirement separate."
+        )
+
+
 def dispatch_agent_tool(
     request,
     workspace_root=None,
@@ -924,10 +966,12 @@ def dispatch_agent_tool(
                 key: report[key] for key in (
                     "status", "source_sha256", "indexed", "positions", "risks",
                     "source_status", "attributes", "scope", "not_checked",
-                    "strict", "delivery_scope", "delivery_status", "verification",
+                    "review", "review_eligible", "strict", "repair_requested",
+                    "delivery_scope", "delivery_status", "verification",
                     "withheld_reason", "candidate", "report_json", "report_html",
                 )
             }
+            _glb_follow_up(result, args)
             result["seams"] = {
                 key: value for key, value in report["seams"].items() if key != "examples"
             }

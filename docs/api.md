@@ -11,6 +11,23 @@ print(report["output"], report["status"])
 
 The directory contains the candidate OBJ, `report.json` and the workspace. The exporter checks the saved geometry digest before publishing the OBJ. On this fixture the duplicate face is removed and winding is corrected. The result still needs review because this workflow leaves self-intersection unmeasured.
 
+## Clean a GLB on a review copy
+
+```python
+from mesh_repair_advanced.glb import run_glb
+
+result = run_glb("model.glb", "review", review=True)
+copy = result["candidate"]
+if copy:
+    print(copy["path"], copy["residual_risks"], copy["readback"]["indexed"])
+else:
+    print(result["withheld_reason"])
+```
+
+Use a new folder for each call. This opt-in mode cannot produce a strict
+delivery verdict. Use `strict=True` separately when closed geometry is required.
+[Permitted index edits and limits](glb.md#make-an-index-cleanup-copy-for-review)
+
 ## Preview an edit
 
 Use `Workspace` when you want to see a candidate before committing it. This example removes a duplicate face and prints the triangle count before and after the proposed edit.

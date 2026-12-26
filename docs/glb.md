@@ -90,6 +90,47 @@ includes `mesh_glb_audit`. Supply absolute local paths in either mode.
 | `failed` | 1 | Indexed defects remain and no candidate was produced. |
 | `error` | 2 | Input, file handling or readback failed. |
 
+## Make an index-cleanup copy for review
+
+When a model must retain split UVs or existing open surfaces, explicitly request a
+review copy. Choose a fresh output directory. Inspection alone never writes a mesh.
+
+```sh
+mesh-repair glb model.glb --review --out-dir review --json
+```
+
+For Python, pass `review=True` to `run_glb`. For MCP, pass `"review": true`
+to `mesh_glb_audit`. An inspection may return a `review_option` containing a
+suggested call. Check the user's intent and the paths before using it.
+A suggestion is optional. It cannot override a strict requirement.
+
+The tool drops exactly zero-area triangles in stored local POSITION coordinates
+using a float64 cross product with no tolerance. For each oriented triple of
+vertex IDs, it keeps the first occurrence in source order, counting cyclic
+rotations as equal. Opposite winding stays intact. It never welds, fills holes,
+changes winding or decodes and re-encodes textures. This opt-in path supports
+the single-primitive layout described below, including validated
+`EXT_texture_webp` on embedded textures. Other declared extensions block a copy.
+
+The tool reopens the file and independently recomputes the permitted index
+sequence. It compares attributes, binary payload and metadata and withholds
+copies if boundary, non-manifold, winding, duplicate or degenerate counts grow
+in either topology view. Counts cannot establish visual equivalence.
+Inspect both the source and the saved result.
+
+- `candidate.path` points to the new file. The report lists `removed_zero_area`,
+  `removed_duplicates`, `residual_risks` and the reopened counts under
+  `candidate.readback`. Existing warnings can include seams, opposite pairs,
+  topology defects or inconsistent image metadata.
+- If `candidate` is null, read `withheld_reason`. Never assume a missing copy
+  means the source is suitable for delivery.
+- The scoped CLI exit table above still applies. A successful review copy has
+  `delivery_scope=index_cleanup_review` and `delivery_status=needs_review`.
+  No review request returns `ready`. `--review --strict` is an error.
+  `--review --repair` applies review semantics. To evaluate a saved file
+  independently, run `mesh-repair glb review/candidate.glb --strict` and check
+  the separate verdict.
+
 ## Require closed geometry in automation
 
 ```sh

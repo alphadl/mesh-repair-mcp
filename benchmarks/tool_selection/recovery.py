@@ -34,6 +34,8 @@ class StdioClient(AbstractContextManager):
                 "--workspace", str(self.root / workspace), "--timeout", str(timeout)]
         if mode == "core":
             args += ["--core", "--project-dir", str(self.root)]
+        elif mode == "glb":
+            args.append("--glb")
         self.stderr = (self.root / f"{workspace}-stderr.txt").open("w", encoding="utf-8")
         self.process = subprocess.Popen(
             args, cwd=self.root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -43,6 +45,7 @@ class StdioClient(AbstractContextManager):
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()
         self.counter = 0
+        self.response_timeout = max(45, timeout + 15)
         self.trace = []
         self.task = "setup"
         reply = self.request("initialize", {
@@ -52,6 +55,7 @@ class StdioClient(AbstractContextManager):
         if "result" not in reply:
             self.close()
             raise AssertionError(reply)
+        self.server_info = reply["result"]
         self.notify("notifications/initialized")
         self.tools = self.request("tools/list", {})["result"]["tools"]
 
@@ -75,12 +79,12 @@ class StdioClient(AbstractContextManager):
             "jsonrpc": "2.0", "id": identifier, "method": method, "params": params,
         }) + "\n")
         self.process.stdin.flush()
-        deadline = time.monotonic() + 45
+        deadline = time.monotonic() + self.response_timeout
         while True:
             try:
                 reply = self.replies.get(timeout=max(0.01, deadline - time.monotonic()))
             except Empty as exc:
-                raise TimeoutError("No MCP response within 45 seconds") from exc
+                raise TimeoutError(f"No MCP response within {self.response_timeout} seconds") from exc
             if isinstance(reply, Exception):
                 raise reply
             if reply.get("id") == identifier:

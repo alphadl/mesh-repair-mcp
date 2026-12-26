@@ -15,7 +15,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and check
 that `uvx --version` works in the environment that starts your client. The
 [Auto launcher](../plugins/mesh-repair-auto/.mcp.json) and the
 [CAD launcher](../plugins/mesh-repair-mcp/.mcp.json) both use
-[PyPI version 0.8.1](https://pypi.org/project/mesh-repair-mcp/0.8.1/).
+[PyPI version 0.9.0](https://pypi.org/project/mesh-repair-mcp/0.9.0/).
 The first run downloads the package and its dependencies.
 
 Your AI client receives the tool results, including local paths and
@@ -84,7 +84,7 @@ export passed readback and verification. A healthy mesh needs no extra copy.
 With the four-tool CAD plugin, generate four test exports in a fresh directory.
 
 ```sh
-uvx --from mesh-repair-mcp==0.8.1 mesh-repair cad-demo --out plate-demo
+uvx --from mesh-repair-mcp==0.9.0 mesh-repair cad-demo --out plate-demo
 ```
 
 Open that project in the client and ask the following.

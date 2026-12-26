@@ -13,6 +13,7 @@ if not __package__:
     sys.path.insert(0, str(HERE.parents[1]))
 
 from benchmarks.agent_delivery.adoption import ADOPTION, validate as check_adoption
+from benchmarks.agent_delivery import review_trial
 from benchmarks.agent_delivery.whole_trial import LEDGER, validate as check_whole
 
 PAIRED = HERE.parent / "agent_delivery" / "paired-0.8.1.json"
@@ -152,7 +153,8 @@ def build(data, paired, adoption, whole, dest):
     template = (HERE / "whole.html").read_text(encoding="utf-8")
     require(template.count("__STUDY_DATA__") == 1, "Missing study data slot")
     payload = json.dumps(
-        {**data, "paired": paired, "adoption": adoption, "whole": whole},
+        {**data, "paired": paired, "adoption": adoption, "whole": whole,
+         **review_trial.read_studies(whole)},
         ensure_ascii=False, separators=(",", ":"), allow_nan=False,
     )
     dest.mkdir(parents=True, exist_ok=False)
@@ -160,6 +162,8 @@ def build(data, paired, adoption, whole, dest):
     (dest / LEDGER.name).write_bytes(LEDGER.read_bytes())
     (dest / ADOPTION.name).write_bytes(ADOPTION.read_bytes())
     (dest / PAIRED.name).write_bytes(PAIRED.read_bytes())
+    for path in (review_trial.REFERENCE, review_trial.RECORD, review_trial.PILOT):
+        (dest / path.name).write_bytes(path.read_bytes())
     page = template.replace("__STUDY_DATA__", payload.replace("<", r"\u003c"))
     (dest / "index.html").write_text(page, encoding="utf-8")
     with tempfile.TemporaryDirectory() as temp:
@@ -187,6 +191,7 @@ def main():
     check_adoption(adoption)
     whole = json.loads(LEDGER.read_text(encoding="utf-8"))
     check_whole(whole)
+    print("GLB review copies", review_trial.read_studies(whole)["review"]["summary"])
     print("Paired whole GLBs", whole["summary"])
     print("GLB", Counter(r["status"] for r in data["delivery"]))
     for name in ("baseline", "optimized", "extended"):

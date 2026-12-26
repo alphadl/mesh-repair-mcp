@@ -8,6 +8,14 @@ Use `mesh-repair tools --list` to find a tool in the terminal, or `mesh-repair t
 
 ## Inspect a static GLB
 
+For a review copy, a GLB or Full client can send the following request with actual absolute paths.
+
+```json
+{"name":"mesh_glb_audit","arguments":{"input_path":"/project/model.glb","out_dir":"/project/glb-review","review":true}}
+```
+
+When a candidate is available, open its report and check `candidate.removed_zero_area`, `candidate.removed_duplicates` and `candidate.residual_risks`. Preserve the source when there is no copy. For a closed-solid requirement, start a separate strict check in a new directory.
+
 Use `mesh_glb_audit` in GLB mode or Full. For the closed geometry check, set `strict` to `true` and read `delivery_status`. A scoped index check can pass even when two shells intersect. [Verification scope](glb.md#require-closed-geometry-in-automation)
 
 <details>

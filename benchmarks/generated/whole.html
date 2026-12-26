@@ -158,6 +158,18 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 <p data-zh="下方示例是单独构造的带纹理四面体，含一个重复面和一个退化面。">The sample report uses a separate synthetic textured tetrahedron with one duplicate face and one degenerate face.</p>
 <div class="links"><a id="sample" href="sample-en.html" data-zh="查看带纹理四面体的修复报告 →">Inspect the textured tetrahedron report →</a><a id="alternate" href="sample-zh.html" data-zh="English report">中文报告</a><a id="previousStudy" href="../generated/" data-zh="原始拓扑审计与局部测试">Original topology audit and patch tests</a></div>
 </section>
+<section id="review">
+<div class="row"><h2 data-zh="0.9.0 · 只清理索引的审阅副本">0.9.0 · Index cleanup for review</h2>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/glb.md" data-zh="审阅范围 ↗">Review scope ↗</a></div>
+<p data-zh="对同一批 41 个原始文件逐件调用 MCP，用独立程序核对保存后的副本。两个选项允许的操作不同。此处只衡量索引清理覆盖率。">We called MCP on the same 41 original files and independently checked the saved copies. The two options have different acceptance rules. This comparison measures index cleanup coverage only.</p>
+<div class="panel"><div class="scroll" id="copyResults"></div></div>
+<p id="copyLead"></p>
+<pre><code data-zh="mesh-repair glb model.glb --review --out-dir review --lang zh">mesh-repair glb model.glb --review --out-dir review</code></pre>
+<details><summary data-zh="核对 41 个文件及每份副本的剩余风险">Inspect 41 files and residual flags</summary>
+<div class="panel"><div class="scroll" id="copyRows"></div></div></details>
+<p id="pilotLead"></p>
+<div class="links"><a href="repair-0.8.1.json" download>0.8.1 · repair ↓</a><a href="review-0.9.0.json" download>0.9.0 · review ↓</a><a href="review-pilot.json" download data-zh="16 次 Agent 试跑 ↓">16 agent attempts ↓</a></div>
+</section>
 <section id="files">
 <div class="row"><h2><span class="num">03</span><span data-zh="逐件核对结果">Inspect a file</span></h2>
 <button id="reset" data-zh="清除筛选">Clear filters</button></div>
@@ -192,7 +204,7 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 <div id="adoptionSummary" class="panel scroll"></div>
 <p data-zh="每组都包含同样三道 STL 修复题。尝试按调用修复工具的题数统计，重复调用只计一次。交付匹配要求最终文件通过独立验收，且 SHA-256 与交付前工具已复验的修复副本一致。正确决策和误放行涵盖该行所有任务。">Each comparison includes the same three STL repairs. An attempt counts once per task, even with retries. A match requires a correct delivery whose SHA-256 equals that of a tool-verified copy observed before delivery. Correct decisions and false releases cover all tasks in each row.</p>
 <p data-zh="在启动指南对照中，算上带贴图的 GLB，四道修复题的交付匹配数从 0/4 变为 4/4。Python 代码从 27,827 个字符减少到 12,793 个，MCP 调用从 4 次增至 28 次。其中一次使用相对路径的调用被拒，改用绝对路径后成功。两组都没有请求修复其余八件模型。">Including the textured GLB, verified matches went from 0/4 to 4/4 in the startup comparison. Submitted Python fell from 27,827 to 12,793 characters. MCP calls rose from 4 to 28. One relative-path request was rejected and succeeded on retry with an absolute path. Neither side requested repairs on the other eight inputs.</p>
-<p class="note" data-zh="每题每组都使用独立的 Codex 上下文，可自由选择 Python 或 MCP。各轮复用同一批样本，Auto 仅取其中五题。单轮小样本无法证明速度或可靠性提升。新版指南随主线代码提供，PyPI 0.8.1 尚未包含。">Each attempt used a fresh Codex context with Python and optional MCP. Comparisons reused one small sample, with five of those tasks in Auto. One run cannot establish speed or reliability gains. The guide is on main and is absent from PyPI 0.8.1.</p>
+<p class="note" data-zh="每题每组都使用独立的 Codex 上下文，可自由选择 Python 或 MCP。各轮复用同一批样本，Auto 仅取其中五题。单轮小样本无法证明速度或可靠性提升。启动指南从 0.9.0 起随包提供。">Each attempt used a fresh Codex context with Python and optional MCP. Comparisons reused one small sample, with five of those tasks in Auto. One run cannot establish speed or reliability gains. The startup guide ships with 0.9.0.</p>
 <details><summary data-zh="逐题查看 · Full 按需查看说明">Task records · Full with descriptions on demand</summary><div class="panel scroll" id="adoptionFull"></div></details>
 <details><summary data-zh="逐题查看 · Full 启动指南">Task records · Full startup guide</summary><div class="panel scroll" id="adoptionStartup"></div></details>
 <details><summary data-zh="逐题查看 · Auto 补充试验">Task records · Auto follow-up</summary><div class="panel scroll" id="adoptionAuto"></div></details>
@@ -358,6 +370,26 @@ function detail(row){
   el("detail").showModal();
   el("detail").scrollTop=0;
 }
+function reviewTrial(){
+  const {review,reference,pilot}=study, s=review.summary;
+  const labels=[tr("Tool request","工具请求"),tr("Verified cleanup","指定清理通过"),tr("Controls kept","对照件不变"),tr("Source intact","原件不变"),tr("Strict ready","严格交付通过")];
+  el("copyResults").innerHTML=table(labels,[reference,review].map(r=>{
+    const t=r.summary;
+    return [esc(r.version+" · "+r.mode+"=true"),t.verified+"/"+t.repairs,t.unchanged_controls+"/"+t.controls,t.unchanged_inputs+"/"+r.rows.length,t.ready];
+  }));
+  const n=s.with_residual_flags+"/"+s.verified;
+  el("copyLead").textContent=tr(
+    n+" review copies still carry flags such as open boundaries. All require human review. Run a separate strict check for closed geometry and inspect textures in a renderer.",
+    n+" 份审阅副本仍有开放边界等风险。所有副本均需人工复核。封闭几何要单独执行严格检查，外观要在渲染器里确认。");
+  const verdict=r=>r.verdict==="repaired"?tr("Verified","通过"):r.verdict==="preserved"?tr("Unchanged","保留原件"):tr("Withheld","未生成");
+  el("copyRows").innerHTML=table(["ID","0.8.1","0.9.0",tr("Flags on review copy","审阅副本剩余标记")],review.rows.map((r,i)=>[
+    idOf(r),verdict(reference.rows[i]),verdict(r),r.candidate_sha256?esc(r.residual_risks.join(", ")||tr("None flagged","未见标记")):"—"]));
+  const matches=arm=>{const rows=pilot.rows.filter(r=>r.arm===arm&&r.verdict==="repaired");return rows.filter(r=>r.matched).length+"/"+rows.length;};
+  const first=matches("0.9.0"), last=matches("0.9.0-guide");
+  el("pilotLead").textContent=tr(
+    "Separate pilot · Four agents per setup each solved one task. All four setups scored 4/4. On cleanup tasks, saved files matched MCP copies in "+first+" cases with the initial guide and "+last+" with revised guidance. The same four files were reused. This small pilot cannot establish a performance gain.",
+    "独立小样本试跑 · 每组 4 个 Agent 各做一题，四组均为 4/4。清理任务中，交付文件与 MCP 副本逐字节相同的比例，初版说明为 "+first+"，新版说明为 "+last+"。复用了同一批文件，样本不足以证明性能提升。");
+}
 function wholeTrial(){
   const {rows,summary:s}=study.whole;
   const ratio=(a,b)=>a+"/"+b;
@@ -496,7 +528,7 @@ function render(){
   const url="https://github.com/alphadl/mesh-repair-mcp/actions/runs/";
   el("searchRun").href=url+Number(study.runs.intersections);
   el("auditRun").href=url+Number(study.runs.delivery);
-  overview();setup();draw();agents();
+  overview();setup();draw();reviewTrial();agents();
 }
 el("language").onclick=()=>{
   zh=!zh;

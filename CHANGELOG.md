@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.9.0 · 2026-12-26
+
+- Use `mesh-repair glb model.glb --review` or `mesh_glb_audit(review=true)` to make a separate index-cleanup copy for human review. Preserve split vertices, UVs, embedded textures and opposite windings. Permit validated texture-local WebP references on otherwise supported assets.
+- Check the exact retained index order on readback and compare topology counts before and after. The English and Chinese reports show removed faces and outstanding flags. Review mode can never return `delivery_status=ready`. Strict delivery and the default read-only behavior are unchanged.
+- Offer an optional review call after eligible GLB inspections. GLB and Full MCP clients receive startup guidance. Full also exposes optional STL and NPZ repair suggestions.
+- Add an independent, reproducible stdio coverage check for the 41 original GLBs and a community example for gripper scale before Isaac Sim import.
+
 ## 0.8.1 · 2026-12-26
 
 - Use the same conservative cleanup in Auto and staged CAD delivery. Recheck exact duplicate removal and winding corrections against the frozen drawing. Keep the source intact and withhold geometry that still fails.

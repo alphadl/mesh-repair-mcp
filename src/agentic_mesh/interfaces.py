@@ -197,6 +197,16 @@ TOOLS = {
 }
 
 
+_GLB_GUIDE = (
+    "Use mesh_glb_audit for a static GLB with input_path and a fresh out_dir. "
+    "Default inspection writes reports only. For requested review copies, "
+    "call mesh_glb_audit with review=true on the original. Inspect candidate.path "
+    "and candidate.residual_risks. A null candidate means no copy was produced. "
+    "For closed geometry use strict=true instead, adding repair=true only if authorized. "
+    "Require delivery_status=ready for that gate. Check appearance separately."
+)
+
+
 def _subset(cad, auto, core, glb):
     if sum(map(bool, (cad, auto, core, glb))) > 1:
         raise ValueError("Choose only one of --cad, --auto, --core or --glb")
@@ -325,7 +335,9 @@ class StdioSession:
                     "version": __version__,
                 },
             }
-            if self.subset is None:
+            if self.glb:
+                result["instructions"] = _GLB_GUIDE
+            elif self.subset is None:
                 result["instructions"] = (
                     "For a local STL or geometry NPZ, mesh_check is read-only. "
                     "For authorized duplicate/degenerate face cleanup or winding correction, "
@@ -333,8 +345,7 @@ class StdioSession:
                     "Keep the original profile and drawing constraints. Use output_path only "
                     "when ready and export_verified=true. Preserve already-ready files. "
                     "Review unknown checks and return design errors to CAD. "
-                    "For a static GLB, mesh_glb_audit offers strict checks and optional "
-                    "index cleanup for review."
+                    + _GLB_GUIDE
                 )
         elif self.phase != "ready":
             return _rpc_error(
@@ -608,7 +619,7 @@ def main(argv=None) -> int:
         "advanced",
         help="Inspect files, edit sessions and run geometry benchmarks",
     )
-    commands.add_parser("glb", help="Audit a static GLB and optionally check a cleanup copy")
+    commands.add_parser("glb", help="Audit a static GLB, clean indices for review or check strict geometry")
     example = commands.add_parser("glb-demo", help="Generate and strictly verify a textured GLB repair")
     example.add_argument("--out", type=Path, required=True, help="New directory for the example")
     example.add_argument("--lang", choices=("en", "zh"), default="en")
@@ -742,7 +753,7 @@ def main(argv=None) -> int:
             action="store_true",
             help="Expose only check, fix, compare and deliver",
         )
-        subset.add_argument("--glb", action="store_true", help="Expose only the GLB audit tool")
+        subset.add_argument("--glb", action="store_true", help="Expose one GLB tool for audit, review cleanup and strict checks")
         subset.add_argument(
             "--core",
             action="store_true",

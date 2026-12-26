@@ -11,6 +11,64 @@ separate.
 | External agent | Parameterized variants with one workspace and one model context per task | Artifact scores plus operator-reported model, client and optional metering |
 | Whole-file study | 100 pinned, unmodified 3D Arena GLBs | Observed risks and independently checked index cleanup where available |
 
+## Review copies in 0.9.0
+
+[Explore all 41 files](https://liamding.cc/mesh-repair-mcp/verification/#review) · [0.8.1 repair](../benchmarks/agent_delivery/repair-0.8.1.json) · [0.9.0 review](../benchmarks/agent_delivery/review-0.9.0.json)
+
+We replayed the 41 original GLBs from the paired trial below on 26 December 2026.
+A script called the single GLB tool over stdio on a disposable copy of each file.
+The independent reader checked the source hashes, saved index order, winding,
+attributes, textures and other preserved data. The two modes have different
+acceptance rules.
+
+| Request | Verified cleanup | Controls unchanged | Source intact | Strict ready |
+| --- | ---: | ---: | ---: | ---: |
+| 0.8.1 `repair=true` | 8/33 | 8/8 | 41/41 | 0 |
+| 0.9.0 `review=true` | 33/33 | 8/8 | 41/41 | 0 |
+
+The additional 25 copies all carried residual warnings. The 23 assets declaring
+`EXT_texture_webp` retained their embedded images. A human still needs to inspect
+appearance and any remaining topology issues. The new option never certifies
+a solid. These numbers measure scripted coverage on a known cohort. They cannot
+establish a change in autonomous success, runtime or printability.
+
+Use the current source checkout for the driver. With each wheel installed in a
+separate environment, run the corresponding command from the repository root.
+Keep the source directory off `PYTHONPATH` so the server runs the installed wheel.
+The [manifest](../benchmarks/generated/README.md) describes the inputs.
+Name each original by its three-digit ID, for example `001.glb`.
+
+```sh
+python -m benchmarks.agent_delivery.review_trial --mode repair --originals originals --out repair.json
+python -m benchmarks.agent_delivery.review_trial --mode review --originals originals --out review.json
+# Check both committed ledgers and the pilot offline
+python -m benchmarks.agent_delivery.review_trial
+```
+
+### Optional tool pilot
+
+[Task cards and reduced traces](../benchmarks/agent_delivery/review-pilot.json)
+cover 16 fresh Codex contexts. Each received one of four previously studied files
+(001, 004, 011, 090), the same task and permission to use Python with NumPy.
+File 004 was the unchanged control. For the MCP arms a local command forwarded
+calls over stdio. The agent saw the startup instructions when available and the
+tool schema in its task file. This arrangement does not measure native client
+discovery. The first three arms ran in shuffled order. We then clarified the
+local float64, winding and ordering rules and ran a fourth arm on the same files.
+
+| Setup | Passed | Tool calls | Verified matches on the 3 cleanups |
+| --- | ---: | ---: | ---: |
+| Python | 4/4 | 0 | — |
+| Python + [0.8.1 development interface](https://github.com/alphadl/mesh-repair-mcp/commit/0cadc353271790ded71000cf56e36a3a1fd471ad) | 4/4 | 0 | 0/3 |
+| Python + initial 0.9.0 candidate | 4/4 | 1 | 0/3 |
+| Python + revised 0.9.0 guidance | 4/4 | 2 | 2/3 |
+
+The initial call was on the control. In the revised arm, deliveries 001 and 011
+matched the SHA-256 of a candidate observed before delivery. This is evidence of
+matching bytes, not proof of causality. One attempt per file and a follow-up on
+reused tasks cannot establish an adoption rate or a cost advantage. The trace
+records call duration only. There was no end-to-end token or time comparison.
+
 ## Paired cleanup of whole GLBs
 
 [Inspect all 41 pairs](https://liamding.cc/mesh-repair-mcp/verification/#whole-agents) · [Task, hashes and outcomes](../benchmarks/agent_delivery/whole-agents.json) · [Grader](../benchmarks/agent_delivery/whole_trial.py)

@@ -42,6 +42,9 @@ def render(report, preview, lang):
     attrs = report["attributes"]
     seams = report["seams"]
     rows = []
+    review = report.get("review", False)
+    copy = report["candidate"] if review else None
+    comparison = []
     for key, en, zh in (
         ("vertices", "Vertices", "顶点"),
         ("faces", "Triangles", "三角面"),
@@ -53,6 +56,11 @@ def render(report, preview, lang):
     ):
         a, b = report["indexed"][key], report["positions"][key]
         rows.append(f"<tr><td>{tr(en, zh)}</td><td>{a:,}</td><td>{b:,}</td></tr>")
+        if copy:
+            after = copy["readback"]["indexed"][key]
+            comparison.append(
+                f"<tr><td>{tr(en, zh)}</td><td>{a:,}</td><td>{after:,}</td></tr>"
+            )
     views = "".join(
         f"<div>{_projection(preview, axes)}{name}</div>"
         for name, axes in [("XY", [0, 1]), ("XZ", [0, 2]), ("YZ", [1, 2])]
@@ -118,6 +126,25 @@ def render(report, preview, lang):
             "Vertex links and self-intersections remain unchecked. Use --strict for closed geometry.",
             "未检查顶点邻域和自交。闭合几何验收请使用 --strict。",
         )
+    gate = tr("Closed geometry", "闭合几何验收")
+    changes = ""
+    if review:
+        gate = tr("Review only · index cleanup", "仅供审阅 · 索引清理")
+        detail = tr(
+            "Strict verification was not requested. A copy may still contain open edges, winding conflicts or intersections. Inspect the remaining risks before any downstream use.",
+            "未执行严格验收。副本仍可能存在开放边界、绕序冲突或自交。后续使用前请复核残留风险。",
+        )
+    if copy:
+        zero = copy["removed_zero_area"]
+        repeated = copy["removed_duplicates"]
+        flags = ", ".join(copy["residual_risks"]) or tr("None flagged", "未检出")
+        changes = f"""<h2>{tr('Reopened copy', '回读副本')}</h2>
+<p>{tr('Zero-area faces removed', '已移除零面积面')} <b>{zero:,}</b> ·
+{tr('Repeated oriented faces removed', '已移除同向重复面')} <b>{repeated:,}</b></p>
+<table><thead><tr><th>{tr('By index', '按索引统计')}</th><th>{tr('Source', '源文件')}</th>
+<th>{tr('Copy', '副本')}</th></tr></thead><tbody>{''.join(comparison)}</tbody></table>
+<p><strong>{tr('Remaining flags', '残留风险')}</strong> · <code>{escape(flags)}</code></p>
+<small>candidate.glb · SHA-256　{copy['sha256']}</small>"""
     style = """body{background:#f7f8f4;color:#17343d;font:16px/1.55 system-ui,sans-serif;margin:0}
 main{max-width:950px;margin:3em auto;padding:0 4vw}h1{font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere;margin:5px 0}
 h2{font-size:21px;margin:1.6em 0 .5em}header{border-top:4px solid #007378;padding-top:1em}
@@ -135,9 +162,10 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
         escape(report["source_name"])
     }</h1>
 <small>SHA-256　{report["source_sha256"]}</small></header>
-<h2>{tr("Closed geometry", "闭合几何验收")} · {report["delivery_status"]}</h2>
+<h2>{gate} · {report["delivery_status"]}</h2>
 <p>{escape(detail)}</p>
 <aside>{escape(action)}</aside>
+{changes}
 <h2>{tr("One source, two views", "同一输入的两种视图")}</h2>
 <table><thead><tr><th>{tr("Source", "源文件")}</th><th>{
         tr("Indexed", "原始索引")

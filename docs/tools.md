@@ -30,7 +30,7 @@ Use `mesh-repair setup codex --mode glb` for this one tool, or use Full. The Aut
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`mesh_glb_audit`](tool-examples.md#user-content-demo-mesh-glb-audit) | `input_path`, `out_dir` | Compare indexed and position-grouped topology without welding. Use absolute paths and a fresh directory. `repair` and `strict` default to false. Use `strict: true` to check vertex links and intersections across instances. For closed geometry require `delivery_status: ready`. `status` covers scoped index checks only. Set `lang` to `en` or `zh`. Review appearance separately. |
+| [`mesh_glb_audit`](tool-examples.md#user-content-demo-mesh-glb-audit) | `input_path`, `out_dir` | Compare indexed and position-grouped topology without welding. Use absolute paths and a fresh directory. `review`, `repair` and `strict` default to false. For authorized [index cleanup](glb.md#make-an-index-cleanup-copy-for-review), use `review: true` and inspect `candidate.residual_risks` or `withheld_reason`. Never combine it with strict verification. Use `strict: true` to check vertex links and intersections across instances. For closed geometry require `delivery_status: ready`. `status` covers scoped index checks only. Set `lang` to `en` or `zh`. Review appearance separately. |
 
 ## CAD checks
 

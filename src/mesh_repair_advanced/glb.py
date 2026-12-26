@@ -14,9 +14,10 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from .auto_repair import _local_path, _new_directory
-from .glb_audit import audit, indexed_scene
+from .glb_audit import _degenerate, audit, indexed_scene
 from .glb_io import MAX_BYTES, encode, parse
 from .glb_report import render
+from .glb_review import regression, supported_extensions, verify_index_order
 from .models import MeshData
 from .verification import triangle_intersections
 
@@ -77,7 +78,7 @@ def _oriented_keys(faces):
     return np.unique(np.ascontiguousarray(keys, dtype="<i4").view("V12"))
 
 
-def _verify_copy(original, restored, kept):
+def _verify_copy(original, restored, kept, *, review=False):
     before = original.parts[0]
     after = restored.parts[0]
     # Undo the three permitted metadata changes and require full JSON equality.
@@ -92,7 +93,12 @@ def _verify_copy(original, restored, kept):
         h != original.header
         or restored.binary[: len(original.binary)] != original.binary
         or not np.array_equal(after.faces, kept)
-        or not np.array_equal(_oriented_keys(before.faces), _oriented_keys(after.faces))
+        or (
+            not review
+            and not np.array_equal(
+                _oriented_keys(before.faces), _oriented_keys(after.faces)
+            )
+        )
         or not np.array_equal(before.vertices, after.vertices)
         or any(
             not np.array_equal(before.attrs[k], after.attrs[k]) for k in before.attrs
@@ -101,7 +107,10 @@ def _verify_copy(original, restored, kept):
         raise ValueError(
             "GLB readback changed the surface, metadata or attribute payload"
         )
+    edits = verify_index_order(before, after) if review else None
     result, _ = audit(restored)
+    if edits is not None:
+        result["removed_zero_area"], result["removed_duplicates"] = edits
     return result
 
 
@@ -158,7 +167,7 @@ def _strict_verification(asset, target, digest):
     )
 
 
-def _candidate(asset, directory, strict):
+def _scope_blocker(asset, review):
     h = asset.header
     part = asset.parts[0]
     mesh = h["meshes"][part.mesh]
@@ -172,17 +181,49 @@ def _candidate(asset, directory, strict):
         or sum("mesh" in n for n in h["nodes"]) != 1
         or mesh.get("extensions")
         or prim.get("extensions")
-        or h.get("extensionsUsed")
-        or h.get("extensionsRequired")
+        or (not review and (h.get("extensionsUsed") or h.get("extensionsRequired")))
+        or (review and not supported_extensions(asset))
         or np.linalg.det(part.transform[:3, :3]) < 0
     ):
-        return None, "unsupported_repair_scope", None
+        return "unsupported_repair_scope"
     if (
         part.material is not None
         and h["materials"][part.material].get("alphaMode", "OPAQUE") != "OPAQUE"
     ):
-        return None, "alpha_material", None
-    kept = _retained(part.faces)
+        return "alpha_material"
+    return None
+
+
+def _review_faces(part):
+    # POSITION stores local float32 coordinates. Only exact zeros under the
+    # float64 cross product qualify. Never use a welded or world-space view.
+    return _retained(part.faces[~_degenerate(part.attrs["POSITION"], part.faces)])
+
+
+def _review_eligible(asset, report):
+    stats = report["indexed"]
+    if not (stats["degenerate"] or stats["duplicates"]) or _scope_blocker(asset, True):
+        return False
+    # Duplicates in the audit may be opposite-winding pairs. A world-space
+    # zero may still have positive area locally. Neither is an eligible edit.
+    part = asset.parts[0]
+    if stats["degenerate"]:
+        zeros = (
+            stats["degenerate"]
+            if np.array_equal(part.transform, np.eye(4))
+            else int(_degenerate(part.attrs["POSITION"], part.faces).sum())
+        )
+        if zeros:
+            return zeros < len(part.faces)
+    return bool(stats["duplicates"] and len(_retained(part.faces)) < len(part.faces))
+
+
+def _candidate(asset, directory, strict, report, review):
+    blocker = _scope_blocker(asset, review)
+    if blocker:
+        return None, blocker, None
+    part = asset.parts[0]
+    kept = _review_faces(part) if review else _retained(part.faces)
     if not len(kept) or len(kept) == len(part.faces):
         return None, "no_safe_index_cleanup", None
     with TemporaryDirectory(dir=directory) as temp:
@@ -193,8 +234,12 @@ def _candidate(asset, directory, strict):
         if saved != payload:
             raise ValueError("GLB candidate changed during write")
         restored = parse(saved)
-        checked = _verify_copy(asset, restored, kept)
-        if checked["risks"]:
+        checked = _verify_copy(asset, restored, kept, review=review)
+        if review:
+            worse = regression(report, checked)
+            if worse:
+                return None, worse, None
+        elif checked["risks"]:
             return None, "unresolved_" + checked["risks"][0], None
         digest = sha256(saved).hexdigest()
         verification = None
@@ -213,20 +258,42 @@ def _candidate(asset, directory, strict):
             indexed=checked["indexed"],
             positions=checked["positions"],
             retained_oriented_indices_equal=True,
-            oriented_triangle_set_equal=True,
             all_vertex_attributes_equal=True,
             material_metadata_equal=True,
             original_bin_prefix_equal=True,
             embedded_images_equal=True,
         ),
     )
+    if review:
+        residual = list(checked["risks"])
+        if restored.image_mismatches:
+            residual.append("image_mime_mismatch")
+        candidate.update(
+            residual_risks=residual,
+            removed_zero_area=checked["removed_zero_area"],
+            removed_duplicates=checked["removed_duplicates"],
+        )
+        candidate["readback"].update(
+            index_order_verified=True, topology_nonregression=True
+        )
+    else:
+        candidate["readback"]["oriented_triangle_set_equal"] = True
     return candidate, None, verification
 
 
-def run_glb(input_path, out_dir=None, *, repair=False, strict=False, lang="en"):
+def run_glb(
+    input_path, out_dir=None, *, repair=False, strict=False, review=False, lang="en"
+):
     """Inspect a local static GLB. No mode publishes a production-ready artifact."""
     if type(repair) is not bool or type(strict) is not bool or lang not in ("en", "zh"):
-        raise ValueError("Expected boolean repair and strict flags and en or zh language")
+        raise ValueError(
+            "Expected boolean repair and strict flags and en or zh language"
+        )
+    if type(review) is not bool:
+        raise ValueError("Expected a boolean review flag")
+    if review and strict:
+        raise ValueError("review and strict are mutually exclusive")
+    repair = repair or review
     source = _local_path(input_path)
     if source.suffix.lower() != ".glb":
         raise ValueError("Use a local .glb input")
@@ -251,8 +318,14 @@ def run_glb(input_path, out_dir=None, *, repair=False, strict=False, lang="en"):
     candidate = reason = verification = None
     try:
         if repair:
-            if status == "failed":
-                candidate, reason, verification = _candidate(asset, directory, strict)
+            if status == "failed" and (
+                not review
+                or report["indexed"]["degenerate"]
+                or report["indexed"]["duplicates"]
+            ):
+                candidate, reason, verification = _candidate(
+                    asset, directory, strict, report, review
+                )
             else:
                 reason = "no_index_defect"
         if strict and status == "pass":
@@ -273,7 +346,13 @@ def run_glb(input_path, out_dir=None, *, repair=False, strict=False, lang="en"):
             source_status=status,
             scope="static_triangle_edge_incidence_and_index_cleanup",
             strict=strict,
-            delivery_scope="closed_indexed_geometry",
+            review=review,
+            review_eligible=not repair
+            and not strict
+            and _review_eligible(asset, report),
+            delivery_scope="index_cleanup_review"
+            if review
+            else "closed_indexed_geometry",
             delivery_status=delivery,
             verification=verification,
             not_checked=not_checked,
@@ -306,7 +385,12 @@ def main(argv=None):
         "--out-dir", help="Fresh output directory (default: sibling review folder)"
     )
     parser.add_argument(
-        "--repair", action="store_true", help="Try index cleanup on a new review copy"
+        "--repair", action="store_true", help="Try conservative cleanup and withhold copies with remaining flags"
+    )
+    parser.add_argument(
+        "--review",
+        action="store_true",
+        help="Write an index-cleanup copy for human review. Preserve existing seams and report residual risks. Incompatible with --strict.",
     )
     parser.add_argument(
         "--strict",
@@ -322,6 +406,7 @@ def main(argv=None):
             args.out_dir,
             repair=args.repair,
             strict=args.strict,
+            review=args.review,
             lang=args.lang,
         )
     except (ValueError, OSError) as exc:

@@ -76,6 +76,8 @@ def _stage(root, command, args, mode):
         (project / "textured.glb").write_bytes(textured_sample())
         call("mesh_glb_audit", "textured.glb", strict=True, repair=True,
              out_dir="review" if bound else str(project / "review"))
+        call("mesh_glb_audit", "textured.glb", review=True,
+             out_dir="indices" if bound else str(project / "indices"))
     else:
         for filename, dx in (("offset.stl", 0.5), ("nominal.stl", 0.0)):
             write_stl(project / filename, plate(dx=dx))
@@ -163,7 +165,7 @@ def _verify_repair(result, root):
 def _summary(stdout, mode, expected, root):
     try:
         replies = [json.loads(line) for line in stdout.splitlines()]
-        ids = list(range(1, {"glb": 4, "cad": 5}.get(mode, 6)))
+        ids = list(range(1, 5 if mode in ("glb", "cad") else 6))
         if [r["id"] for r in replies] != ids or any(
             r["jsonrpc"] != "2.0" or "error" in r for r in replies
         ):
@@ -208,8 +210,22 @@ def _summary(stdout, mode, expected, root):
                 raise ValueError
         except (ValueError, OSError, TypeError, KeyError, RuntimeError) as exc:
             raise ValueError("GLB probe failed strict textured copy verification.") from exc
+        # The same file can pass strict geometry but must never be certified
+        # by a review-only request. Check that this launcher exposes both.
+        try:
+            review = calls[1]["structuredContent"]
+            copy = root / "test project" / "indices" / "candidate.glb"
+            if (calls[1]["isError"] is not False or review["review"] is not True
+                    or review["delivery_status"] != "needs_review"
+                    or review["candidate"]["review_required"] is not True
+                    or review["candidate"]["sha256"] != sha256(copy.read_bytes()).hexdigest()
+                    or review["candidate"]["readback"]["index_order_verified"] is not True
+                    or review["candidate"]["readback"]["topology_nonregression"] is not True):
+                raise ValueError
+        except (ValueError, OSError, TypeError, KeyError) as exc:
+            raise ValueError("GLB probe failed review-only cleanup. Check the server version.") from exc
         return {"server": server["name"], "version": server["version"],
-                "tools": tools, "glb_verified": True}
+                "tools": tools, "glb_verified": True, "glb_review_verified": True}
     offset, nominal, *repair = calls
     summary = {
         "server": server["name"],
