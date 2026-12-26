@@ -12,6 +12,8 @@ HERE = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0, str(HERE.parents[1]))
 
+from benchmarks.agent_delivery.adoption import ADOPTION, validate as check_adoption
+
 PAIRED = HERE.parent / "agent_delivery" / "paired-0.8.1.json"
 
 
@@ -142,15 +144,16 @@ def check_paired(data):
     json.dumps(data, allow_nan=False)
 
 
-def build(data, paired, dest):
+def build(data, paired, adoption, dest):
     from agentic_mesh.glb_demo import textured_sample
     from mesh_repair_advanced.glb import run_glb
 
     template = (HERE / "whole.html").read_text(encoding="utf-8")
     require(template.count("__STUDY_DATA__") == 1, "Missing study data slot")
-    payload = json.dumps({**data, "paired": paired}, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    payload = json.dumps({**data, "paired": paired, "adoption": adoption}, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     dest.mkdir(parents=True, exist_ok=False)
     (dest / "study.json").write_bytes((HERE / "study.json").read_bytes())
+    (dest / ADOPTION.name).write_bytes(ADOPTION.read_bytes())
     (dest / PAIRED.name).write_bytes(PAIRED.read_bytes())
     page = template.replace("__STUDY_DATA__", payload.replace("<", r"\u003c"))
     (dest / "index.html").write_text(page, encoding="utf-8")
@@ -175,6 +178,8 @@ def main():
     check(data)
     paired = json.loads(PAIRED.read_text(encoding="utf-8"))
     check_paired(paired)
+    adoption = json.loads(ADOPTION.read_text(encoding="utf-8"))
+    check_adoption(adoption)
     print("GLB", Counter(r["status"] for r in data["delivery"]))
     for name in ("baseline", "optimized", "extended"):
         rows = [r[name] for r in data["intersections"]]
@@ -185,7 +190,7 @@ def main():
     for arm in paired["arms"]:
         print(paired["protocol"], arm["mode"], arm["metrics"]["completion"]["count"], "/ 12")
     if args.out:
-        build(data, paired, args.out)
+        build(data, paired, adoption, args.out)
 
 
 if __name__ == "__main__":

@@ -123,6 +123,8 @@ In the [two-bore plate loop](docs/intent.md), correcting the source parameter ch
 
 ### Run your first repair
 
+For a single STL, [Auto mode](docs/auto.md) exposes just the check and repair tools. On `main`, Full MCP also returns a short guide in `initialize.instructions`. Show it to the agent if your client supports it. A read-only `mesh_check` can offer a `repair_option` for eligible STL or NPZ defects. Use it only for requested repairs, keep the original constraints and require a verified export. The guide and suggestions are newer than PyPI 0.8.1.
+
 [Download the sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip), unpack them and run this in the sample folder.
 
 ```sh
@@ -154,6 +156,7 @@ The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/f2cb7b989d5a
 
 - **[100 unmodified GLBs](benchmarks/generated/study.json)**. In 52 files, grouping identical coordinates removed all boundary edges. Ten of those also gained non-manifold edges. The scoped audit yielded 21 passes, 44 reviews, 27 unresolved defects and 8 checked copies. Source hashes stayed unchanged. These files lack ground truth for general repair success.
 - **[Intersection search](docs/intersections.md)**. At 20 seconds per file, the indexed search completed 34/100 searches, up from 0/100 with the scalar search. Timeouts rose from 16 to 23. A completed search may still be inconclusive.
+- **[When agents chose MCP repairs](https://liamding.cc/mesh-repair-mcp/verification/#adoption)**. In a Full client that showed the new startup guide, verified deliveries matching MCP outputs went from **0/4 to 4/4** (three STLs and one GLB). Both sides scored **12/12**. Calls rose from 4 to 28. Revising tool descriptions and check results alone left matches at 0/4. These small comparisons reuse one sample. [Methods and limits](docs/agent-evaluation.md#choosing-a-repair-tool) · [Task records](benchmarks/agent_delivery/repair-adoption.json)
 - **[Python vs Python + MCP](https://liamding.cc/mesh-repair-mcp/verification/#paired)**. Both scored **12/12** in one paired trial with 24 fresh Codex contexts. The MCP arm submitted 33.8% fewer Python characters but ran more snippets (61 vs 48). It used 17 STL checks and two GLB audits. [Methods and limits](docs/agent-evaluation.md) · [Per-task data](benchmarks/agent_delivery/paired-0.8.1.json)
 - **[Blender fixtures](examples/advanced/benchmark_cases.json)**. All 17 matched expected behavior. Actual geometry verdicts were 14 `needs_review` and 3 `failed`. [Evaluate your own assets](docs/asset-evaluation.md) · [Inspect UVs and materials](docs/attribute-audit.md)
 

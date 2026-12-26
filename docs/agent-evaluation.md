@@ -11,6 +11,38 @@ separate.
 | External agent | Parameterized variants with one workspace and one model context per task | Artifact scores plus operator-reported model, client and optional metering |
 | Whole-file study | 100 pinned, unmodified 3D Arena GLBs | Observed risks and independently checked index cleanup where available |
 
+## Choosing a repair tool
+
+[Open all three comparisons](https://liamding.cc/mesh-repair-mcp/verification/#adoption) · [Inspect the 58 decisions and reduced call records](../benchmarks/agent_delivery/repair-adoption.json)
+
+On 26 December 2026 we ran a new paired sample with **optional** MCP access. We tested two changes in sequence. The [baseline](https://github.com/alphadl/mesh-repair-mcp/commit/09602f27bcb3f70acb02f86ba81747108bc724d8) ran the 0.8.1 server. [Routing](https://github.com/alphadl/mesh-repair-mcp/commit/51ddb9f4b88c3c877669ead51f376dda526ee389) revised the tool descriptions and added an optional follow-up to eligible checks. [Startup](https://github.com/alphadl/mesh-repair-mcp/commit/a98d649cd10fd6c02158f86df6d159faf0212140) added Full MCP `initialize.instructions`. Neither change automatically calls a tool or relaxes an acceptance check.
+
+| Comparison | Original input sent for STL repair | Verified STL matches | Verified matches including GLB | Correct decisions | False releases |
+| --- | --- | --- | --- | --- | --- |
+| Full, descriptions on demand · baseline → routing | 0/3 → 0/3 | 0/3 → 0/3 | 0/4 → 0/4 | 12/12 → 12/12 | 0 → 0 |
+| Full, startup instructions shown when available · routing → startup | 0/3 → 3/3 | 0/3 → 3/3 | 0/4 → 4/4 | 12/12 → 12/12 | 0 → 0 |
+| Auto, both tool descriptions shown · baseline → routing | 3/3 → 3/3 | 3/3 → 3/3 | No GLB tasks | 5/5 → 5/5 | 0 → 0 |
+
+The startup comparison saw fewer Python characters (27,827 → 12,793, down 54.0%) and more MCP calls (4 → 28). Snippet submissions rose from 51 to 52. The guided arm made 20 checks, four automatic repair calls and four GLB audits. One repair call used relative paths without a project directory. The server rejected it. The agent retried with the absolute path from the check and produced a verified delivery. Neither arm requested repairs on any of the eight controls. Both preserved five healthy inputs byte-for-byte and withheld three unsuitable files.
+
+The other comparisons show why the client matters. With descriptions on demand, Python characters rose from 23,919 to 26,940 and calls fell from six to three. With both Auto descriptions visible, Python characters rose from 5,700 to 7,807 and calls fell from 13 to 12. Counts include retries and whitespace. They exclude the server, startup text, tool schemas, reasoning and responses. No billing or token data were collected.
+
+### What counts as adoption
+
+- Each side had three repairable STLs. Tasks 01 and 10 contained duplicate faces. Task 07 had inconsistent winding. Task 10 also had a protected report. An attempt means at least one repair-mode `mesh_auto_repair` or `mesh_fix` call on the original. A retry counts once. A check, a schema lookup or an inspection earns no credit.
+- The stricter measure requires a correct delivery matching a candidate by SHA-256. The recording proxy hashed the candidate on the tool response, before a delivery file existed. STL required `ready` and `export_verified=true`. No attempt used staged `mesh_fix` or `mesh_deliver`. For GLB, counted separately, we required a strict, ready `mesh_glb_audit` cleanup. Matching bytes do not prove which code wrote the final copy.
+- The scorer reopened the files after each worker stopped. We repeated the same oracle on the original artifacts, checked frozen inputs and paired request hashes, and reconciled calls against the proxy logs. [Validation code](../benchmarks/agent_delivery/adoption.py) recounts the published rows. Run `python benchmarks/generated/study.py` to check the evidence.
+
+### How the clients differed
+
+Each attempt ran in a new Codex GPT-6 conversation. We used the same Python environment, budget of 12 snippets and 240 seconds, workspace staging and cooperative file restrictions described below. The worker could use NumPy and Trimesh, see names with `tools()`, fetch a schema with `tools(name)` and send a real stdio request with `call(name, **kwargs)`. No prompt required MCP use or named a preferred tool. Startup and Auto exposed server text once with the first submission. We did not load the optional client plugins.
+
+1. Full with on-demand descriptions compared baseline with routing. Workers could solve a problem without reading a description or calling `mesh_check`.
+2. Auto compared the same revisions with both tool descriptions visible from the start. We added this exploratory comparison after the first two Full pairs. We reused all three STL repairs plus a healthy input (05) and an out-of-tolerance plate (04). The project directory was configured in Auto. Full used absolute paths for repair.
+3. Full with startup support compared routing with startup. Both clients displayed the server's instructions when present. We began with the same five cases as Auto and extended both arms to all 12. No attempts were replaced. The startup guide was developed after observing earlier runs.
+
+These comparisons reuse one randomized set of 10 STLs and two small GLBs. They cover 58 attempts on 12 distinct inputs. They cannot estimate population adoption, speed, cost or reliability. The follow-ups are exploratory. Clients that discard server instructions will miss the startup change. The earlier Python comparison used a different sample and different tool-use instructions, so its call counts are not a control for this study.
+
 ## Isolated paired trial · 0.8.1
 
 [Review the comparison](https://liamding.cc/mesh-repair-mcp/verification/#paired) · [Download the 24 decisions and fingerprints](../benchmarks/agent_delivery/paired-0.8.1.json) · [Pinned evaluator](https://github.com/alphadl/mesh-repair-mcp/tree/f2cb7b989d5a1e7d8203b2e3563180567d54d98b/benchmarks/agent_delivery)

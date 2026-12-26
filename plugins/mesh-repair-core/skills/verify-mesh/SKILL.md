@@ -24,7 +24,15 @@ Block delivery on errors, `needs_review` or unresolved requirements.
 
 ## Review a requested repair
 
-For cleanup or face orientation only, call `mesh_fix` on the same input.
+For a requested one-file cleanup or winding correction with a report, use
+`mesh_auto_repair` with the same absolute path, profile and requirements.
+Check any `repair_option` against the user's request before using it. For a
+new copy require `ready`, `export_verified=true` and an `output_path`.
+Keep healthy originals intact. If a separate reference is required, the
+automatic workflow cannot establish that external check.
+
+For staged comparison of cleanup or face orientation, call `mesh_fix` on
+the same input with the same profile and acceptance criteria.
 Pass its `session_ids` to `mesh_compare` and review the candidate against
 the original. Match its `session_id` and require `delivery_status` to be
 `ready` regardless of rank. If a separate reference is required, verify

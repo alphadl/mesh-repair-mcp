@@ -48,6 +48,10 @@ still have this error.
 
 ## Repair only when requested
 
+If `mesh_check` offers `repair_option`, confirm that its tool is `mesh_fix`
+and its arguments preserve the authorized path, profile and contract. Never
+drop a drawing plan or reference to make an operation available.
+
 For a mesh defect suitable for cleanup or face orientation, call `mesh_fix`
 with the same `input_path`, `profile` and `acceptance`. Its baseline is the
 input mesh. If an external reference is required, do not substitute this

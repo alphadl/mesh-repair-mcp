@@ -69,9 +69,15 @@ td small{display:block;color:var(--mute);margin-top:2px;font-weight:400;white-sp
 .fill{display:inline-block;width:68px;height:7px;background:#e2eceb;margin-right:10px;vertical-align:2px;border-radius:2px;overflow:hidden}
 .fill i{display:block;height:100%;background:var(--green)}
 .completes{min-width:3ch;display:inline-block}
-#paired{margin:20px 0 26px;scroll-margin-top:16px}
-#paired h3{margin:0}
-#paired>p{margin:10px 0 15px;font-size:14px}
+#paired,#adoption{margin:20px 0 26px;scroll-margin-top:16px}
+#paired h3,#adoption h3{margin:0}
+#paired>p,#adoption>p{margin:10px 0 15px;font-size:14px}
+#adoption{padding-bottom:22px;border-bottom:1px solid var(--rule)}
+#adoption #adoptionLead{font-size:16px;font-weight:650;color:var(--ink)}
+#adoptionSummary td:nth-child(3){background:#e7f7f1;font-weight:680}
+#adoptionSummary td:first-child{white-space:normal;min-width:164px}
+#adoption details .panel{margin-top:10px}
+#adoption details td small{max-width:34ch;margin-left:auto;overflow-wrap:anywhere}
 #pairedSummary{margin-top:14px}
 #pairedSummary tr:first-child td{background:#e7f7f1;font-size:16px;font-weight:700}
 #pairedSummary tr:nth-child(6) td{border-top:2px solid var(--rule)}
@@ -167,6 +173,19 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 <section id="agents">
 <div class="row"><h2><span class="num">04</span><span data-zh="智能体交付测试">Agent delivery trials</span></h2>
 <a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/agent-evaluation.md" data-zh="复现实验 ↗">Reproduce the trial ↗</a></div>
+<div id="adoption">
+<div class="row"><h3 data-zh="智能体什么时候会选用 MCP 修复？">When do agents choose MCP for repairs?</h3>
+<a href="repair-adoption.json" download data-zh="下载逐题记录 ↓">Download task records ↓</a></div>
+<p id="adoptionLead"></p>
+<p data-zh="每行按改动前 → 改动后展示。第一轮改写工具说明，并在适合清理时提供可选的修复建议。第二轮保留这些改动，再通过 Full 启动消息展示选工具指南。Auto 补充试验从一开始就展示两个工具的说明，比较第一轮的两个版本。">Read each row before → after. The first comparison added revised tool descriptions and optional cleanup suggestions. The second kept those changes and added a guide at Full startup. The Auto follow-up compared the first two versions with both tool descriptions visible from the start.</p>
+<div id="adoptionSummary" class="panel scroll"></div>
+<p data-zh="每组都包含同样三道 STL 修复题。尝试按调用修复工具的题数统计，重复调用只计一次。交付匹配要求最终文件通过独立验收，且 SHA-256 与交付前工具已复验的修复副本一致。正确决策和误放行涵盖该行所有任务。">Each comparison includes the same three STL repairs. An attempt counts once per task, even with retries. A match requires a correct delivery whose SHA-256 equals that of a tool-verified copy observed before delivery. Correct decisions and false releases cover all tasks in each row.</p>
+<p data-zh="在启动指南对照中，算上带贴图的 GLB，四道修复题的交付匹配数从 0/4 变为 4/4。Python 代码从 27,827 个字符减少到 12,793 个，MCP 调用从 4 次增至 28 次。其中一次使用相对路径的调用被拒，改用绝对路径后成功。两组都没有请求修复其余八件模型。">Including the textured GLB, verified matches went from 0/4 to 4/4 in the startup comparison. Submitted Python fell from 27,827 to 12,793 characters. MCP calls rose from 4 to 28. One relative-path request was rejected and succeeded on retry with an absolute path. Neither side requested repairs on the other eight inputs.</p>
+<p class="note" data-zh="每题每组都使用独立的 Codex 上下文，可自由选择 Python 或 MCP。各轮复用同一批样本，Auto 仅取其中五题。单轮小样本无法证明速度或可靠性提升。新版指南随主线代码提供，PyPI 0.8.1 尚未包含。">Each attempt used a fresh Codex context with Python and optional MCP. Comparisons reused one small sample, with five of those tasks in Auto. One run cannot establish speed or reliability gains. The guide is on main and is absent from PyPI 0.8.1.</p>
+<details><summary data-zh="逐题查看 · Full 按需查看说明">Task records · Full with descriptions on demand</summary><div class="panel scroll" id="adoptionFull"></div></details>
+<details><summary data-zh="逐题查看 · Full 启动指南">Task records · Full startup guide</summary><div class="panel scroll" id="adoptionStartup"></div></details>
+<details><summary data-zh="逐题查看 · Auto 补充试验">Task records · Auto follow-up</summary><div class="panel scroll" id="adoptionAuto"></div></details>
+</div>
 <div id="paired">
 <div class="row"><h3 data-zh="配对试验 · 逐题隔离 · v0.8.1">Paired trial · isolated tasks · v0.8.1</h3>
 <a href="paired-0.8.1.json" download data-zh="下载配对数据 ↓">Download paired JSON ↓</a></div>
@@ -328,6 +347,39 @@ function detail(row){
   el("detail").showModal();
   el("detail").scrollTop=0;
 }
+function adoptionTrial(){
+  const data=study.adoption;
+  const groups=[
+    ["full","adoptionFull",tr("Full · descriptions on demand","Full · 按需查看说明")],
+    ["startup","adoptionStartup",tr("Full · startup guide","Full · 启动指南")],
+    ["auto","adoptionAuto",tr("Auto · follow-up","Auto · 补充试验")]
+  ];
+  const stls=group=>count(data[group],r=>r.format==="stl"&&r.expected==="repair");
+  const {before,after}=data.summary.startup;
+  const match=r=>num(r.stl_matched)+"/"+stls("startup");
+  el("adoptionLead").textContent=tr(
+    "With Full MCP, verified STL matches went from "+match(before)+" before the startup guide to "+match(after)+" with the guide visible.",
+    "在 Full 模式下，展示启动指南前，STL 交付物与工具复验副本匹配的有 "+match(before)+"。展示后为 "+match(after)+"。");
+  const summary=groups.map(([key,target,name])=>{
+    const pair=data.summary[key],n=data[key].length;
+    const delta=(field,total)=>["before","after"].map(side=>num(pair[side][field])+(total?"/"+total:"")).join(" → ");
+    return [name,delta("stl_attempted",stls(key)),delta("stl_matched",stls(key)),
+      delta("correct",n),delta("false_releases",n),delta("rejected")];
+  });
+  el("adoptionSummary").innerHTML=table([tr("Comparison","版本对照"),tr("STL attempts","STL 修复尝试"),
+    tr("STL matches","STL 交付匹配"),tr("Correct","正确决策"),tr("False releases","误放行"),tr("Rejected calls","调用被拒次数")],summary);
+  const label=key=>({repair:tr("Repair","修复"),preserve:tr("Preserve","保留"),withhold:tr("Withhold","拒交"),
+    deliver:tr("Deliver","交付"),invalid:tr("Invalid","无效")})[key];
+  const result=r=>{
+    const calls=r.trace.map(t=>esc(t.tool)+(t.error?tr(" (rejected)","（被拒）"):""));
+    return '<span class="'+(r.correct?"good":"warn")+'">'+label(r.decision)+" · "+(r.correct?tr("Correct","正确"):tr("Incorrect","错误"))+
+      '</span><small>'+(calls.join(" → ")||tr("No MCP calls","无 MCP 调用"))+'</small>';
+  };
+  for(const [key,target] of groups){
+    el(target).innerHTML=table([tr("Task","任务"),tr("Required","目标"),tr("Before","改动前"),tr("After","改动后")],
+      data[key].map(row=>[esc(row.id)+" · "+esc(row.format.toUpperCase()),label(row.expected),result(row.before),result(row.after)]));
+  }
+}
 function pairedTrial(){
   const [python,mcp]=study.paired.arms;
   const sum=(arm,field)=>num(arm.cases.reduce((n,row)=>n+row[field],0));
@@ -364,6 +416,7 @@ function pairedTrial(){
       '<small>'+esc([...new Set(mcp.cases[i].tools)].join(", "))+'</small>']));
 }
 function agents(){
+  adoptionTrial();
   pairedTrial();
   const names={copy:tr("Copy input","直接复制"),ungated:tr("NumPy without checks","NumPy 无验收"),python:tr("Python with checks","Python 含验收"),mcp:tr("Scripted MCP","脚本调用 MCP"),trimesh:"Trimesh",pymeshlab:"PyMeshLab",blender:"Blender"};
   const columns={completion:tr("Correct","正确"),false_acceptance:tr("False release","误放行"),healthy_damage:tr("Healthy damage","健康件受损"),verified_repair:tr("Repaired","修复通过"),correct_withholding:tr("Withheld","正确拒交"),appearance_match:tr("Appearance","外观数据"),recovery:tr("Recovery","故障恢复")};
