@@ -16,11 +16,12 @@ from typing import Any
 
 import numpy as np
 
+from .dependencies import ASSET_FORMATS, ASSETS_INSTALL, BUILTIN_FORMATS, require_trimesh
 from .models import MeshData
 from .errors import DeliveryReviewError, RecoveryError
 from .stl import check_stl, decode_stl, write_stl
 
-_FORMATS = {".npz", ".glb", ".gltf", ".obj", ".ply", ".stl"}
+_FORMATS = {"." + ext for ext in BUILTIN_FORMATS + ASSET_FORMATS}
 
 
 class AssetIOError(RecoveryError):
@@ -74,12 +75,14 @@ def _arrays(vertices: Any, faces: Any) -> tuple[np.ndarray, np.ndarray]:
 
 def _trimesh():
     try:
-        import trimesh
+        return require_trimesh()
     except ImportError as exc:
         raise AssetIOError(
-            "Install trimesh for GLB/glTF/OBJ/PLY, or use STL, geometry NPZ or the Blender adapter"
+            "GLB/glTF/OBJ/PLY geometry I/O needs trimesh>=4.0. "
+            f"Run {ASSETS_INSTALL} in the server environment or use STL or geometry NPZ.",
+            next_step=f"Run {ASSETS_INSTALL} in the server environment and restart it.",
+            details={"dependency": "trimesh", "extra": "assets", "install": ASSETS_INSTALL},
         ) from exc
-    return trimesh
 
 
 def _instances(source):

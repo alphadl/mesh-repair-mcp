@@ -123,6 +123,7 @@ def list_agent_tools(*, allow_code_execution=False):
             "and later cyclic repeats of oriented index triples. Keeps opposite winding, order, "
             "vertex IDs, attributes, seams and texture bytes. Reopens candidate.path to verify "
             "the exact sequence and non-index payload. Inspect candidate.residual_risks. "
+            "See candidate.face_changes for zero-based removals and a full CSV path when truncated. "
             "For closed geometry require strict=true and delivery_status=ready. "
             "Check appearance and printability separately.",
             {
@@ -150,7 +151,7 @@ def list_agent_tools(*, allow_code_execution=False):
             "faces and corrects winding without filling holes or moving features. Preserves the source. "
             "Use output_path only when status=ready and export_verified=true after readback. "
             "For already_ready keep the original bytes. Writes report.html and report.json in a unique "
-            "folder beside the input or a new output_dir. "
+            "folder beside the input or a new output_dir. Inspect face_changes for source IDs and the CSV path. "
             "Use the unchanged plan and expected_plan_id from mesh_check or submit requirements or acceptance. "
             "For incomplete requirements ask the returned questions. Without requirements, ready covers geometry only. "
             "Use mode='inspect' for reports without repair. Use mesh_check for read-only checks with no reports. "
@@ -224,10 +225,11 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_session_inspect",
-            "Inspect a persistent session from mesh_session_open or mesh_fix. Returns diagnostics, capabilities, bounded defect regions and remaining action budget.",
+            "Inspect a persistent session from mesh_session_open or mesh_fix. Returns diagnostics, capabilities, bounded defect regions, face changes since opening and remaining action budget. Pass face_offset=face_changes.next_offset for another page.",
             {
                 "session_id": sid,
                 "locate": boolean,
+                "face_offset": {"type": "integer", "minimum": 0},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 1000},
             },
             ["session_id"],
@@ -909,6 +911,9 @@ def dispatch_agent_tool(
                 result = WorkspaceManager(
                     root, blender_executable=blender_executable, timeout=timeout
                 ).capabilities("blender")
+                from .dependencies import dependency_report
+
+                result.update(dependency_report("blender"))
                 return {"id": request_id, "ok": True, "result": result}
             if name == "mesh_repair":
                 root = (

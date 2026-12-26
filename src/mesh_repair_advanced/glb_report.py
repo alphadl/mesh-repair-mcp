@@ -5,8 +5,10 @@ from html import escape
 import numpy as np
 
 
-def _projection(preview, axes):
-    values = np.vstack([v.reshape(-1, 3) for v in preview.values()])[:, axes]
+def _projection(preview, axes, removed_ids, witnesses):
+    geometry = [v.reshape(-1, 3) for v in preview.values()]
+    geometry.extend(points for _, points in witnesses)
+    values = np.vstack(geometry)[:, axes]
     low = values.min(axis=0)
     extent = values.max(axis=0) - low
     scale = 250 / max(extent.max(), 1e-100)
@@ -30,7 +32,124 @@ def _projection(preview, axes):
         svg.append(
             f'<path fill="none" stroke="{color}" stroke-width="{width}" d="{"".join(paths)}"/>'
         )
+    # A zero-area face can project to a point, so mark each centroid as well.
+    for source_id, triangle in zip(removed_ids, preview.get("removed", ())):
+        points = (triangle[:, axes] - low - extent / 2) * scale * [1, -1] + 150
+        x, y = points.mean(axis=0)
+        line = " ".join(f"{a:.1f},{b:.1f}" for a, b in points)
+        svg.append(
+            f'<g stroke="#1749a2"><title>#{source_id}</title>'
+            f'<polygon points="{line}" fill="#1749a2" fill-opacity=".12" stroke-width="1.5"/>'
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="#fff" stroke-width="2"/></g>'
+        )
+    for (a, b), world in witnesses:
+        points = (world[:, axes] - low - extent / 2) * scale * [1, -1] + 150
+        svg.append(
+            '<g stroke="#bf123e" fill="#bf123e" stroke-width="2">'
+            f"<title>#{a} × #{b}</title>"
+        )
+        if len(points) == 2:
+            line = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+            svg.append(f'<polyline points="{line}" fill="none"/>')
+        for x, y in points:
+            svg.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.8"/>')
+        svg.append("</g>")
     return "".join(svg) + "</svg>"
+
+
+def _face_table(data, tr):
+    reasons = {
+        "zero_area": tr("Zero area", "零面积"),
+        "repeated_index": tr("Repeated index", "顶点索引重复"),
+        "duplicate": tr("Same-winding duplicate", "同向重复面"),
+    }
+    rows = []
+    for change in data["rows"]:
+        vertices = ", ".join(map(str, change["vertex_ids"]))
+        source = change["retained_source_face_id"]
+        target = change["retained_candidate_face_id"]
+        survivor = "—" if source is None else f"#{source} → #{target}"
+        rows.append(
+            f"<tr><td>#{change['source_face_id']}</td><td>{vertices}</td>"
+            f"<td>{reasons[change['reason']]}</td><td>{survivor}</td></tr>"
+        )
+    heading = tr("Removed faces", "已移除的面")
+    note = tr(
+        "IDs start at zero within this primitive. A duplicate points to its surviving original and the corresponding face in the reopened copy.",
+        "面编号从 0 开始，仅适用于此图元。重复面一栏列出保留的原面编号和回读副本中对应的面编号。",
+    )
+    count = f"{len(rows):,} / {data['removed_faces']:,}"
+    link = ""
+    if data["truncated"]:
+        link = (
+            '<p><a href="face_changes.csv" download>'
+            + tr("Download all removals (CSV)", "下载完整移除记录（CSV）")
+            + f"</a></p><small>CSV · SHA-256　{data['csv_sha256']}</small>"
+        )
+    return f"""<h2>{heading} · {count}</h2>
+<p>{tr("Node", "节点")} {data["node_id"]} · {tr("Mesh", "网格")} {data["mesh_id"]} ·
+{tr("Primitive", "图元")} {data["primitive_id"]} · {tr("Triangles", "三角面")} {data["source_faces"]:,} → {data["candidate_faces"]:,}</p>
+<p><strong>{tr("Moved vertices", "移动顶点数")} {data["moved_vertices"]} ·
+{tr("Max displacement", "最大位移")} {data["max_displacement"]:g} ·
+{tr("Added faces", "新增面数")} {data["added_faces"]}</strong></p>
+<p>{note}</p>
+<div class="faces"><table><thead><tr>
+<th>{tr("Removed ID", "移除的原面")}</th><th>{tr("Vertex IDs", "顶点索引")}</th>
+<th>{tr("Reason", "原因")}</th><th>{tr("Survivor · source → copy", "保留面 · 原件 → 副本")}</th>
+</tr></thead><tbody>{"".join(rows)}</tbody></table></div>{link}"""
+
+
+def _intersection_evidence(checks, tr):
+    """Display the search limits separately from the sampled pair evidence."""
+    reasons = {
+        "broadphase_budget": tr("Pair search limit", "候选面搜索达到上限"),
+        "narrowphase_budget": tr("Clipping limit", "三角形裁剪达到上限"),
+        "query_error": tr("Spatial query error", "空间查询出错"),
+        "numerical_resolution": tr("Insufficient precision", "数值精度不足"),
+        "ambiguous_contacts": tr("Ambiguous contacts", "接触情况不确定"),
+        "degenerate_faces": tr("Degenerate faces", "存在退化面"),
+    }
+    limits = ", ".join(
+        reasons.get(key, escape(key)) for key in checks["coverage_reasons"]
+    )
+    evidence = f"""<p>{tr("Pairs examined", "初筛面片对")} {checks["broadphase_pairs_examined"]:,} ·
+{tr("Clipping tests", "裁剪检测")} {checks["tested_pairs"]:,} ·
+{tr("Uncertain pairs", "不确定面片对")} {checks["uncertain_pairs"]:,} ·
+{tr("Tolerance", "容差")} {checks["tolerance"]:.4g}</p>"""
+    if limits:
+        evidence += (
+            f"<p><strong>{tr('Limited coverage', '覆盖有限')}</strong> · {limits}</p>"
+        )
+    if not checks["pairs"]:
+        return evidence
+
+    rows = []
+    for pair in checks["pairs"][:8]:
+        left, right = pair["faces"]
+        a, b = (", ".join(map(str, ids)) for ids in pair["vertex_indices"])
+        status = (
+            tr("Confirmed", "已确认")
+            if pair["violation"]
+            else tr("Uncertain", "不确定")
+        )
+        points = "<br>".join(
+            ", ".join(f"{value:.7g}" for value in point)
+            for point in pair["intersection_points"]
+        )
+        rows.append(
+            f"<tr><td>{status}<br><code>{escape(pair['relation'])}</code></td>"
+            f"<td>#{left}<br>#{right}</td><td>{a}<br>{b}</td>"
+            f"<td>{points or '—'}</td></tr>"
+        )
+    return (
+        evidence
+        + f"""<h2>{tr("Sampled triangle pairs", "面片对示例")}</h2>
+<p>{tr("Face and vertex IDs start at zero across the checked scene in instance traversal order. Coordinates are rounded here. See report.json for full precision.", "面和顶点按受检场景中实例的遍历顺序统一从 0 编号。坐标显示为近似值，完整精度见 report.json。")}</p>
+<div class="faces"><table><thead><tr>
+<th>{tr("Contact", "接触情况")}</th><th>{tr("Faces", "面编号")}</th>
+<th>{tr("Vertex IDs", "顶点索引")}</th><th>{tr("World points · X, Y, Z", "世界坐标 · X, Y, Z")}</th>
+</tr></thead><tbody>{"".join(rows)}</tbody></table></div>"""
+    )
 
 
 def render(report, preview, lang):
@@ -61,8 +180,21 @@ def render(report, preview, lang):
             comparison.append(
                 f"<tr><td>{tr(en, zh)}</td><td>{a:,}</td><td>{after:,}</td></tr>"
             )
+    edits = (report["candidate"] or {}).get("face_changes")
+    removed_ids = [r["source_face_id"] for r in edits["rows"]] if edits else []
+    verification = report["verification"]
+    witnesses = []
+    evidence = ""
+    if verification:
+        checks = verification["self_intersections"]
+        witnesses = [
+            (pair["faces"], np.asarray(pair["intersection_points"]))
+            for pair in checks["pairs"][:8]
+            if pair["violation"] and pair["intersection_points"]
+        ]
+        evidence = _intersection_evidence(checks, tr)
     views = "".join(
-        f"<div>{_projection(preview, axes)}{name}</div>"
+        f"<div>{_projection(preview, axes, removed_ids, witnesses)}{name}</div>"
         for name, axes in [("XY", [0, 1]), ("XZ", [0, 2]), ("YZ", [1, 2])]
     )
     reason = report["withheld_reason"]
@@ -99,22 +231,24 @@ def render(report, preview, lang):
             "Image type and file signature disagree. Check the original texture metadata.",
             "图像类型与文件签名不符，请检查原始纹理元数据。",
         )
-    verification = report["verification"]
     if verification:
-        target = (
-            tr("Reopened copy", "回读副本")
-            if verification["target"] == "candidate"
-            else tr("Source", "源文件")
-        )
+        target = tr("Source", "源文件")
+        if verification["target"] == "candidate":
+            if report["candidate"]:
+                target = tr("Reopened copy", "回读副本")
+            else:
+                target = tr("Withheld copy", "未发布的副本")
+                evidence += (
+                    f"<small>{target} · SHA-256　{verification['sha256']}</small>"
+                )
         links = verification["vertex_links"]
-        intersections = verification["self_intersections"]
         detail = (
-            f'{target} · {tr("Non-manifold vertices", "非流形顶点")} '
-            f'{links["non_manifold_vertices"]:,} · '
-            f'{tr("Self-intersections", "自交检查")} {intersections["status"]} '
-            f'({intersections["coverage"]}) · '
-            f'{tr("Confirmed pairs", "已确认相交面片对")} ≥ '
-            f'{intersections["violation_count_at_least"]:,}'
+            f"{target} · {tr('Non-manifold vertices', '非流形顶点')} "
+            f"{links['non_manifold_vertices']:,} · "
+            f"{tr('Self-intersections', '自交检查')} {checks['status']} "
+            f"({checks['coverage']}) · "
+            f"{tr('Confirmed pairs', '已确认相交面片对')} ≥ "
+            f"{checks['violation_count_at_least']:,}"
         )
     elif report["strict"]:
         detail = tr(
@@ -138,17 +272,37 @@ def render(report, preview, lang):
         zero = copy["removed_zero_area"]
         repeated = copy["removed_duplicates"]
         flags = ", ".join(copy["residual_risks"]) or tr("None flagged", "未检出")
-        changes = f"""<h2>{tr('Reopened copy', '回读副本')}</h2>
-<p>{tr('Zero-area faces removed', '已移除零面积面')} <b>{zero:,}</b> ·
-{tr('Repeated oriented faces removed', '已移除同向重复面')} <b>{repeated:,}</b></p>
-<table><thead><tr><th>{tr('By index', '按索引统计')}</th><th>{tr('Source', '源文件')}</th>
-<th>{tr('Copy', '副本')}</th></tr></thead><tbody>{''.join(comparison)}</tbody></table>
-<p><strong>{tr('Remaining flags', '残留风险')}</strong> · <code>{escape(flags)}</code></p>
-<small>candidate.glb · SHA-256　{copy['sha256']}</small>"""
+        changes = f"""<h2>{tr("Reopened copy", "回读副本")}</h2>
+<p>{tr("Zero-area faces removed", "已移除零面积面")} <b>{zero:,}</b> ·
+{tr("Repeated oriented faces removed", "已移除同向重复面")} <b>{repeated:,}</b></p>
+<table><thead><tr><th>{tr("By index", "按索引统计")}</th><th>{tr("Source", "源文件")}</th>
+<th>{tr("Copy", "副本")}</th></tr></thead><tbody>{"".join(comparison)}</tbody></table>
+<p><strong>{tr("Remaining flags", "残留风险")}</strong> · <code>{escape(flags)}</code></p>
+<small>candidate.glb · SHA-256　{copy["sha256"]}</small>"""
+    legend = ""
+    if edits:
+        changes += _face_table(edits, tr)
+        if not review:
+            changes += f"<p><small>candidate.glb · SHA-256　{edits['candidate_sha256']}</small></p>"
+        legend = (
+            '<span style="color:#1749a2"> · '
+            + tr("Removed faces shown in the table", "表中所列移除面")
+            + "</span>"
+        )
+    if witnesses:
+        legend += (
+            '<span style="color:#bf123e"> · '
+            + tr(
+                "Confirmed intersections on the checked geometry",
+                "受检几何中已确认的自交",
+            )
+            + "</span>"
+        )
     style = """body{background:#f7f8f4;color:#17343d;font:16px/1.55 system-ui,sans-serif;margin:0}
 main{max-width:950px;margin:3em auto;padding:0 4vw}h1{font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere;margin:5px 0}
 h2{font-size:21px;margin:1.6em 0 .5em}header{border-top:4px solid #007378;padding-top:1em}
 small,code{overflow-wrap:anywhere;color:#415c64}strong{color:#075d62}aside{padding:16px;background:#e1eeeb;margin:16px 0}
+a{color:#075d62}.faces{overflow:auto}.faces table{white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px;border-bottom:1px solid #c5d3d6}th{color:white;background:#203e48}
 td:first-child,th:first-child{text-align:left}section{display:flex;text-align:center;background:white}section div{width:33.33%}
 svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-top:1px solid #c5d3d6}
@@ -158,12 +312,13 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{
         title
     }</title><style>{style}</style></head>
-<body><main><header>{title} · {tr("Index checks", "索引检查")} <strong>{status}</strong><h1>{
-        escape(report["source_name"])
-    }</h1>
+<body><main><header>{title} · {tr("Index checks", "索引检查")} <strong>{
+        status
+    }</strong><h1>{escape(report["source_name"])}</h1>
 <small>SHA-256　{report["source_sha256"]}</small></header>
 <h2>{gate} · {report["delivery_status"]}</h2>
 <p>{escape(detail)}</p>
+{evidence}
 <aside>{escape(action)}</aside>
 {changes}
 <h2>{tr("One source, two views", "同一输入的两种视图")}</h2>
@@ -181,7 +336,9 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
 <section>{views}</section>
 <p><span style="color:#007378">{tr("Original boundary", "原始边界")}</span> ·
 <span style="color:#a13b95">{tr("Original >2 faces", "原始超过两面共边")}</span> ·
-<span style="color:#bd380c">{tr("Grouped >2 faces", "分组后超过两面共边")}</span></p>
+<span style="color:#bd380c">{tr("Grouped >2 faces", "分组后超过两面共边")}</span>{
+        legend
+    }</p>
 <h2>{tr("Attribute and seam evidence", "属性和接缝证据")}</h2>
 <p>{attrs["nodes"]} {tr("nodes", "个节点")} · {attrs["primitives"]} {
         tr("primitives", "个图元")

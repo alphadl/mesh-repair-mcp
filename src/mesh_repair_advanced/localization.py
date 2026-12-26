@@ -252,8 +252,8 @@ def locate_defects(mesh, backend="auto", limit=200):
     """Return bounded, index-addressable defect regions without changing geometry.
 
     limit bounds each index array; at most min(limit,32) regions are returned.
-    Truncation is always explicit. BVH localization requires bpy and checks only
-    non-adjacent triangles; otherwise the self-intersection result stays unknown.
+    NumPy reuses its bounded triangle witnesses, including shared-index pairs.
+    Blender BVH localization requires bpy and checks only non-adjacent triangles.
     """
     mesh = _validated(mesh)
     if type(limit) is not int or not 1 <= limit <= 2000:
@@ -377,6 +377,22 @@ def locate_defects(mesh, backend="auto", limit=200):
             "Triangle intersection localization is unavailable on the selected backend."
         ],
     }
+    if chosen.name == "numpy" and "self_intersection_details" in diagnostics:
+        details = diagnostics["self_intersection_details"]
+        pairs = [pair["faces"] for pair in details["pairs"]]
+        self_info = {
+            "available": True,
+            "detected": diagnostics["self_intersection"],
+            "method": diagnostics["self_intersection_check"],
+            "verified": diagnostics["self_intersection_verified"],
+            "candidate_pairs": pairs[:limit],
+            "candidate_count": details["candidate_count"],
+            "truncated": details["truncated"] or len(pairs) > limit,
+            "coverage": details["coverage"],
+            "limitations": diagnostics["limitations"],
+        }
+        for group in _face_regions(mesh.faces, [i for p in pairs for i in p], pairs):
+            region("self_intersection_candidates", np.unique(mesh.faces[group]), group)
     if chosen.name == "blender":
         if len(mesh.faces) > 250000:
             self_info["limitations"] = [

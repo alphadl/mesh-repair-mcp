@@ -369,13 +369,13 @@ class WorkspaceManager:
                 "semantic_review": m.get("semantic_review"),
             }
 
-    def inspect(self, session_id, *, locate=True, limit=100):
+    def inspect(self, session_id, *, locate=True, limit=100, face_offset=0):
         if type(locate) is not bool:
             raise ValueError("locate must be boolean")
         m = self._read(session_id)
         delegated = self._delegate(
             "inspect",
-            {"session_id": session_id, "locate": locate, "limit": limit},
+            {"session_id": session_id, "locate": locate, "limit": limit, "face_offset": face_offset},
             m["backend"],
         )
         if delegated is not None:
@@ -388,6 +388,7 @@ class WorkspaceManager:
                 "session_id": session_id,
                 "version": m["current_version"],
                 "diagnostics": session.inspect(),
+                "face_changes": session.face_changes(offset=face_offset),
                 "status": status,
                 "review_reasons": review_reasons,
                 "capabilities": session.capabilities(),

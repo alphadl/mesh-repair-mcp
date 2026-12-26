@@ -31,13 +31,16 @@ def _summary(input_path, evidence):
         next_step = (
             "Inspect the review reasons and any incomplete checks before delivery."
         )
-    # Raw backend diagnostics include an unchecked self-intersection field.
-    # Report the independent verifier's verdict once, in checks, instead.
+    # Keep the verifier's own coverage and face witnesses next to its verdict.
+    from .backends.numpy_backend import intersection_fields
+
+    intersections = intersection_fields(report["metrics"]["intersections"])
     return {
         "input_path": str(Path(input_path).expanduser().resolve()),
         "status": delivery["status"],
         "fingerprint": evidence["fingerprint"],
         "checks": checks,
+        "intersections": intersections["self_intersection_details"],
         "failed_checks": failed,
         "unknown_checks": unknown,
         "review_reasons": delivery["review_reasons"],
@@ -98,7 +101,17 @@ def _check_input(path):
                 details={"input_path": str(Path(path).expanduser().resolve())},
             ) from exc
         except ValueError:
-            return load_mesh(path)
+            try:
+                return load_mesh(path)
+            except AssetIOError as exc:
+                if "geometry_only=True" not in str(exc):
+                    raise
+                guidance = ("Use mesh_file_inspect for a geometry-only view, or open a "
+                            "Blender session to preserve supported scene attributes.")
+                raise AssetIOError(
+                    "This OBJ contains attributes outside the mesh_check geometry scope. " + guidance,
+                    code=exc.code, next_step=guidance, details=exc.details,
+                ) from exc
         return MeshData(surface.points, surface.triangles)
     try:
         return load_mesh(path)

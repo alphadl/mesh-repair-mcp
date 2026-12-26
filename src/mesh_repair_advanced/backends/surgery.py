@@ -109,7 +109,7 @@ def _incidence(mesh):
 def _clean_input(mesh):
     from .numpy_backend import NumpyBackend
 
-    report = NumpyBackend().inspect(mesh)
+    report = NumpyBackend().inspect_topology(mesh)
     if report["duplicate_faces"] or report["degenerate_faces"]:
         raise ValueError(
             "This operator requires distinct nondegenerate triangles; clean or delete invalid faces first"
@@ -203,8 +203,8 @@ def _finish(source, vertices, faces, operation, details=None):
 def _check_surface(source, result, *, closed=False, preserve_faces=False):
     from .numpy_backend import NumpyBackend
 
-    before = NumpyBackend().inspect(source)
-    after = NumpyBackend().inspect(result)
+    before = NumpyBackend().inspect_topology(source)
+    after = NumpyBackend().inspect_topology(result)
     if preserve_faces and len(result.faces) != len(source.faces):
         raise ValueError("Requested surgery would delete or duplicate faces")
     for metric in (

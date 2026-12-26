@@ -13,8 +13,7 @@ import numpy as np
 
 from agentic_mesh.plate_demo import CONTRACT, plate, plate_faces, write_stl
 from mesh_repair_advanced._report_views import projections
-from mesh_repair_advanced.auto_repair import auto_repair
-from mesh_repair_advanced.io import load_mesh
+from mesh_repair_advanced.auto_repair import auto_repair, _read
 from mesh_repair_advanced.models import MeshData
 from mesh_repair_advanced.visual_report import render_report
 
@@ -111,7 +110,7 @@ class TestVisualReport(unittest.TestCase):
             "status": injection,
         }
         page = render_report(
-            data, load_mesh(EXAMPLE), load_mesh(self.root / "out" / "repaired.obj")
+            data, _read(EXAMPLE), _read(self.root / "out" / "repaired.obj")
         )
         self.assertIn("&lt;img onerror=oops&gt;", page)
         self.assertIn("&lt;script&gt;alert(1) &amp; &quot;x&quot;", page)

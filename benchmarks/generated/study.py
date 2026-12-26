@@ -13,7 +13,7 @@ if not __package__:
     sys.path.insert(0, str(HERE.parents[1]))
 
 from benchmarks.agent_delivery.adoption import ADOPTION, validate as check_adoption
-from benchmarks.agent_delivery import review_trial
+from benchmarks.agent_delivery import review_trial, strict_trial
 from benchmarks.agent_delivery.whole_trial import LEDGER, validate as check_whole
 
 PAIRED = HERE.parent / "agent_delivery" / "paired-0.8.1.json"
@@ -146,6 +146,43 @@ def check_paired(data):
     json.dumps(data, allow_nan=False)
 
 
+REPLAYS = tuple(LEDGER.with_name(name) for name in (
+    "strict-0.9.0.json", "strict-0.10.0.json", "review-0.10.0.json"
+))
+
+
+def read_replays(whole):
+    """Require the identical inputs, candidate bytes and all 33 outcomes."""
+    baseline, current, replay = [json.loads(path.read_bytes()) for path in REPLAYS]
+    strict_trial.validate(current)
+    review_trial.validate(replay, whole)
+    require(baseline["version"] == "0.9.0" and len(baseline["rows"]) == 33
+            and replay["version"] == current["version"] == "0.10.0"
+            and baseline["input_revision"] == current["revision"]
+            and replay["mode"] == "review", "Replay protocol mismatch")
+    totals = Counter(ready=0, needs_review=0, failed=0)
+    totals.update(r["delivery_status"] for r in baseline["rows"])
+    require(dict(totals) == baseline["summary"]
+            == {"ready": 0, "needs_review": 22, "failed": 11}, "Baseline outcomes")
+    require(current["summary"] == {
+        "copies": 33, "faces_checked": 264, "sidecars": 2,
+        "strict": {"ready": 6, "needs_review": 16, "failed": 11},
+        "intersections": {"pass": 6, "unknown": 2, "not_run": 25},
+    }, "Recount strict outcomes before publishing")
+    by_id = {r["id"]: r for r in baseline["rows"]}
+    hashes = {r["id"]: r["candidate_sha256"] for r in replay["rows"] if r["candidate_sha256"]}
+    require(len(hashes) == len(by_id) == 33, "Missing review copy")
+    for row in current["rows"]:
+        old = by_id[row["id"]]
+        require(hashes[row["id"]] == row["candidate_sha256"] == old["candidate_sha256"],
+                "Review copies differ")
+        require(old["self_intersections"] == ("unknown" if row["intersections"] else None),
+                "Baseline preconditions differ")
+        if row["intersections"] == "unknown":
+            require(row["coverage_reasons"] == ["numerical_resolution"], "Ambiguity changed")
+    return dict(previousStrict=baseline, strict=current)
+
+
 def build(data, paired, adoption, whole, dest):
     from agentic_mesh.glb_demo import textured_sample
     from mesh_repair_advanced.glb import run_glb
@@ -154,7 +191,7 @@ def build(data, paired, adoption, whole, dest):
     require(template.count("__STUDY_DATA__") == 1, "Missing study data slot")
     payload = json.dumps(
         {**data, "paired": paired, "adoption": adoption, "whole": whole,
-         **review_trial.read_studies(whole)},
+         **review_trial.read_studies(whole), **read_replays(whole)},
         ensure_ascii=False, separators=(",", ":"), allow_nan=False,
     )
     dest.mkdir(parents=True, exist_ok=False)
@@ -162,7 +199,7 @@ def build(data, paired, adoption, whole, dest):
     (dest / LEDGER.name).write_bytes(LEDGER.read_bytes())
     (dest / ADOPTION.name).write_bytes(ADOPTION.read_bytes())
     (dest / PAIRED.name).write_bytes(PAIRED.read_bytes())
-    for path in (review_trial.REFERENCE, review_trial.RECORD, review_trial.PILOT):
+    for path in (review_trial.REFERENCE, review_trial.RECORD, review_trial.PILOT, *REPLAYS):
         (dest / path.name).write_bytes(path.read_bytes())
     page = template.replace("__STUDY_DATA__", payload.replace("<", r"\u003c"))
     (dest / "index.html").write_text(page, encoding="utf-8")
@@ -192,6 +229,7 @@ def main():
     whole = json.loads(LEDGER.read_text(encoding="utf-8"))
     check_whole(whole)
     print("GLB review copies", review_trial.read_studies(whole)["review"]["summary"])
+    print("Strict replay", read_replays(whole)["strict"]["summary"])
     print("Paired whole GLBs", whole["summary"])
     print("GLB", Counter(r["status"] for r in data["delivery"]))
     for name in ("baseline", "optimized", "extended"):

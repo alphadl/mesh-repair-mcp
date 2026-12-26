@@ -16,6 +16,8 @@
 
 **Inspect generated GLBs and check CAD exports against a drawing.** Run locally from the CLI, Python or an MCP client. Repairs go to a separate copy and the saved file is reopened for verification.
 
+**New in 0.10** · See [which formats your installation supports](docs/dependencies.md), [which triangles intersect](docs/intersections.md) and [which faces changed](docs/face-changes.md). Try the [bracket report](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) to trace edits back to the original file.
+
 ## Check a generated GLB
 
 Choose the output that fits the task. Use a fresh directory for each run.
@@ -31,13 +33,13 @@ Choose the output that fits the task. Use a fresh directory for each run.
 Try a textured sample with [uv](https://docs.astral.sh/uv/getting-started/installation/). No model download, Blender or API key is required.
 
 ```sh
-uvx --from mesh-repair-mcp==0.9.0 mesh-repair glb-demo --out glb-demo
+uvx --from mesh-repair-mcp==0.10.0 mesh-repair glb-demo --out glb-demo
 ```
 
 Open **`glb-demo/review/report.html`** to inspect `glb-demo/textured.glb`. For your own static GLB, use a fresh report directory.
 
 ```sh
-uvx --from mesh-repair-mcp==0.9.0 mesh-repair glb model.glb --strict --out-dir review
+uvx --from mesh-repair-mcp==0.10.0 mesh-repair glb model.glb --strict --out-dir review
 ```
 
 Read **`delivery_status`** in `review/report.json`. Only `ready` clears the strict closed-geometry checks. Two shells can pass the index checks (`status: pass`) and still intersect. Incomplete searches never clear this gate. Check appearance in your renderer.
@@ -61,8 +63,8 @@ For a conservative cleanup from the terminal, run `mesh-repair auto model.glb`. 
 
 **CAD setup** · [Install in Cursor][cursor-install] · [Install in VS Code][vscode-install] · [Other clients](https://liamding.cc/mesh-repair-mcp/install/) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC45LjAiLCItLWNhZCIsIi0td29ya3NwYWNlIiwifi8ubWVzaC1yZXBhaXItd29ya3NwYWNlIl19
-[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.9.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
+[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC4xMC4wIiwiLS1jYWQiLCItLXdvcmtzcGFjZSIsIn4vLm1lc2gtcmVwYWlyLXdvcmtzcGFjZSJdfQ%3D%3D
+[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.10.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
 
 <a name="connect-a-blender-or-mesh-agent"></a>
 
@@ -118,7 +120,7 @@ If your client uses a setup form, copy the printed Blender environment setting a
 All four sample STLs are watertight. Only one matches the two-hole drawing. Run the checker locally in a fresh directory or [open it in Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb).
 
 ```sh
-uvx --from mesh-repair-mcp==0.9.0 mesh-repair cad-demo --out plate-demo
+uvx --from mesh-repair-mcp==0.10.0 mesh-repair cad-demo --out plate-demo
 ```
 
 Open `plate-demo/report.json`. Expect one `ready` and three `failed` verdicts for a missing, shifted or undersized hole. The bore check covers straight circular through-holes along Z on a flat plate. [Drawing requirements](docs/cad.md) · [中文指南](docs/cad-zh.md) · [Try your STL in the browser](https://liamding.cc/mesh-repair-mcp/playground/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
@@ -140,7 +142,7 @@ For a single STL, [Auto mode](docs/auto.md) exposes just the check and repair to
 [Download the sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip), unpack them and run this in the sample folder.
 
 ```sh
-uvx --from mesh-repair-mcp==0.9.0 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.10.0 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html`. Compare the [verified bracket](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) with the [blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html). Without a drawing this workflow checks geometry alone.
@@ -168,6 +170,7 @@ The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/60a2488c07c6
 
 - **[100 unmodified GLBs](benchmarks/generated/study.json)**. In 52 files, grouping identical coordinates removed all boundary edges. Ten of those also gained non-manifold edges. The scoped audit yielded 21 passes, 44 reviews, 27 unresolved defects and 8 checked copies. Source hashes stayed unchanged. These files lack ground truth for general repair success.
 - **[Intersection search](docs/intersections.md)**. At 20 seconds per file, the indexed search completed 34/100 searches, up from 0/100 with the scalar search. Timeouts rose from 16 to 23. A completed search may still be inconclusive.
+- **[0.10.0 strict replay](https://liamding.cc/mesh-repair-mcp/verification/#strict)**. On 33 byte-identical review copies, **6** cleared the separate strict geometry checks, **16** still needed review and **11** failed. Of the 8 reaching intersection testing, 2 remained unresolved at the chosen tolerance. Earlier checks stopped the other 25. All 264 removed faces were traced back to source triangles. [Scope and reproduction](docs/intersections.md#strict-replay-on-identical-glb-copies-in-010).
 - **[0.9.0 review copies](https://liamding.cc/mesh-repair-mcp/verification/#review)**. On the same 41 files, scripted `review=true` verified **33/33** targeted cleanups and left all **8/8** controls unchanged. The older conservative request produced **8/33**. All **25** additional copies retained warnings. [Separate strict checks](https://liamding.cc/mesh-repair-mcp/verification/strict-0.9.0.json) returned 22 `needs_review`, 11 `failed` and zero `ready`. [Protocol and separate 16-attempt pilot](docs/agent-evaluation.md#review-copies-in-090).
 - **[41 original GLBs, 82 independent attempts](https://liamding.cc/mesh-repair-mcp/verification/#whole-agents)**. Both arms passed **33/33** targeted index cleanups and preserved **8/8** controls. Agents with Full MCP access made **zero tool calls** and edited the files in Python. A separate scripted run of the GLB tool returned **8/33** verified review copies under its narrower write policy. [Protocol](docs/agent-evaluation.md#paired-cleanup-of-whole-glbs) · [Per-file results](benchmarks/agent_delivery/whole-agents.json)
 - **[When agents chose MCP repairs](https://liamding.cc/mesh-repair-mcp/verification/#adoption)**. In a Full client that showed the new startup guide, verified deliveries matching MCP outputs went from **0/4 to 4/4** (three STLs and one GLB). Both sides scored **12/12**. Calls rose from 4 to 28. Revising tool descriptions and check results alone left matches at 0/4. These small comparisons reuse one sample. [Methods and limits](docs/agent-evaluation.md#choosing-a-repair-tool) · [Task records](benchmarks/agent_delivery/repair-adoption.json)

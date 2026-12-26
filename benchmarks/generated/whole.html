@@ -158,6 +158,16 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 <p data-zh="下方示例是单独构造的带纹理四面体，含一个重复面和一个退化面。">The sample report uses a separate synthetic textured tetrahedron with one duplicate face and one degenerate face.</p>
 <div class="links"><a id="sample" href="sample-en.html" data-zh="查看带纹理四面体的修复报告 →">Inspect the textured tetrahedron report →</a><a id="alternate" href="sample-zh.html" data-zh="English report">中文报告</a><a id="previousStudy" href="../generated/" data-zh="原始拓扑审计与局部测试">Original topology audit and patch tests</a></div>
 </section>
+<section id="strict">
+<div class="row"><h2 data-zh="0.10.0 · 同一批副本，重新检查自相交">0.10.0 · Self-intersections on identical copies</h2>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intersections.md" data-zh="复现实验 ↗">Reproduce ↗</a></div>
+<p data-zh="我们重新读取了 41 个原件。33 份清理副本与 0.9.0 的文件哈希逐一相同，8 份对照件保持原样。独立程序逐一核对了 264 条删面记录，包括两份完整 CSV。">We reopened 41 originals. All 33 review copies matched their 0.9.0 file hashes and the 8 controls stayed intact. An independent check traced 264 deleted triangles, including the two complete CSV files.</p>
+<div class="panel"><div class="scroll" id="strictSummary"></div></div>
+<p data-zh="8 份副本进入自相交检测。新版改进了几何判断，并按模型大小调整比较预算。6 份满足严格几何条件，2 份因细薄三角形接近容差仍需复核。另 25 份在前置检查停止，未执行自相交检测。外观和可制造性仍需另行确认。">Eight copies reached the intersection check. With revised geometric tests and a size-dependent comparison budget, six passed strict geometry checks. Two still have triangles too thin to resolve at this tolerance. Earlier checks stopped 25 copies before intersection testing. Appearance and manufacturability need separate review.</p>
+<details><summary data-zh="逐一查看 33 份副本的检测范围和面数">Inspect coverage and edit counts for all 33 copies</summary>
+<div class="panel"><div class="scroll" id="strictRows"></div></div></details>
+<div class="links"><a href="strict-0.9.0.json" download>0.9.0 · strict ↓</a><a href="strict-0.10.0.json" download>0.10.0 · strict ↓</a><a href="review-0.10.0.json" download>0.10.0 · MCP ↓</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/face-changes.md" data-zh="逐面变更说明 ↗">Face change guide ↗</a></div>
+</section>
 <section id="review">
 <div class="row"><h2 data-zh="0.9.0 · 只清理索引的审阅副本">0.9.0 · Index cleanup for review</h2>
 <a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/glb.md" data-zh="审阅范围 ↗">Review scope ↗</a></div>
@@ -370,6 +380,15 @@ function detail(row){
   el("detail").showModal();
   el("detail").scrollTop=0;
 }
+function strictReplay(){
+  const {previousStrict:older,strict:newer}=study;
+  const row=(version,s)=>[esc(version),s.ready,s.needs_review,s.failed];
+  el("strictSummary").innerHTML=table([tr("Version","版本"),tr("Ready","严格通过"),tr("Needs review","待复核"),tr("Failed","未通过")],
+    [row(older.version,older.summary),row(newer.version,newer.summary.strict)]);
+  const delivery=s=>({ready:tr("Ready","通过"),failed:tr("Failed","未通过"),needs_review:tr("Needs review","待复核")})[s];
+  el("strictRows").innerHTML=table(["ID",tr("Faces removed","删面数"),tr("Intersections","自相交检查"),tr("Box comparisons","包围盒比较数"),tr("Strict result","严格结果")],
+    newer.rows.map(r=>[idOf(r),num(r.faces_checked),r.intersections==="unknown"?tr("Resolution limit","精度不足"):r.intersections?badge(r.intersections):tr("Not run","未执行"),num(r.broadphase_pairs_examined),delivery(r.strict)]));
+}
 function reviewTrial(){
   const {review,reference,pilot}=study, s=review.summary;
   const labels=[tr("Tool request","工具请求"),tr("Verified cleanup","指定清理通过"),tr("Controls kept","对照件不变"),tr("Source intact","原件不变"),tr("Strict ready","严格交付通过")];
@@ -528,7 +547,7 @@ function render(){
   const url="https://github.com/alphadl/mesh-repair-mcp/actions/runs/";
   el("searchRun").href=url+Number(study.runs.intersections);
   el("auditRun").href=url+Number(study.runs.delivery);
-  overview();setup();draw();reviewTrial();agents();
+  overview();setup();draw();strictReplay();reviewTrial();agents();
 }
 el("language").onclick=()=>{
   zh=!zh;

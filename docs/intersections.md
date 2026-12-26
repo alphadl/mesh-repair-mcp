@@ -2,6 +2,12 @@
 
 The independent verifier checks whether a triangle pair intersects beyond its shared geometry. It works on the indexed mesh it receives. Renders, material boundaries and intended openings are outside this check. Two vertices in the same location can have different indices, so an unwelded seam can produce a contact. Investigate the original file before changing any indices.
 
+## Inspect first
+
+Since 0.10 the NumPy session inspector runs a bounded screen in the base installation. It allows 250,000 broad-phase comparisons and 4,096 scalar tests. Read `diagnostics.self_intersection_details` for the budget, coverage, reasons and up to eight face pairs. A confirmed intersection yields `true`, complete coverage with no hits yields `false`, and an inconclusive search without a confirmed hit yields `null`. Use the zero-based face IDs against the matching snapshot. The counts include only visited pairs if the search stopped. Use `mesh_verify` to check the actual delivery criteria with its own budget.
+
+In Auto and `mesh_check`, read `intersections` next to the checks. Auto keeps input and candidate evidence separate. Strict GLB scales the broad-phase limit to 24 comparisons per triangle with a minimum of two million and a maximum of 64 million. The general verifier below retains its existing defaults. Near-plane crossing candidates are checked against unexpanded plane cuts. An unresolved disagreement cannot yield a clean result.
+
 ## Run a search
 
 Use Python and the base installation to call the intersection kernel directly on arrays of positions and triangle indices.
@@ -37,7 +43,7 @@ The pair limits do not bound total CPU time or memory. Tree construction uses li
 
 ## Algorithm and limits
 
-The 0.8 verifier uses a float64 hierarchy for meshes with at least 256 triangles. Morton codes order triangle-box centers for spatial locality. The actual bounds retain their full float64 coordinates. The self-query descends through overlapping nodes and visits the upper triangle of the pair matrix in bounded batches. NumPy executes the batch operations. Small inputs retain the sweep or Blender BVH path.
+The verifier uses a float64 hierarchy for meshes with at least 256 triangles. Morton codes order triangle-box centers for spatial locality. The actual bounds retain their full float64 coordinates. The self-query descends through overlapping nodes and visits the upper triangle of the pair matrix in bounded batches. NumPy executes the batch operations. Small inputs retain the sweep or Blender BVH path.
 
 Sharing a vertex or edge alone never eliminates a pair. For a single shared vertex, a separating plane through that point must put the other two corners of each face strictly on opposite sides. For a shared edge, the verifier tests the projected rays of the remaining corners and the distance from the other triangle's plane. For independent triangles, a resolved gap on a projection axis can prove separation. Unresolved pairs go through the scalar clipper, including shared-vertex crossings, coplanar overlaps and duplicate faces. The tests include a 32,768-triangle planar grid, translated contact fixtures, randomized crossings and a brute-force comparison of the index with all box pairs.
 
@@ -64,3 +70,22 @@ The `INTERSECTION_ROW` JSON records each independent worker. `baseline` uses the
 | Indexed, higher budgets | 50 s | 77 | 6 | 47 | 24 | 23 |
 
 Search completion overlaps with the four outcome columns. The indexed search finished more files at equal limits, but also timed out more often and returned fewer early failures. An incomplete search can find a violation. A different order can reach a different set of contacts before stopping. Twenty-four completed extended searches remained inconclusive. The six passes apply only to this floating-point check on indexed geometry. These measurements do not establish a universal speedup or a repair rate.
+
+## Strict replay on identical GLB copies in 0.10
+
+The [41-file MCP run](../benchmarks/agent_delivery/review-0.10.0.json) compared the outputs to the original target definitions. The [0.10 strict ledger](../benchmarks/agent_delivery/strict-0.10.0.json) uses the same 33 candidate hashes as the [0.9 strict baseline](../benchmarks/agent_delivery/strict-0.9.0.json). Every source stayed intact. Independent checks covered 264 deleted triangles, including two full CSV reports. The 8 controls required no cleanup.
+
+| Strict geometry check | Ready | Needs review | Failed |
+| --- | ---: | ---: | ---: |
+| 0.9.0 | 0 | 22 | 11 |
+| 0.10.0 | 6 | 16 | 11 |
+
+Eight copies reached the self-intersection stage. All eight previously hit the comparison cap. Six now pass with complete floating-point coverage. Two remain unresolved at the chosen tolerance because of very thin triangles. The other 25 stopped at earlier checks. Their null intersection results mean the test did not run. This replay changes both the algorithm and the broad-phase budget. It measures strict geometry verification on the specified copies. It cannot measure general repair success, appearance or agent performance.
+
+Run from the repository root with the 0.10.0 wheel installed. The first command recounts evidence offline. The next two require the original, hash-matched GLBs named by three-digit ID in the supplied directory. The output filenames must be new.
+
+```sh
+python -m benchmarks.agent_delivery.strict_trial --check benchmarks/agent_delivery/strict-0.10.0.json
+python -m benchmarks.agent_delivery.review_trial --originals originals --out review-replay.json
+python -m benchmarks.agent_delivery.strict_trial --originals originals --output strict-replay.json
+```

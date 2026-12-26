@@ -55,6 +55,11 @@ def samples(out):
                 report = Path(result["report_path"]).read_text(encoding="utf-8")
                 if str(root) in report or str(root.resolve()) in report:
                     raise ValueError("Unexpected local path in report")
+                changes = result["face_changes"]
+                if changes and changes["csv_path"]:
+                    csv_name = f"{name}-faces.csv"
+                    (out / csv_name).write_bytes(Path(changes["csv_path"]).read_bytes())
+                    report = report.replace('href="face_changes.csv"', f'href="{csv_name}"')
                 (out / f"{name}-{language}.html").write_text(report, encoding="utf-8")
 
 

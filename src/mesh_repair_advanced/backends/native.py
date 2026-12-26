@@ -29,26 +29,17 @@ class NativeBackend:
     )
 
     def __init__(self) -> None:
-        from ..models import BackendUnavailable
+        from ..dependencies import require_native
 
-        try:
-            from pymeshutils import algorithm, detect
-            from meshlib import mrmeshpy
-            from . import native_ops
-        except (ImportError, OSError) as exc:
-            raise BackendUnavailable(
-                "Native repair needs compatible pymeshutils and MeshLib builds. "
-                "Use the numpy backend for basic repair or the blender backend "
-                "inside Blender; native kernels are not emulated."
-            ) from exc
-        self.algorithm = algorithm
-        self.detect = detect
+        self.algorithm, self.detect = require_native()
+        from . import native_ops
+
         self.ops = native_ops
 
     def inspect(self, mesh: MeshData) -> dict[str, Any]:
         from .numpy_backend import NumpyBackend
 
-        report = NumpyBackend().inspect(mesh)
+        report = NumpyBackend().inspect_topology(mesh)
         # Native TopoMesh is deliberately constructed without cleanup. Return
         # useful basic diagnostics first rather than sending dirty faces to a
         # native builder or pretending that a failed check found no crossings.

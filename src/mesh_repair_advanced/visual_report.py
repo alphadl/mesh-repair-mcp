@@ -462,6 +462,60 @@ def _advice(t, data, current):
     )
 
 
+def _edits(t, changes):
+    if not changes:
+        return ""
+    reasons = {
+        "duplicate": t("Duplicate removed", "删除重复面"),
+        "degenerate": t("Degenerate removed", "删除退化面"),
+        "winding_reversed": t("Winding reversed", "翻转绕序"),
+        "added": t("Added", "新增面"),
+        "removed": t("Removed", "删除面"),
+        "moved": t("Moved", "移动"),
+    }
+    top = t("Face changes", "逐面变更")
+    if changes.get("target") == "withheld_candidate":
+        top += t(" · Withheld candidate", " · 未交付候选")
+    count = changes["changed_faces"]
+    note = t("Face IDs start at zero. Distances use model units.",
+             "面编号从 0 开始，位移使用模型单位。")
+    maximum = _number(changes["max_displacement"])
+    label = t("Max vertex displacement", "最大顶点位移")
+    rows = [[_number(r["source_face_id"]), _number(r["candidate_face_id"]),
+             reasons[r["reason"]], _number(r["max_displacement"])] for r in changes["rows"]]
+    body = _table([t("Input face", "原面"), t("Copy face", "副本面"),
+                   t("Change", "变更"), t("Max displacement", "最大位移")], rows) if rows else ""
+    if changes["csv_path"]:
+        body += ('<p><a href="face_changes.csv" download>'
+                 + t("All changed faces (CSV)", "全部变更面（CSV）") + '</a></p>')
+    return (f"<section><h2>{top} · {count}</h2><p>{label} <b>{maximum}</b> · {note}</p>"
+            f"{body}</section>")
+
+
+def _contacts(t, original, current, compare):
+    parts = []
+    for label, check in [(t("Input", "原件"), original)] + (
+        [(t("Candidate", "候选"), current)] if compare else []
+    ):
+        evidence = check.get("intersections")
+        if not evidence or evidence["status"] == "pass":
+            continue
+        reasons = ", ".join(map(_text, evidence.get("coverage_reasons", [])))
+        title = t("Triangle contacts", "三角面接触")
+        note = t("Face IDs start at zero. Counts are lower bounds for incomplete searches.",
+                 "面编号从 0 开始。搜索不完整时，检出数仅为下限。")
+        count = evidence["violation_count_at_least"]
+        total = t("Confirmed", "已确认相交")
+        rows = [[_number(pair["faces"][0]), _number(pair["faces"][1]),
+                 _text(pair["relation"]), t("Yes", "是") if pair["violation"] else t("Uncertain", "待定")]
+                for pair in evidence["pairs"]]
+        table = _table([t("Face A", "面 A"), t("Face B", "面 B"),
+                        t("Relation", "关系"), total], rows) if rows else ""
+        parts.append(f"<section><h2>{title} · {label}</h2><p>{total} {count} · {note}</p>"
+                     f"{table}<p>{reasons}</p></section>")
+    return "".join(parts)
+
+
 def render_report(data, before, after=None) -> str:
     """Render an offline report using the verifier's decisions and measured geometry."""
     zh = data["language"] == "zh"
@@ -563,6 +617,8 @@ def render_report(data, before, after=None) -> str:
 {spotlight}
 <div class=call><b>{t("Next step", "建议下一步")}</b>{_advice(t, data, current)}</div></section>
 {_views(t, before, after, labels)}
+{_edits(t, data.get("face_changes"))}
+{_contacts(t, original, current, after is not None)}
 {_bores(t, holes, contract)}
 {_checks(t, original, current, after is not None)}
 <section><h2>{t("Geometry details", "网格详情")}</h2>{log}{geometry}</section>

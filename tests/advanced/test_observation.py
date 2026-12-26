@@ -32,7 +32,8 @@ class LocalizationTests(unittest.TestCase):
         self.assertEqual(set(boundary[0]["vertex_indices"]), {1, 2, 3})
         self.assertEqual(boundary[0]["edge_count"], 3)
         self.assertEqual(old, m.fingerprint())
-        self.assertIsNone(report["self_intersections"]["detected"])
+        self.assertIs(report["self_intersections"]["detected"], False)
+        self.assertTrue(report["self_intersections"]["verified"])
         json.dumps(report, allow_nan=False)
 
     def test_defect_output_limits_and_deterministic_region_ids(self):

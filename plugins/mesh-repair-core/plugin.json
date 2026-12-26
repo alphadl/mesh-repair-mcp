@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mesh-repair-core",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Check an exported STL against drawing tolerances, compare mesh repairs and verify a new copy before delivery.",
   "author": { "name": "alphadl" },
   "homepage": "https://liamding.cc/mesh-repair-mcp/",

@@ -141,7 +141,7 @@ class BlenderBackend:
     def inspect(self, mesh: MeshData) -> dict[str, Any]:
         from .numpy_backend import NumpyBackend
 
-        report = NumpyBackend().inspect(mesh)
+        report = NumpyBackend().inspect_topology(mesh)
         pairs = _intersection_pairs(mesh.vertices, mesh.faces)
         report["limitations"] = [
             "BVH excludes shared-vertex triangle pairs and does not certify exact non-intersection.",
@@ -723,7 +723,7 @@ class BlenderBackend:
                 part = MeshData(
                     mesh.vertices[used], mapping[mesh.faces[region["face_indices"]]]
                 )
-                report = NumpyBackend().inspect(part)
+                report = NumpyBackend().inspect_topology(part)
                 if (
                     not report["is_closed"]
                     or not report["is_manifold"]

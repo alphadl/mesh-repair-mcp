@@ -4,10 +4,11 @@ A manifest lists the files to inspect and the geometric checks to run on each. T
 
 ## Try it on a known defect
 
-From the repository root, install OBJ support and run the tetrahedron example.
+From the repository root, install the [assets extra](dependencies.md) for the manifest reader and run the tetrahedron example. The preview command can read this plain OBJ on its own. The evaluator uses the general geometry adapter for both the original and the candidate.
 
 ```sh
 python -m pip install '.[assets]'
+mesh-repair doctor --json
 mesh-repair run examples/meshes/inverted-tetrahedron.obj --out-dir collection-run --save-candidate
 ```
 

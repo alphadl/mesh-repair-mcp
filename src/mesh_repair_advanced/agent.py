@@ -147,6 +147,11 @@ class RulePlanner:
                 "action": "request_review",
                 "reason": "No untried permitted repair can resolve the measured defects",
             }
+        if d.get("self_intersection_check") == "triangle_clipping_float64":
+            return {
+                "action": "request_review",
+                "reason": "Run mesh_verify with the task's acceptance criteria before delivery.",
+            }
         if d.get("self_intersection_verified") is not True:
             return {
                 "action": "request_review",

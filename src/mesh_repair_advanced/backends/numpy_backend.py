@@ -1,6 +1,6 @@
 """Portable exact-index topology diagnostics and conservative cleanup.
 
-No triangle intersection test is implemented here: unknown is reported as null.
+Inspection includes bounded triangle clipping. Partial negatives stay unknown.
 """
 
 from __future__ import annotations
@@ -82,11 +82,48 @@ def _bad_vertex_links(links):
     return int(bad)
 
 
+def intersection_fields(result):
+    """Retain a bounded witness even when verification has a larger pair budget."""
+    complete = result["coverage"] == "complete_float" and result["search_complete"]
+    hit = result["violation_count_at_least"] > 0
+    details = {key: result[key] for key in (
+        "coverage", "search_complete", "budget_exhausted", "budget", "tolerance",
+        "coverage_reasons", "tested_pairs", "candidate_count", "uncertain_pairs",
+        "violation_count_at_least", "broadphase_pairs_examined", "broadphase",
+    ) if key in result}
+    details.update(
+        status="fail" if hit else "pass" if complete else "unknown",
+        face_index_base=0,
+        pairs=[{k: pair[k] for k in ("faces", "vertex_indices", "relation", "violation", "uncertain")
+                if k in pair} for pair in result["pairs"][:8]],
+        truncated=result["truncated"] or len(result["pairs"]) > 8,
+    )
+    return {
+        "self_intersection": True if hit else False if complete else None,
+        "self_intersection_verified": bool(complete),
+        "self_intersection_check": result["method"],
+        "self_intersection_details": details,
+        "limitations": list(result["limitations"]) + [
+            "Only triangles of this mesh are compared. Other objects are outside this check."
+        ],
+    }
+
+
 class NumpyBackend:
     name = "numpy"
     supported_actions = ("clean", "orient", "remove_loose_geometry")
 
     def inspect(self, mesh):
+        from ..verification import triangle_intersections
+
+        report = self.inspect_topology(mesh)
+        result = triangle_intersections(
+            mesh, max_pairs=8, max_tests=4096, max_broadphase_tests=250000
+        )
+        report.update(intersection_fields(result))
+        return report
+
+    def inspect_topology(self, mesh):
         v, f = mesh.vertices, mesh.faces
         valid = _valid_faces(mesh)
         edges, links, flips, face_components, conflicts = _topology(f[valid])
@@ -170,7 +207,7 @@ class NumpyBackend:
             "self_intersection_verified": False,
             "self_intersection_check": "unavailable",
             "limitations": [
-                "NumPy does not check self-intersections or intersections between asset objects."
+                "Topology-only pass. Triangle intersections have not been checked."
             ],
         }
 
@@ -187,7 +224,7 @@ class NumpyBackend:
             return remove_unused_vertices(mesh)
         result = mesh.copy()
         if operation == "clean":
-            stats = self.inspect(mesh)
+            stats = self.inspect_topology(mesh)
             if not any(
                 stats[key]
                 for key in (
@@ -200,7 +237,7 @@ class NumpyBackend:
                 result.metadata["topology_preserved"] = True
                 return result
             vertices, inv = np.unique(mesh.vertices, axis=0, return_inverse=True)
-            faces = inv[mesh.faces]
+            faces = inv.ravel()[mesh.faces]
             tmp = MeshData(vertices, faces, mesh.metadata)
             faces = faces[_valid_faces(tmp)]
             if not len(faces):

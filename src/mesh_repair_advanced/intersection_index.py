@@ -123,7 +123,25 @@ def _separate_vertex(a, b, shared_a, shared_b, margin):
     )
     unit = _unit(rays)
     direction = _unit(unit.sum(axis=1))
-    return (_dot(rays, direction[:, None]) > margin[:, None]).all(axis=1)
+    separated = (_dot(rays, direction[:, None]) > margin[:, None]).all(axis=1)
+    ids = np.flatnonzero(~separated)
+    if not len(ids):
+        return separated
+
+    # On skew fans the mean ray can miss a separating direction. A closest
+    # point to the origin on the hull of the four unit rays suggests a
+    # direction normal to a facet, or the bisector of an edge. These are
+    # only guesses: verify the projection of all four *original* rays.
+    u = unit[ids]
+    i, j = np.triu_indices(4, 1)
+    midpoints = u[:, i] + u[:, j]
+    i, j, k = (0, 0, 0, 1), (1, 1, 2, 2), (2, 3, 3, 3)
+    normals = np.cross(u[:, j] - u[:, i], u[:, k] - u[:, i])
+    axes = _unit(np.concatenate((midpoints, normals), axis=1))
+    dots = np.einsum("nij,nkj->nik", axes, rays[ids])
+    gap = np.maximum(dots.min(axis=2), -dots.max(axis=2))
+    separated[ids] = (gap > margin[ids, None]).any(axis=1)
+    return separated
 
 
 def _separate_edge(a, b, shared_a, shared_b, margin):

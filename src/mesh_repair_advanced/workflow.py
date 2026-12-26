@@ -60,6 +60,7 @@ def _session_run(
         "stop_reason": trace["stop_reason"],
         "before": result["before"],
         "after": result["after"],
+        "face_changes": result["face_changes"],
         "actions": [
             {
                 "operation": event["operation"],

@@ -1,10 +1,8 @@
-"""Write-policy and independent readback checks for GLB index review copies."""
+"""Extension policy and topology regression checks for GLB index review copies."""
 
 from __future__ import annotations
 
 from base64 import b64decode
-
-import numpy as np
 
 _WEBP = "EXT_texture_webp"
 
@@ -89,37 +87,6 @@ def supported_extensions(asset):
         idx not in mismatches and _webp_envelope(asset, h["images"][idx])
         for idx in sources
     )
-
-
-def verify_index_order(part, reopened):
-    """Derive the exact legal subsequence independently of the writer.
-
-    Use float64 determinants on stored local POSITIONs. A world transform
-    can round a nonzero triangle to zero. Sort vertex IDs and encode parity
-    to identify cyclic rotations without identifying opposite windings.
-    """
-    faces = part.faces
-    positions = part.attrs["POSITION"]
-    valid = np.empty(len(faces), dtype=bool)
-    for start in range(0, len(faces), 65536):
-        xyz = positions[faces[start : start + 65536]].astype(np.float64)
-        x, y, z = (xyz[:, 1] - xyz[:, 0]).T
-        u, v, w = (xyz[:, 2] - xyz[:, 0]).T
-        valid[start : start + len(xyz)] = (
-            (x * v != y * u) | (x * w != z * u) | (y * w != z * v)
-        )
-    nonzero = faces[valid]
-    a, b, c = nonzero.T
-    odd = (a > b) ^ (a > c) ^ (b > c)
-    keys = np.sort(nonzero, axis=1)
-    keys[odd, :2] = keys[odd, 1::-1]
-    _, first = np.unique(keys.view("V12"), return_index=True)
-    first.sort()
-    if not np.array_equal(nonzero[first], reopened.faces):
-        raise ValueError(
-            "GLB readback violated the allowed index edits or source order"
-        )
-    return len(faces) - len(nonzero), len(nonzero) - len(first)
 
 
 def regression(source, checked):

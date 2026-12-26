@@ -1,6 +1,6 @@
 # Check a part from SolidCraft desktop
 
-Check an exported STL from the terminal or register **Mesh Repair** as a local app. Read the measurements in a local HTML report or the optional SolidCraft panel. The viewer leaves the input unchanged. It uses the read-only `mesh-repair check --json` command from Mesh Repair MCP 0.9.0.
+Check an exported STL from the terminal or register **Mesh Repair** as a local app. Read the measurements in a local HTML report or the optional SolidCraft panel. The viewer leaves the input unchanged. It uses the read-only `mesh-repair check --json` command from Mesh Repair MCP 0.10.0.
 
 ## Install the viewer
 
@@ -10,7 +10,7 @@ Install Python 3.10+ with pip. [Download the setup ZIP with two STL samples](htt
 - **Windows** — Open `install.cmd` or run `py -3 -I install.py --open` in the extracted directory.
 - **Linux** — Run `python3 -I install.py --open`. Some distributions package `venv` separately.
 
-Setup installs Mesh Repair MCP 0.9.0 and its dependencies from PyPI in a new folder under `~/MeshRepairTools`. It checks both plates against one drawing. **Start-here.html** opens with the two local reports, a command for your own STL and optional panel instructions. If no browser opens, use the path printed at the end. Omit `--open` for a terminal-only install.
+Setup installs Mesh Repair MCP 0.10.0 and its dependencies from PyPI in a new folder under `~/MeshRepairTools`. It checks both plates against one drawing. **Start-here.html** opens with the two local reports, a command for your own STL and optional panel instructions. If no browser opens, use the path printed at the end. Omit `--open` for a terminal-only install.
 
 | Sample | Measured spacing | Expected verdict |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ The setup ZIP includes compact SolidCraft exports. Running the installer from a 
 
 Keep the new environment in place. It includes the installed program and `Send-to-App.txt` for optional registration. Remove the target in SolidCraft before deleting the environment. Each install creates a new folder so your previous registration stays intact.
 
-If you already use a virtual environment, `python -m pip install mesh-repair-mcp==0.9.0` includes the viewer. Use `command -v mesh-repair-view` on macOS/Linux or `(Get-Command mesh-repair-view).Source` in PowerShell. No separate package is required.
+If you already use a virtual environment, `python -m pip install mesh-repair-mcp==0.10.0` includes the viewer. Use `command -v mesh-repair-view` on macOS/Linux or `(Get-Command mesh-repair-view).Source` in PowerShell. No separate package is required.
 
 ## Check an STL directly
 

@@ -16,7 +16,7 @@ import numpy as np
 from .models import MeshData
 from .arguments import validate_arguments
 from .bores import bore_schema, evaluate_bores, spacing_schema, validate_bores
-from .backends.numpy_backend import NumpyBackend, _valid_faces
+from .backends.numpy_backend import NumpyBackend, _valid_faces, intersection_fields
 from .sampling import ordered_pair, sample_surface as _sample_surface
 from .topology import surface_invariants
 
@@ -161,8 +161,7 @@ def _deduplicate(points, tolerance):
     return output
 
 
-def _slice(triangle, origin, normal, tolerance):
-    distances = (triangle - origin) @ normal
+def _slice(triangle, distances, tolerance):
     points = []
     for i in range(3):
         if abs(distances[i]) <= tolerance:
@@ -172,6 +171,22 @@ def _slice(triangle, origin, normal, tolerance):
             fraction = distances[i] / (distances[i] - distances[j])
             points.append(triangle[i] + fraction * (triangle[j] - triangle[i]))
     return _deduplicate(points, tolerance)
+
+
+def _intersection_interval(first, second, da, db, direction, tolerance):
+    """Intersect two plane cuts along their common direction."""
+    a = _slice(first, db, tolerance)
+    b = _slice(second, da, tolerance)
+    if not a or not b:
+        return None
+    origin = a[0]
+    left = [float((point - origin) @ direction) for point in a]
+    right = [float((point - origin) @ direction) for point in b]
+    lower = max(min(left), min(right))
+    upper = min(max(left), max(right))
+    if upper < lower - tolerance:
+        return None
+    return upper - lower, [origin + direction * lower, origin + direction * upper]
 
 
 def _cross2(a, b):
@@ -309,8 +324,10 @@ def _triangle_pair(first, second, shared, tolerance):
             "violation": True,
             "points": first.tolist(),
         }
-    da = (second - first[0]) @ na
-    db = (first - second[0]) @ nb
+    # A common vertex must have zero signed distance on both planes,
+    # including when other corners use a very different coordinate scale.
+    da = (second - (shared[0] if len(shared) else first[0])) @ na
+    db = (first - (shared[0] if len(shared) else second[0])) @ nb
     if (
         np.all(da > tolerance)
         or np.all(da < -tolerance)
@@ -387,22 +404,28 @@ def _triangle_pair(first, second, shared, tolerance):
     # Two non-coplanar triangles sharing an edge intersect only on that edge.
     if len(shared) == 2:
         return None
-    first_slice = _slice(first, second[0], nb, tolerance)
-    second_slice = _slice(second, first[0], na, tolerance)
-    if not first_slice or not second_slice:
-        return None
     direction /= length
-    origin = first_slice[0]
-    first_range = [float((point - origin) @ direction) for point in first_slice]
-    second_range = [float((point - origin) @ direction) for point in second_slice]
-    lower = max(min(first_range), min(second_range))
-    upper = min(max(first_range), max(second_range))
-    if upper < lower - tolerance:
+    interval = _intersection_interval(first, second, da, db, direction, tolerance)
+    if interval is None:
         return None
-    points = [origin + direction * lower, origin + direction * upper]
+    span, points = interval
     if _confined_to_shared(points, shared, tolerance):
         return None
-    span = upper - lower
+    # A near-plane corner can be far from the true cut along the line
+    # of intersection. Expanding a point contact into a long segment is
+    # useful for finding candidates, but cannot establish a crossing.
+    if span > tolerance and any(
+        np.any((d != 0) & (np.abs(d) <= tolerance)) for d in (da, db)
+    ):
+        refined = _intersection_interval(first, second, da, db, direction, 0.0)
+        if refined is None or refined[0] <= tolerance:
+            return {
+                "relation": "near_plane_contact",
+                "uncertain": True,
+                "violation": False,
+                "points": [],
+            }
+        span, points = refined
     return {
         "relation": "shared_vertex_crossing"
         if len(shared) == 1 and span > tolerance
@@ -555,13 +578,28 @@ def _intersection_search(
         )
         if result is None:
             continue
+        if len(shared_ids) == 1 and generator is _broad_pairs:
+            # The scalar clipper can round a contact beyond the common
+            # vertex on a skew fan. Check the same separating-plane witness
+            # as the batched path before emitting a finding.
+            from .intersection_index import unresolved
+
+            if not unresolved(
+                mesh.faces, triangles, np.array([first]), np.array([second]), tolerance
+            )[0]:
+                continue
         found += 1
         uncertain += bool(result["uncertain"])
         violations += bool(result["violation"])
+        if result["violation"] and violations == 1 and len(pairs) == max_pairs:
+            # Keep evidence for a failure even if earlier ambiguities
+            # already exhausted the sample. Counts cover the full search.
+            pairs.pop()
         if len(pairs) < max_pairs:
             pairs.append(
                 {
                     "faces": [first, second],
+                    "vertex_indices": mesh.faces[[first, second]].tolist(),
                     "shared_vertex_indices": shared_ids.tolist(),
                     **result,
                     "intersection_points": result["points"],
@@ -571,6 +609,13 @@ def _intersection_search(
                     else None,
                 }
             )
+            if result["violation"] and violations == 1:
+                pairs.insert(0, pairs.pop())
+    reasons = []
+    if stopped:
+        reasons.append("narrowphase_budget")
+    if broad["stopped"]:
+        reasons.append("query_error" if broad.get("query_error") else "broadphase_budget")
     stopped = stopped or broad["stopped"]
     invalid = int((~_valid_faces(mesh)).sum())
     lengths = np.linalg.norm(triangles[:, [1, 2, 0]] - triangles, axis=2).ravel()
@@ -587,14 +632,16 @@ def _intersection_search(
         and tolerance >= float(positive.min()) * 0.1
         or np.any(heights <= tolerance * 10)
     )
-    coverage = (
-        "limited"
-        if stopped or uncertain or invalid or resolution_limited
-        else "complete_float"
-    )
+    if uncertain:
+        reasons.append("ambiguous_contacts")
+    if invalid:
+        reasons.append("degenerate_faces")
+    if resolution_limited:
+        reasons.append("numerical_resolution")
     return {
         "method": "triangle_clipping_float64",
         "broadphase": broad["method"],
+        "face_index_base": 0,
         "pairs": pairs,
         "candidate_count": found,
         "violation_count_at_least": violations,
@@ -609,7 +656,8 @@ def _intersection_search(
         "bvh_queries": broad["queries"],
         "bvh_precision_fallback": broad["bvh_precision_fallback"],
         "total_possible_pairs": len(mesh.faces) * (len(mesh.faces) - 1) // 2,
-        "coverage": coverage,
+        "coverage": "limited" if reasons else "complete_float",
+        "coverage_reasons": reasons,
         "truncated": stopped or found > len(pairs),
         "degenerate_faces": invalid,
         "tolerance": tolerance,
@@ -1041,7 +1089,7 @@ def verify_mesh(mesh, reference=None, options=None):
         if key in settings:
             validate_arguments(settings[key], schema[key], key)
     validate_design_constraints(settings)
-    diagnostics = NumpyBackend().inspect(mesh)
+    diagnostics = NumpyBackend().inspect_topology(mesh)
     diagnostics.update(surface_invariants(mesh, diagnostics))
     checks = {}
     metrics = {"topology": diagnostics}
@@ -1067,6 +1115,7 @@ def verify_mesh(mesh, reference=None, options=None):
         tolerance,
         settings["max_broadphase_tests"],
     )
+    diagnostics.update(intersection_fields(intersections))
     metrics["intersections"] = intersections
     checks["self_intersections"] = {
         "status": "fail"

@@ -691,7 +691,7 @@ def _thin_walls(mesh, region, parameters):
 
     target = _number(parameters, "min_thickness")
     budget = _number(parameters, "max_displacement")
-    diagnostics = NumpyBackend().inspect(mesh)
+    diagnostics = NumpyBackend().inspect_topology(mesh)
     if (
         not diagnostics["is_manifold"]
         or not diagnostics["is_closed"]

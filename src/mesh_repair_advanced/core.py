@@ -20,6 +20,20 @@ def _json_argument(value):
         return {"invalid_argument": "non-JSON or non-finite input"}
 
 
+def _face_prefix(source, candidate, operation, preserved):
+    """Trace original IDs across verified index edits and append-only hole fills."""
+    if not source.metadata.get("face_prefix_preserved", True):
+        return False
+    if preserved:
+        return True
+    return bool(
+        operation in ("fill_holes", "fill_patch")
+        and len(candidate.vertices) >= len(source.vertices)
+        and len(candidate.faces) > len(source.faces)
+        and np.array_equal(source.faces, candidate.faces[:len(source.faces)])
+    )
+
+
 def _shape_change(reference, candidate):
     from .backends.numpy_backend import _valid_faces
 
@@ -360,6 +374,9 @@ class RepairSession:
                 candidate.metadata.get("topology_preserved") is True
                 or candidate.fingerprint() == self._mesh.fingerprint()
             )
+            candidate.metadata["face_prefix_preserved"] = _face_prefix(
+                self._mesh, candidate, operation, current_preserved
+            )
             candidate.metadata["operation_topology_preserved"] = current_preserved
             candidate.metadata["topology_preserved"] = bool(
                 self._mesh.metadata.get("topology_preserved", True)
@@ -513,6 +530,9 @@ class RepairSession:
                     preserved = (
                         output.metadata.get("topology_preserved") is True
                         or output.fingerprint() == candidate.fingerprint()
+                    )
+                    output.metadata["face_prefix_preserved"] = _face_prefix(
+                        candidate, output, name, preserved
                     )
                     output.metadata["operation_topology_preserved"] = preserved
                     output.metadata["topology_preserved"] = bool(
@@ -749,6 +769,9 @@ class RepairSession:
             reasons.append(
                 "self-intersection check is unavailable or has limited coverage"
             )
+        elif (not independent_intersection_pass and self.backend.name == "numpy"
+              and after.get("self_intersection") is False):
+            reasons.append("Run independent mesh_verify before delivery. Inspection is a bounded screen.")
         if self._shape_unverified:
             initial = self.events[0].get("shape_change", {}) if self.events else {}
             reasons.append(
@@ -767,6 +790,12 @@ class RepairSession:
         )
         return status, reasons
 
+    def face_changes(self, *, offset=0):
+        """Page through edits from the opened geometry to the current snapshot."""
+        from .face_changes import compare_faces
+
+        return compare_faces(self._original, self._mesh, offset=offset)
+
     def result(self):
         status, reasons = self.review_status()
         return RepairResult(
@@ -778,4 +807,5 @@ class RepairSession:
             deepcopy(self.events),
             reasons,
             self.policy,
+            self.face_changes(),
         )

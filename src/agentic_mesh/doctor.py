@@ -1,6 +1,5 @@
 """Report local capabilities and exercise the geometry path in a temporary folder."""
 
-from importlib.util import find_spec
 import json
 import os
 from pathlib import Path
@@ -10,6 +9,7 @@ import tempfile
 import numpy as np
 
 from mesh_repair_advanced.cad import mesh_check
+from mesh_repair_advanced.dependencies import dependency_report
 from mesh_repair_advanced.io import save_mesh
 from mesh_repair_advanced.models import MeshData
 from mesh_repair_advanced.runtime.runner import BlenderRunner, resolve_blender_executable
@@ -80,6 +80,8 @@ def doctor(*, blender=None, as_json=False):
         problems.append(
             "CAD tool discovery is incomplete. Reinstall mesh-repair-mcp in this environment."
         )
+    capabilities = dependency_report()
+    optional = capabilities["optional_dependencies"]
     data = {
         "ok": not problems,
         "version": __version__,
@@ -87,7 +89,8 @@ def doctor(*, blender=None, as_json=False):
         "numpy": np.__version__,
         "stl_round_trip": result,
         "cad_tools": tools,
-        "trimesh_available": find_spec("trimesh") is not None,
+        **capabilities,
+        "trimesh_available": optional["trimesh"]["available"],
         "blender_executable": found,
         "blender_status": state,
         "blender_version": version,
@@ -104,11 +107,18 @@ def doctor(*, blender=None, as_json=False):
         print(
             "Additional exchange formats  "
             + (
-                "trimesh detected"
+                f"trimesh {optional['trimesh']['version']}"
                 if data["trimesh_available"]
-                else "optional, install the assets extra"
+                else "optional, run " + optional["trimesh"]["install"]
             )
         )
+        print("Geometry inputs  " + ", ".join(data["input_formats"]))
+        print("Geometry outputs  " + ", ".join(data["output_formats"]))
+        native = optional["native"]
+        print("Native backend  " + (
+            "available" if native["available"]
+            else "optional, unavailable " + ", ".join(native["unavailable"])
+        ))
         print(f"Blender  {state}  {version or ''}  {found or ''}".rstrip())
         for issue in problems:
             print("Check  " + issue)

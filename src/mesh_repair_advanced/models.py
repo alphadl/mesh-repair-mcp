@@ -161,6 +161,7 @@ class RepairResult:
     events: list[dict[str, Any]]
     review_reasons: list[str]
     policy: RepairPolicy
+    face_changes: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return deepcopy(
@@ -170,6 +171,7 @@ class RepairResult:
                 "backend": self.backend,
                 "before": self.before,
                 "after": self.after,
+                "face_changes": self.face_changes,
                 "events": self.events,
                 "review_reasons": self.review_reasons,
                 "policy": self.policy.to_dict(),

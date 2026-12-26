@@ -59,7 +59,7 @@ def _stats(data):
     data.calc_loop_triangles()
     vertices = np.asarray([v.co[:] for v in data.vertices], dtype=np.float64)
     faces = np.asarray([t.vertices[:] for t in data.loop_triangles], dtype=np.int64)
-    report = NumpyBackend().inspect(MeshData(vertices, faces))
+    report = NumpyBackend().inspect_topology(MeshData(vertices, faces))
     return {
         key: report[key]
         for key in (

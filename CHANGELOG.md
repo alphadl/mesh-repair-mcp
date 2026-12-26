@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.10.0 · 2026-12-26
+
+- Check installed readers and writers with `mesh-repair doctor --json` or `mesh_capabilities`. The base package includes NumPy, a plain OBJ reader for Auto and a static GLB audit. Use `mesh-repair-mcp[assets]` for general exchange geometry. Both `[meshlib]` and the compatibility alias `[native]` install MeshLib. Native repair also needs compatible, separately supplied pymeshutils bindings.
+- Run a bounded float64 triangle search in NumPy inspection. Return face pairs, limits and reasons for uncertainty. Localize shared-index crossings, check near-plane contacts conservatively and scale the strict GLB comparison budget with model size. A partial search cannot clear a mesh.
+- Inspect zero-based face changes in Auto and GLB review reports. Reopened GLB copies retain source face IDs and duplicate references. Reports with more than 24 edits include a full CSV and its SHA-256. Use `mesh_session_inspect` with `face_offset` to page through session changes, including per-vertex distances where indices are preserved.
+- Keep the source file intact and delivery checks separate. Review copies still require human review. See the [dependency guide](https://github.com/alphadl/mesh-repair-mcp/blob/v0.10.0/docs/dependencies.md) and [face report guide](https://github.com/alphadl/mesh-repair-mcp/blob/v0.10.0/docs/face-changes.md).
+
 ## 0.9.0 · 2026-12-26
 
 - Use `mesh-repair glb model.glb --review` or `mesh_glb_audit(review=true)` to make a separate index-cleanup copy for human review. Preserve split vertices, UVs, embedded textures and opposite windings. Permit validated texture-local WebP references on otherwise supported assets.

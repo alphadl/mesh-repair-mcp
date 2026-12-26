@@ -131,6 +131,40 @@ Inspect both the source and the saved result.
   independently, run `mesh-repair glb review/candidate.glb --strict` and check
   the separate verdict.
 
+## Trace a removed face
+
+Every published `--review` or `--repair` copy includes `candidate.face_changes`
+in the Python result, CLI JSON, MCP response and local `report.json`. Inspection
+alone and withheld copies produce no removal log. The English and Chinese HTML
+reports show the same sample. Blue outlines and center markers locate these
+triangles in the three source views. Markers can overlap.
+
+Use `source_sha256` and `candidate_sha256` to identify the exact files. The
+`node_id`, `mesh_id` and `primitive_id` refer to their zero-based glTF array
+positions. Each row uses the **original primitive** before any removal.
+
+| Field | Meaning |
+| --- | --- |
+| `source_face_id` | Zero-based triangle ordinal. Its index triplet starts at element `3 * source_face_id` of the original index accessor. |
+| `vertex_ids` | Original three vertex indices in winding order, stored as `v0`, `v1`, `v2` in the CSV. |
+| `reason` | `zero_area` in review mode or `repeated_index` in conservative mode takes precedence over `duplicate`. |
+| `retained_source_face_id` | For a duplicate, the first surviving original with the same oriented indices. Cyclic rotations match. Opposite winding stays distinct. |
+| `retained_candidate_face_id` | That survivor's ordinal in the reopened copy. Both survivor IDs are null for other reasons and blank in CSV. |
+
+`rows` lists the first 24 removals in source order. If `truncated` is true,
+`csv_path` points to **all** removals including those first 24. Check
+`csv_sha256` and keep `face_changes.csv` beside `report.html` for its local
+download link. Otherwise all rows are inline and both CSV fields are null.
+`removed_faces` and `removed_by_reason` always cover the full change.
+
+`coverage=complete` means every index deletion was accounted for. Before
+publishing, the reader reconstructs the allowed surviving sequence and checks
+every index and vertex attribute against the saved copy. Every retained face
+keeps its original vertex IDs. Its new ordinal is the original ordinal minus
+the number of preceding removals. The copy adds no faces and moves no vertices,
+so `added_faces`, `moved_vertices` and `max_displacement` are zero. Check
+`delivery_status` separately for closed geometry.
+
 ## Require closed geometry in automation
 
 ```sh

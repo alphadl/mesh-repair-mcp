@@ -29,7 +29,7 @@ class BenchmarkTests(unittest.TestCase):
                 self.assertEqual(a.manifest()["source_kind"], "synthetic")
                 self.assertIn(a.goal, ("repair", "preserve", "detect_and_escalate"))
 
-    def test_numpy_reports_unknown_separately_from_invariant_success(self):
+    def test_numpy_detects_crossing_separately_from_delivery(self):
         report = run_benchmark("numpy", isolate=False)
         self.assertEqual(report["counts"]["ready"], 0)
         self.assertGreater(report["counts"]["needs_review"], 0)
@@ -53,7 +53,9 @@ class BenchmarkTests(unittest.TestCase):
             with self.subTest(case=name):
                 self.assertTrue(cases[name]["invariants_passed"], cases[name])
                 self.assertFalse(cases[name]["certified_ready"])
-        self.assertEqual(cases["crossing_triangles"]["status"], "skipped")
+        self.assertEqual(cases["crossing_triangles"]["status"], "needs_review")
+        self.assertTrue(cases["crossing_triangles"]["invariants_passed"])
+        self.assertFalse(cases["crossing_triangles"]["certified_ready"])
         self.assertEqual(cases["missing_cap"]["status"], "skipped")
 
     def test_isolated_numpy_case_and_optional_artifacts_roundtrip(self):

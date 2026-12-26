@@ -179,6 +179,7 @@ class AssetAndToolTests(unittest.TestCase):
         Scene.graph = Graph(Scene.graph)
         scene = Scene()
         fake = SimpleNamespace(
+            __version__="4.0.0",
             Trimesh=Geometry,
             Scene=Scene,
             load=lambda *a, **k: scene,

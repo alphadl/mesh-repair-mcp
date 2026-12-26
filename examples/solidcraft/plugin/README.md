@@ -4,7 +4,7 @@ See the latest local STL check beside your design. Mesh Repair MCP runs the chec
 
 ## Try two real exports
 
-1. Open the [desktop setup guide](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) and download the setup ZIP. Extract the whole folder, review the scripts and run the installer with Python 3.10+ and pip. It installs Mesh Repair MCP 0.9.0 in a new environment.
+1. Open the [desktop setup guide](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) and download the setup ZIP. Extract the whole folder, review the scripts and run the installer with Python 3.10+ and pip. It installs Mesh Repair MCP 0.10.0 in a new environment.
 2. Open **Start-here.html** at the printed path. Both hole centers pass on both plates. One plate fails at 40.08 mm spacing. The corrected plate passes at 40.00 mm.
 3. Download this plugin from [Workshop](https://workshop.solidcraft.io/plugin/alphadl/mesh-check-viewer). In SolidCraft desktop choose **Preferences → Plugins → Install plugin…** and select the [plugin ZIP](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/0.2.0/examples/solidcraft/plugin/mesh-check-viewer-0.2.0.zip). Grant **reports** read access only to the sample report folder shown on the start page.
 4. Choose **Model → Mesh Check Viewer: refresh → Run**. Expect `nominal.stl` and `ready`. Run the offset command from the start page, click **Refresh report** and look for `offset.stl` and `failed`. Choose **Details** for the measurements.

@@ -421,7 +421,7 @@ def evaluate_bores(mesh, expected_holes, expected_hole_spacing=None, *, topology
     try:
         with np.errstate(over="raise", invalid="raise", divide="raise"):
             if topology is None:
-                topology = NumpyBackend().inspect(mesh)
+                topology = NumpyBackend().inspect_topology(mesh)
             rims, coverage = _rims(
                 mesh, topology, any("pin_diameter" in h for h in expected_holes)
             )

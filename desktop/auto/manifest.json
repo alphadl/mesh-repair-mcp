@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "mesh-repair-auto",
   "display_name": "Mesh Repair Auto",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Inspect a local mesh and produce a review report. A verified repair is saved as a separate file when possible.",
   "author": { "name": "Mesh Repair MCP contributors" },
   "repository": { "type": "git", "url": "https://github.com/alphadl/mesh-repair-mcp" },

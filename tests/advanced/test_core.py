@@ -60,7 +60,8 @@ class CoreTests(unittest.TestCase):
         before = mesh.fingerprint()
         session = RepairSession(mesh, backend="numpy")
         self.assertEqual(before, mesh.fingerprint())
-        self.assertIsNone(session.inspect()["self_intersection"])
+        self.assertIs(session.inspect()["self_intersection"], False)
+        self.assertTrue(session.inspect()["self_intersection_verified"])
         self.assertEqual(session.result().status, "needs_review")
         returned = session.mesh
         returned.vertices[:] = 999

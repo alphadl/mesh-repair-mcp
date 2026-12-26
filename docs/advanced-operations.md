@@ -4,11 +4,23 @@ Pass an operation name to `mesh_apply`, or send several operations together with
 
 | Backend | Operations registered | What it needs |
 | --- | ---: | --- |
-| NumPy | 3 | Python and NumPy, included in the base install. Its regular inspection reports self-intersection as unknown. |
+| NumPy | 3 | Python and NumPy, included in the base install. Regular inspection includes a bounded floating-point triangle intersection search. |
 | Blender | 26 | A usable Blender installation. Configure its executable for sessions or run the Blender backend inside Blender's Python. Ordinary inspection's BVH search excludes pairs with shared vertices. |
-| Native | 8 | Compatible `pymeshutils` and MeshLib binaries for the same platform and Python ABI. The `native` extra installs MeshLib. Users must supply a compatible `pymeshutils` separately. |
+| Native | 8 | Compatible `pymeshutils` and MeshLib binaries for the same platform and Python ABI. The `meshlib` extra and its compatibility alias `native` install MeshLib only. Users must supply a compatible `pymeshutils` separately. |
 
-Some operations appear in more than one backend. The regular test suite exercises NumPy and Blender. Running the native operations requires both native libraries.
+Some operations appear in more than one backend. The regular test suite exercises NumPy and Blender. Running the native operations requires both native libraries. See [dependencies and supported file types](dependencies.md).
+
+## Reading a self-intersection result
+
+NumPy inspection uses `triangle_clipping_float64` with up to 4,096 triangle tests and 250,000 broad-phase comparisons per mesh. It examines triangles with shared indices and allows ordinary edge and vertex contact. The `self_intersection_details` preview includes at most eight pairs with zero-based face indices, the budget, coverage and reasons for incomplete coverage.
+
+- `self_intersection: true` means the search found a violation, even if it stopped early.
+- `false` means the floating-point search completed at the stated tolerance and found no violation.
+- `null` means the search could not decide. Check the coverage reasons and budget before proceeding.
+
+`self_intersection_verified` records full floating-point coverage for the NumPy check. Near-tolerance ambiguity can prevent that result even when the budget suffices. A completed search covers triangles of the inspected mesh only.
+
+For a separate check on an advanced session, call `mesh_verify` with its `session_id`. The default verification limits are 200,000 triangle tests, 2,000,000 broad-phase comparisons and 200 reported pairs. Adjust `options.max_tests`, `options.max_broadphase_tests` and `options.max_pairs` as needed. Read `verification.checks.self_intersections` and `verification.metrics.intersections` for the verdict and supporting pairs. Verification leaves the geometry and version unchanged.
 
 [View all comparisons and download the models](visual-guide.md) · [Reproduce the gallery](../examples/visual_gallery/README.md)
 

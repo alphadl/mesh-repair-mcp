@@ -222,6 +222,16 @@ def auto_repair(
                 data, session, directory / f"repaired{extension}", contract
             )
 
+    data["face_changes"] = None
+    if after is not None:
+        from .face_changes import compare_faces
+
+        data["face_changes"] = compare_faces(
+            original, after, csv_dir=_local_path(directory), match_indices=False
+        )
+        data["face_changes"]["target"] = (
+            "verified_export" if data["export_verified"] else "withheld_candidate"
+        )
     data.update(binding)
     if binding:
         data["cad_corrections"] = corrections(data["after"] or before, options)

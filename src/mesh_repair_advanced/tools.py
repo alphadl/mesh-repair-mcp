@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from . import BackendUnavailable, RepairPolicy, RepairSession
+from .dependencies import dependency_report
+from .errors import recovery_fields
 from .io import AssetIOError, load_mesh, staged_mesh
 
 _PROFILES = ("surface", "solid", "aigc")
@@ -150,7 +152,7 @@ def capabilities(*, backend: str = "auto") -> dict[str, Any]:
         "backend": chosen.name,
         "operations": operation_specs(chosen),
         "execution": "In-process Python; use CLI serve for subprocess isolation",
-        "input_formats": ["npz", "glb", "gltf", "obj", "ply", "stl"],
+        **dependency_report(chosen.name),
         "blender": "Use mesh_repair_advanced.adapters.blender for live objects and .blend files",
     }
 
@@ -239,7 +241,7 @@ def list_repair_tools() -> list[dict[str, Any]]:
         },
         {
             "name": "mesh_capabilities",
-            "description": "List operations supported by the actual selected backend.",
+            "description": "List installed input/output formats, tool-specific readers, optional dependencies, intersection check and backend operations.",
             "parameters": {
                 "type": "object",
                 "properties": {"backend": backend},
@@ -299,5 +301,5 @@ def dispatch_tool(request: Any) -> dict[str, Any]:
         return {
             "id": request_id if isinstance(request_id, (str, int)) else None,
             "ok": False,
-            "error": {"code": str(code), "message": str(exc)},
+            "error": {"code": str(code), "message": str(exc), **recovery_fields(exc)},
         }

@@ -15,9 +15,10 @@ import numpy as np
 
 from .auto_repair import _local_path, _new_directory
 from .glb_audit import _degenerate, audit, indexed_scene
+from .glb_faces import CSV_NAME, face_changes, verify_index_order
 from .glb_io import MAX_BYTES, encode, parse
 from .glb_report import render
-from .glb_review import regression, supported_extensions, verify_index_order
+from .glb_review import regression, supported_extensions
 from .models import MeshData
 from .verification import triangle_intersections
 
@@ -68,16 +69,6 @@ def _patch(asset, kept):
     return encode(h, buf + new_indices)
 
 
-def _oriented_keys(faces):
-    """Independent of the rotation-based cleanup. Preserve orientation via parity."""
-    a, b, c = faces.T
-    keep = (a != b) & (b != c) & (c != a)
-    odd = ((a > b) ^ (a > c) ^ (b > c))[keep]
-    keys = np.sort(faces[keep], axis=1)
-    keys[odd, :2] = keys[odd, 1::-1]
-    return np.unique(np.ascontiguousarray(keys, dtype="<i4").view("V12"))
-
-
 def _verify_copy(original, restored, kept, *, review=False):
     before = original.parts[0]
     after = restored.parts[0]
@@ -93,12 +84,6 @@ def _verify_copy(original, restored, kept, *, review=False):
         h != original.header
         or restored.binary[: len(original.binary)] != original.binary
         or not np.array_equal(after.faces, kept)
-        or (
-            not review
-            and not np.array_equal(
-                _oriented_keys(before.faces), _oriented_keys(after.faces)
-            )
-        )
         or not np.array_equal(before.vertices, after.vertices)
         or any(
             not np.array_equal(before.attrs[k], after.attrs[k]) for k in before.attrs
@@ -107,11 +92,9 @@ def _verify_copy(original, restored, kept, *, review=False):
         raise ValueError(
             "GLB readback changed the surface, metadata or attribute payload"
         )
-    edits = verify_index_order(before, after) if review else None
+    removed, twin = verify_index_order(before, after, review=review)
     result, _ = audit(restored)
-    if edits is not None:
-        result["removed_zero_area"], result["removed_duplicates"] = edits
-    return result
+    return result, removed, twin
 
 
 def _pinched_vertices(faces, vertex_count):
@@ -143,7 +126,14 @@ def _strict_verification(asset, target, digest):
     # Only called after both topology views have cleared their scoped checks.
     vertices, faces = indexed_scene(asset)
     pinched = _pinched_vertices(faces, len(vertices))
-    checks = triangle_intersections(MeshData(vertices, faces), max_pairs=8)
+    # A high-resolution closed surface already has millions of adjacent
+    # pairs. Scale the broad-phase allowance only. The existing clipping
+    # limit still bounds dense or pathological inputs.
+    checks = triangle_intersections(
+        MeshData(vertices, faces),
+        max_pairs=8,
+        max_broadphase_tests=min(64_000_000, max(2_000_000, 24 * len(faces))),
+    )
     if checks["violation_count_at_least"]:
         checks["status"] = "fail"
     elif checks["coverage"] == "complete_float" and checks["search_complete"]:
@@ -218,7 +208,7 @@ def _review_eligible(asset, report):
     return bool(stats["duplicates"] and len(_retained(part.faces)) < len(part.faces))
 
 
-def _candidate(asset, directory, strict, report, review):
+def _candidate(asset, directory, strict, report, review, source_hash):
     blocker = _scope_blocker(asset, review)
     if blocker:
         return None, blocker, None
@@ -229,12 +219,13 @@ def _candidate(asset, directory, strict, report, review):
     with TemporaryDirectory(dir=directory) as temp:
         stage = Path(temp) / "staged.glb"
         payload = _patch(asset, kept)
-        stage.write_bytes(payload)
+        with stage.open("xb") as stream:
+            stream.write(payload)
         saved = _read(stage)
         if saved != payload:
             raise ValueError("GLB candidate changed during write")
         restored = parse(saved)
-        checked = _verify_copy(asset, restored, kept, review=review)
+        checked, removed, twin = _verify_copy(asset, restored, kept, review=review)
         if review:
             worse = regression(report, checked)
             if worse:
@@ -247,17 +238,36 @@ def _candidate(asset, directory, strict, report, review):
             verification = _strict_verification(restored, "candidate", digest)
             if verification["status"] != "ready":
                 return None, "strict_" + verification["status"], verification
+        changes = face_changes(
+            part,
+            removed,
+            twin,
+            review=review,
+            source_hash=source_hash,
+            copy_hash=digest,
+            stage=stage.parent,
+            directory=directory,
+        )
         target = directory / "candidate.glb"
-        os.link(stage, target)
+        if changes["csv_path"]:
+            os.link(stage.parent / CSV_NAME, directory / CSV_NAME)
+        try:
+            os.link(stage, target)
+        except OSError:
+            if changes["csv_path"]:
+                (directory / CSV_NAME).unlink(missing_ok=True)
+            raise
     candidate = dict(
         path=str(target),
         sha256=digest,
-        removed_faces=len(part.faces) - len(kept),
+        removed_faces=len(removed),
+        face_changes=changes,
         review_required=True,
         readback=dict(
             indexed=checked["indexed"],
             positions=checked["positions"],
             retained_oriented_indices_equal=True,
+            index_order_verified=True,
             all_vertex_attributes_equal=True,
             material_metadata_equal=True,
             original_bin_prefix_equal=True,
@@ -270,12 +280,10 @@ def _candidate(asset, directory, strict, report, review):
             residual.append("image_mime_mismatch")
         candidate.update(
             residual_risks=residual,
-            removed_zero_area=checked["removed_zero_area"],
-            removed_duplicates=checked["removed_duplicates"],
+            removed_zero_area=changes["removed_by_reason"]["zero_area"],
+            removed_duplicates=changes["removed_by_reason"]["duplicate"],
         )
-        candidate["readback"].update(
-            index_order_verified=True, topology_nonregression=True
-        )
+        candidate["readback"]["topology_nonregression"] = True
     else:
         candidate["readback"]["oriented_triangle_set_equal"] = True
     return candidate, None, verification
@@ -316,6 +324,7 @@ def run_glb(
     json_path = directory / "report.json"
     html_path = directory / "report.html"
     candidate = reason = verification = None
+    written = []
     try:
         if repair:
             if status == "failed" and (
@@ -324,7 +333,7 @@ def run_glb(
                 or report["indexed"]["duplicates"]
             ):
                 candidate, reason, verification = _candidate(
-                    asset, directory, strict, report, review
+                    asset, directory, strict, report, review, digest
                 )
             else:
                 reason = "no_index_defect"
@@ -362,15 +371,24 @@ def run_glb(
             report_json=str(json_path),
             report_html=str(html_path),
         )
+        if candidate:
+            sample = [e["vertex_ids"] for e in candidate["face_changes"]["rows"]]
+            preview["removed"] = asset.parts[0].vertices[sample]
         html = render(report, preview, lang)
         with json_path.open("x", encoding="utf-8") as stream:
+            written.append(json_path)
             json.dump(report, stream, indent=2, allow_nan=False)
             stream.write("\n")
         with html_path.open("x", encoding="utf-8") as stream:
+            written.append(html_path)
             stream.write(html)
     except Exception:
+        for created in written:
+            created.unlink(missing_ok=True)
         if candidate:
             (directory / "candidate.glb").unlink(missing_ok=True)
+            if candidate["face_changes"]["csv_path"]:
+                (directory / CSV_NAME).unlink(missing_ok=True)
         raise
     return report
 

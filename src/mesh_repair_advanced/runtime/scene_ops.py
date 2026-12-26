@@ -124,7 +124,7 @@ def inspect_interactions(object_names=None, limit=100):
 
     objects = _objects(object_names, optional=True)
     meshes = [_world_mesh(obj) for obj in objects]
-    diagnostics = [NumpyBackend().inspect(mesh) for mesh in meshes]
+    diagnostics = [NumpyBackend().inspect_topology(mesh) for mesh in meshes]
     bounds = [(mesh.vertices.min(axis=0), mesh.vertices.max(axis=0)) for mesh in meshes]
     trees = [_tree(mesh) if len(mesh.faces) <= 250000 else None for mesh in meshes]
     pairs = []
