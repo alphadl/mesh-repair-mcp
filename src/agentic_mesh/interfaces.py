@@ -325,6 +325,17 @@ class StdioSession:
                     "version": __version__,
                 },
             }
+            if self.subset is None:
+                result["instructions"] = (
+                    "For a local STL or geometry NPZ, mesh_check is read-only. "
+                    "For authorized duplicate/degenerate face cleanup or winding correction, "
+                    "mesh_auto_repair preserves the source and verifies a separate copy. "
+                    "Keep the original profile and drawing constraints. Use output_path only "
+                    "when ready and export_verified=true. Preserve already-ready files. "
+                    "Review unknown checks and return design errors to CAD. "
+                    "For a static GLB, mesh_glb_audit offers strict checks and optional "
+                    "index cleanup for review."
+                )
         elif self.phase != "ready":
             return _rpc_error(
                 request_id,

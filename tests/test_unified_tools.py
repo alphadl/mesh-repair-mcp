@@ -22,7 +22,7 @@ class UnifiedServerTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
         self.client = StdioSession(Workspace(self.root / "work"))
-        self.request(
+        self.initialized = self.request(
             "initialize",
             {
                 "protocolVersion": "2025-06-18",
@@ -43,6 +43,14 @@ class UnifiedServerTests(unittest.TestCase):
         value = reply["result"]
         self.assertFalse(value["isError"], value["structuredContent"])
         return value["structuredContent"]
+
+    def test_full_startup_guide_only_names_available_tools(self):
+        guide = self.initialized["result"]["instructions"]
+        names = set(re.findall(r"\bmesh_\w+", guide))
+        self.assertEqual(names, {"mesh_check", "mesh_auto_repair", "mesh_glb_audit"})
+        self.assertLessEqual(names, {t["name"] for t in tool_catalog()})
+        self.assertIn("read-only", guide)
+        self.assertIn("export_verified=true", guide)
 
     def test_discovery_matches_both_implementations(self):
         for trusted in (False, True):
