@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Set up local mesh repair with export verification. Inspect two real STL reports or try the sample in your CAD assistant.">
-<title>Auto repair · Mesh Repair MCP v0.9.0</title>
+<title>Auto repair · Mesh Repair MCP v0.10.0</title>
 <style>
 :root{color-scheme:light;--ink:#112e36;--muted:#45616a;--accent:#006758;--line:#ccdcda;--paper:#f4f8f7;font:16px/1.55 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}
@@ -66,7 +66,7 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
 <main>
 <div class="hero">
   <div>
-    <div class="kicker">v0.9.0 · STL / OBJ / NPZ · <span lang="en">RUNS LOCALLY</span><span lang="zh">本地运行</span></div>
+    <div class="kicker">v0.10.0 · STL / OBJ / NPZ · <span lang="en">RUNS LOCALLY</span><span lang="zh">本地运行</span></div>
     <h1><span lang="en">Repair a copy. Verify the export.</span><span lang="zh">一句话修复，交付前再验一次。</span></h1>
     <p lang="en">Keep the original. Get a visual report for every completed check. Receive a repaired file only when the changes pass a second check on disk.</p>
     <p lang="zh">保留原件，每次完成检查都会生成可视化报告。只有修复后的文件从磁盘重新打开、复验通过，才会交付副本。</p>
@@ -115,14 +115,14 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
   <p lang="zh">用支持 UV 扩展的 Claude Desktop 打开安装包，核对权限，选择存放模型的文件夹并启用。首次启动需要联网。</p>
 </div>
 <div id="editor" hidden>
-  <a id="open-cursor" class="action primary" href="cursor://anysphere.cursor-deeplink/mcp/install?name=mesh-repair-auto&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC45LjAiLCItLWF1dG8iLCItLXdvcmtzcGFjZSIsIn4vLm1lc2gtcmVwYWlyLXdvcmtzcGFjZSJdfQ%3D%3D"><span lang="en">Open in Cursor ↗</span><span lang="zh">在 Cursor 中安装 ↗</span></a>
-  <a id="open-vscode" class="action primary" href="vscode:mcp/install?%7B%22name%22%3A%22mesh-repair-auto%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.9.0%22%2C%22--auto%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D"><span lang="en">Open in VS Code ↗</span><span lang="zh">在 VS Code 中安装 ↗</span></a>
+  <a id="open-cursor" class="action primary" href="cursor://anysphere.cursor-deeplink/mcp/install?name=mesh-repair-auto&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC4xMC4wIiwiLS1hdXRvIiwiLS13b3Jrc3BhY2UiLCJ%2BLy5tZXNoLXJlcGFpci13b3Jrc3BhY2UiXX0%3D"><span lang="en">Open in Cursor ↗</span><span lang="zh">在 Cursor 中安装 ↗</span></a>
+  <a id="open-vscode" class="action primary" href="vscode:mcp/install?%7B%22name%22%3A%22mesh-repair-auto%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.10.0%22%2C%22--auto%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D"><span lang="en">Open in VS Code ↗</span><span lang="zh">在 VS Code 中安装 ↗</span></a>
   <p lang="en">Approve the command in the editor and enable the server. For a project-specific registration, use the terminal option below instead of the app link.</p>
   <p lang="zh">在编辑器中核对命令并启用服务。如只想为当前项目配置，请直接使用下方终端命令。两种方式任选一种。</p>
   <details><summary><span lang="en">Review server settings</span><span lang="zh">查看服务配置</span></summary><pre>{
   &quot;command&quot;: &quot;uvx&quot;,
   &quot;args&quot;: [
-    &quot;mesh-repair-mcp@0.9.0&quot;,
+    &quot;mesh-repair-mcp@0.10.0&quot;,
     &quot;--auto&quot;,
     &quot;--workspace&quot;,
     &quot;~/.mesh-repair-workspace&quot;
@@ -143,7 +143,7 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
   <p lang="en">Run with uv in the unzipped sample folder.</p><p lang="zh">安装 uv 后，在解压的示例文件夹中执行。</p>
   <pre id="cli"></pre><button data-copy="cli"><span lang="en">Copy command</span><span lang="zh">复制体验命令</span></button>
 </details>
-<noscript><p>Enable JavaScript to switch clients or run <code>uvx --from mesh-repair-mcp==0.9.0 mesh-repair auto bracket.stl --contract drawing.json</code> in the sample folder.</p></noscript>
+<noscript><p>Enable JavaScript to switch clients or run <code>uvx --from mesh-repair-mcp==0.10.0 mesh-repair auto bracket.stl --contract drawing.json</code> in the sample folder.</p></noscript>
 </section>
 <section>
 <h2><span lang="en">2. Try one sentence</span><span lang="zh">2. 说一句话试试</span></h2>
@@ -182,7 +182,7 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
 </div>
 </main>
 <footer>
-  <div><a href="https://pypi.org/project/mesh-repair-mcp/0.9.0/">PyPI v0.9.0</a> · <a href="https://github.com/alphadl/mesh-repair-mcp/releases/tag/v0.9.0"><span lang="en">Release notes</span><span lang="zh">发布说明</span></a> · <a href="SHA256SUMS">SHA-256</a></div>
+  <div><a href="https://pypi.org/project/mesh-repair-mcp/0.10.0/">PyPI v0.10.0</a> · <a href="https://github.com/alphadl/mesh-repair-mcp/releases/tag/v0.10.0"><span lang="en">Release notes</span><span lang="zh">发布说明</span></a> · <a href="SHA256SUMS">SHA-256</a></div>
   <div class="row"><a href="../gallery/"><span lang="en">3D gallery</span><span lang="zh">3D 案例库</span></a><a id="cad" href="../install/"><span lang="en">CAD mode</span><span lang="zh">CAD 模式</span></a><a href="https://github.com/alphadl/mesh-repair-mcp">GitHub ↗</a></div>
 </footer>
 <script>
@@ -191,11 +191,11 @@ const qs = new URLSearchParams(location.search)
 const zh = (qs.get('lang') || navigator.language).toLowerCase().startsWith('zh')
 const lang = zh ? 'zh' : 'en'
 document.documentElement.lang = lang
-if (zh) document.title = '自动修复 · Mesh Repair MCP v0.9.0'
+if (zh) document.title = '自动修复 · Mesh Repair MCP v0.10.0'
 get('pass').href = 'bracket-' + lang + '.html'
 get('fail').href = 'offset-' + lang + '.html'
 for (const id of ['cad','playground','benchmark']) get(id).search = '?lang=' + lang
-const command = 'uvx --from mesh-repair-mcp==0.9.0 mesh-repair '
+const command = 'uvx --from mesh-repair-mcp==0.10.0 mesh-repair '
 get('cli').textContent = command + 'auto bracket.stl --contract drawing.json --lang ' + lang
 function selectClient(){
   const options = Array.from(document.querySelectorAll('.options a'))

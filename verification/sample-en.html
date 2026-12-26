@@ -4,6 +4,7 @@
 main{max-width:950px;margin:3em auto;padding:0 4vw}h1{font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere;margin:5px 0}
 h2{font-size:21px;margin:1.6em 0 .5em}header{border-top:4px solid #007378;padding-top:1em}
 small,code{overflow-wrap:anywhere;color:#415c64}strong{color:#075d62}aside{padding:16px;background:#e1eeeb;margin:16px 0}
+a{color:#075d62}.faces{overflow:auto}.faces table{white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px;border-bottom:1px solid #c5d3d6}th{color:white;background:#203e48}
 td:first-child,th:first-child{text-align:left}section{display:flex;text-align:center;background:white}section div{width:33.33%}
 svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-top:1px solid #c5d3d6}
@@ -12,17 +13,31 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
 <small>SHA-256　1a09b6d2b0d790de31f5a18dbe00bf03170d2dc493011453782132b4877b1a0b</small></header>
 <h2>Closed geometry · ready</h2>
 <p>Reopened copy · Non-manifold vertices 0 · Self-intersections pass (complete_float) · Confirmed pairs ≥ 0</p>
+<p>Pairs examined 6 ·
+Clipping tests 6 ·
+Uncertain pairs 0 ·
+Tolerance 1e-08</p>
 <aside>Review candidate.glb before use. Removed 1 faces. Readback matched the retained oriented indices, all vertex attributes, materials and embedded image bytes. Check the intended use and appearance separately.</aside>
-
+<h2>Removed faces · 1 / 1</h2>
+<p>Node 0 · Mesh 0 ·
+Primitive 0 · Triangles 5 → 4</p>
+<p><strong>Moved vertices 0 ·
+Max displacement 0 ·
+Added faces 0</strong></p>
+<p>IDs start at zero within this primitive. A duplicate points to its surviving original and the corresponding face in the reopened copy.</p>
+<div class="faces"><table><thead><tr>
+<th>Removed ID</th><th>Vertex IDs</th>
+<th>Reason</th><th>Survivor · source → copy</th>
+</tr></thead><tbody><tr><td>#4</td><td>0, 2, 1</td><td>Same-winding duplicate</td><td>#0 → #0</td></tr></tbody></table></div><p><small>candidate.glb · SHA-256　d84a5cec51cdd93b4ac39372f008877533dc12ed98dccbb2a1a1c7c8b297fcb3</small></p>
 <h2>One source, two views</h2>
 <table><thead><tr><th>Source</th><th>Indexed</th><th>Exact positions</th></tr></thead>
 <tbody><tr><td>Vertices</td><td>4</td><td>4</td></tr><tr><td>Triangles</td><td>5</td><td>5</td></tr><tr><td>Boundary edges</td><td>0</td><td>0</td></tr><tr><td>Edges with >2 faces</td><td>3</td><td>3</td></tr><tr><td>Duplicate triangles</td><td>1</td><td>1</td></tr><tr><td>Zero-area triangles</td><td>0</td><td>0</td></tr><tr><td>Winding conflicts</td><td>0</td><td>0</td></tr></tbody></table>
 <p>Grouping is a diagnostic simulation. Boundary loss alone cannot distinguish UV seams, hard edges and coincident parts.</p>
 <h2>Sampled edges in world space</h2>
-<section><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,212.5 25.0,87.5 275.0,212.5ZM25.0,212.5 275.0,212.5 25.0,212.5ZM25.0,212.5 25.0,212.5 25.0,87.5ZM275.0,212.5 25.0,87.5 25.0,212.5ZM25.0,212.5 25.0,87.5 275.0,212.5Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d="M25.0,212.5 275.0,212.5M25.0,212.5 25.0,87.5M275.0,212.5 25.0,87.5"/><path fill="none" stroke="#d84613" stroke-width="1.8" d="M25.0,212.5 25.0,87.5M25.0,212.5 275.0,212.5M25.0,87.5 275.0,212.5"/></svg>XY</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,243.8 25.0,243.8 275.0,243.8ZM25.0,243.8 275.0,243.8 25.0,56.2ZM25.0,243.8 25.0,56.2 25.0,243.8ZM275.0,243.8 25.0,243.8 25.0,56.2ZM25.0,243.8 25.0,243.8 275.0,243.8Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d="M25.0,243.8 275.0,243.8M25.0,243.8 25.0,243.8M275.0,243.8 25.0,243.8"/><path fill="none" stroke="#d84613" stroke-width="1.8" d="M25.0,243.8 25.0,243.8M25.0,243.8 275.0,243.8M25.0,243.8 275.0,243.8"/></svg>XZ</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M66.7,275.0 233.3,275.0 66.7,275.0ZM66.7,275.0 66.7,275.0 66.7,25.0ZM66.7,275.0 66.7,25.0 233.3,275.0ZM66.7,275.0 233.3,275.0 66.7,25.0ZM66.7,275.0 233.3,275.0 66.7,275.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d="M66.7,275.0 66.7,275.0M66.7,275.0 233.3,275.0M66.7,275.0 233.3,275.0"/><path fill="none" stroke="#d84613" stroke-width="1.8" d="M66.7,275.0 233.3,275.0M66.7,275.0 66.7,275.0M233.3,275.0 66.7,275.0"/></svg>YZ</div></section>
+<section><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,212.5 25.0,87.5 275.0,212.5ZM25.0,212.5 275.0,212.5 25.0,212.5ZM25.0,212.5 25.0,212.5 25.0,87.5ZM275.0,212.5 25.0,87.5 25.0,212.5ZM25.0,212.5 25.0,87.5 275.0,212.5Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d="M25.0,212.5 275.0,212.5M25.0,212.5 25.0,87.5M275.0,212.5 25.0,87.5"/><path fill="none" stroke="#d84613" stroke-width="1.8" d="M25.0,212.5 25.0,87.5M25.0,212.5 275.0,212.5M25.0,87.5 275.0,212.5"/><g stroke="#1749a2"><title>#4</title><polygon points="25.0,212.5 25.0,87.5 275.0,212.5" fill="#1749a2" fill-opacity=".12" stroke-width="1.5"/><circle cx="108.3" cy="170.8" r="3" fill="#fff" stroke-width="2"/></g></svg>XY</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,243.8 25.0,243.8 275.0,243.8ZM25.0,243.8 275.0,243.8 25.0,56.2ZM25.0,243.8 25.0,56.2 25.0,243.8ZM275.0,243.8 25.0,243.8 25.0,56.2ZM25.0,243.8 25.0,243.8 275.0,243.8Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d="M25.0,243.8 275.0,243.8M25.0,243.8 25.0,243.8M275.0,243.8 25.0,243.8"/><path fill="none" stroke="#d84613" stroke-width="1.8" d="M25.0,243.8 25.0,243.8M25.0,243.8 275.0,243.8M25.0,243.8 275.0,243.8"/><g stroke="#1749a2"><title>#4</title><polygon points="25.0,243.8 25.0,243.8 275.0,243.8" fill="#1749a2" fill-opacity=".12" stroke-width="1.5"/><circle cx="108.3" cy="243.8" r="3" fill="#fff" stroke-width="2"/></g></svg>XZ</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M66.7,275.0 233.3,275.0 66.7,275.0ZM66.7,275.0 66.7,275.0 66.7,25.0ZM66.7,275.0 66.7,25.0 233.3,275.0ZM66.7,275.0 233.3,275.0 66.7,25.0ZM66.7,275.0 233.3,275.0 66.7,275.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d="M66.7,275.0 66.7,275.0M66.7,275.0 233.3,275.0M66.7,275.0 233.3,275.0"/><path fill="none" stroke="#d84613" stroke-width="1.8" d="M66.7,275.0 233.3,275.0M66.7,275.0 66.7,275.0M233.3,275.0 66.7,275.0"/><g stroke="#1749a2"><title>#4</title><polygon points="66.7,275.0 233.3,275.0 66.7,275.0" fill="#1749a2" fill-opacity=".12" stroke-width="1.5"/><circle cx="122.2" cy="275.0" r="3" fill="#fff" stroke-width="2"/></g></svg>YZ</div></section>
 <p><span style="color:#007378">Original boundary</span> ·
 <span style="color:#a13b95">Original >2 faces</span> ·
-<span style="color:#bd380c">Grouped >2 faces</span></p>
+<span style="color:#bd380c">Grouped >2 faces</span><span style="color:#1749a2"> · Removed faces shown in the table</span></p>
 <h2>Attribute and seam evidence</h2>
 <p>1 nodes · 1 primitives ·
 1 materials · 1 images ·

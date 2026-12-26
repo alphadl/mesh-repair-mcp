@@ -1,0 +1,665 @@
+{
+  "protocol": "glb-index-review-stdio-v1",
+  "revision": "7ccea51c54a516056d45e089d0436b39dd7d8dd0",
+  "version": "0.10.0",
+  "mode": "review",
+  "rows": [
+    {
+      "id": 0,
+      "source_sha256": "913940eeb8288bb0e20b3a6b43dd0c0bc8b1db0b03226bd99f05422361497a3b",
+      "eligible": false,
+      "verdict": "preserved",
+      "candidate_sha256": null,
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": "no_index_defect",
+      "elapsed_ms": 186
+    },
+    {
+      "id": 1,
+      "source_sha256": "43b2a846b10ad4a9a91e08f5e4be8c388d4b2704313a110713bd218ad4b2025e",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "bc21d622bb9ea55dfe5d102f1612dd9a1293c21120045847bc684424a2fd67f9",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 1094
+    },
+    {
+      "id": 2,
+      "source_sha256": "d803c3c36e5c2071ec38d5649d4dcc157d88cc1677a1e11b5459e86b86ac5af0",
+      "eligible": false,
+      "verdict": "preserved",
+      "candidate_sha256": null,
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": "no_index_defect",
+      "elapsed_ms": 1418
+    },
+    {
+      "id": 3,
+      "source_sha256": "667e80ab66925b66310a2e53246d61fbf39ea6e002ef1cc7edb95863ddb00f1d",
+      "eligible": false,
+      "verdict": "preserved",
+      "candidate_sha256": null,
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": "no_index_defect",
+      "elapsed_ms": 237
+    },
+    {
+      "id": 4,
+      "source_sha256": "415a2882f5addf79114779793bbd18373d2a3516eefa2b99259979e49fe480cb",
+      "eligible": false,
+      "verdict": "preserved",
+      "candidate_sha256": null,
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "failed",
+      "withheld_reason": "no_safe_index_cleanup",
+      "elapsed_ms": 558
+    },
+    {
+      "id": 7,
+      "source_sha256": "f28276d0c607f13335e4598f52591592445f528155c7c26833909aac60ad9c13",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "7623d4b6f78e5dbd300a99c319040fe66a8cfcc6e3bc963cc6f5f9d7ddc584b7",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 1042
+    },
+    {
+      "id": 10,
+      "source_sha256": "b439f108a1bd67e9b32070619df533e8fc1fb2224755622f30156eeddd492802",
+      "eligible": false,
+      "verdict": "preserved",
+      "candidate_sha256": null,
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": "no_index_defect",
+      "elapsed_ms": 509
+    },
+    {
+      "id": 11,
+      "source_sha256": "8c80e0b0e6bb059e5a59d3c2c4aae084cca6108ed65f6fa81276485d607b7178",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "b7b2186cffa30392d81801a62aca8d8ff74ac5c89f9e7b3d2cf75f18ebe8ee3c",
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 3409
+    },
+    {
+      "id": 13,
+      "source_sha256": "b62906569259e1a928f1d9a8c088e9b59d41804610b8d5c289374852c68faa25",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "633f39cccf3c471127acc7314dfc98329b854f0a10fc3377502076b280dc3acb",
+      "residual_risks": [
+        "duplicates",
+        "nonmanifold",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 1052
+    },
+    {
+      "id": 14,
+      "source_sha256": "7b639289f9db64531ceb394b6ab1f5fb85c0a234924754884ea47b3b9e0f8f0e",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "efcf752fa7d2a03d1afed19befb93b35f99a037cb3777a59d5547fdd700e9fda",
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 8103
+    },
+    {
+      "id": 16,
+      "source_sha256": "e91137c637ee6f43dbdbe08ea60e55788ebcaf4d4935096a654c905705dcc2b4",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "a8433b4cfd1dd2d97a7af335d648f52ba47473c40dff106a1f9249b18d678ea3",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 991
+    },
+    {
+      "id": 19,
+      "source_sha256": "ef64d0465d105745ba36885b9fad54256d1dd8900c5f29e5378e5bd8c3069aa4",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "2b3733a48d1eb3c8901fbcb29f03b21fdd4a5c30f3626166407bfd39edf1db2f",
+      "residual_risks": [
+        "duplicates",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 889
+    },
+    {
+      "id": 20,
+      "source_sha256": "d01a066a6312070cc7ad254cb2ee7ab9f81db73e240bac71d69f504e123b3c2f",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "b7a2387914a55317c980544139ce65473903dd463882b4cb7b198ec7e38e82e8",
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 6633
+    },
+    {
+      "id": 22,
+      "source_sha256": "c99540de666e2c1a4140b28f2228be17b62119679d5b157c8790631bd75285fb",
+      "eligible": false,
+      "verdict": "preserved",
+      "candidate_sha256": null,
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": "no_index_defect",
+      "elapsed_ms": 682
+    },
+    {
+      "id": 25,
+      "source_sha256": "5bd37a713fe1d1e828303d542919fb413eee6a433e94eea06b648818d46829cb",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "196bed8fd02fa7586ca2d6ab704e9323edaacfa486b50b74fee01fbf15416553",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 830
+    },
+    {
+      "id": 29,
+      "source_sha256": "1ddaa8f5f079338f5a587321620f8b4a209e2659123e5788093512d3223d45ad",
+      "eligible": false,
+      "verdict": "preserved",
+      "candidate_sha256": null,
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": "no_index_defect",
+      "elapsed_ms": 458
+    },
+    {
+      "id": 34,
+      "source_sha256": "2e7594ca043a1108e8a541cdf18a89b8b12167c2e2ef4a8d3ae3f6fe6300c264",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "a99b7ed70c93a8b9de61cdae92638255a6b06c82306f37fd8b7c2d4e7e99a9f4",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 900
+    },
+    {
+      "id": 37,
+      "source_sha256": "007bb45482523a6db84e3b9ca1284f1b90f33afa21829ff8ede696e6fb7cad02",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "c737fe6245d9b6edf85303aa88bb84075a72123787238a19715f12b9dbcfbb87",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 947
+    },
+    {
+      "id": 40,
+      "source_sha256": "57d3bbd86f6dc2666d29a45b7346079f8e4c3ca08156007d1b87ba0400c3f80d",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "7eac3ef7bf70ff17d8016761fbcf3a513f1cc453f2d54bc6d5abed28878d83d4",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 882
+    },
+    {
+      "id": 41,
+      "source_sha256": "075e3243cf31733b71e487edb90e7e7bd7e487bc6c2a7fe31ce2dc440f6a0fba",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "ea34d3ab4ee63842d5f03486428b87787f5d1bc57fd7d43020a9661398a10005",
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 7617
+    },
+    {
+      "id": 46,
+      "source_sha256": "c02e2968d7d4ef6ce1dc05106f9ccdbd3d2a6412133e4c5ad6dd1ccbc3216a83",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "c51f185e9debc7473fe39b641fe8657cfb73cb7589ae17cb893aa7b0b08600f1",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 942
+    },
+    {
+      "id": 47,
+      "source_sha256": "66769e82c8b39df2c01612737c9c403b6708dbd033f0c19445dbf108c8927821",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "a1314bd7cf5c8b0f2fd9129cf8d97b4afe1578c2187e363edfd5dabb5d68b528",
+      "residual_risks": [
+        "open_boundary"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 8053
+    },
+    {
+      "id": 49,
+      "source_sha256": "b69cbc59a7510da7f563befafcf6d1c958d8fd4ecced412ebb081864474874bc",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "5e5ab156fa5c782c7ca5a1db681419d099634c0293be7620539a2354c95a6527",
+      "residual_risks": [
+        "duplicates",
+        "winding",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 838
+    },
+    {
+      "id": 55,
+      "source_sha256": "c48fc74c7351a86a06e4fc9ab557ec062c9bdf36f093e80cc810f180486bc1b9",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "7eb1aa927caf642aca7768a531a9fd7c144692e541f5cce114b1022fde7a07c6",
+      "residual_risks": [
+        "duplicates",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 952
+    },
+    {
+      "id": 56,
+      "source_sha256": "dabf2f31b3f5baa281715bd097afaa3a048a150dc28c6b36746a199c519a1125",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "36ecec96cd7e09a9d00233115ef7cba4fa3bed1e42ac580a787bb612ab35cb5e",
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 6827
+    },
+    {
+      "id": 58,
+      "source_sha256": "e4ba991bae2283951c177b1b6225adc7370a650e6a32362e275f6bc31186b44e",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "de94c60c54e96d347eef4e51f4435ff5ad1509c2dab45cd258ae559de84662a4",
+      "residual_risks": [
+        "nonmanifold",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 887
+    },
+    {
+      "id": 61,
+      "source_sha256": "f08d914f5024df9cb123686a1410da3708ef3fe60a62f6cc50e35c60b104c364",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "c6a4e4dfa5791d9657da362e610ea60f2b973d155ea68725b7c06c625ea1c4b7",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 782
+    },
+    {
+      "id": 64,
+      "source_sha256": "d851232b4bcd922629d31a239fd08601c5770e96e91c297cc8d7639ec98fb5aa",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "78d4ff0e21876a892fd965528a622856cb52a85a30388247ae48af258812631d",
+      "residual_risks": [
+        "nonmanifold",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 888
+    },
+    {
+      "id": 67,
+      "source_sha256": "30d6c580bf9311362e7315b50c02fe6a3a9aa9cf31017bbe8cf8a9e471b38f65",
+      "eligible": false,
+      "verdict": "preserved",
+      "candidate_sha256": null,
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "failed",
+      "withheld_reason": "no_safe_index_cleanup",
+      "elapsed_ms": 403
+    },
+    {
+      "id": 68,
+      "source_sha256": "e821d435cd6365193964247873314177e51740d385d966f907aa437e3f221632",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "b6f4b1378dc32207fef021725aafc72969dd136d17631e6b2250dcf8f880d248",
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 1599
+    },
+    {
+      "id": 76,
+      "source_sha256": "29a698bec6ca9eaa08e12ca4bafeeba4a16fc9f06208c8d5093a287898a56745",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "3fb2bd0e94a83533f33d76bd46dad80f5793f86f3fe8a6f47df6ff940f008d29",
+      "residual_risks": [
+        "duplicates",
+        "nonmanifold",
+        "winding",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 1341
+    },
+    {
+      "id": 79,
+      "source_sha256": "20afc50d2c4e50cd960dd83ff80d43207d89acd47947440f7403ae82ee298915",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "14a82a937b4da2c7021df1f7c1ef1320a64d9f4a45eb84e364eee19f07b41179",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 1053
+    },
+    {
+      "id": 82,
+      "source_sha256": "a793235327d31bdf09c95673cd03478cc87cb54d889e92073b9e080d6c531e4f",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "e091c7289edc564a7fe8f1f964dc82d72f5f065a4eba46f7940348f1b761c0da",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 946
+    },
+    {
+      "id": 83,
+      "source_sha256": "42b502c1c308489a0a1e19305ace6a7df48d540361f30081a8e501d9e7366d60",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "08e0c59cb81cf95eb6499af888148231f32aea0d4d573098a5d6459232115e4f",
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 6899
+    },
+    {
+      "id": 85,
+      "source_sha256": "31f9ad815b217586a7d2d26d1fae2a394518b756569d51a1fae24ea5f2d50ec2",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "c16c1ef9f28c2952b9b4a848142e5cae13f29c3a683a32e8298e94ee415d1c35",
+      "residual_risks": [
+        "duplicates",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 944
+    },
+    {
+      "id": 88,
+      "source_sha256": "7f6550c7d9fa27fa989583b81e16e73189178d8c1aa13ba59cddfaeee3262b09",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "f3d73d05166cb2adfcce8663b45e6e95d4ed5cfcc9969409cd517bc7db909c72",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 832
+    },
+    {
+      "id": 90,
+      "source_sha256": "6298248f996d6055ed80c18e6e1d5d75e65aaca9afea2b79c0f243b5aa22908f",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "90a18d016e0b4ebc4cc96777cc499d5efd475e6e0a5975d890167a20da7c6d3f",
+      "residual_risks": [
+        "nonmanifold",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "image_mime_mismatch"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 350
+    },
+    {
+      "id": 91,
+      "source_sha256": "75939283bcab8f090038e167a942a6523c964a981dca22d88e6116d99a5b5f87",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "4ba59305cf499ec57c0d24be3eb2ddd4513c9b0b16b586303360359919820354",
+      "residual_risks": [
+        "duplicates",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 1207
+    },
+    {
+      "id": 94,
+      "source_sha256": "6bc5e642091b0267cfb8d87854416a6123637d312acc26fda46e2749e904e096",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "8a1c4826ccd54bdebc2dc46cc9149a820c6f313f7133dde23796c35f9c8e957e",
+      "residual_risks": [
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 1110
+    },
+    {
+      "id": 95,
+      "source_sha256": "629e2315aca77b988fa938fc045dc5c9dd99bb0d700daeaaabe09aa493df3e81",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "75e21302991db58dc90daef80332bb7784862d10d5c1d0913f2bfb190933eb02",
+      "residual_risks": [],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 6430
+    },
+    {
+      "id": 97,
+      "source_sha256": "33b9045f5dfa107493e8a4f20b149b2d4fbabae5468a5168591e79eef67b8d5a",
+      "eligible": true,
+      "verdict": "repaired",
+      "candidate_sha256": "856abee7d5af96143074597bb4034b7a7888e70e04e8b991a023ee8b7b408c9d",
+      "residual_risks": [
+        "winding",
+        "open_boundary",
+        "coincident_positions",
+        "boundary_reduction",
+        "grouped_nonmanifold",
+        "grouped_duplicates"
+      ],
+      "unchanged": true,
+      "delivery_status": "needs_review",
+      "withheld_reason": null,
+      "elapsed_ms": 1056
+    }
+  ],
+  "summary": {
+    "repairs": 33,
+    "verified": 33,
+    "controls": 8,
+    "unchanged_controls": 8,
+    "with_residual_flags": 25,
+    "ready": 0,
+    "unchanged_inputs": 41
+  }
+}

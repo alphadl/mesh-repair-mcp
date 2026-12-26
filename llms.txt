@@ -6,7 +6,11 @@ Supply drawing requirements to check supported dimensions and tolerances. Withou
 
 MCP clients launch the PyPI package `mesh-repair-mcp` over stdio. The registry name is `io.github.alphadl/mesh-repair-mcp`. The project website hosts static demos and documentation. It has no remote MCP endpoint.
 
-With uv installed, run `uvx --from mesh-repair-mcp==0.9.0 mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
+With uv installed, run `uvx --from mesh-repair-mcp==0.10.0 mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
+
+## Verification in 0.10.0
+
+Run `mesh-repair doctor --json` to see [installed format support](https://github.com/alphadl/mesh-repair-mcp/blob/v0.10.0/docs/dependencies.md). Read the zero-based face_changes rows and download all edits when the preview is truncated. See [bracket face changes](https://liamding.cc/mesh-repair-mcp/auto/bracket-faces.csv) and [strict replay on 33 identical copies](https://liamding.cc/mesh-repair-mcp/verification/#strict). A partial negative intersection search remains unknown.
 
 ## Install and use
 
@@ -30,7 +34,7 @@ Run `mesh-repair glb model.glb --review --out-dir review` in a fresh output dire
 
 Try `mesh-repair glb-demo --out glb-demo` or run `mesh-repair glb asset.glb --strict --out-dir audit` in a new output directory or use `mesh_glb_audit` with `strict=true` in GLB-only or Full MCP mode. Inspect `audit/report.html` and `audit/report.json` locally. Equal positions alone cannot establish whether a seam should be welded. Use `--strict --repair` to request limited index cleanup and strict checks together. Run `--review` separately. Check appearance in the target renderer. Require delivery_status=ready for closed geometry. Strict mode checks vertex links and self-intersections. The scoped status alone is insufficient. The 100-file measurements and 12 public tasks are historical 0.8.0 results. Repair targets appeared among other inputs, so these scores cannot establish generalization.
 
-- [GLB guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.9.0/docs/glb.md) describes supported scenes, edge counts, seam evidence and readback limits.
+- [GLB guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.10.0/docs/glb.md) describes supported scenes, edge counts, seam evidence and readback limits.
 - [Whole-file results](https://liamding.cc/mesh-repair-mcp/verification/) and [study data](https://liamding.cc/mesh-repair-mcp/verification/study.json) cover 100 generated GLBs. A completed self-intersection search can still have an unknown verdict.
 - [Paired cleanup of 41 whole GLBs](https://liamding.cc/mesh-repair-mcp/verification/#whole-agents) and [per-file records](https://liamding.cc/mesh-repair-mcp/verification/whole-agents.json). Across 82 fresh Codex contexts, Python passed 33/33 targeted index repairs and Python with optional Full MCP passed 33/33. The connected agents made no MCP tool calls and solved the tasks in Python. The task covered index cleanup only.
 - [Agent choice of repair tools](https://liamding.cc/mesh-repair-mcp/verification/#adoption) and [reduced traces](https://liamding.cc/mesh-repair-mcp/verification/repair-adoption.json). Three paired comparisons reuse the same three STL repairs. Revised tool descriptions alone yielded 0/3 → 0/3 verified matches. A Full client displaying startup guidance saw 0/3 → 3/3. The Auto follow-up had 3/3 on both sides. The 0.9.0 server includes startup guidance for Full and GLB clients.

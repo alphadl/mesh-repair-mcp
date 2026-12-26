@@ -6,7 +6,13 @@
 
 [Open the demo](./index.html) · [15-second walkthrough](./mesh-repair-cad.mp4) · [Offline archive](./two-hole-plate-demo.zip) · [Source](https://github.com/alphadl/mesh-repair-mcp/tree/24291715f73277e97b051f8f320c731aeb09abd6/examples/plate_demo)
 
-This branch hosts static assets only. The four synthetic STL files and the measured verdicts come from revision `24291715f73277e97b051f8f320c731aeb09abd6`. All geometry is embedded. To use the offline archive, extract it and open `open-me.html` in a browser. For your own files, run [the local checker](https://github.com/alphadl/mesh-repair-mcp/blob/v0.9.0/docs/cad.md).
+This branch hosts static assets only. The four synthetic STL files and the measured verdicts come from revision `24291715f73277e97b051f8f320c731aeb09abd6`. All geometry is embedded. To use the offline archive, extract it and open `open-me.html` in a browser. For your own files, run [the local checker](https://github.com/alphadl/mesh-repair-mcp/blob/v0.10.0/docs/cad.md).
+
+## Strict replay in 0.10.0
+
+[Inspect all 33 copies](./verification/#strict) · [Check the face IDs](./auto/bracket-en.html) · [41 bracket edits](./auto/bracket-faces.csv)
+
+The strict geometry checks accepted 6 copies, flagged 16 for review and failed 11. Eight copies advanced to intersection testing. Two remained unresolved at the selected tolerance. The same copy hashes as 0.9.0 were used. See [raw data](./verification/strict-0.10.0.json).
 
 ## GLB review copies in 0.9.0
 
@@ -46,7 +52,7 @@ Both arms scored 12/12 across 24 fresh Codex contexts. The MCP arm submitted few
 
 [Explore 100 complete GLBs and 12 delivery tasks](./verification/) · [中文](./verification/?lang=zh) · [Study data](./verification/study.json) · [Sample report](./verification/sample-en.html) · [中文报告](./verification/sample-zh.html)
 
-Try [the textured GLB](./verification/textured.glb) or run `mesh-repair glb asset.glb --strict --out-dir audit` with the installed package. Use a fresh output directory and open `audit/report.html`. Compare the original indices with vertices grouped by exact position before deciding whether to weld. The [GLB guide](https://github.com/alphadl/mesh-repair-mcp/blob/v0.9.0/docs/glb.md) explains the optional index cleanup and readback checks.
+Try [the textured GLB](./verification/textured.glb) or run `mesh-repair glb asset.glb --strict --out-dir audit` with the installed package. Use a fresh output directory and open `audit/report.html`. Compare the original indices with vertices grouped by exact position before deciding whether to weld. The [GLB guide](https://github.com/alphadl/mesh-repair-mcp/blob/v0.10.0/docs/glb.md) explains the optional index cleanup and readback checks.
 
 The 0.8.0 study records self-intersection searches separately from the GLB command. Its public repair targets appeared in other inputs, so the agent results are regression evidence only. The 12 controlled tasks score the agents’ saved files and decisions to withhold delivery. The [original audit](./generated/) includes a separate repair comparison on 256-triangle patches.
 
@@ -60,17 +66,17 @@ Mesh Repair MCP 0.6.0 checked both the default and compact exports of a two-hole
 - [CadQuery](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/cadquery/) checks hole spacing in exports with identical part volumes and bounding boxes.
 - [build123d](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/build123d/) checks how tessellation changes the minimum clearance for a straight pin.
 
-## Auto repair · 0.9.0
+## Auto repair · 0.10.0
 
 [Choose a client](./auto/) · [中文](./auto/?lang=zh) · [Try the sample models](./auto/sample-parts.zip)
 
-The launchers, editor links and Claude Desktop bundle use [Mesh Repair MCP 0.9.0](https://pypi.org/project/mesh-repair-mcp/0.9.0/). To rebuild, install the [release](https://github.com/alphadl/mesh-repair-mcp/releases/tag/v0.9.0) and run `python scripts/build_auto_page.py NEW_FOLDER` from its source checkout.
+The launchers, editor links and Claude Desktop bundle use [Mesh Repair MCP 0.10.0](https://pypi.org/project/mesh-repair-mcp/0.10.0/). To rebuild, install the [release](https://github.com/alphadl/mesh-repair-mcp/releases/tag/v0.10.0) and run `python scripts/build_auto_page.py NEW_FOLDER` from its source checkout.
 
 ## Client setup
 
 [Choose a client](./install/) · [中文](./install/?lang=zh)
 
-The setup page and Claude Desktop extension use the 0.9.0 server.
+The setup page and Claude Desktop extension use the 0.10.0 server.
 Refresh the page from `docs/install/index.html` and run
 `python scripts/build_mcpb.py --out PATH_TO_PAGES/install/mesh-repair-mcp.mcpb`
 from the source checkout. Verify the links and regenerate `SHA256SUMS` before publishing.
@@ -85,6 +91,6 @@ Extract the ZIP and open `index.html`. The viewer runs locally. Each pair has a 
 
 [Try an STL locally](./playground/) · [Compare six exports](./integrations/) · [Review all 30 synthetic cases](./benchmark/)
 
-The browser inspects STL topology. For drawing checks, freeze a [plate plan](https://github.com/alphadl/mesh-repair-mcp/blob/v0.9.0/docs/intent.md) and recheck the actual saved export.
+The browser inspects STL topology. For drawing checks, freeze a [plate plan](https://github.com/alphadl/mesh-repair-mcp/blob/v0.10.0/docs/intent.md) and recheck the actual saved export.
 
 The [Robotics Agent Skills community guide](https://github.com/arpitg1304/robotics-agent-skills/blob/main/skills/isaac-sim/references/assets-and-import.md#check-stl-scale-before-conversion) shows how to check the scale of a gripper adapter STL before importing it into Isaac Sim.

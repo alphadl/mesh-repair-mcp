@@ -31,7 +31,7 @@
   "url": "https://liamding.cc/mesh-repair-mcp/",
   "description": "Inspect GLB seams, check CAD tolerances and verify saved mesh repairs locally via MCP, CLI or Python. Explore 100 generated GLBs and 12 delivery tasks.",
   "image": "https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg",
-  "softwareVersion": "0.9.0",
+  "softwareVersion": "0.10.0",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Linux, macOS, Windows",
   "softwareRequirements": "Python 3.10 or later",
@@ -150,7 +150,7 @@ details p {margin-top:4px}
 <body>
 <main>
 <header>
-  <strong>Mesh Repair MCP · v0.9.0</strong>
+  <strong>Mesh Repair MCP · v0.10.0</strong>
   <div class="row">
     <button id="language" type="button">中文</button>
     <a id="playground" href="playground/" data-zh="在线修复 STL">Try your STL</a>
@@ -177,13 +177,15 @@ details p {margin-top:4px}
   <div class="glb-task">
     <h2 data-zh="试用严格几何检查">Try strict geometry checks</h2>
     <p data-zh="生成带贴图的示例，重新打开副本，检查顶点邻域和自相交。外观仍需在渲染器中确认。">Generate a textured sample, then reopen the copy to check vertex links and self-intersections. Inspect the appearance in a renderer.</p>
-    <pre><code data-zh="uvx --from mesh-repair-mcp==0.9.0 mesh-repair glb-demo --out glb-demo --lang zh">uvx --from mesh-repair-mcp==0.9.0 mesh-repair glb-demo --out glb-demo</code></pre>
+    <pre><code data-zh="uvx --from mesh-repair-mcp==0.10.0 mesh-repair glb-demo --out glb-demo --lang zh">uvx --from mesh-repair-mcp==0.10.0 mesh-repair glb-demo --out glb-demo</code></pre>
     <div class="row"><a href="verification/textured.glb" download data-zh="下载带贴图的示例">Download textured GLB</a><a id="glb-report" href="verification/sample-en.html" data-zh="查看示例报告">Sample report</a></div>
   </div>
   <div class="glb-evidence">
     <p data-zh="脚本直接调用 MCP 后，审阅模式下 33/33 份副本通过独立索引复验，旧版保守模式下为 8/33。8 份对照件均保持原样。25 份副本仍有风险提示，审阅模式不会批准严格交付。">In a scripted MCP test, 33/33 cleanups passed independent checks in review mode, compared with 8/33 under the earlier conservative rules. All 8 controls stayed intact. Warnings remained on 25 copies. Review mode never certifies delivery.</p>
-    <p data-zh="对全部 33 份副本另跑严格检查，22 份需复核，11 份未通过，0 份可直接交付。">A separate strict check of all 33 copies returned 22 for review, failed 11 and cleared none for delivery.</p>
-    <a href="verification/strict-0.9.0.json" download data-zh="下载严格复检记录 ↓">Strict results ↓</a> ·
+    <p data-zh="0.10.0 对同一批 33 份副本另做严格几何检查，6 份通过，16 份需复核，11 份未通过。进入自相交检测的 8 份中，2 份因三角形过薄仍无法判定。">We reran strict geometry checks on the same 33 copies in 0.10.0. Six passed, 16 need review and 11 failed. Of the eight that reached intersection testing, two still had triangles too thin to resolve.</p>
+    <div class="row"><a id="face-changes" href="auto/bracket-en.html" data-zh="查看支架的 41 处逐面变更 →">See all 41 edits to a bracket →</a><a href="auto/bracket-faces.csv" download data-zh="逐面 CSV ↓">Face CSV ↓</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.10.0/docs/dependencies.md" data-zh="格式与可选依赖 ↗">Formats and dependencies ↗</a></div>
+    <a href="verification/strict-0.10.0.json" download data-zh="下载严格复检记录 ↓">Strict results ↓</a> ·
+    <a id="strict-replay" href="verification/#strict" data-zh="逐件核对严格检查结果 →">Compare strict checks →</a> ·
     <a id="glb-review" href="verification/#review" data-zh="查看 41 份 GLB 的复核结果与局限 →">See review results and limits for all 41 GLBs →</a>
     <details><summary data-zh="更多 GLB 与 Agent 实验">More GLB and agent studies</summary>
     <div class="row">
@@ -274,19 +276,19 @@ details p {margin-top:4px}
   <details>
     <summary data-zh="试一次自动纠错">Try one CAD correction</summary>
     <p data-zh="以同一份图纸复验两个版本。右孔先偏移 0.5 毫米，验收不通过。生成器修正孔位后，孔距复验为 40.00 毫米。示例限于双通孔矩形板。">Keep the drawing fixed and check two exports. A misplaced bore fails at 40.50 mm. The corrected plate passes at 40.00 mm. This recipe is limited to a rectangular plate with two through-holes.</p>
-    <pre><code id="loop" data-zh="uvx --from mesh-repair-mcp==0.9.0 mesh-repair plate-loop --requirements '60×40×6 毫米安装板，两个直径 5 毫米的通孔，孔心 (-20,0) 和 (20,0) 毫米，孔距 40 毫米，公差 ±0.05 毫米。' --right-x 20.5 --lang zh --out trial">uvx --from mesh-repair-mcp==0.9.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial</code></pre>
+    <pre><code id="loop" data-zh="uvx --from mesh-repair-mcp==0.10.0 mesh-repair plate-loop --requirements '60×40×6 毫米安装板，两个直径 5 毫米的通孔，孔心 (-20,0) 和 (20,0) 毫米，孔距 40 毫米，公差 ±0.05 毫米。' --right-x 20.5 --lang zh --out trial">uvx --from mesh-repair-mcp==0.10.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial</code></pre>
   </details>
   <details open>
     <summary data-zh="用本地 CAD 助手复现">Reproduce the checks locally</summary>
-    <pre><code>uvx --from mesh-repair-mcp==0.9.0 mesh-repair cad-demo --out plate-demo</code></pre>
+    <pre><code>uvx --from mesh-repair-mcp==0.10.0 mesh-repair cad-demo --out plate-demo</code></pre>
     <p data-zh="需要 uv。请使用全新的输出目录。孔位有误时请更正建模参数，重新导出后复验。">Requires uv. Use a fresh directory. For a misplaced bore, correct the source parameter and recheck the next export.</p>
   </details>
   <div class="links">
     <a href="two-hole-plate-demo.zip" download data-zh="完整离线包">Offline demo + all STLs</a>
     <a id="spacing" href="spacing.html" data-zh="两孔都合格，孔距却超差？">Two holes pass. Does the spacing?</a>
     <a href="mesh-repair-cad.mp4" data-zh="15 秒视频">15-second video</a>
-    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.9.0/docs/cad.md" data-zh="英文文档">English guide</a>
-    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.9.0/docs/cad-zh.md">中文指南</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.10.0/docs/cad.md" data-zh="英文文档">English guide</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.10.0/docs/cad-zh.md">中文指南</a>
     <a href="llms.txt" data-zh="智能体文档">Agent guide (llms.txt)</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" data-zh="提交可复现案例">Share a test case</a>
   </div>
@@ -397,6 +399,8 @@ el("language").onclick = () => {
   document.documentElement.lang = language;
   el("examples").href = local("integrations/", "integrations/zh.html");
   el("glb-setup").href = local("install/#glb", "install/?lang=zh#glb");
+  el("face-changes").href = local("auto/bracket-en.html", "auto/bracket-zh.html");
+  el("strict-replay").href = local("verification/#strict", "verification/?lang=zh#strict");
   el("glb-review").href = local("verification/#review", "verification/?lang=zh#review");
   el("glb-report").href = local("verification/sample-en.html", "verification/sample-zh.html");
   el("verification").search = el("glb-files").search = el("agent-tasks").search = el("agent-repairs").search = el("whole-agents").search = local("", "?lang=zh");
