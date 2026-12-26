@@ -8,6 +8,12 @@
 
 This branch hosts static assets only. The four synthetic STL files and the measured verdicts come from revision `24291715f73277e97b051f8f320c731aeb09abd6`. All geometry is embedded. To use the offline archive, extract it and open `open-me.html` in a browser. For your own files, run [the local checker](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.1/docs/cad.md).
 
+## Paired cleanup of whole GLBs
+
+[Whole-file comparison](./verification/#whole-agents) · [中文](./verification/?lang=zh#whole-agents) · [All 41 pairs](./verification/whole-agents.json)
+
+Across 82 fresh Codex contexts, Python passed 33/33 targeted index repairs and Python with optional Full MCP passed 33/33. The connected agents made no MCP tool calls and solved the tasks in Python. A separate direct tool run produced 8/33 verified review copies. The task covered index cleanup only.
+
 ## When agents used the repair tools
 
 [Full and Auto results](./verification/#adoption) · [中文](./verification/?lang=zh#adoption) · [Task records](./verification/repair-adoption.json)
