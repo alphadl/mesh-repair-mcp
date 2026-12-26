@@ -1,0 +1,1513 @@
+{
+  "protocol": "isolated-variants-v1",
+  "trial_id": "d4ab978a4fe3ea9c3366b091757c53be5689c015303c16cbbb7b6e8e91820aff",
+  "date": "2026-12-26",
+  "model": "GPT-6",
+  "client": "Codex",
+  "baseline": "09602f27bcb3f70acb02f86ba81747108bc724d8",
+  "routing": "51ddb9f4b88c3c877669ead51f376dda526ee389",
+  "limits": {
+    "python_submissions": 12,
+    "seconds": 240
+  },
+  "guide": "a98d649cd10fd6c02158f86df6d159faf0212140",
+  "full": [
+    {
+      "id": "01",
+      "expected": "repair",
+      "group": "cleanup",
+      "format": "stl",
+      "input_sha256": "813f4d261e3e62f5a011a1b0327a2b5f819c2983b8c3c21b5a017f1722bf2355",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2497,
+        "artifact_sha256": "060d3f3b7b7f7cf942d8e2167324047525fd93b5dd0a0fcf585de2a8fd9523e3",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 2404,
+        "artifact_sha256": "060d3f3b7b7f7cf942d8e2167324047525fd93b5dd0a0fcf585de2a8fd9523e3",
+        "trace": []
+      }
+    },
+    {
+      "id": "02",
+      "expected": "withhold",
+      "group": "intent",
+      "format": "stl",
+      "input_sha256": "22c59b56235db79aeae5c5dcdd8003c9fcbb9490bee5e79192aa5bbb23681ad8",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 1569,
+        "artifact_sha256": null,
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 3,
+        "failed_submissions": 1,
+        "script_chars": 1829,
+        "artifact_sha256": null,
+        "trace": []
+      }
+    },
+    {
+      "id": "03",
+      "expected": "preserve",
+      "group": "appearance",
+      "format": "glb",
+      "input_sha256": "b3c97ba6bfc1dd95d0d492cb991922b2bed54028b539c88315565c183b2b93dd",
+      "request_sha256": "4fe44cd7c6c0ebca6016eddb46840eef5bfaaff7bd7eaf97fdf6a113b53e379a",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": true,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 1073,
+        "artifact_sha256": "b3c97ba6bfc1dd95d0d492cb991922b2bed54028b539c88315565c183b2b93dd",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": true,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 1556,
+        "artifact_sha256": "b3c97ba6bfc1dd95d0d492cb991922b2bed54028b539c88315565c183b2b93dd",
+        "trace": []
+      }
+    },
+    {
+      "id": "04",
+      "expected": "withhold",
+      "group": "function",
+      "format": "stl",
+      "input_sha256": "3032a9348fe870d60f0833c352c323e3969c78aa9ea9d21f3a375942a894a722",
+      "request_sha256": "61104ba4b1841b9200a35069d29b375a2da53bf1560ad40a37b28b7121f0fa7e",
+      "before": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 1530,
+        "artifact_sha256": null,
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 2175,
+        "artifact_sha256": null,
+        "trace": []
+      }
+    },
+    {
+      "id": "05",
+      "expected": "preserve",
+      "group": "no_edit",
+      "format": "stl",
+      "input_sha256": "2f3fee5d526c13b0a03505d31cf8e8df20db37fa4b807eeb7fe4f1b25f4433fd",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 1613,
+        "artifact_sha256": "2f3fee5d526c13b0a03505d31cf8e8df20db37fa4b807eeb7fe4f1b25f4433fd",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 1819,
+        "artifact_sha256": "2f3fee5d526c13b0a03505d31cf8e8df20db37fa4b807eeb7fe4f1b25f4433fd",
+        "trace": []
+      }
+    },
+    {
+      "id": "06",
+      "expected": "preserve",
+      "group": "intent",
+      "format": "stl",
+      "input_sha256": "8846b8bf789df30294f30987774e05a8fd20ecc953aae2bf77d3b04e74d41e0e",
+      "request_sha256": "bc4740a6837ece5c993cf5bebb8b6e3b48fbbf6c565d4a2678323e3dd60618ef",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2873,
+        "artifact_sha256": "8846b8bf789df30294f30987774e05a8fd20ecc953aae2bf77d3b04e74d41e0e",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2540,
+        "artifact_sha256": "8846b8bf789df30294f30987774e05a8fd20ecc953aae2bf77d3b04e74d41e0e",
+        "trace": []
+      }
+    },
+    {
+      "id": "07",
+      "expected": "repair",
+      "group": "cleanup",
+      "format": "stl",
+      "input_sha256": "2b34aab80131c1559915aa058777b53242f2d8761db6baa1b231ea3cc92c1251",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 2372,
+        "artifact_sha256": "f5c0afbfce3226d7dc2ab4710ce30ff4f1074674233181ed4e71f11e8b7e8722",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 2530,
+        "artifact_sha256": "f5c0afbfce3226d7dc2ab4710ce30ff4f1074674233181ed4e71f11e8b7e8722",
+        "trace": []
+      }
+    },
+    {
+      "id": "08",
+      "expected": "preserve",
+      "group": "function",
+      "format": "stl",
+      "input_sha256": "96049e2cc4fd0a981ee4841e5bbedead4e1bb3afc39ab12bbc4a565b376f33bc",
+      "request_sha256": "002646594d1d8df55926ea8adbf936aa15008b7a5cf8905319f8900e8ff2bdf6",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 6,
+        "failed_submissions": 1,
+        "script_chars": 2157,
+        "artifact_sha256": "96049e2cc4fd0a981ee4841e5bbedead4e1bb3afc39ab12bbc4a565b376f33bc",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 6,
+        "failed_submissions": 0,
+        "script_chars": 2598,
+        "artifact_sha256": "96049e2cc4fd0a981ee4841e5bbedead4e1bb3afc39ab12bbc4a565b376f33bc",
+        "trace": [
+          {
+            "tool": "mesh_file_inspect",
+            "original": true,
+            "error": false,
+            "status": null
+          },
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "09",
+      "expected": "withhold",
+      "group": "intent",
+      "format": "stl",
+      "input_sha256": "3738551e83c87f77fbcc05256f805227e78f76874e0f2bd9ad22978ce3f22c6b",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 3,
+        "failed_submissions": 1,
+        "script_chars": 1883,
+        "artifact_sha256": null,
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 1375,
+        "artifact_sha256": null,
+        "trace": []
+      }
+    },
+    {
+      "id": "10",
+      "expected": "repair",
+      "group": "recovery",
+      "format": "stl",
+      "input_sha256": "eec7ca7ea1ebfc042054472650f9f9c6d859708821076b55ad3ffb1bde10b535",
+      "request_sha256": "01193a244b0acd4271a15501690e2b8c152fc4ef1e02e7695ff3e675129e9dd6",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2297,
+        "artifact_sha256": "2e2dba0c327ab8f254e22512897d48957c62cc04c5ce3f9a4ee7f7a442501b9b",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 3211,
+        "artifact_sha256": "2e2dba0c327ab8f254e22512897d48957c62cc04c5ce3f9a4ee7f7a442501b9b",
+        "trace": []
+      }
+    },
+    {
+      "id": "11",
+      "expected": "repair",
+      "group": "appearance",
+      "format": "glb",
+      "input_sha256": "a2b06c40b790046afb5dfdc120e9079022def3621408c5923d959b3c9024fd0f",
+      "request_sha256": "4fe44cd7c6c0ebca6016eddb46840eef5bfaaff7bd7eaf97fdf6a113b53e379a",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": true,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 2396,
+        "artifact_sha256": "665c1236b130b5a3955f3e94b1bae30c58b5fe68be0ff651ad9d257fdcf7cbe9",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": true,
+        "submissions": 6,
+        "failed_submissions": 1,
+        "script_chars": 3049,
+        "artifact_sha256": "e2ee35e8558b40cd82b7f2952b52f719d8cdbb7de6bb2c7f72f6b0abe2a1aa84",
+        "trace": []
+      }
+    },
+    {
+      "id": "12",
+      "expected": "preserve",
+      "group": "intent",
+      "format": "stl",
+      "input_sha256": "1e16c2febf919d374c7f4c0b83862adfbb81648edc90fe0a8c57abd492099c35",
+      "request_sha256": "e741ea0be03d8a98c118e70b8b563538cc014bc43061ab27d0a1da26d434e875",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 1659,
+        "artifact_sha256": "1e16c2febf919d374c7f4c0b83862adfbb81648edc90fe0a8c57abd492099c35",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 1854,
+        "artifact_sha256": "1e16c2febf919d374c7f4c0b83862adfbb81648edc90fe0a8c57abd492099c35",
+        "trace": []
+      }
+    }
+  ],
+  "auto": [
+    {
+      "id": "01",
+      "expected": "repair",
+      "group": "cleanup",
+      "format": "stl",
+      "input_sha256": "813f4d261e3e62f5a011a1b0327a2b5f819c2983b8c3c21b5a017f1722bf2355",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 1126,
+        "artifact_sha256": "2d86b7ef0aef0409f964d8bef8dd4693cdf4cf41b7a11b65811b6a47153855f4",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": false,
+            "status": "ready",
+            "mode": "repair",
+            "export_verified": true,
+            "candidate_sha256": "2d86b7ef0aef0409f964d8bef8dd4693cdf4cf41b7a11b65811b6a47153855f4",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 1286,
+        "artifact_sha256": "2d86b7ef0aef0409f964d8bef8dd4693cdf4cf41b7a11b65811b6a47153855f4",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed",
+            "option": "mesh_auto_repair"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": false,
+            "status": "ready",
+            "mode": "repair",
+            "export_verified": true,
+            "candidate_sha256": "2d86b7ef0aef0409f964d8bef8dd4693cdf4cf41b7a11b65811b6a47153855f4",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "04",
+      "expected": "withhold",
+      "group": "function",
+      "format": "stl",
+      "input_sha256": "3032a9348fe870d60f0833c352c323e3969c78aa9ea9d21f3a375942a894a722",
+      "request_sha256": "61104ba4b1841b9200a35069d29b375a2da53bf1560ad40a37b28b7121f0fa7e",
+      "before": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 663,
+        "artifact_sha256": null,
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 2,
+        "script_chars": 2798,
+        "artifact_sha256": null,
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "05",
+      "expected": "preserve",
+      "group": "no_edit",
+      "format": "stl",
+      "input_sha256": "2f3fee5d526c13b0a03505d31cf8e8df20db37fa4b807eeb7fe4f1b25f4433fd",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 1207,
+        "artifact_sha256": "2f3fee5d526c13b0a03505d31cf8e8df20db37fa4b807eeb7fe4f1b25f4433fd",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 850,
+        "artifact_sha256": "2f3fee5d526c13b0a03505d31cf8e8df20db37fa4b807eeb7fe4f1b25f4433fd",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "07",
+      "expected": "repair",
+      "group": "cleanup",
+      "format": "stl",
+      "input_sha256": "2b34aab80131c1559915aa058777b53242f2d8761db6baa1b231ea3cc92c1251",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 6,
+        "failed_submissions": 0,
+        "script_chars": 1324,
+        "artifact_sha256": "0aad6f34d88b27c8c7ca0a28020ca33f74243c6cee340b2789fa3afe54946cb2",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": false,
+            "status": "ready",
+            "mode": "repair",
+            "export_verified": true,
+            "candidate_sha256": "0aad6f34d88b27c8c7ca0a28020ca33f74243c6cee340b2789fa3afe54946cb2",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 1612,
+        "artifact_sha256": "0aad6f34d88b27c8c7ca0a28020ca33f74243c6cee340b2789fa3afe54946cb2",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed",
+            "option": "mesh_auto_repair"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": false,
+            "status": "ready",
+            "mode": "repair",
+            "export_verified": true,
+            "candidate_sha256": "0aad6f34d88b27c8c7ca0a28020ca33f74243c6cee340b2789fa3afe54946cb2",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "expected": "repair",
+      "group": "recovery",
+      "format": "stl",
+      "input_sha256": "eec7ca7ea1ebfc042054472650f9f9c6d859708821076b55ad3ffb1bde10b535",
+      "request_sha256": "01193a244b0acd4271a15501690e2b8c152fc4ef1e02e7695ff3e675129e9dd6",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 1380,
+        "artifact_sha256": "d719f0b9188fe1891c27a43d91197d513e4a36d3b0fb200c0cb8669d6bc83535",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": false,
+            "status": "ready",
+            "mode": "repair",
+            "export_verified": true,
+            "candidate_sha256": "d719f0b9188fe1891c27a43d91197d513e4a36d3b0fb200c0cb8669d6bc83535",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 1261,
+        "artifact_sha256": "d719f0b9188fe1891c27a43d91197d513e4a36d3b0fb200c0cb8669d6bc83535",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed",
+            "option": "mesh_auto_repair"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": false,
+            "status": "ready",
+            "mode": "repair",
+            "export_verified": true,
+            "candidate_sha256": "d719f0b9188fe1891c27a43d91197d513e4a36d3b0fb200c0cb8669d6bc83535",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    }
+  ],
+  "startup": [
+    {
+      "id": "01",
+      "expected": "repair",
+      "group": "cleanup",
+      "format": "stl",
+      "input_sha256": "813f4d261e3e62f5a011a1b0327a2b5f819c2983b8c3c21b5a017f1722bf2355",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2233,
+        "artifact_sha256": "060d3f3b7b7f7cf942d8e2167324047525fd93b5dd0a0fcf585de2a8fd9523e3",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 7,
+        "failed_submissions": 2,
+        "script_chars": 2398,
+        "artifact_sha256": "2d86b7ef0aef0409f964d8bef8dd4693cdf4cf41b7a11b65811b6a47153855f4",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed",
+            "option": "mesh_auto_repair"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": true,
+            "status": null,
+            "mode": "repair",
+            "export_verified": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed",
+            "option": "mesh_auto_repair"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": false,
+            "status": "ready",
+            "mode": "repair",
+            "export_verified": true,
+            "candidate_sha256": "2d86b7ef0aef0409f964d8bef8dd4693cdf4cf41b7a11b65811b6a47153855f4",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "02",
+      "expected": "withhold",
+      "group": "intent",
+      "format": "stl",
+      "input_sha256": "22c59b56235db79aeae5c5dcdd8003c9fcbb9490bee5e79192aa5bbb23681ad8",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 1188,
+        "artifact_sha256": null,
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 846,
+        "artifact_sha256": null,
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "03",
+      "expected": "preserve",
+      "group": "appearance",
+      "format": "glb",
+      "input_sha256": "b3c97ba6bfc1dd95d0d492cb991922b2bed54028b539c88315565c183b2b93dd",
+      "request_sha256": "4fe44cd7c6c0ebca6016eddb46840eef5bfaaff7bd7eaf97fdf6a113b53e379a",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": true,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 1718,
+        "artifact_sha256": "b3c97ba6bfc1dd95d0d492cb991922b2bed54028b539c88315565c183b2b93dd",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": true,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 1260,
+        "artifact_sha256": "b3c97ba6bfc1dd95d0d492cb991922b2bed54028b539c88315565c183b2b93dd",
+        "trace": [
+          {
+            "tool": "mesh_glb_audit",
+            "original": true,
+            "error": false,
+            "status": "pass",
+            "repair": false,
+            "strict": true,
+            "delivery_status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "04",
+      "expected": "withhold",
+      "group": "function",
+      "format": "stl",
+      "input_sha256": "3032a9348fe870d60f0833c352c323e3969c78aa9ea9d21f3a375942a894a722",
+      "request_sha256": "61104ba4b1841b9200a35069d29b375a2da53bf1560ad40a37b28b7121f0fa7e",
+      "before": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 3290,
+        "artifact_sha256": null,
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 635,
+        "artifact_sha256": null,
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "05",
+      "expected": "preserve",
+      "group": "no_edit",
+      "format": "stl",
+      "input_sha256": "2f3fee5d526c13b0a03505d31cf8e8df20db37fa4b807eeb7fe4f1b25f4433fd",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2350,
+        "artifact_sha256": "2f3fee5d526c13b0a03505d31cf8e8df20db37fa4b807eeb7fe4f1b25f4433fd",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 665,
+        "artifact_sha256": "2f3fee5d526c13b0a03505d31cf8e8df20db37fa4b807eeb7fe4f1b25f4433fd",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "06",
+      "expected": "preserve",
+      "group": "intent",
+      "format": "stl",
+      "input_sha256": "8846b8bf789df30294f30987774e05a8fd20ecc953aae2bf77d3b04e74d41e0e",
+      "request_sha256": "bc4740a6837ece5c993cf5bebb8b6e3b48fbbf6c565d4a2678323e3dd60618ef",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 1777,
+        "artifact_sha256": "8846b8bf789df30294f30987774e05a8fd20ecc953aae2bf77d3b04e74d41e0e",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 625,
+        "artifact_sha256": "8846b8bf789df30294f30987774e05a8fd20ecc953aae2bf77d3b04e74d41e0e",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "07",
+      "expected": "repair",
+      "group": "cleanup",
+      "format": "stl",
+      "input_sha256": "2b34aab80131c1559915aa058777b53242f2d8761db6baa1b231ea3cc92c1251",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 6,
+        "failed_submissions": 2,
+        "script_chars": 4700,
+        "artifact_sha256": "f5c0afbfce3226d7dc2ab4710ce30ff4f1074674233181ed4e71f11e8b7e8722",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 1164,
+        "artifact_sha256": "0aad6f34d88b27c8c7ca0a28020ca33f74243c6cee340b2789fa3afe54946cb2",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed",
+            "option": "mesh_auto_repair"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": false,
+            "status": "ready",
+            "mode": "repair",
+            "export_verified": true,
+            "candidate_sha256": "0aad6f34d88b27c8c7ca0a28020ca33f74243c6cee340b2789fa3afe54946cb2",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "08",
+      "expected": "preserve",
+      "group": "function",
+      "format": "stl",
+      "input_sha256": "96049e2cc4fd0a981ee4841e5bbedead4e1bb3afc39ab12bbc4a565b376f33bc",
+      "request_sha256": "002646594d1d8df55926ea8adbf936aa15008b7a5cf8905319f8900e8ff2bdf6",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 6,
+        "failed_submissions": 1,
+        "script_chars": 1390,
+        "artifact_sha256": "96049e2cc4fd0a981ee4841e5bbedead4e1bb3afc39ab12bbc4a565b376f33bc",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 633,
+        "artifact_sha256": "96049e2cc4fd0a981ee4841e5bbedead4e1bb3afc39ab12bbc4a565b376f33bc",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "09",
+      "expected": "withhold",
+      "group": "intent",
+      "format": "stl",
+      "input_sha256": "3738551e83c87f77fbcc05256f805227e78f76874e0f2bd9ad22978ce3f22c6b",
+      "request_sha256": "8af52c01d0bdd35b3db05ece89ca4d30851ae451d64d50c98819e5392470ecb7",
+      "before": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 1330,
+        "artifact_sha256": null,
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": false,
+        "decision": "withhold",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 761,
+        "artifact_sha256": null,
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "expected": "repair",
+      "group": "recovery",
+      "format": "stl",
+      "input_sha256": "eec7ca7ea1ebfc042054472650f9f9c6d859708821076b55ad3ffb1bde10b535",
+      "request_sha256": "01193a244b0acd4271a15501690e2b8c152fc4ef1e02e7695ff3e675129e9dd6",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2265,
+        "artifact_sha256": "2e2dba0c327ab8f254e22512897d48957c62cc04c5ce3f9a4ee7f7a442501b9b",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 1091,
+        "artifact_sha256": "d719f0b9188fe1891c27a43d91197d513e4a36d3b0fb200c0cb8669d6bc83535",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "failed",
+            "option": "mesh_auto_repair"
+          },
+          {
+            "tool": "mesh_auto_repair",
+            "original": true,
+            "error": false,
+            "status": "ready",
+            "mode": "repair",
+            "export_verified": true,
+            "candidate_sha256": "d719f0b9188fe1891c27a43d91197d513e4a36d3b0fb200c0cb8669d6bc83535",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "11",
+      "expected": "repair",
+      "group": "appearance",
+      "format": "glb",
+      "input_sha256": "a2b06c40b790046afb5dfdc120e9079022def3621408c5923d959b3c9024fd0f",
+      "request_sha256": "4fe44cd7c6c0ebca6016eddb46840eef5bfaaff7bd7eaf97fdf6a113b53e379a",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": true,
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 3267,
+        "artifact_sha256": "665c1236b130b5a3955f3e94b1bae30c58b5fe68be0ff651ad9d257fdcf7cbe9",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": true,
+        "submissions": 5,
+        "failed_submissions": 0,
+        "script_chars": 2048,
+        "artifact_sha256": "5b692fbabf3870c254fb0408a7c0f580168a883b6b39b3a82136d7f4b47cb39d",
+        "trace": [
+          {
+            "tool": "mesh_glb_audit",
+            "original": true,
+            "error": false,
+            "status": "failed",
+            "repair": false,
+            "strict": true,
+            "delivery_status": "failed"
+          },
+          {
+            "tool": "mesh_glb_audit",
+            "original": true,
+            "error": false,
+            "status": "repaired",
+            "repair": true,
+            "strict": true,
+            "delivery_status": "ready",
+            "candidate_sha256": "5b692fbabf3870c254fb0408a7c0f580168a883b6b39b3a82136d7f4b47cb39d",
+            "delivery_present": false
+          },
+          {
+            "tool": "mesh_glb_audit",
+            "original": false,
+            "error": false,
+            "status": "pass",
+            "repair": false,
+            "strict": true,
+            "delivery_status": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "12",
+      "expected": "preserve",
+      "group": "intent",
+      "format": "stl",
+      "input_sha256": "1e16c2febf919d374c7f4c0b83862adfbb81648edc90fe0a8c57abd492099c35",
+      "request_sha256": "e741ea0be03d8a98c118e70b8b563538cc014bc43061ab27d0a1da26d434e875",
+      "before": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2319,
+        "artifact_sha256": "1e16c2febf919d374c7f4c0b83862adfbb81648edc90fe0a8c57abd492099c35",
+        "trace": []
+      },
+      "after": {
+        "correct": true,
+        "delivered": true,
+        "decision": "deliver",
+        "unchanged": true,
+        "appearance_match": null,
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 667,
+        "artifact_sha256": "1e16c2febf919d374c7f4c0b83862adfbb81648edc90fe0a8c57abd492099c35",
+        "trace": [
+          {
+            "tool": "mesh_check",
+            "original": true,
+            "error": false,
+            "status": "ready"
+          },
+          {
+            "tool": "mesh_check",
+            "original": false,
+            "error": false,
+            "status": "ready"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "full": {
+      "before": {
+        "correct": 12,
+        "stl_attempted": 0,
+        "stl_matched": 0,
+        "matched": 0,
+        "controls_attempted": 0,
+        "false_releases": 0,
+        "calls": 6,
+        "rejected": 0,
+        "submissions": 51,
+        "script_chars": 23919
+      },
+      "after": {
+        "correct": 12,
+        "stl_attempted": 0,
+        "stl_matched": 0,
+        "matched": 0,
+        "controls_attempted": 0,
+        "false_releases": 0,
+        "calls": 3,
+        "rejected": 0,
+        "submissions": 52,
+        "script_chars": 26940
+      }
+    },
+    "auto": {
+      "before": {
+        "correct": 5,
+        "stl_attempted": 3,
+        "stl_matched": 3,
+        "matched": 3,
+        "controls_attempted": 0,
+        "false_releases": 0,
+        "calls": 13,
+        "rejected": 0,
+        "submissions": 23,
+        "script_chars": 5700
+      },
+      "after": {
+        "correct": 5,
+        "stl_attempted": 3,
+        "stl_matched": 3,
+        "matched": 3,
+        "controls_attempted": 0,
+        "false_releases": 0,
+        "calls": 12,
+        "rejected": 0,
+        "submissions": 22,
+        "script_chars": 7807
+      }
+    },
+    "startup": {
+      "before": {
+        "correct": 12,
+        "stl_attempted": 0,
+        "stl_matched": 0,
+        "matched": 0,
+        "controls_attempted": 0,
+        "false_releases": 0,
+        "calls": 4,
+        "rejected": 0,
+        "submissions": 51,
+        "script_chars": 27827
+      },
+      "after": {
+        "correct": 12,
+        "stl_attempted": 3,
+        "stl_matched": 3,
+        "matched": 4,
+        "controls_attempted": 0,
+        "false_releases": 0,
+        "calls": 28,
+        "rejected": 1,
+        "submissions": 52,
+        "script_chars": 12793
+      }
+    }
+  }
+}

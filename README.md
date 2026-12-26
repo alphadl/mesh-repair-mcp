@@ -8,6 +8,12 @@
 
 This branch hosts static assets only. The four synthetic STL files and the measured verdicts come from revision `24291715f73277e97b051f8f320c731aeb09abd6`. All geometry is embedded. To use the offline archive, extract it and open `open-me.html` in a browser. For your own files, run [the local checker](https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.1/docs/cad.md).
 
+## When agents used the repair tools
+
+[Full and Auto results](./verification/#adoption) · [中文](./verification/?lang=zh#adoption) · [Task records](./verification/repair-adoption.json)
+
+In a Full client that displayed the server's startup guide, verified STL deliveries matching the tool output rose from 0/3 to 3/3. Both arms made 12/12 correct decisions. The same three STL tasks also appear in two other comparisons. The new guide is on main. Installer links still use 0.8.1.
+
 ## Paired agent trial · 0.8.1
 
 [Python vs Python + Full MCP](./verification/#paired) · [中文](./verification/?lang=zh#paired) · [Task scores and tool traces](./verification/paired-0.8.1.json)

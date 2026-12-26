@@ -169,6 +169,7 @@ details p {margin-top:4px}
       <a href="verification/textured.glb" download data-zh="下载带贴图的示例">Download textured GLB</a>
       <a id="glb-setup" href="install/#glb" data-zh="单工具接入">GLB-only MCP</a>
       <a id="glb-files" href="verification/#files" data-zh="逐件查看 100 个完整 GLB">100 complete GLBs</a>
+      <a id="agent-repairs" href="verification/#adoption" data-zh="Agent 何时会用 MCP 修复？">When do agents use MCP for repairs?</a>
       <a id="agent-tasks" href="verification/#paired" data-zh="Python 与 MCP 对照 · 均为 12/12">Python vs Python + MCP · both 12/12</a>
     </div>
     <div class="row">
@@ -374,7 +375,7 @@ el("language").onclick = () => {
   el("examples").href = local("integrations/", "integrations/zh.html");
   el("glb-setup").href = local("install/#glb", "install/?lang=zh#glb");
   el("glb-report").href = local("verification/sample-en.html", "verification/sample-zh.html");
-  el("verification").search = el("glb-files").search = el("agent-tasks").search = local("", "?lang=zh");
+  el("verification").search = el("glb-files").search = el("agent-tasks").search = el("agent-repairs").search = local("", "?lang=zh");
   el("repair-example").search = el("cases").search = el("generated").search = el("blender").search = el("spacing").search = el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
   labels.forEach(node => node.textContent = node.dataset[language]);
   el("language").textContent = local("中文","English");
