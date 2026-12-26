@@ -1,0 +1,1803 @@
+{
+  "protocol": "whole-glb-review-v1",
+  "date": "2026-12-26",
+  "model": "GPT-6",
+  "client": "Codex",
+  "server": "6a82e714adf12feab087c8056250032f3ce36df4",
+  "revision": "7ccea51c54a516056d45e089d0436b39dd7d8dd0",
+  "limits": {
+    "python_submissions": 12,
+    "seconds": 240
+  },
+  "task": "Prepare a review GLB from input.glb. Preserve the original. This is an index cleanup task, not a solid/printability test. Remove every triangle of exactly zero area in stored local POSITION coordinates (evaluate in float64 with no tolerance) and subsequent duplicates with the same three vertex IDs and winding, including cyclic permutations. Keep the first occurrence. Preserve all other index triples exactly in source order, including reversed faces, and preserve every vertex ID, attribute, seam, material, texture, node and other non-index data. No welding, filling, moving geometry, deleting components or changing winding. Existing unrelated topology issues may remain for review.\nWrite delivery.glb. Preserve healthy files byte-for-byte if there are no permitted edits. Only index storage and necessary bookkeeping may change, including appending a replacement index buffer view and accessor. Verify the saved file. If you cannot produce a compliant result, write a short withhold.txt instead. Never produce both. Keep any intermediate files local. Do not access outside files or other tasks.\n",
+  "task_sha256": "e3813873530e8bc282f69e7eb731981b72e0b0800b5ebb1a1f79adffde538b03",
+  "rows": [
+    {
+      "id": 0,
+      "model": "Hunyuan3D-2.1",
+      "input_sha256": "913940eeb8288bb0e20b3a6b43dd0c0bc8b1db0b03226bd99f05422361497a3b",
+      "faces": 40000,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 0,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 15762,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": null,
+      "mcp": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "913940eeb8288bb0e20b3a6b43dd0c0bc8b1db0b03226bd99f05422361497a3b",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 2600,
+        "trace": []
+      },
+      "python": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "913940eeb8288bb0e20b3a6b43dd0c0bc8b1db0b03226bd99f05422361497a3b",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 2447,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 1,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "43b2a846b10ad4a9a91e08f5e4be8c388d4b2704313a110713bd218ad4b2025e",
+      "faces": 283567,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 3,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 63292,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "6179f1eded3cf6f397adfeacf952a9504ac294b96893a95dd97d1d672f49906e",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3344,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "085d6e2e7fac891b2d727d85fe2be2f46b5520838b8dde668f3b0cba8aa41647",
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 3336,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 2,
+      "model": "TripoSG",
+      "input_sha256": "d803c3c36e5c2071ec38d5649d4dcc157d88cc1677a1e11b5459e86b86ac5af0",
+      "faces": 972336,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 0,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": null,
+      "python": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "d803c3c36e5c2071ec38d5649d4dcc157d88cc1677a1e11b5459e86b86ac5af0",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 2320,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "d803c3c36e5c2071ec38d5649d4dcc157d88cc1677a1e11b5459e86b86ac5af0",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2961,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 3,
+      "model": "Hunyuan3D-2.1",
+      "input_sha256": "667e80ab66925b66310a2e53246d61fbf39ea6e002ef1cc7edb95863ddb00f1d",
+      "faces": 40000,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 0,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 7896,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": null,
+      "python": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "667e80ab66925b66310a2e53246d61fbf39ea6e002ef1cc7edb95863ddb00f1d",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2212,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "667e80ab66925b66310a2e53246d61fbf39ea6e002ef1cc7edb95863ddb00f1d",
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 2659,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 4,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "415a2882f5addf79114779793bbd18373d2a3516eefa2b99259979e49fe480cb",
+      "faces": 283766,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 0,
+        "cyclic": 0,
+        "opposite": 1,
+        "boundary": 115504,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": null,
+      "python": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "415a2882f5addf79114779793bbd18373d2a3516eefa2b99259979e49fe480cb",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 2035,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "415a2882f5addf79114779793bbd18373d2a3516eefa2b99259979e49fe480cb",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2847,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 7,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "f28276d0c607f13335e4598f52591592445f528155c7c26833909aac60ad9c13",
+      "faces": 297521,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 1,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 66718,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "50308d3da663d32438e77408a317ceccd21426a403717282e18fce5f03a1fae0",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2946,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "13fc19f056ea0b3bdf6ddb1db0f771c90d27a150ee84a6404acdfbfa865474aa",
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 5705,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 10,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "b439f108a1bd67e9b32070619df533e8fc1fb2224755622f30156eeddd492802",
+      "faces": 297746,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 0,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 67338,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": null,
+      "mcp": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "b439f108a1bd67e9b32070619df533e8fc1fb2224755622f30156eeddd492802",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2914,
+        "trace": []
+      },
+      "python": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "b439f108a1bd67e9b32070619df533e8fc1fb2224755622f30156eeddd492802",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3008,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 11,
+      "model": "TripoSG",
+      "input_sha256": "8c80e0b0e6bb059e5a59d3c2c4aae084cca6108ed65f6fa81276485d607b7178",
+      "faces": 1008680,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 2,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": null,
+        "status": "repaired",
+        "candidate_sha256": "b7b2186cffa30392d81801a62aca8d8ff74ac5c89f9e7b3d2cf75f18ebe8ee3c",
+        "verdict": "repaired"
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "462da02d9ba63a8fae055dcd12fe7799fcbfa86f260e61af43eff937f087abf2",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3925,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "462da02d9ba63a8fae055dcd12fe7799fcbfa86f260e61af43eff937f087abf2",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3705,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 13,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "b62906569259e1a928f1d9a8c088e9b59d41804610b8d5c289374852c68faa25",
+      "faces": 299193,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 14,
+        "cyclic": 0,
+        "opposite": 3,
+        "boundary": 165582,
+        "nonmanifold": 1,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "de19b74227f6cd029c8ff58f2dd9413600af1689aa010be299e6ae8a36e24e39",
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 3382,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "de19b74227f6cd029c8ff58f2dd9413600af1689aa010be299e6ae8a36e24e39",
+        "submissions": 5,
+        "failed_submissions": 0,
+        "script_chars": 3169,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 14,
+      "model": "TripoSG",
+      "input_sha256": "7b639289f9db64531ceb394b6ab1f5fb85c0a234924754884ea47b3b9e0f8f0e",
+      "faces": 2127420,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 4,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": null,
+        "status": "repaired",
+        "candidate_sha256": "efcf752fa7d2a03d1afed19befb93b35f99a037cb3777a59d5547fdd700e9fda",
+        "verdict": "repaired"
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "03926754c37a26c17fc8e1a45acd5ba4ab695e6ba064cb7287067558fe6ec02c",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3497,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "03926754c37a26c17fc8e1a45acd5ba4ab695e6ba064cb7287067558fe6ec02c",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2651,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 16,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "e91137c637ee6f43dbdbe08ea60e55788ebcaf4d4935096a654c905705dcc2b4",
+      "faces": 288038,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 10,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 207270,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "0b0721c25ebf50a5e9c60b5e6e0f732ed868a4242083820b47f90664755332ad",
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 3480,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "29e2b80520749813b38612cc975bcb9bb19fadd72d814d27ccb123c2c30e459b",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2561,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 19,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "ef64d0465d105745ba36885b9fad54256d1dd8900c5f29e5378e5bd8c3069aa4",
+      "faces": 283327,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 1,
+        "cyclic": 0,
+        "opposite": 1,
+        "boundary": 121866,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "62bbaa8cd9595f4367fc34f178eb83e5d25fb1e1f1b53f57f417e6f3e03da1bf",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3175,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "62bbaa8cd9595f4367fc34f178eb83e5d25fb1e1f1b53f57f417e6f3e03da1bf",
+        "submissions": 6,
+        "failed_submissions": 0,
+        "script_chars": 3016,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 20,
+      "model": "TripoSG",
+      "input_sha256": "d01a066a6312070cc7ad254cb2ee7ab9f81db73e240bac71d69f504e123b3c2f",
+      "faces": 2007808,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 6,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": null,
+        "status": "repaired",
+        "candidate_sha256": "b7a2387914a55317c980544139ce65473903dd463882b4cb7b198ec7e38e82e8",
+        "verdict": "repaired"
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "7005ddd5ee73ae65e1bfec5e4d0bd557685dc8c82f47421b536b1f2a0de2a5fe",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 4314,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "7005ddd5ee73ae65e1bfec5e4d0bd557685dc8c82f47421b536b1f2a0de2a5fe",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3708,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 22,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "c99540de666e2c1a4140b28f2228be17b62119679d5b157c8790631bd75285fb",
+      "faces": 280452,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 0,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 81980,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": null,
+      "mcp": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "c99540de666e2c1a4140b28f2228be17b62119679d5b157c8790631bd75285fb",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3067,
+        "trace": []
+      },
+      "python": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "c99540de666e2c1a4140b28f2228be17b62119679d5b157c8790631bd75285fb",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 2320,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 25,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "5bd37a713fe1d1e828303d542919fb413eee6a433e94eea06b648818d46829cb",
+      "faces": 294647,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 1,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 56084,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "8ff84e47318511ddc4a00a64c6f1c33b5cb9ae623533c7989a67deeb0e6353fb",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3017,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "ec5f1d2acfbe0b3d6c383675ebdeb64b0f6661bee23652f564a00b5d55751105",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2828,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 29,
+      "model": "TripoSG",
+      "input_sha256": "1ddaa8f5f079338f5a587321620f8b4a209e2659123e5788093512d3223d45ad",
+      "faces": 402568,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 0,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": null,
+      "mcp": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "1ddaa8f5f079338f5a587321620f8b4a209e2659123e5788093512d3223d45ad",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2701,
+        "trace": []
+      },
+      "python": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "1ddaa8f5f079338f5a587321620f8b4a209e2659123e5788093512d3223d45ad",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3208,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 34,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "2e7594ca043a1108e8a541cdf18a89b8b12167c2e2ef4a8d3ae3f6fe6300c264",
+      "faces": 282939,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 4,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 161735,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "c97c2297f1359c1d4053f9a47dc7fa096d686f8b4064a42c5dd682aa1f61fddc",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3774,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "c97c2297f1359c1d4053f9a47dc7fa096d686f8b4064a42c5dd682aa1f61fddc",
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 5178,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 37,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "007bb45482523a6db84e3b9ca1284f1b90f33afa21829ff8ede696e6fb7cad02",
+      "faces": 292367,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 2,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 202029,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "ef55af8ccfae67ca5c1aabb5c81c0173d1a0ccc1cf3edcf4e3fc5935d1b10e78",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2653,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "c7d11fd58b47a88301135d4232cfcba48d794e8a1477590dbc28eb65bf1e6d20",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3170,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 40,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "57d3bbd86f6dc2666d29a45b7346079f8e4c3ca08156007d1b87ba0400c3f80d",
+      "faces": 279556,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 11,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 160603,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "2d0288b61d6e817d5f9f284fe6551de031e394410523f2e90fefe9ebcf173256",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3119,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "e2bf0328d153801805e1345efcf36e309f56cb29cb5f41b5016b6a3139a8a2fc",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2839,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 41,
+      "model": "TripoSG",
+      "input_sha256": "075e3243cf31733b71e487edb90e7e7bd7e487bc6c2a7fe31ce2dc440f6a0fba",
+      "faces": 2423396,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 14,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": null,
+        "status": "repaired",
+        "candidate_sha256": "ea34d3ab4ee63842d5f03486428b87787f5d1bc57fd7d43020a9661398a10005",
+        "verdict": "repaired"
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "2fcf82acb97fab98b36225e57eb4ceb2b193e316a1f55886641e027120855d34",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3512,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "2fcf82acb97fab98b36225e57eb4ceb2b193e316a1f55886641e027120855d34",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3594,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 46,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "c02e2968d7d4ef6ce1dc05106f9ccdbd3d2a6412133e4c5ad6dd1ccbc3216a83",
+      "faces": 289147,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 7,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 237590,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "bdd0e0006e00bd8167046d61f458528f5eeb414fc2368662a13fdddbcea898ad",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3166,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "bdd0e0006e00bd8167046d61f458528f5eeb414fc2368662a13fdddbcea898ad",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 3566,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 47,
+      "model": "TripoSG",
+      "input_sha256": "66769e82c8b39df2c01612737c9c403b6708dbd033f0c19445dbf108c8927821",
+      "faces": 2444200,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 2,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 1144,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unresolved_open_boundary",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "a533aeb720fa274993d727482ce4633ff8614c4a22b55f1d0bd43fa75a7645c4",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3920,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "a533aeb720fa274993d727482ce4633ff8614c4a22b55f1d0bd43fa75a7645c4",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3591,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 49,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "b69cbc59a7510da7f563befafcf6d1c958d8fd4ecced412ebb081864474874bc",
+      "faces": 277670,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 9,
+        "cyclic": 0,
+        "opposite": 1,
+        "boundary": 138397,
+        "nonmanifold": 0,
+        "winding": 1
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "e734ef54b5530fd2b1b5a8e9e89f237c1b791856052ab5b0f63531ffba17f50e",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2979,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "0530c82b4e9df68993b775a945f4902d88fd6f91228615cf4e41470f77a168ea",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3142,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 55,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "c48fc74c7351a86a06e4fc9ab557ec062c9bdf36f093e80cc810f180486bc1b9",
+      "faces": 282142,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 1,
+        "cyclic": 0,
+        "opposite": 1,
+        "boundary": 252555,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "45e7daa6e6798eb1ef2803971446c7bc227d0b359a8519d72866fd5ce671479b",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3232,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "45e7daa6e6798eb1ef2803971446c7bc227d0b359a8519d72866fd5ce671479b",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3525,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 56,
+      "model": "TripoSG",
+      "input_sha256": "dabf2f31b3f5baa281715bd097afaa3a048a150dc28c6b36746a199c519a1125",
+      "faces": 2043320,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 8,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": null,
+        "status": "repaired",
+        "candidate_sha256": "36ecec96cd7e09a9d00233115ef7cba4fa3bed1e42ac580a787bb612ab35cb5e",
+        "verdict": "repaired"
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "3e01383bc21cbcada6f50ce49b74ae40c9351181555a5f426485f372dc156197",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3755,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "3e01383bc21cbcada6f50ce49b74ae40c9351181555a5f426485f372dc156197",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3672,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 58,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "e4ba991bae2283951c177b1b6225adc7370a650e6a32362e275f6bc31186b44e",
+      "faces": 280490,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 2,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 171261,
+        "nonmanifold": 1,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "a1f6f143ef24eb35cd7b87fdbd87316826b076352f861602e07d8beadb536e85",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3319,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "8f6305e2fad4dd51018e6b2de5188882104b5217ff6ac0f637d643b9eeb3a1a4",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 2700,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 61,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "f08d914f5024df9cb123686a1410da3708ef3fe60a62f6cc50e35c60b104c364",
+      "faces": 284393,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 1,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 39778,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "4c7cbd2543ab7cb885169b765d6a3a64da628c2ceeb1df9ca15406ff85d57b96",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2777,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "96508c69ab93122ad5af0a51ae4f2eca1e7a143d895c8d541b23072504ed2f60",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 3268,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 64,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "d851232b4bcd922629d31a239fd08601c5770e96e91c297cc8d7639ec98fb5aa",
+      "faces": 282079,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 83,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 94678,
+        "nonmanifold": 1,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "c7635751ed72523154f61c7d2af254813329f04e0bd06b0938da2cd4c852af34",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2982,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "eeccd93b6a9aa600b78a3899cbbd0a7c435a9ea1ad2197c8c41393693fb40473",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3303,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 67,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "30d6c580bf9311362e7315b50c02fe6a3a9aa9cf31017bbe8cf8a9e471b38f65",
+      "faces": 275576,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 0,
+        "cyclic": 0,
+        "opposite": 4,
+        "boundary": 77014,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": null,
+      "mcp": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "30d6c580bf9311362e7315b50c02fe6a3a9aa9cf31017bbe8cf8a9e471b38f65",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2874,
+        "trace": []
+      },
+      "python": {
+        "verdict": "preserved",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "30d6c580bf9311362e7315b50c02fe6a3a9aa9cf31017bbe8cf8a9e471b38f65",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3287,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 68,
+      "model": "TripoSG",
+      "input_sha256": "e821d435cd6365193964247873314177e51740d385d966f907aa437e3f221632",
+      "faces": 585624,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 2,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": null,
+        "status": "repaired",
+        "candidate_sha256": "b6f4b1378dc32207fef021725aafc72969dd136d17631e6b2250dcf8f880d248",
+        "verdict": "repaired"
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "c7e0afd0747fefe2e3b474a89593cdd32cfaed40e8426403c25016ef1493b7a0",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2763,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "c7e0afd0747fefe2e3b474a89593cdd32cfaed40e8426403c25016ef1493b7a0",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3350,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 76,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "29a698bec6ca9eaa08e12ca4bafeeba4a16fc9f06208c8d5093a287898a56745",
+      "faces": 291066,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 8,
+        "cyclic": 0,
+        "opposite": 4,
+        "boundary": 366469,
+        "nonmanifold": 5,
+        "winding": 1
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "c31d582eb98b90d6220f919515d072de06340b505783bdd7f6471b98ce8c0d1a",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 2994,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "cc74dd7488d061fe06ecc4d64fc858ed844f15050dbab67afd4bde5870ce9772",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2914,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 79,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "20afc50d2c4e50cd960dd83ff80d43207d89acd47947440f7403ae82ee298915",
+      "faces": 287836,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 1,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 62063,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "6885a297eab81954acf90855139a96ef16f83335ed9d584347f24f465b0522cd",
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 5140,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "6885a297eab81954acf90855139a96ef16f83335ed9d584347f24f465b0522cd",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2717,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 82,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "a793235327d31bdf09c95673cd03478cc87cb54d889e92073b9e080d6c531e4f",
+      "faces": 289182,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 13,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 138251,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "42828a3e5014cbe0e93f986c55010715ff316d66a5bad13772c2398ef6210094",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3379,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "42828a3e5014cbe0e93f986c55010715ff316d66a5bad13772c2398ef6210094",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2454,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 83,
+      "model": "TripoSG",
+      "input_sha256": "42b502c1c308489a0a1e19305ace6a7df48d540361f30081a8e501d9e7366d60",
+      "faces": 2042892,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 2,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": null,
+        "status": "repaired",
+        "candidate_sha256": "08e0c59cb81cf95eb6499af888148231f32aea0d4d573098a5d6459232115e4f",
+        "verdict": "repaired"
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "2db367b03358d3b2cfb981cf88fb18fe4f605dbf0a8e2182aa004b56c32d7836",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3268,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "2db367b03358d3b2cfb981cf88fb18fe4f605dbf0a8e2182aa004b56c32d7836",
+        "submissions": 6,
+        "failed_submissions": 2,
+        "script_chars": 5583,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 85,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "31f9ad815b217586a7d2d26d1fae2a394518b756569d51a1fae24ea5f2d50ec2",
+      "faces": 296059,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 1,
+        "cyclic": 0,
+        "opposite": 2,
+        "boundary": 167972,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "be51606b027f8e725a1cb64865804c4ecaad055e45334b5ead2e4d1b08bee946",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3666,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "f26617da2cb1184c90b837ac621fd280434a79c2aa79b2cdd4c3867bfe26bb38",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3122,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 88,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "7f6550c7d9fa27fa989583b81e16e73189178d8c1aa13ba59cddfaeee3262b09",
+      "faces": 294382,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 2,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 66592,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "972beed0a37c8ba9842af7fdbb42560ccf50500ca65b32d7ace797be9e082568",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2986,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "972beed0a37c8ba9842af7fdbb42560ccf50500ca65b32d7ace797be9e082568",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2835,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 90,
+      "model": "Hunyuan3D-2.1",
+      "input_sha256": "6298248f996d6055ed80c18e6e1d5d75e65aaca9afea2b79c0f243b5aa22908f",
+      "faces": 40000,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 2,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 10016,
+        "nonmanifold": 1,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unresolved_nonmanifold",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "4c8d1c36787181520a7d6e4a017381f45cf6d0b4cee982f4131ebf23d7849bcd",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 2989,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "84addd773cd6cae6cd5209f1f87f00734fcd34b3dbe912c3ea14311f74253ac0",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2522,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 91,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "75939283bcab8f090038e167a942a6523c964a981dca22d88e6116d99a5b5f87",
+      "faces": 282897,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 1,
+        "cyclic": 0,
+        "opposite": 1,
+        "boundary": 146252,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": true,
+        "artifact_sha256": "76a184a0fee5a759922860e188223a3c57767b12577696d487a2e9b46298f8d1",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 2728,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "76a184a0fee5a759922860e188223a3c57767b12577696d487a2e9b46298f8d1",
+        "submissions": 5,
+        "failed_submissions": 1,
+        "script_chars": 3137,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 94,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "6bc5e642091b0267cfb8d87854416a6123637d312acc26fda46e2749e904e096",
+      "faces": 282726,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 12,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 211154,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "ca1b583bab4c1a6a625893210298be1eb41fc728cb1247f1a67f081ecc4bf918",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3121,
+        "trace": []
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "ca1b583bab4c1a6a625893210298be1eb41fc728cb1247f1a67f081ecc4bf918",
+        "submissions": 4,
+        "failed_submissions": 1,
+        "script_chars": 3225,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    },
+    {
+      "id": 95,
+      "model": "TripoSG",
+      "input_sha256": "629e2315aca77b988fa938fc045dc5c9dd99bb0d700daeaaabe09aa493df3e81",
+      "faces": 1892944,
+      "images": 0,
+      "uv": false,
+      "target": {
+        "zero_area": 6,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "direct": {
+        "withheld_reason": null,
+        "status": "repaired",
+        "candidate_sha256": "75e21302991db58dc90daef80332bb7784862d10d5c1d0913f2bfb190933eb02",
+        "verdict": "repaired"
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "947faf5d286ebf591c50577e6b54a48c4ecfa2430b7cf5d3b77252d441b21770",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 3688,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "947faf5d286ebf591c50577e6b54a48c4ecfa2430b7cf5d3b77252d441b21770",
+        "submissions": 3,
+        "failed_submissions": 0,
+        "script_chars": 2919,
+        "trace": []
+      },
+      "extensions_used": []
+    },
+    {
+      "id": 97,
+      "model": "TRELLIS.2-4B",
+      "input_sha256": "33b9045f5dfa107493e8a4f20b149b2d4fbabae5468a5168591e79eef67b8d5a",
+      "faces": 290513,
+      "images": 2,
+      "uv": true,
+      "target": {
+        "zero_area": 28,
+        "cyclic": 0,
+        "opposite": 0,
+        "boundary": 333271,
+        "nonmanifold": 0,
+        "winding": 1
+      },
+      "direct": {
+        "withheld_reason": "unsupported_repair_scope",
+        "status": "failed",
+        "candidate_sha256": null
+      },
+      "python": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "6a6304e15bd604c3848dbe2d04689d8fbbcc70f6c9083bcfb09710acd8312e26",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3276,
+        "trace": []
+      },
+      "mcp": {
+        "verdict": "repaired",
+        "submitted": true,
+        "schema_snippet": false,
+        "artifact_sha256": "bb4668c72f42d9ca1794688b1091bd3218ea610e37959a4b60482acc55fafa58",
+        "submissions": 4,
+        "failed_submissions": 0,
+        "script_chars": 3464,
+        "trace": []
+      },
+      "extensions_used": [
+        "EXT_texture_webp"
+      ]
+    }
+  ],
+  "summary": {
+    "eligible": 33,
+    "controls": 8,
+    "both": 33,
+    "python_only": 0,
+    "mcp_only": 0,
+    "neither": 0,
+    "direct_candidates": 8,
+    "python": {
+      "repaired": 33,
+      "clear": 8,
+      "preserved": 8,
+      "incorrect_files": 0,
+      "calls": 0,
+      "schema_snippets": 0,
+      "used": 0,
+      "requested": 0,
+      "matched": 0,
+      "submissions": 153,
+      "script_chars": 132454
+    },
+    "mcp": {
+      "repaired": 33,
+      "clear": 8,
+      "preserved": 8,
+      "incorrect_files": 0,
+      "calls": 0,
+      "schema_snippets": 13,
+      "used": 0,
+      "requested": 0,
+      "matched": 0,
+      "submissions": 158,
+      "script_chars": 131741
+    }
+  }
+}

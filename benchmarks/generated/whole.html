@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#103743">
-<meta name="description" content="Inspect individual GLB reports, compare self-intersection searches and review a paired Codex trial with and without Mesh Repair MCP 0.8.1.">
+<meta name="description" content="Compare Python with and without Mesh Repair MCP on 41 whole GLBs. Explore detailed topology and intersection checks on 100 original 3D Arena files.">
 <title>Whole-mesh verification · Mesh Repair MCP</title>
 <style>
 :root{--ink:#103442;--mute:#506976;--rule:#d1dedf;--green:#00796b;--paper:#f5f8f7;--dark:#103743;--aqua:#63e6c7;--warn:#99440b}
@@ -69,19 +69,19 @@ td small{display:block;color:var(--mute);margin-top:2px;font-weight:400;white-sp
 .fill{display:inline-block;width:68px;height:7px;background:#e2eceb;margin-right:10px;vertical-align:2px;border-radius:2px;overflow:hidden}
 .fill i{display:block;height:100%;background:var(--green)}
 .completes{min-width:3ch;display:inline-block}
-#paired,#adoption{margin:20px 0 26px;scroll-margin-top:16px}
-#paired h3,#adoption h3{margin:0}
-#paired>p,#adoption>p{margin:10px 0 15px;font-size:14px}
-#adoption{padding-bottom:22px;border-bottom:1px solid var(--rule)}
-#adoption #adoptionLead{font-size:16px;font-weight:650;color:var(--ink)}
+#whole-agents,#paired,#adoption{margin:20px 0 26px;scroll-margin-top:16px}
+#whole-agents h3,#paired h3,#adoption h3{margin:0}
+#whole-agents>p,#paired>p,#adoption>p{margin:10px 0 15px;font-size:14px}
+#whole-agents,#adoption{padding-bottom:22px;border-bottom:1px solid var(--rule)}
+#whole-agents #wholeLead,#adoption #adoptionLead{font-size:16px;font-weight:650;color:var(--ink)}
 #adoptionSummary td:nth-child(3){background:#e7f7f1;font-weight:680}
 #adoptionSummary td:first-child{white-space:normal;min-width:164px}
-#adoption details .panel{margin-top:10px}
+#whole-agents details .panel,#adoption details .panel{margin-top:10px}
 #adoption details td small{max-width:34ch;margin-left:auto;overflow-wrap:anywhere}
 #pairedSummary{margin-top:14px}
-#pairedSummary tr:first-child td{background:#e7f7f1;font-size:16px;font-weight:700}
+#wholeSummary tr:first-child td,#pairedSummary tr:first-child td{background:#e7f7f1;font-size:16px;font-weight:700}
 #pairedSummary tr:nth-child(6) td{border-top:2px solid var(--rule)}
-#pairedSummary td:first-child,#pairedSummary th{white-space:normal}
+#wholeSummary td:first-child,#wholeSummary th,#pairedSummary td:first-child,#pairedSummary th{white-space:normal}
 #pairedSummary td:not(:first-child){width:26%}
 #pairedCases{margin-top:12px}
 #workbench{padding:18px 21px}
@@ -124,7 +124,7 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 <a class="brand" href="../" id="home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path fill="#00796b" d="M13 0 25 7v12L13 26 1 19V7Z"/><path d="M1 7l12 6 12-6M13 13v13M1 19 13 0l12 19" fill="none" stroke="#fff" stroke-width="1.1"/></svg>Mesh Repair MCP</a>
 <nav><a href="#files" class="wide" data-zh="逐件查看">Files</a><a href="#agents" class="wide" data-zh="智能体测试">Agent trials</a><a href="study.json" download>JSON ↓</a><button id="language" type="button">中文</button></nav>
 </header>
-<noscript><a href="study.json">Open the study data · 查看原始数据</a> · <a href="paired-0.8.1.json">Paired trial · 配对试验</a></noscript>
+<noscript><a href="study.json">Open the study data · 查看原始数据</a> · <a href="paired-0.8.1.json">Paired trial · 配对试验</a> · <a href="whole-agents.json">Whole GLB trial · 整模试验</a></noscript>
 <div class="hero">
 <div>
 <div class="eyebrow" id="label"></div>
@@ -173,6 +173,17 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 <section id="agents">
 <div class="row"><h2><span class="num">04</span><span data-zh="智能体交付测试">Agent delivery trials</span></h2>
 <a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/agent-evaluation.md" data-zh="复现实验 ↗">Reproduce the trial ↗</a></div>
+<div id="whole-agents">
+<div class="row"><h3 data-zh="完整 GLB 上的配对修复试验">Paired repairs on whole GLBs</h3>
+<a href="whole-agents.json" download data-zh="下载 41 对记录 ↓">Download 41 pairs ↓</a></div>
+<p id="wholeLead"></p>
+<p data-zh="41 份原始 3D Arena 文件共约 2,582 万个三角面。33 份需要清理，共有 264 个零面积面。另 8 份只检查能否逐字节保留。每份文件每组各用一个独立 GPT-6 Codex 上下文，两组都能运行 Python，接入组可自行选择新版 Full MCP。">The 41 original 3D Arena files contain 25.82 million triangles. We found 264 zero-area triangles across 33 files. Eight others required byte-for-byte preservation. Each file went to two fresh GPT-6 Codex contexts. Both could run Python and one could also use the updated Full MCP server.</p>
+<div class="panel scroll" id="wholeSummary"></div>
+<p id="wholeUsage"></p>
+<p data-zh="工具单独运行时，33 份中有 8 份生成了通过复验的副本。23 份声明了不支持清理的扩展，另 2 份清理后仍有开放边界或非流形边。这个对照没有 Agent 参与。">In a separate scripted run, the tool returned 8 verified copies out of 33. It withheld 23 files with unsupported extensions and two with remaining open or non-manifold edges. No agents took part in this control.</p>
+<p class="note" data-zh="通过清理要求只删除允许移除的面，逐项保留其余索引、顶点属性和贴图。更严格的一行还要求没有反向重叠面、开放边界、非流形边和绕序异常。UV 接缝也会产生开放边界。单轮结果不能证明普遍优势，也不代表已通过自交、渲染或打印验收。">Cleanup requires exact retained indices, vertex attributes and texture data. The extra check also excludes opposite pairs, open boundaries, non-manifold edges and winding conflicts. UV seams can register as open boundaries. A single run cannot establish a general advantage. It leaves self-intersections, rendering and printability untested.</p>
+<details><summary data-zh="逐件查看目标、交付和工具调用">Inspect each target, delivery and tool use</summary><div class="panel scroll" id="wholeRows"></div></details>
+</div>
 <div id="adoption">
 <div class="row"><h3 data-zh="智能体什么时候会选用 MCP 修复？">When do agents choose MCP for repairs?</h3>
 <a href="repair-adoption.json" download data-zh="下载逐题记录 ↓">Download task records ↓</a></div>
@@ -347,6 +358,41 @@ function detail(row){
   el("detail").showModal();
   el("detail").scrollTop=0;
 }
+function wholeTrial(){
+  const {rows,summary:s}=study.whole;
+  const ratio=(a,b)=>a+"/"+b;
+  const repaired=side=>ratio(s[side].repaired,s.eligible);
+  el("wholeLead").textContent=tr(
+    "Verified index cleanup · Python "+repaired("python")+" · Python + MCP "+repaired("mcp"),
+    "索引清理通过 · Python "+repaired("python")+" · Python + MCP "+repaired("mcp"));
+  const counts=(label,key,n)=>[label,...["python","mcp"].map(side=>ratio(s[side][key],n))];
+  el("wholeSummary").innerHTML=table([tr("Saved file","文件复验"),"Python","Python + MCP"],[
+    counts(tr("Verified cleanup","指定清理通过"),"repaired",s.eligible),
+    counts(tr("Also free of indexed flags","且无剩余索引异常"),"clear",s.eligible),
+    counts(tr("Unchanged controls","原样保留对照件"),"preserved",s.controls),
+    counts(tr("Incorrect files submitted","交付错误文件"),"incorrect_files",rows.length)
+  ]);
+  const x=s.mcp;
+  el("wholeUsage").textContent=tr(
+    "On "+ratio(x.schema_snippets,s.eligible)+" repair tasks, agents queried the GLB tool schema in a successful script. "+
+    "The proxy recorded no MCP tool calls across all "+rows.length+" connected attempts. Both arms used Python to edit files. "+
+    "This run measures the effect of offering MCP access. It cannot establish what using the tool would change.",
+    "接入组有 "+ratio(x.schema_snippets,s.eligible)+" 份修复任务在成功运行的脚本中查询了 GLB 工具参数。"+
+    rows.length+" 次接入尝试中，代理没有记录到任何 MCP 工具调用。两组都用 Python 编辑文件。"+
+    "本轮只能评估提供 MCP 访问权限的效果，无法判断实际使用工具会带来多大变化。");
+  const result=r=>r.verdict==="repaired"?tr("Repaired","清理通过"):
+    r.verdict==="preserved"?tr("Unchanged","原样保留"):'<span class="warn">'+esc(r.verdict)+'</span>';
+  const flags=t=>[
+    ["opposite",tr("Opposite pairs","反向重叠")],["boundary",tr("Boundary","边界")],
+    ["nonmanifold",tr("Non-manifold","非流形")],["winding",tr("Winding","绕序")]
+  ].filter(([key])=>t[key]).map(([key,label])=>label+" "+num(t[key])).join("<br>")||tr("None","无");
+  el("wholeRows").innerHTML=table([tr("Source","来源"),tr("Faces","三角面"),tr("To remove","应移除"),
+    "Python","Python + MCP",tr("MCP calls","工具调用"),tr("Tool alone","工具单跑"),tr("Flags after exact cleanup","目标仍有的异常")],rows.map(row=>[
+      idOf(row)+'<small>'+esc(row.model)+'</small>',num(row.faces),num(row.target.zero_area+row.target.cyclic),
+      result(row.python),result(row.mcp),num(row.mcp.trace.length),
+      !row.direct?"—":row.direct.candidate_sha256?tr("Verified","通过"):tr("Withheld","未出件"),flags(row.target)
+  ]));
+}
 function adoptionTrial(){
   const data=study.adoption;
   const groups=[
@@ -416,6 +462,7 @@ function pairedTrial(){
       '<small>'+esc([...new Set(mcp.cases[i].tools)].join(", "))+'</small>']));
 }
 function agents(){
+  wholeTrial();
   adoptionTrial();
   pairedTrial();
   const names={copy:tr("Copy input","直接复制"),ungated:tr("NumPy without checks","NumPy 无验收"),python:tr("Python with checks","Python 含验收"),mcp:tr("Scripted MCP","脚本调用 MCP"),trimesh:"Trimesh",pymeshlab:"PyMeshLab",blender:"Blender"};

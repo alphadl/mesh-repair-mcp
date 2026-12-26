@@ -13,6 +13,7 @@ if not __package__:
     sys.path.insert(0, str(HERE.parents[1]))
 
 from benchmarks.agent_delivery.adoption import ADOPTION, validate as check_adoption
+from benchmarks.agent_delivery.whole_trial import LEDGER, validate as check_whole
 
 PAIRED = HERE.parent / "agent_delivery" / "paired-0.8.1.json"
 
@@ -144,15 +145,19 @@ def check_paired(data):
     json.dumps(data, allow_nan=False)
 
 
-def build(data, paired, adoption, dest):
+def build(data, paired, adoption, whole, dest):
     from agentic_mesh.glb_demo import textured_sample
     from mesh_repair_advanced.glb import run_glb
 
     template = (HERE / "whole.html").read_text(encoding="utf-8")
     require(template.count("__STUDY_DATA__") == 1, "Missing study data slot")
-    payload = json.dumps({**data, "paired": paired, "adoption": adoption}, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    payload = json.dumps(
+        {**data, "paired": paired, "adoption": adoption, "whole": whole},
+        ensure_ascii=False, separators=(",", ":"), allow_nan=False,
+    )
     dest.mkdir(parents=True, exist_ok=False)
     (dest / "study.json").write_bytes((HERE / "study.json").read_bytes())
+    (dest / LEDGER.name).write_bytes(LEDGER.read_bytes())
     (dest / ADOPTION.name).write_bytes(ADOPTION.read_bytes())
     (dest / PAIRED.name).write_bytes(PAIRED.read_bytes())
     page = template.replace("__STUDY_DATA__", payload.replace("<", r"\u003c"))
@@ -180,6 +185,9 @@ def main():
     check_paired(paired)
     adoption = json.loads(ADOPTION.read_text(encoding="utf-8"))
     check_adoption(adoption)
+    whole = json.loads(LEDGER.read_text(encoding="utf-8"))
+    check_whole(whole)
+    print("Paired whole GLBs", whole["summary"])
     print("GLB", Counter(r["status"] for r in data["delivery"]))
     for name in ("baseline", "optimized", "extended"):
         rows = [r[name] for r in data["intersections"]]
@@ -190,7 +198,7 @@ def main():
     for arm in paired["arms"]:
         print(paired["protocol"], arm["mode"], arm["metrics"]["completion"]["count"], "/ 12")
     if args.out:
-        build(data, paired, adoption, args.out)
+        build(data, paired, adoption, whole, args.out)
 
 
 if __name__ == "__main__":

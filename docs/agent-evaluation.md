@@ -11,6 +11,63 @@ separate.
 | External agent | Parameterized variants with one workspace and one model context per task | Artifact scores plus operator-reported model, client and optional metering |
 | Whole-file study | 100 pinned, unmodified 3D Arena GLBs | Observed risks and independently checked index cleanup where available |
 
+## Paired cleanup of whole GLBs
+
+[Inspect all 41 pairs](https://liamding.cc/mesh-repair-mcp/verification/#whole-agents) · [Task, hashes and outcomes](../benchmarks/agent_delivery/whole-agents.json) · [Grader](../benchmarks/agent_delivery/whole_trial.py)
+
+One paired run found **33/33** verified repairs with Python and **33/33** with Python plus optional Full MCP. The observed difference was 0 percentage points. The two arms passed exactly the same files.
+
+| Outcome | Python | Python + MCP |
+| --- | ---: | ---: |
+| Exact review repair | 33/33 | 33/33 |
+| Repair with zero residual indexed flags | 8/33 | 8/33 |
+| Byte-identical controls | 8/8 | 8/8 |
+| Incorrect files submitted | 0/41 | 0/41 |
+| Python submissions including startup | 153 | 158 |
+| Python characters after startup | 132,454 | 131,741 |
+| MCP tool calls across all files | — | 0 |
+
+In 13 of the 33 repair tasks, connected agents queried the GLB tool schema in a successful Python submission. Across all 41 connected attempts the proxy recorded zero tool calls, and no submitted script called the tool helper. A separate smoke test through the same client returned a verified candidate for file 011.
+
+The comparison measures the effect of **offering** MCP in this client. Both groups solved the tasks in Python. With no discordant repair pairs, we cannot infer a reliability advantage, equivalence or the effect of actually using MCP. We ran one attempt per file and arm, with no cross-model replication. Script length and submission counts cannot establish token cost or speed.
+
+### What was actually wrong with the files
+
+We selected all 35 originals with a degenerate or duplicate flag in the [pinned 100-file audit](../benchmarks/generated/results.json), plus two unflagged controls per generator (IDs 000, 022, 029, 003, 010 and 002). We used the original files at full resolution. Selection did not depend on whether MCP could edit the file. The 41 static, single-primitive GLBs contain 25,820,465 triangles, ranging from 40,000 to 2,444,200 per file.
+
+The task allowed deleting exact zero-area triangles and later repetitions of the same oriented index triple. We determined eligibility from the original bytes before scoring. Two flagged files (004 and 067) had only oppositely oriented pairs, which the task protected. Together with the six other controls they had to stay byte-identical. Those eight never enter the repair denominator.
+
+The 33 repair inputs included 23 TRELLIS.2-4B, nine TripoSG and one Hunyuan3D-2.1 file. Of these, 24 had UVs and two embedded images each. Across 23,228,021 input triangles, only 264 had zero area (median three per file). No positive-area same-winding duplicates remained after removing those faces. This is a test of precise editing on large real files. It says little about reconstructing missing surfaces or correcting complex topology.
+
+### Paired protocol
+
+On 26 December 2026 one fresh GPT-6 Codex context handled each file in each arm. The 82 attempts used separate folders. We shuffled sorted source IDs with Python seed 12026, alternated which arm came first and issued no follow-up repair advice. Two Python workers asked for context before starting. Both received the same explanation of the public dataset and the runner, without the comparison conditions or any technical hints. Operators supplied the client and model identity. Neither arm saw source labels, the expected edit count, prior attempts or the grader. This is an internally run test with independent contexts, without third-party replication.
+
+Both arms had Python 3.12, NumPy 2.3.5 and Trimesh 5.2.2. Every submission started a fresh Python interpreter with local files retained. A common first submission showed the same task and counted toward the 12 submissions and 240 seconds allowed per attempt. We counted submitted Python characters after that first step, including retries. The clock ran from the first submission through the last executed snippet. The cooperative runner limited file access and blocked subprocesses and networking from submitted code. It does not provide hostile-code isolation.
+
+The treatment added a [Full MCP server at 6a82e71](https://github.com/alphadl/mesh-repair-mcp/commit/6a82e714adf12feab087c8056250032f3ce36df4) via stdio, including the startup instructions newer than PyPI 0.8.1. The agent could list tools, inspect a schema or call a tool from Python. Calls were optional. This Python-first interface and the explicit index algorithm in the prompt may both favor handwritten code. A client presenting native tool cards could produce different choices.
+
+### What counts as success
+
+The grader reopens the saved artifact independently of the server. It recomputes zero area using a float64 cross product on stored positions and preserves the first cyclic occurrence of every positive-area oriented triangle. It checks the exact remaining vertex IDs in order, normalized declarations and all non-index buffer views, including embedded image bytes. A missing file, refusal, invalid result, modified original or over-budget attempt earns no repair credit. We also report how many accepted files have no remaining indexed boundaries, non-manifold edges, winding conflicts or opposite pairs. UV seams may explain open boundaries. Neither measure tests self-intersections, renders, printability or design intent. For example, assets 000, 003 and 090 each retain an existing mismatch between a declared image type and its payload. Preserving those bytes is correct under this task. It does not fix the mismatch.
+
+A proxy recorded MCP tool calls separately from discovery. As a supplemental diagnostic, `schema_snippet` marks a successful Python submission containing a top-level query for the GLB tool schema. We counted this from submitted code, outside the proxy call totals. A candidate match requires a cleanup request on the original, an observed candidate hash before submission and a successful delivery with that same hash. A diagnosis, a post-delivery audit or an independently written file does not establish use of the tool's repair.
+
+For an additional coverage check we called `mesh_glb_audit` directly on all 33 eligible originals with `repair=true` and `strict=false`. Eight TripoSG review copies passed the same grader. The tool withheld 23 assets declaring `EXT_texture_webp` because its cleanup scope excludes declared extensions. Two more retained open boundaries or non-manifold edges. The candidate hashes agree with the [previous whole-file measurements](../benchmarks/generated/study.json). This scripted control uses a narrower write policy and has no Python fallback. Its 8/33 measures coverage under that policy, outside the agent comparison.
+
+### Recount or regrade
+
+Run from the repository root. The first command needs only the published records. The others use NumPy and the original assets from [3D Arena](../benchmarks/generated/README.md#whole-file-measurements), named by three-digit ID. The trial publishes measurements and hashes, with source and output meshes kept out of this repository.
+
+```sh
+python -m benchmarks.agent_delivery.whole_trial
+python -m benchmarks.agent_delivery.whole_trial --originals originals --prepare attempts
+# Run each independent attempt in its own folder before the final command.
+python -m benchmarks.agent_delivery.whole_trial --originals originals --attempts attempts
+```
+
+The second command verifies the targets and writes two copies per original (about 1.34 GB total) into a new directory. Give each context access only to its assigned folder, such as `attempts/python/019/` or `attempts/mcp/019/`. Each starts with `input.glb` and the ledger's UTF-8 `task` string in `TASK.txt`. The agent writes either `delivery.glb` or `withhold.txt`. The third command prints local artifact verdicts and hashes. It cannot recover model decisions, call timing or budget enforcement from geometry alone.
+
 ## Choosing a repair tool
 
 [Open all three comparisons](https://liamding.cc/mesh-repair-mcp/verification/#adoption) · [Inspect the 58 decisions and reduced call records](../benchmarks/agent_delivery/repair-adoption.json)
