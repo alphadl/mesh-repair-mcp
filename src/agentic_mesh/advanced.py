@@ -64,6 +64,59 @@ CAD_TOOLS = frozenset((*FAMILIES["cad"], "mesh_compare"))
 CORE_TOOLS = CAD_TOOLS | AUTO_TOOLS
 
 
+def suggest_cleanup(report, arguments, *, cad):
+    """Attach a possible follow-up to a read-only check, never execute it."""
+    topology = report.get("topology")
+    if not topology or report["status"] == "ready" or report["unknown_checks"]:
+        return
+    # Neither repair workflow can carry an independent reference. OBJ checks
+    # may also accept attributed meshes outside the plain cleanup reader.
+    source = Path(report["input_path"])
+    if source.suffix.lower() not in {".stl", ".npz"} or "reference_path" in arguments:
+        return
+    # Use the writer's path policy, including macOS system aliases. Never
+    # suggest a write beside a symlink target by returning its resolved path.
+    from mesh_repair_advanced.auto_repair import _local_path
+
+    try:
+        if _local_path(arguments["input_path"]) != source:
+            return
+    except (OSError, ValueError, RuntimeError):
+        return
+    if cad and "plan_id" in report:
+        return
+    # Duplicate triangles can also trip the intersection check. Never propose
+    # cleaning arbitrary intersections, holes or failed design constraints.
+    allowed = {"topology"}
+    if topology["duplicate_faces"]:
+        allowed.add("self_intersections")
+    if set(report["failed_checks"]) - allowed:
+        return
+    if not (
+        topology["duplicate_faces"]
+        or topology["degenerate_faces"]
+        or topology["inward_components"]
+        or topology["winding_consistent"] is False
+    ):
+        return
+
+    args = dict(arguments, input_path=str(source), profile=arguments.get("profile", "solid"))
+    if "plan_id" in report:
+        args["expected_plan_id"] = report["plan_id"]
+    name = "mesh_fix" if cad else "mesh_auto_repair"
+    report["repair_option"] = {"name": name, "arguments": args}
+    guidance = (
+        "Review the staged candidate. Use mesh_deliver only if ready."
+        if cad else
+        "It writes a fresh report directory. Use output_path only if status=ready "
+        "and export_verified=true. Otherwise review the remaining checks."
+    )
+    report["next_step"] = (
+        f"If repair is authorized, try {name} with repair_option.arguments for "
+        f"duplicate/degenerate face cleanup and winding correction. {guidance}"
+    )
+
+
 def catalog(allow_code_execution=False):
     """Derive the unified catalog from the dispatcher's live schemas."""
     tools = [

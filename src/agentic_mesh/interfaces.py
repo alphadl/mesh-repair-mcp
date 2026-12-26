@@ -214,10 +214,16 @@ def tool_catalog(
 ) -> list[dict]:
     tools = advanced.catalog(allow_code_execution)
     names = _subset(cad, auto, core, glb)
-    if names is None or "mesh_auto_repair" in names:
-        for tool in tools:
-            if tool["name"] == "mesh_fix":
-                tool["description"] += " For a one-step report and verified copy use mesh_auto_repair."
+    for tool in tools:
+        if tool["name"] == "mesh_check":
+            repair = "mesh_fix" if cad else "mesh_auto_repair"
+            tool["description"] = (
+                "Read-only. For authorized duplicate/degenerate face cleanup or winding repair, "
+                f"see {repair}. A failed check may include an optional repair_option. "
+                + tool["description"].removeprefix("Read-only. ")
+            )
+        if tool["name"] == "mesh_fix" and not cad:
+            tool["description"] += " For a one-step report and verified copy use mesh_auto_repair."
     if names is not None:
         return [tool for tool in tools if tool["name"] in names]
     return [tool.describe() for tool in TOOLS.values()] + tools
@@ -379,6 +385,11 @@ class StdioSession:
                                 paths[key] = str(file)
                         params = {**params, "arguments": paths}
                     result = self.advanced.call(params)
+                    if name == "mesh_check" and not result["isError"]:
+                        report = result["structuredContent"]
+                        advanced.suggest_cleanup(report, params["arguments"], cad=self.cad)
+                        if "repair_option" in report:
+                            result = _tool_result(report)
                     if result["isError"]:
                         error = result["structuredContent"]["error"]
                         if (

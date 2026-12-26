@@ -46,12 +46,13 @@ class CadToolsTests(unittest.TestCase):
             code = main([str(arg) for arg in args])
         return code, stream.getvalue()
 
-    def server(self, cad=True, project_dir=None):
+    def server(self, cad=True, project_dir=None, **mode):
         server = StdioSession(
             Workspace(self.workspace),
             cad=cad,
             project_dir=project_dir,
             allow_code_execution=True,
+            **mode,
         )
         server.handle(
             {
@@ -134,6 +135,79 @@ class CadToolsTests(unittest.TestCase):
         self.assertEqual(reply["structuredContent"], report)
         self.assertEqual(self.input.read_bytes(), original)
         self.assertFalse((self.workspace / "advanced").exists())
+
+    def test_check_offers_an_executable_cleanup_without_writing(self):
+        self.write(self.faces + [self.faces[0]])
+        original = self.input.read_bytes()
+        args = dict(input_path=str(self.input.resolve()), profile="surface",
+                    acceptance={"expected_components": 1})
+        for mode in ({}, {"auto": True}, {"core": True}, {"cad": True}):
+            with self.subTest(mode=mode):
+                server = self.server(**({"cad": False} | mode))
+                before = set(self.root.rglob("*"))
+                reply = self.rpc(server, "mesh_check", **args)["result"]
+                self.assertEqual(set(self.root.rglob("*")), before)
+                report = reply["structuredContent"]
+                self.assertEqual(json.loads(reply["content"][0]["text"]), report)
+                self.assertEqual(report["status"], "failed")
+                name = "mesh_fix" if mode.get("cad") else "mesh_auto_repair"
+                self.assertIn(name, report["next_step"])
+                catalog = {t["name"]: t for t in tool_catalog(**mode)}
+                self.assertIn(name, catalog["mesh_check"]["description"])
+                option = report["repair_option"]
+                self.assertEqual(option["name"], name)
+                self.assertEqual(option["arguments"], args)
+                if mode.get("cad"):
+                    self.assertNotIn("mesh_auto_repair", report["next_step"])
+                else:
+                    reply = self.rpc(server, name, **option["arguments"])["result"]
+                    result = reply["structuredContent"]
+                    self.assertEqual(result["status"], "ready")
+                    self.assertTrue(result["export_verified"])
+                    saved = mesh_check(**(args | {"input_path": result["output_path"]}))
+                    self.assertEqual(saved["status"], "ready")
+                self.assertEqual(self.input.read_bytes(), original)
+
+    def test_cleanup_preserves_the_drawing_or_omits_the_option(self):
+        from agentic_mesh.plate_demo import write_stl
+
+        source = self.root.resolve() / "part.stl"
+        mesh = load_mesh(self.input)
+        triangles = mesh.vertices[mesh.faces]
+        triangles[0] = triangles[0, ::-1]
+        write_stl(source, triangles)
+        server = self.server(cad=False)
+        request = "1x1x1 mm plate, tolerance 0.01 mm"
+        plan = mesh_check(requirements=request)["plan"]
+        for drawing in ({"plan": plan}, {"requirements": request}):
+            args = dict(input_path=str(source), profile="solid", **drawing)
+            reply = self.rpc(server, "mesh_check", **args)["result"]["structuredContent"]
+            self.assertEqual(reply["repair_option"]["arguments"],
+                             dict(args, expected_plan_id=plan["id"]))
+            cad = self.rpc(self.server(), "mesh_check", **args)["result"]
+            self.assertFalse(cad["isError"])
+            self.assertNotIn("repair_option", cad["structuredContent"])
+
+    def test_check_only_routes_isolated_cleanup_defects(self):
+        server = self.server(cad=False)
+        reference = self.root / "reference.npz"
+        reference.write_bytes(self.input.read_bytes())
+        flipped = [self.faces[0][::-1], *self.faces[1:]]
+        for faces, options, offered in (
+            (flipped, {}, True),
+            (self.faces, {}, False),
+            (self.faces[:-1], {}, False),
+            (flipped, {"acceptance": {"expected_components": 2}}, False),
+            (flipped, {"acceptance": {"max_tests": 1}}, False),
+            (flipped, {"reference_path": str(reference)}, False),
+        ):
+            with self.subTest(faces=faces, options=options):
+                self.write(faces)
+                reply = self.rpc(
+                    server, "mesh_check", input_path=str(self.input.resolve()), **options
+                )["result"]
+                self.assertFalse(reply["isError"])
+                self.assertEqual("repair_option" in reply["structuredContent"], offered)
 
     def test_exit_codes_distinguish_fail_review_error_and_invalid_contracts(self):
         path = self.root / "contract.json"

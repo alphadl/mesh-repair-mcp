@@ -133,10 +133,11 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_auto_repair",
-            "Use for a requested repair or visual report on one local STL, NPZ or plain triangle OBJ. "
-            "Never modifies the source. Writes report.html and report.json in a fresh folder beside the input "
-            "or in a new output_dir. Repair tries conservative cleanup and orientation and publishes a copy only "
-            "after reopening and verifying it. No hole filling, dimensional edits or inferred tolerances. "
+            "For authorized repair of one local STL, NPZ or plain triangle OBJ. Removes duplicate and degenerate "
+            "faces and corrects winding without filling holes or moving features. Preserves the source. "
+            "Use output_path only when status=ready and export_verified=true after readback. "
+            "For already_ready keep the original bytes. Writes report.html and report.json in a unique "
+            "folder beside the input or a new output_dir. "
             "Use the unchanged plan and expected_plan_id from mesh_check or submit requirements or acceptance. "
             "For incomplete requirements ask the returned questions. Without requirements, ready covers geometry only. "
             "Use mode='inspect' for reports without repair. Use mesh_check for read-only checks with no reports. "
