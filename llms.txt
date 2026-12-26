@@ -6,7 +6,7 @@ Supply drawing requirements to check supported dimensions and tolerances. Withou
 
 MCP clients launch the PyPI package `mesh-repair-mcp` over stdio. The registry name is `io.github.alphadl/mesh-repair-mcp`. The project website hosts static demos and documentation. It has no remote MCP endpoint.
 
-With uv installed, run `uvx --from mesh-repair-mcp==0.8.1 mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
+With uv installed, run `uvx --from mesh-repair-mcp==0.9.0 mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
 
 ## Install and use
 
@@ -16,14 +16,24 @@ With uv installed, run `uvx --from mesh-repair-mcp==0.8.1 mesh-repair cad-demo -
 - [Python API](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/api.md): Use mesh checks and repairs from Python.
 - [中文指南](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/cad-zh.md): 安装、图纸验收和本地示例。
 
-## Strict GLB checks in 0.8.1
+## GLB review copies in 0.9.0
 
-Try `mesh-repair glb-demo --out glb-demo` or run `mesh-repair glb asset.glb --strict --out-dir audit` in a new output directory or use `mesh_glb_audit` with `strict=true` in GLB-only or Full MCP mode. Inspect `audit/report.html` and `audit/report.json` locally. Equal positions alone cannot establish whether a seam should be welded. The optional `--repair` flag requests a review copy with limited index cleanup. Check appearance in the target renderer. Require delivery_status=ready for closed geometry. Strict mode checks vertex links and self-intersections. The scoped status alone is insufficient. The 100-file measurements and 12 public tasks are historical 0.8.0 results. Repair targets appeared among other inputs, so these scores cannot establish generalization.
+Run `mesh-repair glb model.glb --review --out-dir review` in a fresh output directory or call `mesh_glb_audit` with `review=true`. The tool removes zero-area triangles and subsequent same-winding index duplicates on a copy. It preserves split vertices, embedded textures and opposite winding. Read `candidate.path` and `candidate.residual_risks` in `review/report.json`. If `candidate` is null, inspect `withheld_reason`. Review mode never returns `delivery_status=ready`. Run strict checks separately on the saved file when closed geometry is required.
 
-- [GLB guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.8.1/docs/glb.md) describes supported scenes, edge counts, seam evidence and readback limits.
+[Scripted review results](https://liamding.cc/mesh-repair-mcp/verification/#review) cover 41 whole GLBs. Independent verification accepted [33/33 targeted index cleanups](https://liamding.cc/mesh-repair-mcp/verification/review-0.9.0.json) compared with [8/33 under the earlier repair policy](https://liamding.cc/mesh-repair-mcp/verification/repair-0.8.1.json). All 8 controls stayed unchanged. Of the 33 copies, 25 retained warnings and 0 received delivery approval. These figures measure direct tool calls. Agent trials are separate.
+
+[中文复核结果](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh#review) · 用 `mesh-repair glb model.glb --review --out-dir review --lang zh` 在新目录生成中文报告。复核副本可能仍有拓扑问题，交付前需另行运行严格检查。
+
+[Separate strict checks](https://liamding.cc/mesh-repair-mcp/verification/strict-0.9.0.json) on the same 33 copies returned 22 `needs_review`, 11 `failed` and zero `ready`. In eight cases with no residual flags the intersection checks were inconclusive.
+
+## Strict GLB checks
+
+Try `mesh-repair glb-demo --out glb-demo` or run `mesh-repair glb asset.glb --strict --out-dir audit` in a new output directory or use `mesh_glb_audit` with `strict=true` in GLB-only or Full MCP mode. Inspect `audit/report.html` and `audit/report.json` locally. Equal positions alone cannot establish whether a seam should be welded. Use `--strict --repair` to request limited index cleanup and strict checks together. Run `--review` separately. Check appearance in the target renderer. Require delivery_status=ready for closed geometry. Strict mode checks vertex links and self-intersections. The scoped status alone is insufficient. The 100-file measurements and 12 public tasks are historical 0.8.0 results. Repair targets appeared among other inputs, so these scores cannot establish generalization.
+
+- [GLB guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.9.0/docs/glb.md) describes supported scenes, edge counts, seam evidence and readback limits.
 - [Whole-file results](https://liamding.cc/mesh-repair-mcp/verification/) and [study data](https://liamding.cc/mesh-repair-mcp/verification/study.json) cover 100 generated GLBs. A completed self-intersection search can still have an unknown verdict.
-- [Paired cleanup of 41 whole GLBs](https://liamding.cc/mesh-repair-mcp/verification/#whole-agents) and [per-file records](https://liamding.cc/mesh-repair-mcp/verification/whole-agents.json). Across 82 fresh Codex contexts, Python passed 33/33 targeted index repairs and Python with optional Full MCP passed 33/33. The connected agents made no MCP tool calls and solved the tasks in Python. A separate direct tool run produced 8/33 verified review copies. The task covered index cleanup only.
-- [Agent choice of repair tools](https://liamding.cc/mesh-repair-mcp/verification/#adoption) and [reduced traces](https://liamding.cc/mesh-repair-mcp/verification/repair-adoption.json). Three paired comparisons reuse the same three STL repairs. Revised tool descriptions alone yielded 0/3 → 0/3 verified matches. A Full client displaying startup guidance saw 0/3 → 3/3. The Auto follow-up had 3/3 on both sides. These changes are on main, outside the pinned release.
+- [Paired cleanup of 41 whole GLBs](https://liamding.cc/mesh-repair-mcp/verification/#whole-agents) and [per-file records](https://liamding.cc/mesh-repair-mcp/verification/whole-agents.json). Across 82 fresh Codex contexts, Python passed 33/33 targeted index repairs and Python with optional Full MCP passed 33/33. The connected agents made no MCP tool calls and solved the tasks in Python. The task covered index cleanup only.
+- [Agent choice of repair tools](https://liamding.cc/mesh-repair-mcp/verification/#adoption) and [reduced traces](https://liamding.cc/mesh-repair-mcp/verification/repair-adoption.json). Three paired comparisons reuse the same three STL repairs. Revised tool descriptions alone yielded 0/3 → 0/3 verified matches. A Full client displaying startup guidance saw 0/3 → 3/3. The Auto follow-up had 3/3 on both sides. The 0.9.0 server includes startup guidance for Full and GLB clients.
 - [Paired agent trial](https://liamding.cc/mesh-repair-mcp/verification/#paired) and [task data](https://liamding.cc/mesh-repair-mcp/verification/paired-0.8.1.json). On one isolated 0.8.1 trial both Python and Python with Full MCP scored 12/12. The MCP arm submitted 33.8% fewer Python characters across more snippets (61 vs 48). These figures do not measure tokens, cost or generalization.
 - [Agent evaluation](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/main/docs/agent-evaluation.md) explains both protocols, independent grading and how to record a new trial.
 - [Original audit](https://liamding.cc/mesh-repair-mcp/generated/) compares topology views and records cleanup tests on separate 256-triangle patches.
@@ -57,3 +67,4 @@ Try `mesh-repair glb-demo --out glb-demo` or run `mesh-repair glb asset.glb --st
 - [Interactive plate demo](https://liamding.cc/mesh-repair-mcp/): Compare four recorded STL checks against one drawing.
 - [Integration examples](https://liamding.cc/mesh-repair-mcp/integrations/): Compare exports from build123d-mcp and OpenSCAD Agent.
 - [Repair gallery](https://liamding.cc/mesh-repair-mcp/gallery/): Rotate before-and-after meshes side by side.
+- [Robotics Agent Skills](https://github.com/arpitg1304/robotics-agent-skills/blob/main/skills/isaac-sim/references/assets-and-import.md#check-stl-scale-before-conversion): Community guide to checking gripper adapter STL scale before Isaac Sim import.

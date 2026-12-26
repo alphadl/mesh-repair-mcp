@@ -1,0 +1,246 @@
+{
+  "protocol": "glb-strict-on-review-copies-v1",
+  "version": "0.9.0",
+  "commit": "60a2488c07c6f9d6298bbc440f6017d125a11824",
+  "input_ledger": "review-0.9.0.json",
+  "input_revision": "7ccea51c54a516056d45e089d0436b39dd7d8dd0",
+  "method": "Recreate each review copy, verify its SHA-256 against the input ledger, then run run_glb on that copy with strict=True in a fresh directory. Null denotes a check that did not run. Unknown indicates an inconclusive check.",
+  "summary": {
+    "ready": 0,
+    "needs_review": 22,
+    "failed": 11
+  },
+  "rows": [
+    {
+      "id": 1,
+      "candidate_sha256": "bc21d622bb9ea55dfe5d102f1612dd9a1293c21120045847bc684424a2fd67f9",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 7,
+      "candidate_sha256": "7623d4b6f78e5dbd300a99c319040fe66a8cfcc6e3bc963cc6f5f9d7ddc584b7",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 11,
+      "candidate_sha256": "b7b2186cffa30392d81801a62aca8d8ff74ac5c89f9e7b3d2cf75f18ebe8ee3c",
+      "delivery_status": "needs_review",
+      "vertex_links": "pass",
+      "self_intersections": "unknown"
+    },
+    {
+      "id": 13,
+      "candidate_sha256": "633f39cccf3c471127acc7314dfc98329b854f0a10fc3377502076b280dc3acb",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 14,
+      "candidate_sha256": "efcf752fa7d2a03d1afed19befb93b35f99a037cb3777a59d5547fdd700e9fda",
+      "delivery_status": "needs_review",
+      "vertex_links": "pass",
+      "self_intersections": "unknown"
+    },
+    {
+      "id": 16,
+      "candidate_sha256": "a8433b4cfd1dd2d97a7af335d648f52ba47473c40dff106a1f9249b18d678ea3",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 19,
+      "candidate_sha256": "2b3733a48d1eb3c8901fbcb29f03b21fdd4a5c30f3626166407bfd39edf1db2f",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 20,
+      "candidate_sha256": "b7a2387914a55317c980544139ce65473903dd463882b4cb7b198ec7e38e82e8",
+      "delivery_status": "needs_review",
+      "vertex_links": "pass",
+      "self_intersections": "unknown"
+    },
+    {
+      "id": 25,
+      "candidate_sha256": "196bed8fd02fa7586ca2d6ab704e9323edaacfa486b50b74fee01fbf15416553",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 34,
+      "candidate_sha256": "a99b7ed70c93a8b9de61cdae92638255a6b06c82306f37fd8b7c2d4e7e99a9f4",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 37,
+      "candidate_sha256": "c737fe6245d9b6edf85303aa88bb84075a72123787238a19715f12b9dbcfbb87",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 40,
+      "candidate_sha256": "7eac3ef7bf70ff17d8016761fbcf3a513f1cc453f2d54bc6d5abed28878d83d4",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 41,
+      "candidate_sha256": "ea34d3ab4ee63842d5f03486428b87787f5d1bc57fd7d43020a9661398a10005",
+      "delivery_status": "needs_review",
+      "vertex_links": "pass",
+      "self_intersections": "unknown"
+    },
+    {
+      "id": 46,
+      "candidate_sha256": "c51f185e9debc7473fe39b641fe8657cfb73cb7589ae17cb893aa7b0b08600f1",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 47,
+      "candidate_sha256": "a1314bd7cf5c8b0f2fd9129cf8d97b4afe1578c2187e363edfd5dabb5d68b528",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 49,
+      "candidate_sha256": "5e5ab156fa5c782c7ca5a1db681419d099634c0293be7620539a2354c95a6527",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 55,
+      "candidate_sha256": "7eb1aa927caf642aca7768a531a9fd7c144692e541f5cce114b1022fde7a07c6",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 56,
+      "candidate_sha256": "36ecec96cd7e09a9d00233115ef7cba4fa3bed1e42ac580a787bb612ab35cb5e",
+      "delivery_status": "needs_review",
+      "vertex_links": "pass",
+      "self_intersections": "unknown"
+    },
+    {
+      "id": 58,
+      "candidate_sha256": "de94c60c54e96d347eef4e51f4435ff5ad1509c2dab45cd258ae559de84662a4",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 61,
+      "candidate_sha256": "c6a4e4dfa5791d9657da362e610ea60f2b973d155ea68725b7c06c625ea1c4b7",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 64,
+      "candidate_sha256": "78d4ff0e21876a892fd965528a622856cb52a85a30388247ae48af258812631d",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 68,
+      "candidate_sha256": "b6f4b1378dc32207fef021725aafc72969dd136d17631e6b2250dcf8f880d248",
+      "delivery_status": "needs_review",
+      "vertex_links": "pass",
+      "self_intersections": "unknown"
+    },
+    {
+      "id": 76,
+      "candidate_sha256": "3fb2bd0e94a83533f33d76bd46dad80f5793f86f3fe8a6f47df6ff940f008d29",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 79,
+      "candidate_sha256": "14a82a937b4da2c7021df1f7c1ef1320a64d9f4a45eb84e364eee19f07b41179",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 82,
+      "candidate_sha256": "e091c7289edc564a7fe8f1f964dc82d72f5f065a4eba46f7940348f1b761c0da",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 83,
+      "candidate_sha256": "08e0c59cb81cf95eb6499af888148231f32aea0d4d573098a5d6459232115e4f",
+      "delivery_status": "needs_review",
+      "vertex_links": "pass",
+      "self_intersections": "unknown"
+    },
+    {
+      "id": 85,
+      "candidate_sha256": "c16c1ef9f28c2952b9b4a848142e5cae13f29c3a683a32e8298e94ee415d1c35",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 88,
+      "candidate_sha256": "f3d73d05166cb2adfcce8663b45e6e95d4ed5cfcc9969409cd517bc7db909c72",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 90,
+      "candidate_sha256": "90a18d016e0b4ebc4cc96777cc499d5efd475e6e0a5975d890167a20da7c6d3f",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 91,
+      "candidate_sha256": "4ba59305cf499ec57c0d24be3eb2ddd4513c9b0b16b586303360359919820354",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 94,
+      "candidate_sha256": "8a1c4826ccd54bdebc2dc46cc9149a820c6f313f7133dde23796c35f9c8e957e",
+      "delivery_status": "needs_review",
+      "vertex_links": null,
+      "self_intersections": null
+    },
+    {
+      "id": 95,
+      "candidate_sha256": "75e21302991db58dc90daef80332bb7784862d10d5c1d0913f2bfb190933eb02",
+      "delivery_status": "needs_review",
+      "vertex_links": "pass",
+      "self_intersections": "unknown"
+    },
+    {
+      "id": 97,
+      "candidate_sha256": "856abee7d5af96143074597bb4034b7a7888e70e04e8b991a023ee8b7b408c9d",
+      "delivery_status": "failed",
+      "vertex_links": null,
+      "self_intersections": null
+    }
+  ]
+}

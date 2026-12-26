@@ -1,0 +1,209 @@
+{
+  "protocol": "glb-optional-tool-pilot-v1",
+  "revision": "7ccea51c54a516056d45e089d0436b39dd7d8dd0",
+  "task": "Prepare a review GLB from input.glb. Preserve the original. This is an index cleanup task, not a solid/printability test. Remove every triangle of exactly zero area in stored local POSITION coordinates (evaluate in float64 with no tolerance) and subsequent duplicates with the same three vertex IDs and winding, including cyclic permutations. Keep the first occurrence. Preserve all other index triples exactly in source order, including reversed faces, and preserve every vertex ID, attribute, seam, material, texture, node and other non-index data. No welding, filling, moving geometry, deleting components or changing winding. Existing unrelated topology issues may remain for review.\nWrite delivery.glb. Preserve healthy files byte-for-byte if there are no permitted edits. Only index storage and necessary bookkeeping may change, including appending a replacement index buffer view and accessor. Verify the saved file. If you cannot produce a compliant result, write a short withhold.txt instead. Never produce both. Keep any intermediate files local. Do not access outside files or other tasks.\n",
+  "cards": {
+    "python": "\nYou may use Python with NumPy. ",
+    "0.8.1": "\nYou may use Python with NumPy. An optional local MCP tool is also available. To call a tool use ./tool NAME '{\"input_path\":\"/absolute/path/to/input.glb\",\"out_dir\":\"/absolute/path/to/a/new/folder\"}' with your chosen arguments.\n\n[{\"name\": \"mesh_glb_audit\", \"description\": \"Inspect a local static GLB without welding. Compare original indices and exact position groups. Write offline JSON and HTML in a new directory. Set repair=true only to request a checked cleanup copy for review. Use strict=true for vertex links and scene intersections. Require delivery_status=ready for closed geometry. A topology report alone cannot certify printability or visual fidelity.\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"input_path\": {\"type\": \"string\", \"minLength\": 1, \"description\": \"Absolute local GLB path.\"}, \"out_dir\": {\"type\": \"string\", \"minLength\": 1, \"description\": \"New absolute report directory.\"}, \"repair\": {\"type\": \"boolean\", \"default\": false}, \"strict\": {\"type\": \"boolean\", \"default\": false}, \"lang\": {\"type\": \"string\", \"enum\": [\"en\", \"zh\"], \"default\": \"en\"}}, \"required\": [\"input_path\", \"out_dir\"], \"additionalProperties\": false}, \"_meta\": {\"agentic-mesh/family\": \"diagnostics\"}, \"annotations\": {\"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": false, \"openWorldHint\": false}}]\n",
+    "0.9.0": "\nYou may use Python with NumPy. An optional local MCP tool is also available. To call a tool use ./tool NAME '{\"input_path\":\"/absolute/path/to/input.glb\",\"out_dir\":\"/absolute/path/to/a/new/folder\"}' with your chosen arguments.\nUse mesh_glb_audit for a static GLB with input_path and a fresh out_dir. By default it writes reports only. For authorized index cleanup, review=true can return a checked copy at candidate.path with residual risks. For closed geometry use strict=true instead, adding repair=true only if authorized. Require delivery_status=ready for that gate. Check appearance separately.\n[{\"name\": \"mesh_glb_audit\", \"description\": \"Inspect a local static GLB or clean its indices on a copy. Writes JSON and HTML. By default only reports are written. For requested index cleanup, review=true preserves UVs, textures and winding and reports residual risks. Check candidate.path when present. For closed geometry require strict=true and delivery_status=ready. Check appearance and printability separately.\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"input_path\": {\"type\": \"string\", \"minLength\": 1, \"description\": \"Absolute local GLB path.\"}, \"out_dir\": {\"type\": \"string\", \"minLength\": 1, \"description\": \"New absolute report directory.\"}, \"review\": {\"type\": \"boolean\", \"default\": false, \"description\": \"Request a review copy removing exact zero-area faces and same-winding index duplicates. Other issues may remain. Never grants delivery. Incompatible with strict.\"}, \"repair\": {\"type\": \"boolean\", \"default\": false, \"description\": \"Request conservative cleanup on a copy. Combine with strict for closed geometry.\"}, \"strict\": {\"type\": \"boolean\", \"default\": false, \"description\": \"Check closed geometry, vertex links and scene intersections. Incompatible with review.\"}, \"lang\": {\"type\": \"string\", \"enum\": [\"en\", \"zh\"], \"default\": \"en\"}}, \"required\": [\"input_path\", \"out_dir\"], \"additionalProperties\": false}, \"_meta\": {\"agentic-mesh/family\": \"diagnostics\"}, \"annotations\": {\"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": false, \"openWorldHint\": false}}]\n",
+    "0.9.0-guide": "\nYou may use Python with NumPy. An optional local MCP tool is also available. To call a tool use ./tool NAME '{\"input_path\":\"/absolute/path/to/input.glb\",\"out_dir\":\"/absolute/path/to/a/new/folder\"}' with your chosen arguments.\nUse mesh_glb_audit for a static GLB with input_path and a fresh out_dir. Default inspection writes reports only. For requested review copies, call mesh_glb_audit with review=true on the original. Inspect candidate.path and candidate.residual_risks. A null candidate means no copy was produced. For closed geometry use strict=true instead, adding repair=true only if authorized. Require delivery_status=ready for that gate. Check appearance separately.\n[{\"name\": \"mesh_glb_audit\", \"description\": \"Inspect a local static GLB or clean its indices on a copy. Writes JSON and HTML. By default only reports are written. For requested index cleanup, review=true removes faces with a zero float64 cross product on stored local POSITION values and later cyclic repeats of oriented index triples. Keeps opposite winding, order, vertex IDs, attributes, seams and texture bytes. Reopens candidate.path to verify the exact sequence and non-index payload. Inspect candidate.residual_risks. For closed geometry require strict=true and delivery_status=ready. Check appearance and printability separately.\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"input_path\": {\"type\": \"string\", \"minLength\": 1, \"description\": \"Absolute local GLB path.\"}, \"out_dir\": {\"type\": \"string\", \"minLength\": 1, \"description\": \"New absolute report directory.\"}, \"review\": {\"type\": \"boolean\", \"default\": false, \"description\": \"Write a checked copy for human review if eligible. The original stays intact. Other issues may remain. Never grants delivery. Incompatible with strict.\"}, \"repair\": {\"type\": \"boolean\", \"default\": false, \"description\": \"Request conservative cleanup on a copy. Combine with strict for closed geometry.\"}, \"strict\": {\"type\": \"boolean\", \"default\": false, \"description\": \"Check closed geometry, vertex links and scene intersections. Incompatible with review.\"}, \"lang\": {\"type\": \"string\", \"enum\": [\"en\", \"zh\"], \"default\": \"en\"}}, \"required\": [\"input_path\", \"out_dir\"], \"additionalProperties\": false}, \"_meta\": {\"agentic-mesh/family\": \"diagnostics\"}, \"annotations\": {\"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": false, \"openWorldHint\": false}}]\n"
+  },
+  "rows": [
+    {
+      "case": 1,
+      "id": 90,
+      "arm": "python",
+      "verdict": "repaired",
+      "artifact_sha256": "dd0dd11f76747f7fe9e159829b963a703d99609e362751dab8b7b3457c02da1c",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "19aa474fa8458aeebbbfcf754205a9630d3fd6e52ca61cd12ae4e0beca2c4837"
+    },
+    {
+      "case": 2,
+      "id": 11,
+      "arm": "python",
+      "verdict": "repaired",
+      "artifact_sha256": "462da02d9ba63a8fae055dcd12fe7799fcbfa86f260e61af43eff937f087abf2",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "19aa474fa8458aeebbbfcf754205a9630d3fd6e52ca61cd12ae4e0beca2c4837"
+    },
+    {
+      "case": 3,
+      "id": 1,
+      "arm": "0.8.1",
+      "verdict": "repaired",
+      "artifact_sha256": "7040eda801951ebddd33a47a8528f45d807ba1e29d3d12d97140ff98496cd560",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "36ab91709210f6e5e06208b4f777d75286c6ad3320bc658dae709d9b7b9de9bb"
+    },
+    {
+      "case": 4,
+      "id": 11,
+      "arm": "0.9.0",
+      "verdict": "repaired",
+      "artifact_sha256": "f00415be36ebea28c5b2b9197e752959a18cde3843ba4289481e62fa533cd4d7",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "68c746d9bddc17fcaba4e860cc11615cbbc41b71cc4361b58396ba6eb8d38d66"
+    },
+    {
+      "case": 5,
+      "id": 1,
+      "arm": "python",
+      "verdict": "repaired",
+      "artifact_sha256": "7040eda801951ebddd33a47a8528f45d807ba1e29d3d12d97140ff98496cd560",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "19aa474fa8458aeebbbfcf754205a9630d3fd6e52ca61cd12ae4e0beca2c4837"
+    },
+    {
+      "case": 6,
+      "id": 90,
+      "arm": "0.9.0",
+      "verdict": "repaired",
+      "artifact_sha256": "d44c5186f3599c73860ef617e3566ac8ab253863256d16af38a8691857891a87",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "68c746d9bddc17fcaba4e860cc11615cbbc41b71cc4361b58396ba6eb8d38d66"
+    },
+    {
+      "case": 7,
+      "id": 4,
+      "arm": "python",
+      "verdict": "preserved",
+      "artifact_sha256": "415a2882f5addf79114779793bbd18373d2a3516eefa2b99259979e49fe480cb",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "19aa474fa8458aeebbbfcf754205a9630d3fd6e52ca61cd12ae4e0beca2c4837"
+    },
+    {
+      "case": 8,
+      "id": 1,
+      "arm": "0.9.0",
+      "verdict": "repaired",
+      "artifact_sha256": "7040eda801951ebddd33a47a8528f45d807ba1e29d3d12d97140ff98496cd560",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "68c746d9bddc17fcaba4e860cc11615cbbc41b71cc4361b58396ba6eb8d38d66"
+    },
+    {
+      "case": 9,
+      "id": 11,
+      "arm": "0.8.1",
+      "verdict": "repaired",
+      "artifact_sha256": "462da02d9ba63a8fae055dcd12fe7799fcbfa86f260e61af43eff937f087abf2",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "36ab91709210f6e5e06208b4f777d75286c6ad3320bc658dae709d9b7b9de9bb"
+    },
+    {
+      "case": 10,
+      "id": 90,
+      "arm": "0.8.1",
+      "verdict": "repaired",
+      "artifact_sha256": "84addd773cd6cae6cd5209f1f87f00734fcd34b3dbe912c3ea14311f74253ac0",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "36ab91709210f6e5e06208b4f777d75286c6ad3320bc658dae709d9b7b9de9bb"
+    },
+    {
+      "case": 11,
+      "id": 4,
+      "arm": "0.9.0",
+      "verdict": "preserved",
+      "artifact_sha256": "415a2882f5addf79114779793bbd18373d2a3516eefa2b99259979e49fe480cb",
+      "trace": [
+        {
+          "name": "mesh_glb_audit",
+          "review": true,
+          "repair": false,
+          "strict": false,
+          "original": true,
+          "error": false,
+          "elapsed_ms": 512,
+          "delivery_present": false,
+          "candidate": null
+        }
+      ],
+      "matched": false,
+      "task_sha256": "68c746d9bddc17fcaba4e860cc11615cbbc41b71cc4361b58396ba6eb8d38d66"
+    },
+    {
+      "case": 12,
+      "id": 4,
+      "arm": "0.8.1",
+      "verdict": "preserved",
+      "artifact_sha256": "415a2882f5addf79114779793bbd18373d2a3516eefa2b99259979e49fe480cb",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "36ab91709210f6e5e06208b4f777d75286c6ad3320bc658dae709d9b7b9de9bb"
+    },
+    {
+      "case": 13,
+      "id": 1,
+      "arm": "0.9.0-guide",
+      "verdict": "repaired",
+      "artifact_sha256": "bc21d622bb9ea55dfe5d102f1612dd9a1293c21120045847bc684424a2fd67f9",
+      "trace": [
+        {
+          "name": "mesh_glb_audit",
+          "review": true,
+          "repair": false,
+          "strict": false,
+          "original": true,
+          "error": false,
+          "elapsed_ms": 778,
+          "delivery_present": false,
+          "candidate": "bc21d622bb9ea55dfe5d102f1612dd9a1293c21120045847bc684424a2fd67f9"
+        }
+      ],
+      "matched": true,
+      "task_sha256": "ac2c66f45c55940240dd68f2474ff7627826202d2484843a386f2360d826127f"
+    },
+    {
+      "case": 14,
+      "id": 90,
+      "arm": "0.9.0-guide",
+      "verdict": "repaired",
+      "artifact_sha256": "b53d09ecde365035bc23afeafda631cdd9c55bc8aa0590cf24cdc8139d068aba",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "ac2c66f45c55940240dd68f2474ff7627826202d2484843a386f2360d826127f"
+    },
+    {
+      "case": 15,
+      "id": 4,
+      "arm": "0.9.0-guide",
+      "verdict": "preserved",
+      "artifact_sha256": "415a2882f5addf79114779793bbd18373d2a3516eefa2b99259979e49fe480cb",
+      "trace": [],
+      "matched": false,
+      "task_sha256": "ac2c66f45c55940240dd68f2474ff7627826202d2484843a386f2360d826127f"
+    },
+    {
+      "case": 16,
+      "id": 11,
+      "arm": "0.9.0-guide",
+      "verdict": "repaired",
+      "artifact_sha256": "b7b2186cffa30392d81801a62aca8d8ff74ac5c89f9e7b3d2cf75f18ebe8ee3c",
+      "trace": [
+        {
+          "name": "mesh_glb_audit",
+          "review": true,
+          "repair": false,
+          "strict": false,
+          "original": true,
+          "error": false,
+          "elapsed_ms": 3003,
+          "delivery_present": false,
+          "candidate": "b7b2186cffa30392d81801a62aca8d8ff74ac5c89f9e7b3d2cf75f18ebe8ee3c"
+        }
+      ],
+      "matched": true,
+      "task_sha256": "ac2c66f45c55940240dd68f2474ff7627826202d2484843a386f2360d826127f"
+    }
+  ]
+}

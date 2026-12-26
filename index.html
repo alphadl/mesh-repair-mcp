@@ -31,7 +31,7 @@
   "url": "https://liamding.cc/mesh-repair-mcp/",
   "description": "Inspect GLB seams, check CAD tolerances and verify saved mesh repairs locally via MCP, CLI or Python. Explore 100 generated GLBs and 12 delivery tasks.",
   "image": "https://liamding.cc/mesh-repair-mcp/mesh-repair-mcp.jpg",
-  "softwareVersion": "0.8.1",
+  "softwareVersion": "0.9.0",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Linux, macOS, Windows",
   "softwareRequirements": "Python 3.10 or later",
@@ -63,9 +63,17 @@ h1 {font-size:clamp(27px,4.2vw,44px); letter-spacing:-.04em; line-height:1.14; m
 :lang(zh) h1 {letter-spacing:normal; line-height:1.3}
 .intro {max-width:81ch; text-wrap:pretty}
 .intro a {color:#00675c; text-underline-offset:3px; white-space:nowrap}
-#glb-study {display:flex; align-items:center; justify-content:space-between; gap:12px 26px; flex-wrap:wrap; margin:20px 0; padding:16px 19px; background:#e2f3ef; border-left:4px solid #00796b; border-radius:0 12px 12px 0}
+#glb-study {grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 26px; margin:20px 0; padding:16px 19px; background:#e2f3ef; border-left:4px solid #00796b; border-radius:0 12px 12px 0}
 #glb-study h2 {font-size:18px; line-height:1.3; margin:0 0 5px}
-#glb-study pre {margin:0}
+#glb-study pre {margin:10px 0; background:#113942; color:#e7fffa; border-radius:8px; padding:11px 13px; font-size:13px}
+#glb-study .glb-task {display:flex; flex-direction:column; align-items:flex-start}
+#glb-study .glb-task p {flex:1}
+#glb-study .glb-task pre {align-self:stretch; max-width:100%}
+#glb-study .glb-evidence {grid-column:1/-1; padding-top:12px; border-top:1px solid #b5d8d0}
+#glb-study p {font-size:15px}
+#glb-study summary {margin-top:7px; cursor:pointer; color:#225766; font-size:14px; font-weight:600}
+#glb-study details .row {margin-top:6px}
+@media(max-width:810px) {#glb-study {grid-template-columns:minmax(0,1fr)}}
 #glb-study .row {justify-content:start; gap:5px 16px}
 #glb-study a {color:#005b52; text-underline-offset:3px}
 #glb-study div {min-width:0}
@@ -127,6 +135,7 @@ details p {margin-top:4px}
 #community {display:block; margin-top:28px; padding-top:24px; border-top:1px solid #c9d6d9}
 #community h2 {margin:0 0 6px; font-size:25px; letter-spacing:-.02em}
 #community .community-list {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; list-style:none; margin:16px 0 0; padding:0}
+#community .community-list li:first-child {grid-column:1/-1}
 #community .community-list li {min-width:0; padding:16px; border:1px solid #d4e0e3; border-radius:12px; background:white}
 #community .community-type {display:block; color:#00675c; font-size:12px; font-weight:650}
 #community h3 {margin:5px 0 7px; font-size:18px}
@@ -141,7 +150,7 @@ details p {margin-top:4px}
 <body>
 <main>
 <header>
-  <strong>Mesh Repair MCP · v0.8.1</strong>
+  <strong>Mesh Repair MCP · v0.9.0</strong>
   <div class="row">
     <button id="language" type="button">中文</button>
     <a id="playground" href="playground/" data-zh="在线修复 STL">Try your STL</a>
@@ -159,24 +168,32 @@ details p {margin-top:4px}
   <a id="repair-example" href="cases/" data-zh="查看保留通孔的套环修复案例 →">See a hollow collar repair →</a>
 </p>
 <section id="glb-study" aria-labelledby="glb-title">
-  <div>
-    <h2 id="glb-title" data-zh="用带贴图的 GLB 试一次严格几何检查">Try strict geometry checks on a textured GLB</h2>
-    <p data-zh="在新目录生成样例，移除重复面，回读副本并检查顶点邻域及自相交。外观仍需在渲染器中确认。">Generate a sample, remove a duplicate face and reopen the copy to check vertex links and intersections. Review appearance in a renderer.</p>
-    <pre><code data-zh="uvx --from mesh-repair-mcp==0.8.1 mesh-repair glb-demo --out glb-demo --lang zh">uvx --from mesh-repair-mcp==0.8.1 mesh-repair glb-demo --out glb-demo</code></pre>
+  <div class="glb-task">
+    <h2 id="glb-title" data-zh="在副本上清理 GLB 索引">Clean up a GLB on a copy</h2>
+    <p data-zh="仅移除零面积三角形和同向重复面，保留接缝和贴图。请用新目录保存结果，并在报告中查看剩余风险。">Remove zero-area triangles and same-winding index duplicates while keeping seams and textures. Choose a fresh folder and review the remaining flags.</p>
+    <pre><code data-zh="mesh-repair glb model.glb --review --out-dir review --lang zh">mesh-repair glb model.glb --review --out-dir review</code></pre>
+    <a id="glb-setup" href="install/#glb" data-zh="单工具接入">GLB-only MCP</a>
   </div>
-  <div>
+  <div class="glb-task">
+    <h2 data-zh="试用严格几何检查">Try strict geometry checks</h2>
+    <p data-zh="生成带贴图的示例，重新打开副本，检查顶点邻域和自相交。外观仍需在渲染器中确认。">Generate a textured sample, then reopen the copy to check vertex links and self-intersections. Inspect the appearance in a renderer.</p>
+    <pre><code data-zh="uvx --from mesh-repair-mcp==0.9.0 mesh-repair glb-demo --out glb-demo --lang zh">uvx --from mesh-repair-mcp==0.9.0 mesh-repair glb-demo --out glb-demo</code></pre>
+    <div class="row"><a href="verification/textured.glb" download data-zh="下载带贴图的示例">Download textured GLB</a><a id="glb-report" href="verification/sample-en.html" data-zh="查看示例报告">Sample report</a></div>
+  </div>
+  <div class="glb-evidence">
+    <p data-zh="脚本直接调用 MCP 后，审阅模式下 33/33 份副本通过独立索引复验，旧版保守模式下为 8/33。8 份对照件均保持原样。25 份副本仍有风险提示，审阅模式不会批准严格交付。">In a scripted MCP test, 33/33 cleanups passed independent checks in review mode, compared with 8/33 under the earlier conservative rules. All 8 controls stayed intact. Warnings remained on 25 copies. Review mode never certifies delivery.</p>
+    <p data-zh="对全部 33 份副本另跑严格检查，22 份需复核，11 份未通过，0 份可直接交付。">A separate strict check of all 33 copies returned 22 for review, failed 11 and cleared none for delivery.</p>
+    <a href="verification/strict-0.9.0.json" download data-zh="下载严格复检记录 ↓">Strict results ↓</a> ·
+    <a id="glb-review" href="verification/#review" data-zh="查看 41 份 GLB 的复核结果与局限 →">See review results and limits for all 41 GLBs →</a>
+    <details><summary data-zh="更多 GLB 与 Agent 实验">More GLB and agent studies</summary>
     <div class="row">
-      <a href="verification/textured.glb" download data-zh="下载带贴图的示例">Download textured GLB</a>
-      <a id="glb-setup" href="install/#glb" data-zh="单工具接入">GLB-only MCP</a>
       <a id="glb-files" href="verification/#files" data-zh="逐件查看 100 个完整 GLB">100 complete GLBs</a>
       <a id="whole-agents" href="verification/#whole-agents" data-zh="41 份完整 GLB · Python 与接入 MCP 对照">41 whole GLBs · Python vs Python + MCP</a>
       <a id="agent-repairs" href="verification/#adoption" data-zh="Agent 何时会用 MCP 修复？">When do agents use MCP for repairs?</a>
       <a id="agent-tasks" href="verification/#paired" data-zh="v0.8.1 · 12 道受控任务">v0.8.1 · 12 controlled tasks</a>
-    </div>
-    <div class="row">
-      <a id="glb-report" href="verification/sample-en.html" data-zh="查看示例报告">Sample report</a>
       <a id="generated" href="generated/" data-zh="原始拓扑检查与局部测试">Original audit and patch tests</a>
     </div>
+    </details>
   </div>
 </section>
 <h2 id="plate-title" data-zh="网格都已闭合，哪块安装板符合图纸？">Which watertight plate matches the drawing?</h2>
@@ -257,19 +274,19 @@ details p {margin-top:4px}
   <details>
     <summary data-zh="试一次自动纠错">Try one CAD correction</summary>
     <p data-zh="以同一份图纸复验两个版本。右孔先偏移 0.5 毫米，验收不通过。生成器修正孔位后，孔距复验为 40.00 毫米。示例限于双通孔矩形板。">Keep the drawing fixed and check two exports. A misplaced bore fails at 40.50 mm. The corrected plate passes at 40.00 mm. This recipe is limited to a rectangular plate with two through-holes.</p>
-    <pre><code id="loop" data-zh="uvx --from mesh-repair-mcp==0.8.1 mesh-repair plate-loop --requirements '60×40×6 毫米安装板，两个直径 5 毫米的通孔，孔心 (-20,0) 和 (20,0) 毫米，孔距 40 毫米，公差 ±0.05 毫米。' --right-x 20.5 --lang zh --out trial">uvx --from mesh-repair-mcp==0.8.1 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial</code></pre>
+    <pre><code id="loop" data-zh="uvx --from mesh-repair-mcp==0.9.0 mesh-repair plate-loop --requirements '60×40×6 毫米安装板，两个直径 5 毫米的通孔，孔心 (-20,0) 和 (20,0) 毫米，孔距 40 毫米，公差 ±0.05 毫米。' --right-x 20.5 --lang zh --out trial">uvx --from mesh-repair-mcp==0.9.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial</code></pre>
   </details>
   <details open>
     <summary data-zh="用本地 CAD 助手复现">Reproduce the checks locally</summary>
-    <pre><code>uvx --from mesh-repair-mcp==0.8.1 mesh-repair cad-demo --out plate-demo</code></pre>
+    <pre><code>uvx --from mesh-repair-mcp==0.9.0 mesh-repair cad-demo --out plate-demo</code></pre>
     <p data-zh="需要 uv。请使用全新的输出目录。孔位有误时请更正建模参数，重新导出后复验。">Requires uv. Use a fresh directory. For a misplaced bore, correct the source parameter and recheck the next export.</p>
   </details>
   <div class="links">
     <a href="two-hole-plate-demo.zip" download data-zh="完整离线包">Offline demo + all STLs</a>
     <a id="spacing" href="spacing.html" data-zh="两孔都合格，孔距却超差？">Two holes pass. Does the spacing?</a>
     <a href="mesh-repair-cad.mp4" data-zh="15 秒视频">15-second video</a>
-    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.1/docs/cad.md" data-zh="英文文档">English guide</a>
-    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.8.1/docs/cad-zh.md">中文指南</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.9.0/docs/cad.md" data-zh="英文文档">English guide</a>
+    <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.9.0/docs/cad-zh.md">中文指南</a>
     <a href="llms.txt" data-zh="智能体文档">Agent guide (llms.txt)</a>
     <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" data-zh="提交可复现案例">Share a test case</a>
   </div>
@@ -278,6 +295,11 @@ details p {margin-top:4px}
   <h2 id="community-title" data-zh="社区与外部介绍">Community &amp; mentions</h2>
   <p data-zh="工具介绍、社区收录与技术讨论。">Tool overviews, community listings and technical discussion.</p>
   <ul class="community-list">
+    <li>
+      <span class="community-type" data-zh="社区指南">Community guide</span>
+      <h3><a href="https://github.com/arpitg1304/robotics-agent-skills/blob/main/skills/isaac-sim/references/assets-and-import.md#check-stl-scale-before-conversion" target="_blank" rel="noopener noreferrer">Robotics Agent Skills ↗</a></h3>
+      <p data-zh="将夹爪转接件导入 Isaac Sim 前，用命令行检查 STL 的毫米与米换算是否正确。">Check the scale of a gripper adapter STL before converting millimetres to metres for Isaac Sim.</p>
+    </li>
     <li>
       <span class="community-type" data-zh="工具介绍">Tool overview</span>
       <h3><a href="https://www.theamericanindustrialist.com/feed/mesh-repair-mcp-0-3-1-checks-cad-stl-exports-against-drawing" target="_blank" rel="noopener noreferrer">The American Industrialist ↗</a></h3>
@@ -375,6 +397,7 @@ el("language").onclick = () => {
   document.documentElement.lang = language;
   el("examples").href = local("integrations/", "integrations/zh.html");
   el("glb-setup").href = local("install/#glb", "install/?lang=zh#glb");
+  el("glb-review").href = local("verification/#review", "verification/?lang=zh#review");
   el("glb-report").href = local("verification/sample-en.html", "verification/sample-zh.html");
   el("verification").search = el("glb-files").search = el("agent-tasks").search = el("agent-repairs").search = el("whole-agents").search = local("", "?lang=zh");
   el("repair-example").search = el("cases").search = el("generated").search = el("blender").search = el("spacing").search = el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
