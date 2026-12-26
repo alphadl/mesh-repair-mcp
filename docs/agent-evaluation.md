@@ -45,6 +45,23 @@ python -m benchmarks.agent_delivery.review_trial --mode review --originals origi
 python -m benchmarks.agent_delivery.review_trial
 ```
 
+### Strict checks on the saved copies
+
+We recreated all 33 copies with the 0.9.0 wheel, verified each SHA-256 against
+the review ledger, then ran `mesh-repair glb candidate.glb --strict --out-dir strict`
+in a fresh directory for each file. [Per-file results](https://liamding.cc/mesh-repair-mcp/verification/strict-0.9.0.json)
+use the same IDs and hashes.
+
+| State after cleanup | Files | Strict result |
+| --- | ---: | --- |
+| Edge checks failed | 11 | `failed` |
+| Prior warnings require review | 14 | `needs_review` |
+| No residual flags, vertex links passed, intersection checks inconclusive | 8 | `needs_review` |
+
+The first 25 stopped before vertex-link and intersection testing. The remaining
+eight did not establish a complete, clear intersection result. An inconclusive
+search is insufficient to approve a file and does not demonstrate a collision.
+
 ### Optional tool pilot
 
 [Task cards and reduced traces](../benchmarks/agent_delivery/review-pilot.json)

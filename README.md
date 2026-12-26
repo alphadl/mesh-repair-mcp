@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[![PyPI v0.8.1](https://img.shields.io/badge/PyPI-v0.8.1-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.8.1/)
+[![PyPI v0.9.0](https://img.shields.io/badge/PyPI-v0.9.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.9.0/)
 [![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![GitHub Marketplace](https://img.shields.io/badge/GitHub-Marketplace-2088FF?logo=github&logoColor=white)](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check)
@@ -152,23 +152,23 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 ```yaml
 - name: Verify the exported plate
   id: plate
-  uses: alphadl/mesh-repair-mcp@f2cb7b989d5a1e7d8203b2e3563180567d54d98b
+  uses: alphadl/mesh-repair-mcp@60a2488c07c6f9d6298bbc440f6017d125a11824
   with:
     stl: out/plate.stl
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.8.1 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.9.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
 
 Open the job summary to see drawing targets, measured values and deviations. The action uploads HTML and JSON reports for seven days even when verification blocks delivery. Set `upload: 'false'` for local reports only. To include recoverable model geometry in an interactive offline view, opt in with `preview: 'true'`. [Report examples and outputs](docs/action.md)
 
-The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/f2cb7b989d5a1e7d8203b2e3563180567d54d98b/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/60a2488c07c6f9d6298bbc440f6017d125a11824/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 ## Repair coverage
 
 - **[100 unmodified GLBs](benchmarks/generated/study.json)**. In 52 files, grouping identical coordinates removed all boundary edges. Ten of those also gained non-manifold edges. The scoped audit yielded 21 passes, 44 reviews, 27 unresolved defects and 8 checked copies. Source hashes stayed unchanged. These files lack ground truth for general repair success.
 - **[Intersection search](docs/intersections.md)**. At 20 seconds per file, the indexed search completed 34/100 searches, up from 0/100 with the scalar search. Timeouts rose from 16 to 23. A completed search may still be inconclusive.
-- **[0.9.0 review copies](https://liamding.cc/mesh-repair-mcp/verification/#review)**. On the same 41 files, scripted `review=true` verified **33/33** targeted cleanups and left all **8/8** controls unchanged. The older conservative request produced **8/33**. All **25** additional copies retained warnings. None cleared strict delivery. [Protocol and separate 16-attempt pilot](docs/agent-evaluation.md#review-copies-in-090).
+- **[0.9.0 review copies](https://liamding.cc/mesh-repair-mcp/verification/#review)**. On the same 41 files, scripted `review=true` verified **33/33** targeted cleanups and left all **8/8** controls unchanged. The older conservative request produced **8/33**. All **25** additional copies retained warnings. [Separate strict checks](https://liamding.cc/mesh-repair-mcp/verification/strict-0.9.0.json) returned 22 `needs_review`, 11 `failed` and zero `ready`. [Protocol and separate 16-attempt pilot](docs/agent-evaluation.md#review-copies-in-090).
 - **[41 original GLBs, 82 independent attempts](https://liamding.cc/mesh-repair-mcp/verification/#whole-agents)**. Both arms passed **33/33** targeted index cleanups and preserved **8/8** controls. Agents with Full MCP access made **zero tool calls** and edited the files in Python. A separate scripted run of the GLB tool returned **8/33** verified review copies under its narrower write policy. [Protocol](docs/agent-evaluation.md#paired-cleanup-of-whole-glbs) · [Per-file results](benchmarks/agent_delivery/whole-agents.json)
 - **[When agents chose MCP repairs](https://liamding.cc/mesh-repair-mcp/verification/#adoption)**. In a Full client that showed the new startup guide, verified deliveries matching MCP outputs went from **0/4 to 4/4** (three STLs and one GLB). Both sides scored **12/12**. Calls rose from 4 to 28. Revising tool descriptions and check results alone left matches at 0/4. These small comparisons reuse one sample. [Methods and limits](docs/agent-evaluation.md#choosing-a-repair-tool) · [Task records](benchmarks/agent_delivery/repair-adoption.json)
 - **[Python vs Python + MCP](https://liamding.cc/mesh-repair-mcp/verification/#paired)**. Both scored **12/12** in one paired trial with 24 fresh Codex contexts. The MCP arm submitted 33.8% fewer Python characters but ran more snippets (61 vs 48). It used 17 STL checks and two GLB audits. [Methods and limits](docs/agent-evaluation.md) · [Per-task data](benchmarks/agent_delivery/paired-0.8.1.json)
