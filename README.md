@@ -2,6 +2,23 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
+**AI can generate a 3D model. Can you trust the exported file?**
+
+Check a model locally, repair a copy and reopen it to verify the saved geometry. Supply a drawing to catch errors a watertight mesh can hide.
+
+[**Try an STL in your browser**](https://liamding.cc/mesh-repair-mcp/playground/) · [**Repair my model**](#repair-your-own-model-in-011) · [**Add to my agent**](#one-skill) · [中文](https://liamding.cc/mesh-repair-mcp/?lang=zh)
+
+[![Six measured mesh comparisons. A hollow collar goes from 96 open edges to zero while keeping its bore. Other cases show winding, smoothing, simplification, debris removal and hole filling.](docs/images/comparisons/repairs.gif)](https://liamding.cc/mesh-repair-mcp/gallery/)
+
+*The collar gets 96 missing triangles back from an approved reference. Its center bore stays open.* [Rotate 32 pairs](https://liamding.cc/mesh-repair-mcp/gallery/) · [View a share card](https://liamding.cc/mesh-repair-mcp/share/)
+
+**[We made 366,469 boundary edges disappear without fixing a single triangle](https://liamding.cc/mesh-repair-mcp/100-models/)**
+
+100 AI-generated GLBs · 58,627,353 triangles · [Read on GitHub](docs/100-models.md) · [Recount the data](benchmarks/generated/recount.py)
+
+<details>
+<summary>Release, CI, registries and validation</summary>
+
 [![PyPI v0.11.0](https://img.shields.io/badge/PyPI-v0.11.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.11.0/)
 [![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
@@ -14,7 +31,7 @@
 [![Companion nodes listed in ComfyUI-Manager](https://img.shields.io/badge/ComfyUI--Manager-Listed-6366F1)](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797)
 [![CAD acceptance across 3 clients and 7 cases](https://img.shields.io/badge/CAD-3_clients_%C3%97_7_cases-2563EB)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/cad-acceptance.yml)
 
-**Repair triangle meshes, inspect generated GLBs and check CAD exports against a drawing.** Run locally from the CLI, Python or an MCP client. Repairs go to a separate copy and the saved file is reopened for verification.
+</details>
 
 ## Repair your own model in 0.11
 
@@ -40,6 +57,18 @@ For a repair without a reference, [run the Open CASCADE propeller through Blende
 [What changed for `needs_review`](docs/intersections.md#what-can-clear-a-review-in-011) · A 147,456-face collar now completes the intersection check under the same two-million face-box limit. The search uses additional internal box tests. Unresolved contacts still require review.
 
 See [which formats your installation supports](docs/dependencies.md), [which triangles intersect](docs/intersections.md) and [which faces changed](docs/face-changes.md). Try the [bracket report](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) to trace edits back to the original file.
+
+## One skill
+
+[Install uv](https://docs.astral.sh/uv/) and use a compatible Agent Skills client with Node.js:
+
+```sh
+npx skills add alphadl/mesh-repair-mcp --skill mesh-repair
+```
+
+Try `/mesh-repair part.stl` in Claude Code or `$mesh-repair part.stl` in Codex. The same runner handles plain triangle OBJ, geometry NPZ and static GLB. No MCP configuration is needed. [Manual install, privacy and CLI](docs/share.md) · [Existing MCP clients](#connect-an-mcp-client)
+
+The **skill** adds a local `share/` folder to the normal Auto report. Open `share/index.html` to save a PNG or GIF and copy the Markdown summary. Paths and source filenames stay out of the card. Use `--metrics-only` to hide the shape. Review before sharing. The full report stays private.
 
 ## Check a generated GLB
 
@@ -203,8 +232,6 @@ The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/daf31ad6fd21
 <a name="reproducible-cases"></a>
 
 ## Before and after
-
-[![Six measured mesh comparisons. A hollow collar goes from 96 open edges to zero while keeping its bore. Other cases show winding, smoothing, simplification, debris removal and hole filling.](docs/images/comparisons/repairs.gif)](https://liamding.cc/mesh-repair-mcp/gallery/)
 
 [Rotate 32 pairs in 3D](https://liamding.cc/mesh-repair-mcp/gallery/) · [Download models, recipes and viewer](https://liamding.cc/mesh-repair-mcp/gallery/mesh-repair-gallery.zip) · [Reproduce the comparisons](examples/visual_gallery/README.md)
 
