@@ -47,31 +47,73 @@ def _levels(low, high, order):
     return boxes
 
 
-def _overlap(low, high, i, j, tolerance):
+def _overlap(first, second, i, j, tolerance):
     # Express bounds as in the scalar sweep. Retain equality at tolerance.
+    low_a, high_a = first
+    low_b, high_b = second
     keep = np.ones(len(i), dtype=bool)
     for axis in range(3):
-        keep &= high[i, axis] >= low[j, axis] - tolerance
-        keep &= high[j, axis] >= low[i, axis] - tolerance
+        keep &= high_a[i, axis] >= low_b[j, axis] - tolerance
+        keep &= high_b[j, axis] >= low_a[i, axis] - tolerance
     return keep
+
+
+def _leaf_candidates(left, right, boxes, tolerance, budget, state):
+    """Prune a leaf only when separated from the entire opposite subtree.
+
+    A parent encloses both children. If the tolerance-expanded parent misses
+    this leaf on any axis, both child pairs would fail the same AABB test.
+    Overlap never establishes contact and never skips the leaf comparison.
+    """
+    n = len(boxes[0][0])
+
+    def children(nodes, opposite):
+        ids = nodes[:, None] * 2 + [0, 1]
+        valid = ids < n
+        # A singleton parent is already a leaf. Count that comparison in
+        # the leaf budget, never as an internal pruning test.
+        eligible = (nodes != opposite) & (opposite * 2 + 1 < n)
+        # Bound the extra traversal even on adversarial, widely spaced
+        # siblings. Once spent, keep all untested leaves for normal descent.
+        remaining = 4 * budget - state["leaf_parent_tests"]
+        if remaining:
+            rows, cols = np.nonzero(valid & eligible[:, None])
+            rows, cols = rows[:remaining], cols[:remaining]
+            i, j = ids[rows, cols], opposite[rows]
+            state["leaf_parent_tests"] += len(i)
+            state["internal_box_tests"] += len(i)
+            valid[rows, cols] = _overlap(boxes[0], boxes[1], i, j, tolerance)
+        return ids, valid
+
+    a, active_a = children(left, right)
+    b, active_b = children(right, left)
+    valid = active_a[:, :, None] & active_b[:, None, :]
+    valid &= a[:, :, None] < b[:, None, :]
+    rows, x, y = np.nonzero(valid)
+    return a[rows, x], b[rows, y]
 
 
 def box_pairs(low, high, tolerance, budget, state):
     """Visit unordered leaf pairs once. Internal node comparisons are separate."""
     order = _order(low, high)
     boxes = _levels(low, high, order)
-    state["internal_box_tests"] = 0
+    state.update(internal_box_tests=0, leaf_parent_tests=0)
+    # Small searches already fit even if every pair reaches the leaves.
+    prune = len(low) * (len(low) - 1) // 2 > budget
 
     def visit(level, left, right):
-        lo, hi = boxes[level]
+        lo = boxes[level][0]
         # Only the upper triangular half of the self-query is needed.
-        i = np.repeat(left * 2, 4)
-        j = np.repeat(right * 2, 4)
-        i[2::4] += 1
-        i[3::4] += 1
-        j[1::2] += 1
-        valid = (j < len(lo)) & ((i <= j) if level else (i < j))
-        i, j = i[valid], j[valid]
+        if not level and prune:
+            i, j = _leaf_candidates(left, right, boxes, tolerance, budget, state)
+        else:
+            i = np.repeat(left * 2, 4)
+            j = np.repeat(right * 2, 4)
+            i[2::4] += 1
+            i[3::4] += 1
+            j[1::2] += 1
+            valid = (j < len(lo)) & ((i <= j) if level else (i < j))
+            i, j = i[valid], j[valid]
         if level:
             state["internal_box_tests"] += len(i)
         else:
@@ -80,7 +122,7 @@ def box_pairs(low, high, tolerance, budget, state):
                 state["stopped"] = True
                 i, j = i[:remaining], j[:remaining]
             state["examined"] += len(i)
-        keep = _overlap(lo, hi, i, j, tolerance)
+        keep = _overlap(boxes[level], boxes[level], i, j, tolerance)
         i, j = i[keep], j[keep]
         for start in range(0, len(i), _BATCH):
             a, b = i[start : start + _BATCH], j[start : start + _BATCH]

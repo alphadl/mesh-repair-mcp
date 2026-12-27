@@ -13,6 +13,7 @@ from zipfile import BadZipFile
 
 from agentic_mesh import io as plain_io
 from agentic_mesh.geometry import Surface
+from agentic_mesh.blender import _sha
 
 from .acceptance import evaluate, freeze_contract
 from .cad import GLB_GUIDANCE, _scope, _summary
@@ -68,15 +69,15 @@ def _read(path):
         raise ValueError("Corrupt NPZ archive. Re-export the geometry file.") from exc
 
 
-def _inspect(source, session, contract):
-    evidence = evaluate(None, 0, session, None, contract)
+def _inspect(source, session, contract, reference=None):
+    evidence = evaluate(None, 0, session, reference, contract)
     result = _summary(source, evidence)
     for name in ("unused_vertices", "duplicate_vertices"):
         result["topology"][name] = evidence["verification"]["metrics"]["topology"][name]
     return result
 
 
-def _export(data, mesh, target, policy, contract):
+def _export(data, mesh, target, policy, contract, reference):
     """Keep bytes private until both format round-trip and delivery checks pass."""
     try:
         with TemporaryDirectory(dir=_local_path(target.parent)) as folder:
@@ -91,14 +92,27 @@ def _export(data, mesh, target, policy, contract):
             elif decoded.fingerprint() != mesh.fingerprint():
                 raise ValueError("Readback changed indexed geometry")
             readback = RepairSession(decoded, backend="numpy", policy=policy)
-            checked = _inspect(data["input_path"], readback, contract)
+            checked = _inspect(data["input_path"], readback, contract, reference)
+            if reference is not None:
+                data["reference"]["readback_coverage"] = checked["coverage"]["surface_distance"]
             if checked["status"] != "ready":
                 data.update(
                     status=checked["status"], reason="export_mismatch", after=checked
                 )
                 return decoded
+            if reference is not None:
+                if checked["coverage"]["surface_distance"] != "exact_oriented_triangles":
+                    data.update(status="needs_review", reason="export_mismatch", after=checked)
+                    return decoded
+                info = data["reference"]
+                if _sha(_local_path(info["path"])) != info["sha256"]:
+                    raise ValueError("Reference changed during verification")
+            if _sha(_local_path(data["input_path"])) != data["input_sha256"]:
+                raise ValueError("Input changed during verification")
+            data["output_sha256"] = _sha(staged)
             os.link(staged, target)  # Fails atomically on a concurrent name collision.
     except (OSError, ValueError) as exc:
+        data.pop("output_sha256", None)
         data.update(status="failed", reason="export_failed", details=[str(exc)])
         return mesh
     checked["input_path"] = str(target)
@@ -112,7 +126,7 @@ def _export(data, mesh, target, policy, contract):
     return decoded
 
 
-def _repair(data, session, target, contract):
+def _repair(data, session, target, contract, reference):
     operations = cleanup_operations()
     event = session.apply_batch(operations)
     shape = event.get("shape_change", {})
@@ -127,27 +141,46 @@ def _repair(data, session, target, contract):
         return None
     data["operations"] = [item["operation"] for item in operations]
     candidate = session.mesh
-    result = data["after"] = _inspect(data["input_path"], session, contract)
     if guard["exact_indexed_surface"] is not True:
+        result = data["after"] = _inspect(data["input_path"], session, contract, reference)
         status = "failed" if result["status"] == "failed" else "needs_review"
         data.update(
             status=status, reason="repair_blocked",
             details=[shape.get("surface_error", "Missing indexed surface proof")],
         )
         return candidate
+    if data.get("restore_missing"):
+        from .restoration import restore_faces
+
+        try:
+            candidate, proof = restore_faces(candidate, reference, session.policy)
+        except ValueError as exc:
+            data.update(status="failed", reason="repair_blocked", details=[str(exc)])
+            return None
+        # Surface preservation above covers cleanup only. A separate proof
+        # accounts for new faces and the original contract must pass again.
+        guard["scope"] = "cleanup_only"
+        data["restoration"] = proof
+        data["operations"].append("restore_missing")
+        session = RepairSession(candidate, backend="numpy", policy=session.policy)
+    result = data["after"] = _inspect(data["input_path"], session, contract, reference)
+    if reference is not None:
+        data["reference"]["candidate_coverage"] = result["coverage"]["surface_distance"]
     if result["status"] != "ready":
         reason = (
             "checks_failed" if result["status"] == "failed" else "checks_incomplete"
         )
         data.update(status=result["status"], reason=reason)
         return candidate
-    return _export(data, candidate, target, session.policy, contract)
+    return _export(data, candidate, target, session.policy, contract, reference)
 
 
 def auto_repair(
     input_path,
     *,
     output_dir=None,
+    reference_path=None,
+    restore_missing=False,
     acceptance=None,
     plan=None,
     requirements=None,
@@ -158,8 +191,10 @@ def auto_repair(
 ) -> dict:
     """Inspect a local STL, geometry NPZ or plain triangle OBJ in a new directory.
 
-    Repair tries only cleanup and winding correction. A healthy input or an
-    inspection needs no second mesh. Without declared requirements the verdict
+    Default repair tries cleanup and winding correction. Only explicit
+    restore_missing permits adding faces from an independently checked solid.
+    Healthy inputs and inspections need no second mesh. Without declared
+    requirements the verdict
     covers geometry alone, with no assumption about the intended CAD design.
     """
     from .visual_report import render_report
@@ -170,6 +205,10 @@ def auto_repair(
         raise ValueError("language must be en or zh")
     if profile not in ("solid", "surface"):
         raise ValueError("profile must be solid or surface")
+    if type(restore_missing) is not bool:
+        raise ValueError("restore_missing must be a boolean")
+    if restore_missing and (reference_path is None or mode != "repair" or profile != "solid"):
+        raise ValueError("restore_missing requires a reference, repair mode and the solid profile")
     from .plans import corrections, resolve_drawing
 
     acceptance, binding = resolve_drawing(
@@ -179,7 +218,6 @@ def auto_repair(
         return binding
     policy = RepairPolicy.for_profile(profile, allow_fill_holes=False)
     options = {} if acceptance is None else deepcopy(acceptance)
-    contract = freeze_contract(options, policy)
     source = _local_path(input_path)
     extension = source.suffix.lower()
     if extension == ".glb":
@@ -188,9 +226,37 @@ def auto_repair(
         raise ValueError("Use STL, geometry NPZ or a plain triangle OBJ")
     if not source.is_file():
         raise ValueError(f"Input file does not exist: {source}")
+    reference = None
+    reference_info = None
+    if reference_path is not None:
+        path = _local_path(reference_path)
+        if path.suffix.lower() not in (".stl", ".npz", ".obj") or not path.is_file():
+            raise ValueError("Provide an existing local STL, geometry NPZ or plain triangle OBJ reference")
+        if path.samefile(source):
+            raise ValueError("Use an independent reference file, never the input itself")
+        reference_digest = _sha(path)
+        reference = _read(path)
+        # An explicit reference always adds a comparison. Keep every declared
+        # constraint and budget, including either requested deviation limit.
+        if not isinstance(options, dict):
+            raise ValueError("acceptance must be an object")
+        if not {"max_surface_distance", "max_normal_angle_degrees"}.intersection(options):
+            options.update(max_surface_distance=0, max_normal_angle_degrees=0)
+        reference_info = {
+            "path": str(path), "fingerprint": reference.fingerprint(), "sha256": reference_digest
+        }
+    contract = freeze_contract(options, policy)
+    source_digest = _sha(source)
     original = _read(source)
     session = RepairSession(original, backend="numpy", policy=policy)
-    before = _inspect(source, session, contract)
+    before = _inspect(source, session, contract, reference)
+    if restore_missing:
+        # Never use the reference as its own evidence for deviation checks.
+        absolute = {k: v for k, v in contract.items()
+                    if k not in ("max_surface_distance", "max_normal_angle_degrees")}
+        reference_info["inspection"] = _inspect(
+            path, RepairSession(reference, backend="numpy", policy=policy), absolute
+        )
     directory = _new_directory(source, output_dir)
     report_path = directory / "report.html"
     json_path = directory / "report.json"
@@ -200,6 +266,7 @@ def auto_repair(
         "details": [],
         "language": language,
         "input_path": str(source),
+        "input_sha256": source_digest,
         "output_path": None,
         "report_path": str(report_path),
         "json_path": str(json_path),
@@ -213,13 +280,29 @@ def auto_repair(
         "before": before,
         "after": None,
     }
+    if reference is not None:
+        data.update(reference=reference_info, restore_missing=restore_missing)
+        reference_info["input_coverage"] = before["coverage"]["surface_distance"]
     after = None
     if mode == "repair":
-        if before["status"] == "ready" and not before["topology"]["unused_vertices"]:
-            data["reason"] = "already_ready"
+        if restore_missing and reference_info["inspection"]["status"] != "ready":
+            inspection = reference_info["inspection"]
+            reasons = inspection["failed_checks"] + inspection["unknown_checks"] + inspection["review_reasons"]
+            data.update(
+                status="failed" if "failed" in (before["status"], inspection["status"]) else "needs_review",
+                reason="repair_blocked",
+                details=["Reference is not ready: " + ", ".join(reasons)],
+            )
+        elif before["status"] == "ready" and not before["topology"]["unused_vertices"]:
+            if (_sha(_local_path(source)) != source_digest or
+                    reference is not None and _sha(_local_path(path)) != reference_digest):
+                data.update(status="failed", reason="repair_blocked",
+                            details=["Input or reference changed during verification"])
+            else:
+                data["reason"] = "already_ready"
         else:
             after = _repair(
-                data, session, directory / f"repaired{extension}", contract
+                data, session, directory / f"repaired{extension}", contract, reference
             )
 
     data["face_changes"] = None

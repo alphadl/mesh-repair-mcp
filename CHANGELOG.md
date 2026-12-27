@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.11.0 · 2026-12-27
+
+- Compare a local STL, plain triangle OBJ or geometry NPZ with an approved reference at input, after cleanup and on readback. Use `mesh-repair auto part.stl --reference approved.stl` or pass `reference_path` to `mesh_auto_repair`. Without explicit deviation limits both thresholds default to zero.
+- Add `--restore-missing` or `restore_missing=true` only to recover known missing faces. Require a verified solid reference, identical used positions and exact matching of every retained triangle. Recheck the saved file against the reference and the full contract. [Workflow and example](https://github.com/alphadl/mesh-repair-mcp/blob/v0.11.0/docs/auto.md#restore-known-missing-faces)
+- Run an optional [Blender import check on your own file](https://github.com/alphadl/mesh-repair-mcp/blob/v0.11.0/docs/blender-user-asset.md) in a separate local process. Hold back the copy if Blender import or verification disagrees.
+- Prune separated subtrees in the intersection search before spending the face-pair budget. Measure numerical resolution on referenced positions. Incomplete searches, ambiguous contacts and sampled-only bounds still block delivery.
+
 ## 0.10.0 · 2026-12-26
 
 - Check installed readers and writers with `mesh-repair doctor --json` or `mesh_capabilities`. The base package includes NumPy, a plain OBJ reader for Auto and a static GLB audit. Use `mesh-repair-mcp[assets]` for general exchange geometry. Both `[meshlib]` and the compatibility alias `[native]` install MeshLib. Native repair also needs compatible, separately supplied pymeshutils bindings.

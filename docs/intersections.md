@@ -47,6 +47,48 @@ The verifier uses a float64 hierarchy for meshes with at least 256 triangles. Mo
 
 Sharing a vertex or edge alone never eliminates a pair. For a single shared vertex, a separating plane through that point must put the other two corners of each face strictly on opposite sides. For a shared edge, the verifier tests the projected rays of the remaining corners and the distance from the other triangle's plane. For independent triangles, a resolved gap on a projection axis can prove separation. Unresolved pairs go through the scalar clipper, including shared-vertex crossings, coplanar overlaps and duplicate faces. The tests include a 32,768-triangle planar grid, translated contact fixtures, randomized crossings and a brute-force comparison of the index with all box pairs.
 
+## What can clear a review in 0.11
+
+When all possible pairs would exceed the face-box budget, the indexed search first tests a leaf against the box enclosing both opposite siblings. A gap beyond the same tolerance rules out both pairs. Overlap still requires descent. The extra comparisons appear as `leaf_parent_tests` within `internal_box_tests` and stop at four times the face-box budget. The remaining pairs follow the ordinary search. A distant unused vertex no longer limits the resolution of unrelated triangles. Every referenced coordinate still participates in the precision check.
+
+The following checks used the same geometry, tolerance and face-box limit on both versions. The [closed collar](../examples/meshes/repair-gallery/missing-collar/after.obj) was checked for closure, one component and genus one. The denser case split each triangle into four at its edge midpoints, sharing a single new vertex per edge, for four rounds. The [Avocado geometry](../benchmarks/asset_regression/assets/NOTICE.md) is a control for preserving findings on a public asset.
+
+| Geometry | Face-box limit | 0.10 intersection check | 0.11 intersection check |
+| --- | ---: | --- | --- |
+| Collar, 576 faces | 500 | Unknown | Unknown |
+| Same collar | 6,000 | Unknown | Pass |
+| Refined collar, 147,456 faces | 2,000,000 | Unknown | Pass |
+| Avocado, 682 faces | 6,000 | Fail, 53 violations found | Fail, 84 violations found |
+| Same Avocado | 2,000,000 | Fail, 84 violations found | Fail, 84 violations found |
+
+On the refined collar, the search completed in 1,288,062 face-box comparisons. Internal box tests rose from 2,547,526 to 4,590,510. Greater coverage can take more time. These examples measure intersection coverage only. Unresolved contacts, inadequate precision and incomplete searches still block acceptance. To reproduce the smaller cases and compare all Avocado witness pairs with the full search, run `python -m unittest discover -s tests -p 'test_intersection_coverage.py'` in an installed checkout.
+
+### Engineering exports under a constrained budget
+
+We inspected ten Open CASCADE example STLs and selected the four that passed the default solid checks in this checkout for a controlled comparison. For each original file, we set `max_broadphase_tests` to ten times its triangle count on both versions. This deliberately tight limit exposes budget exhaustion. It does not estimate the review rate for users at default settings.
+
+| Open CASCADE example | Faces | 0.10 | 0.11 | Face-box tests in 0.11 |
+| --- | ---: | --- | --- | ---: |
+| shape.stl | 494 | needs_review | ready | 4,206 |
+| sh1.stl | 3,290 | needs_review | ready | 32,410 |
+| sh2.stl | 7,196 | needs_review | ready | 56,663 |
+| TR12J_OCC.stl | 26,966 | needs_review | ready | 220,721 |
+
+To reproduce, point `folder` at the local Open CASCADE data directory. Run with each installed version. For a separate recovery test we wrote each intact mesh as binary STL, then removed the first triangle in a second export. All four copies matched the complete oriented reference after [explicit restoration](auto.md#restore-known-missing-faces) and readback. The missing faces were injected faults.
+
+```python
+from pathlib import Path
+from mesh_repair_advanced.cad import mesh_check
+from mesh_repair_advanced.io import load_mesh
+
+folder = Path("/usr/share/opencascade/data/stl")
+for name in ("shape", "sh1", "sh2", "TR12J_OCC"):
+    path = folder / (name + ".stl")
+    limit = 10 * len(load_mesh(path).faces)
+    result = mesh_check(path, acceptance={"max_broadphase_tests": limit})
+    print(name, result["status"], result["intersections"]["broadphase_pairs_examined"])
+```
+
 ## Reproduce the whole-file study
 
 From the repository root, install the versions in the [workflow](../.github/workflows/whole-glb.yml). The following command downloads one hash-checked GLB from the [generated sample](../benchmarks/generated/README.md), evaluates its original indices and removes temporary geometry afterward. Use a fresh output directory.

@@ -69,8 +69,8 @@ _NAMES = {
     "dimensions": ("Dimensions X × Y × Z", "外形尺寸 X × Y × Z"),
     "holes": ("Hole pattern", "通孔综合检查"),
     "bounds": ("Coordinate limits", "坐标范围"),
-    "surface_distance": ("Sampled surface distance", "采样表面距离"),
-    "normal_deviation": ("Sampled normal angle (°)", "采样法线夹角 (°)"),
+    "surface_distance": ("Surface distance", "表面距离"),
+    "normal_deviation": ("Normal angle (°)", "法线夹角 (°)"),
     "minimum_thickness": ("Sampled thickness", "采样厚度"),
     "reference_constraints": ("Reference mesh required", "缺少参考网格"),
     "num_faces": ("Triangles", "三角面数"),
@@ -414,6 +414,11 @@ def _advice(t, data, current):
             "Reopened geometry failed verification. Review precision and format before retrying.",
             "重新读取后未通过复验。请检查文件精度与格式。",
         )
+    if reason == "repair_blocked" and data.get("restore_missing"):
+        return t(
+            "Check the approved solid, triangle correspondence and remaining requirements. No faces can be inferred from the boundary alone.",
+            "核对参考实体、原有三角面的对应关系和未通过的要求。不能只凭开口判断应补哪些面。",
+        )
     if reason == "repair_blocked":
         return t(
             "The repair guard stopped delivery. Review the original seams and small features before editing.",
@@ -445,6 +450,11 @@ def _advice(t, data, current):
         return t(
             "Inspect the open edges. Confirm intended openings before closing any gap.",
             "请查看开放边界，确认哪些开口属于设计，再决定是否补面。",
+        )
+    if "reference_constraints" in current["unknown_checks"]:
+        return t(
+            "Supply an independent approved mesh with --reference to check deviation. Never use this input as its own reference.",
+            "请用 --reference 指定独立的核准模型以验证偏差，不能用待修文件自身作为参考。",
         )
     if current["topology"].get("inward_components"):
         return t(
@@ -597,6 +607,15 @@ def render_report(data, before, after=None) -> str:
             else t("Surface preservation unverified", "未通过表面一致性检查")
         )
         log += f"<p>{guard}</p>"
+    if data.get("reference"):
+        name = _file(data["reference"]["path"])
+        certified = current["coverage"]["surface_distance"] == "exact_oriented_triangles"
+        method = (t("Exact oriented triangle match", "有向三角面完全匹配") if certified
+                  else t("Exact match unproven", "未证实完全匹配"))
+        log += f"<p>{t('Reference', '参考模型')} · {name} · {method}</p>"
+        if data.get("restoration"):
+            count = data["restoration"]["restored_faces"]
+            log += f"<p>{t('Missing faces restored from reference', '按参考模型补回的缺面数')} · {count}</p>"
     if notes:
         log += (
             f"<h3>{t('Diagnostic details', '诊断原文')}</h3><ul>"

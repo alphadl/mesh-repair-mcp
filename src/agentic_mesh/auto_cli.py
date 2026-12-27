@@ -22,6 +22,14 @@ def add_auto_parser(commands):
     from .drawing_cli import drawing_options
 
     drawing_options(auto)
+    auto.add_argument(
+        "--reference", type=Path,
+        help="Independent approved STL, geometry NPZ or plain triangle OBJ for comparison",
+    )
+    auto.add_argument(
+        "--restore-missing", action="store_true",
+        help="Allow adding missing faces from an exactly matching closed --reference only",
+    )
     auto.add_argument("--profile", choices=("solid", "surface"), help="CAD profile (default solid, unavailable for GLB)")
     auto.add_argument(
         "--inspect-only",
@@ -92,6 +100,11 @@ def summary(data):
                 else key.replace("_", " ").capitalize()
             )
             lines.append(label + "  " + ", ".join(result[key]))
+    if data.get("restoration"):
+        lines.append(("按参考模型补面  " if zh else "Faces restored from reference  ")
+                     + str(data["restoration"]["restored_faces"]))
+    if data.get("details"):
+        lines.extend(data["details"])
     if data["output_path"]:
         lines.append(("副本  " if zh else "Copy  ") + data["output_path"])
     else:
@@ -117,6 +130,8 @@ def run_auto(options, read_contract):
         if options.input.suffix.lower() == ".glb":
             from .glb_demo import review
 
+            if options.reference is not None or options.restore_missing:
+                raise ValueError("Reference comparison and restoration are unavailable for GLB")
             if any(value is not None for value in (
                 options.contract, options.plan, options.requirements, options.expect_plan_id, options.profile
             )):
@@ -126,6 +141,8 @@ def run_auto(options, read_contract):
         data = auto_repair(
             options.input,
             output_dir=options.out_dir,
+            reference_path=options.reference,
+            restore_missing=options.restore_missing,
             **read_drawing(options, read_contract),
             profile=options.profile or "solid",
             mode="inspect" if options.inspect_only else "repair",

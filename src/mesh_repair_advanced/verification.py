@@ -626,8 +626,11 @@ def _intersection_search(
     )
     longest = lengths.reshape((-1, 3)).max(axis=1)
     heights = np.divide(areas2, longest, out=np.zeros_like(areas2), where=longest > 0)
+    # Unused points have no triangle boxes, plane cuts or projections. Their
+    # magnitude cannot reduce the resolution of the indexed surface search.
+    coordinate_scale = max(abs(float(minimum.min())), abs(float(maximum.max())))
     resolution_limited = bool(
-        float(np.max(np.abs(mesh.vertices))) * np.finfo(float).eps * 32 > tolerance
+        coordinate_scale * np.finfo(float).eps * 32 > tolerance
         or len(positive)
         and tolerance >= float(positive.min()) * 0.1
         or np.any(heights <= tolerance * 10)
@@ -652,6 +655,7 @@ def _intersection_search(
         "budget_exhausted": stopped and not broad.get("query_error", False),
         "fast_rejections": broad["fast_rejections"],
         "internal_box_tests": broad.get("internal_box_tests", 0),
+        "leaf_parent_tests": broad.get("leaf_parent_tests", 0),
         "broadphase_pairs_examined": broad["examined"],
         "bvh_queries": broad["queries"],
         "bvh_precision_fallback": broad["bvh_precision_fallback"],

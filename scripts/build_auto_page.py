@@ -63,6 +63,27 @@ def samples(out):
                 (out / f"{name}-{language}.html").write_text(report, encoding="utf-8")
 
 
+def collar(out):
+    case = ROOT / "examples/meshes/repair-gallery/missing-collar"
+    with TemporaryDirectory() as temp:
+        for lang in ("en", "zh"):
+            data = auto_repair(
+                case / "before.obj", reference_path=case / "after.obj",
+                output_dir=Path(temp) / lang, restore_missing=True, language=lang,
+                acceptance={"expected_genus": 1, "expected_components": 1},
+            )
+            if not (data["export_verified"] and data["restoration"]["restored_faces"] == 96
+                    and data["reference"]["readback_coverage"] == "exact_oriented_triangles"
+                    and data["face_changes"]["removed_faces"] == 0):
+                raise ValueError("Reference restoration failed")
+            report = Path(data["report_path"]).read_text(encoding="utf-8")
+            if str(case) in report or temp in report:
+                raise ValueError("Unexpected local path in report")
+            (out / "collar-faces.csv").write_bytes(Path(data["face_changes"]["csv_path"]).read_bytes())
+            report = report.replace('href="face_changes.csv"', 'href="collar-faces.csv"')
+            (out / f"collar-{lang}.html").write_text(report, encoding="utf-8")
+
+
 def build(out):
     plugin = ROOT / "plugins/mesh-repair-auto/.mcp.json"
     config = json.loads(plugin.read_text(encoding="utf-8"))["mcpServers"][
@@ -84,6 +105,7 @@ def build(out):
     launchers(out)
     bundle(out / "mesh-repair-auto.mcpb", auto=True)
     samples(out)
+    collar(out)
 
     def encode(obj):
         return json.dumps(obj, separators=(",", ":"))

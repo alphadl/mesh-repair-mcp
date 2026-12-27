@@ -69,8 +69,8 @@ def suggest_cleanup(report, arguments, *, cad):
     topology = report.get("topology")
     if not topology or report["status"] == "ready" or report["unknown_checks"]:
         return
-    # Neither repair workflow can carry an independent reference. OBJ checks
-    # may also accept attributed meshes outside the plain cleanup reader.
+    # Keep automatic suggestions to plain cleanup. A reference may require
+    # separate approval for restoration. OBJ checks may accept rich assets.
     source = Path(report["input_path"])
     if source.suffix.lower() not in {".stl", ".npz"} or "reference_path" in arguments:
         return

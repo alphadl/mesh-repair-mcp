@@ -22,7 +22,7 @@ Use `--auto` for just `mesh_check` and `mesh_auto_repair`. The full server inclu
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`mesh_auto_repair`](tool-examples.md#user-content-demo-mesh-auto-repair) | `input_path` | Accepts a local STL, geometry NPZ or plain triangle OBJ. Set `mode` to `repair` (default) or `inspect`. Optional `acceptance`, `profile`, new `output_dir` and `language` (`en` or `zh`). Writes HTML and JSON. A changed mesh is published only after verification on readback. |
+| [`mesh_auto_repair`](tool-examples.md#user-content-demo-mesh-auto-repair) | `input_path` | Accepts a local STL, geometry NPZ or plain triangle OBJ. Set `mode` to `repair` (default) or `inspect`. Use `reference_path` for comparison. Only explicit `restore_missing=true` can [restore verified missing faces](auto.md#restore-known-missing-faces). Optional `acceptance`, `profile`, new `output_dir` and `language` (`en` or `zh`). Writes HTML and JSON. A changed mesh is published only after verification on readback. |
 
 ## Static GLB inspection
 

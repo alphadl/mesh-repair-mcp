@@ -40,9 +40,11 @@ export and recheck once. If it still fails, report the discrepancy.
   未给设计要求时只报告几何检查结果，不从现有零件推测目标尺寸或公差。
 - Read-only questions and ambiguous repair intent use `mesh_check` only.
   只检查时仅调用 `mesh_check`。只有明确要求保存报告时，才用 `inspect` 写入报告。
-- A repair request allows cleanup and face orientation only. Do not change
-  the design, fill holes, remesh or relax checks. For a design error, point
-  to the CAD parameter that needs review. 只做清理和面朝向修正，不补孔或改尺寸。
+- Default to cleanup and face orientation. Do not infer design intent, remesh
+  or relax checks. Keep an approved independent reference in `reference_path`
+  across comparisons and repairs. Set `restore_missing=true` only if the user
+  explicitly requests missing faces restored from that reference. Never use
+  the input itself. 默认不补孔。只有用户明确要求按核准参考件补回缺面时才开启补面。
 
 ## Return the evidence / 交付结果
 

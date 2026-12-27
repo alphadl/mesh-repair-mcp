@@ -148,7 +148,7 @@ def list_agent_tools(*, allow_code_execution=False):
         tool(
             "mesh_auto_repair",
             "For authorized repair of one local STL, NPZ or plain triangle OBJ. Removes duplicate and degenerate "
-            "faces and corrects winding without filling holes or moving features. Preserves the source. "
+            "faces and corrects winding. Never adds faces unless restore_missing is explicitly authorized against an approved reference. Preserves the source. "
             "Use output_path only when status=ready and export_verified=true after readback. "
             "For already_ready keep the original bytes. Writes report.html and report.json in a unique "
             "folder beside the input or a new output_dir. Inspect face_changes for source IDs and the CSV path. "
@@ -159,6 +159,14 @@ def list_agent_tools(*, allow_code_execution=False):
             {
                 **cad_input,
                 **drawing,
+                "reference_path": {
+                    **text,
+                    "description": "Independent approved local STL, geometry NPZ or plain triangle OBJ. Defaults to zero surface and normal deviation when no limits are supplied. Never use the input itself.",
+                },
+                "restore_missing": {
+                    **boolean, "default": False,
+                    "description": "Only with explicit permission to recover missing triangles from a matching closed reference. Requires solid, repair and reference_path. Never infer this from open boundaries.",
+                },
                 "output_dir": {
                     **text,
                     "description": "New local directory for reports and any verified copy. Omit for a unique folder beside the input.",

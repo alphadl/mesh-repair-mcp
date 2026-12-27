@@ -158,6 +158,12 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en],[hidden]{display:none!important}
   <small lang="en">0.45 mm over the upper limit. The hole needs a CAD edit. Only reports were saved.</small>
   <small lang="zh">超出允许上限 0.45 mm。需回到 CAD 修改孔位，仅保存报告。</small>
 </a>
+<a class="case" href="collar-en.html" id="restored">
+  <strong><span lang="en">Restore from a reference</span><span lang="zh">按参考件补回缺面</span><span>+96 ↗</span></strong>
+  <small lang="en">The collar keeps its through-bore. See the matching triangles and the reopened copy.</small>
+  <small lang="zh">套筒保留了中央通孔。查看逐面变更和导出复验结果。</small>
+</a>
+<p class="hint"><a href="../#repair" lang="en">Try the two OBJ files →</a><a href="../?lang=zh#repair" lang="zh">下载两个 OBJ 并试用 →</a></p>
 <p class="hint"><a id="benchmark" href="../benchmark/"><span lang="en">Explore the benchmark and reproduce the results ↗</span><span lang="zh">查看公开评测和复现方法 ↗</span></a></p>
 </div>
 </section>
@@ -182,6 +188,7 @@ const get = id => document.getElementById(id)
 const qs = new URLSearchParams(location.search)
 const zh = (qs.get('lang') || navigator.language).toLowerCase().startsWith('zh')
 const lang = zh ? 'zh' : 'en'
+get('restored').href = 'collar-' + lang + '.html'
 document.documentElement.lang = lang
 if (zh) document.title = '自动修复 · Mesh Repair MCP v@VERSION@'
 get('pass').href = 'bracket-' + lang + '.html'
