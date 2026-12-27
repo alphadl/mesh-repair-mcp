@@ -172,6 +172,20 @@ details p {margin-top:4px}
 #community li p, #community .community-discussion {font-size:14px}
 #community .community-discussion {margin-top:16px}
 @media(max-width:620px) {#community .community-list {grid-template-columns:1fr}}
+
+#start{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+#feature{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#103643;color:#f1fffb;padding:18px 22px;border-radius:14px;text-decoration:none}
+#feature small{color:#93e2ce;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+#feature strong{display:block;font-size:clamp(18px,2.15vw,23px);line-height:1.28;margin-top:6px;text-wrap:balance}
+#feature:hover{background:#134b54}
+#feature .go{font-size:26px}
+#skill{padding:8px 0 16px;scroll-margin-top:15px;border-top:1px solid #c9d6d9}
+#skill h2{margin:8px 0}#skill p{max-width:82ch}#skill pre{border-radius:10px;background:#e2f3ef;padding:14px}
+#skill a{color:#005b52;text-underline-offset:3px}
+#skill code{overflow-wrap:anywhere}
+#repair .preview{display:flex;justify-content:space-around;margin-top:-10px;color:#18574f;font-weight:650;font-size:13px}
+#repair .pair img{border-radius:10px}
+@media(max-width:650px){#repair .pair{order:-1;border-bottom:1px solid #cbdadc;border-top:0}header .row{gap:7px 13px}header .row a{font-size:12px}#start a{flex:auto;text-align:center}header{gap:6px}#feature{padding:16px}h1{font-size:32px}}
 </style>
 </head>
 <body>
@@ -189,8 +203,17 @@ details p {margin-top:4px}
     <a href="https://github.com/alphadl/mesh-repair-mcp" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
 </header>
-<h1 data-zh="修复自己的模型，复验保存的副本">Repair your mesh and verify the saved copy.</h1>
+<h1 data-zh="AI 生成的 3D 模型，导出后还可靠吗？">AI made the model. Can you trust the export?</h1>
 <p class="intro" data-zh="用 MCP、命令行或 Python 在本地检查 AI 生成的模型和 CAD 导出件。保留原件，重新打开修复副本，核对网格几何和你提供的图纸要求。">Check AI-generated models and CAD exports locally with MCP, the CLI or Python. Keep the original. Auto reopens the copy and checks its geometry and any drawing requirements you supply.</p>
+<div class="links" id="start">
+<a id="start-browser" href="playground/" data-zh="免安装试用 STL">Try an STL in your browser</a>
+<a href="#repair-title" data-zh="修复我的模型">Repair my model</a>
+<a href="#skill" data-zh="接入 AI 助手">Add to my agent</a>
+</div>
+<a href="100-models/" id="feature">
+<span><small data-zh="英文实测 · 100 个模型 · 5,863 万个三角面">Field notes  /  100 AI-generated GLBs  /  58.6M triangles</small>
+<strong data-zh="一个三角面都没改，366,469 条边界边为什么消失了？">How did 366,469 boundary edges disappear without a single edit?</strong></span>
+<span aria-hidden="true" class="go">↗</span></a>
 <section id="repair" aria-labelledby="repair-title">
   <div class="guide">
     <h2 id="repair-title" data-zh="在本地运行 Auto">Run Auto locally</h2>
@@ -214,15 +237,27 @@ details p {margin-top:4px}
   </div>
   <div class="pair">
     <h2 data-zh="试用合成套筒样例">Try the synthetic collar</h2>
-    <a id="repair-example" href="cases/"><img id="collar" src="cases/collar.png" alt="A hollow collar split in two and an intact reference with the central bore open." width="1550" height="596"></a>
+    <a id="repair-example" href="cases/"><img id="collar" src="share/collar.png" alt="A hollow collar split in two and an intact reference with the central bore open." width="1536" height="472"></a>
+    <div class="preview"><span data-zh="输入 · 96 条边界边">Input · 96 boundary edges</span><span data-zh="参考补面后 · 0 条">Restored · 0 boundary edges</span></div>
     <p data-zh="将两个文件下载到同一目录。样例中的 before.obj 缺了 96 个三角面，用 after.obj 作为参考件。">Download both files to one folder. In this exercise, before.obj lacks 96 triangles. Use after.obj as the reference.</p>
     <div class="row">
       <a href="gallery/cases/missing-collar/before.obj" download>before.obj ↓</a>
       <a href="gallery/cases/missing-collar/after.obj" download>after.obj ↓</a>
       <a id="collar-report" href="auto/collar-en.html" data-zh="查看补面报告 →">Restoration report →</a>
+      <a href="share/" data-zh="分享卡片示例 →">Share card →</a>
     </div>
   </div>
 </section>
+<div id="skill">
+<h2 data-zh="一个 Skill，检查四种格式">One skill for STL, OBJ, NPZ and GLB</h2>
+<p data-zh="安装 uv 和 Node.js 后，在兼容的客户端中添加 mesh-repair。首次运行会下载依赖。此入口无需配置 MCP 服务。">With uv and Node.js installed, add the skill in a compatible client. The first run downloads dependencies. This route needs no MCP configuration.</p>
+<pre>npx skills add alphadl/mesh-repair-mcp --skill mesh-repair</pre>
+<p data-zh="在 Claude Code 输入 /mesh-repair part.stl，或在 Codex 输入 $mesh-repair part.stl。脚本会保留原件，生成本地报告和分享卡片。支持纯三角面 OBJ、几何 NPZ 与静态 GLB。">Try <code>/mesh-repair part.stl</code> in Claude Code or <code>$mesh-repair part.stl</code> in Codex. Keep the original and get a local report plus a share card. Use plain triangle OBJ, geometry NPZ or static GLB for the other formats.</p>
+<p data-zh="打开 share/index.html 保存 PNG、GIF 或复制 Markdown。卡片不含源文件名和本地路径。敏感模型请用 --metrics-only 隐藏预览。没有文件会自动发布。">Open share/index.html to save a PNG, GIF or copy Markdown. Cards omit source filenames and paths. Use --metrics-only to hide the shape. Nothing is published automatically.</p>
+<div class="links"><a href="share/" style="color:white" data-zh="试用分享卡片">Try a share card</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/share.md" data-zh="手动安装与命令行">Manual setup and CLI</a>
+<a id="get-mcp" href="auto/" data-zh="直接连接 MCP">Connect MCP directly</a></div>
+</div>
 <section id="glb-study" aria-labelledby="glb-title">
   <div class="glb-task">
     <h2 id="glb-title" data-zh="在副本上清理 GLB 索引">Clean up a GLB on a copy</h2>
@@ -504,6 +539,7 @@ el("overlay").onchange = event => {
 el("language").onclick = () => {
   language = local("zh","en");
   document.documentElement.lang = language;
+  el("start-browser").search = el("get-mcp").search = local("", "?lang=zh");
   el("examples").href = local("integrations/", "integrations/zh.html");
   el("glb-setup").href = local("install/#glb", "install/?lang=zh#glb");
   el("face-changes").href = local("auto/bracket-en.html", "auto/bracket-zh.html");

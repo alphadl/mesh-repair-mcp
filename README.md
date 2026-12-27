@@ -8,6 +8,11 @@
 
 This branch hosts static assets only. The four synthetic STL files and the measured verdicts come from revision `24291715f73277e97b051f8f320c731aeb09abd6`. All geometry is embedded. To use the offline archive, extract it and open `open-me.html` in a browser. For your own files, run [the local checker](https://github.com/alphadl/mesh-repair-mcp/blob/v0.11.0/docs/cad.md).
 
+## Field notes and local sharing
+
+- [100 AI-generated GLBs](https://liamding.cc/mesh-repair-mcp/100-models/) compares the same triangles with two different definitions of vertex identity. Inspect all 100 records.
+- [Mesh repair skill](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/share.md) generates a separate local share directory. [Sample card](https://liamding.cc/mesh-repair-mcp/share/). Preview shape can be confidential. Use `--metrics-only` to omit it.
+
 ## Your own mesh in 0.11.0
 
 [Choose a local command](./index.html#repair) · [中文命令](./index.html?lang=zh#repair) · [Blender recheck](https://github.com/alphadl/mesh-repair-mcp/blob/v0.11.0/docs/blender-user-asset.md)

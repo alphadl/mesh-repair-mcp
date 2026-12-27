@@ -8,6 +8,11 @@ MCP clients launch the PyPI package `mesh-repair-mcp` over stdio. The registry n
 
 With uv installed, run `uvx --from mesh-repair-mcp==0.11.0 mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
 
+## Field notes and local sharing
+
+- [100 AI-generated GLBs](https://liamding.cc/mesh-repair-mcp/100-models/) compares the same triangles with two different definitions of vertex identity. Inspect all 100 records.
+- [Mesh repair skill](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/share.md) generates a separate local share directory. [Sample card](https://liamding.cc/mesh-repair-mcp/share/). Preview shape can be confidential. Use `--metrics-only` to omit it.
+
 ## Local mesh repair in 0.11.0
 
 Use `uvx --from mesh-repair-mcp==0.11.0 mesh-repair auto part.stl` for cleanup of a local STL, plain triangle OBJ or geometry NPZ. For a comparison only, run `mesh-repair auto damaged.stl --reference approved.stl --inspect-only`. To request restoration, run `mesh-repair auto damaged.stl --reference approved.stl --restore-missing` or pass `reference_path` and `restore_missing=true` to `mesh_auto_repair`. Use an approved, closed reference with exactly matching geometry. Restoration uses existing vertices. Never assume that an opening is a defect.

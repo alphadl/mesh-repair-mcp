@@ -1,0 +1,154 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>366,469 boundary edges vanished. What changed? | Mesh Repair MCP</title>
+<meta name="description" content="Explore 100 AI-generated GLBs, 58.6 million triangles and a seam that fools a common mesh check.">
+<link rel="canonical" href="https://liamding.cc/mesh-repair-mcp/100-models/">
+<meta property="og:type" content="article"><meta property="og:title" content="366,469 boundary edges vanished. We never edited the mesh.">
+<meta property="og:description" content="A hands-on investigation of 100 AI-generated 3D models. Switch between vertex IDs and exact positions on every file.">
+<meta property="og:url" content="https://liamding.cc/mesh-repair-mcp/100-models/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://liamding.cc/mesh-repair-mcp/100-models/cover.png">
+<meta property="og:image:alt" content="File 076. Boundary edges dropped to zero as edges with three or more faces rose to 65,350.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcfdfc;color:#122f3a;font:20px/1.64 Georgia,serif}
+main{max-width:795px;margin:auto;padding:0 24px 56px}a{color:#00675c;text-underline-offset:4px}
+h1,h2,header,footer,table,section,figcaption,h1+p{font-family:system-ui,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #cadad8;font-size:15px;font-weight:650;gap:8px}
+header a,footer a{text-decoration:none}footer{border-top:1px solid #cadad8;margin-top:40px}
+h1{font-size:clamp(35px,6.4vw,62px);line-height:1.06;letter-spacing:-.048em;margin:48px 0 18px;text-wrap:balance}
+h1+p{font-size:15px;color:#48656c;margin-bottom:34px}h2{margin:2em 0 .45em;font-size:1.5em;line-height:1.17;letter-spacing:-.03em;text-wrap:balance}
+strong{color:#005f55}figure,section{margin:32px 0;background:#edf5f3;border-radius:18px;padding:clamp(14px,4vw,30px)}
+figcaption,.cap{color:#405e60;font-size:14px}.cap{font-weight:700;color:#00675c;letter-spacing:.1em}
+section{font-size:16px;scroll-margin-top:16px}section h2{margin-top:.4em;font-size:1.7em}section p{margin:9px 0}
+.key,.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0;font-size:13px;font-weight:600}
+.key span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:#007666}
+.key span:nth-child(2):before,.g2{background:#c15926}.key span:nth-child(3):before,.g0{background:#b6c8ce}
+#grid{display:grid;grid-template-columns:repeat(20,1fr);gap:6px;padding:7px 0}.g1{background:#007666}
+button{border:0;border-radius:4px;aspect-ratio:1;cursor:pointer;min-width:0;padding:0}
+button:hover,button[aria-pressed=true]{outline:2px solid #102e3b;outline-offset:2px}
+select{font:inherit;color:inherit;padding:7px;border:1px solid #a8bcb7;max-width:85%;border-radius:7px}
+#caption,#uv{font-size:14px;color:#465d69}#object{overflow-wrap:anywhere}
+table{border-collapse:collapse;font-size:15px;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #c6d9d8;padding:10px 7px}td:first-child,th:first-child{text-align:left}
+pre{padding:18px;background:#102e3b;color:white;font-size:15px;border-radius:10px;overflow:auto}code{font-size:.88em;overflow-wrap:anywhere}
+.table{overflow:auto}svg{display:block;width:100%}
+@media(max-width:610px){main{padding:0 16px 36px}body{font-size:18px}#grid{grid-template-columns:repeat(10,1fr)}#explorer table{font-size:13px}td,th{padding:8px 4px}h1{margin-top:32px}.table table{font-size:13px}.key{gap:6px}header,footer{font-size:13px}}
+</style></head><body><main><header><a href="../">◩ Mesh Repair MCP</a><a href="../verification/">Audit data ↗</a></header>
+<article><h1 id="we-made-366469-boundary-edges-disappear-without-fixing-a-single-triangle">We made 366,469 boundary edges disappear without fixing a single triangle</h1>
+<p><em>Liang Ding · Mesh Repair MCP · 27 December 2026</em></p>
+<p>The model was a black T-shirt with a peace sign. Its file contained 291,066 triangles. Our first check found <strong>366,469 boundary edges</strong>. A second check found <strong>zero</strong>.</p>
+<p>We hadn't changed the file. We hadn't even moved a vertex.</p>
+<p>One more number changed, too. The count of edges shared by more than two triangles went from <strong>5 to 65,350</strong>. If we'd rewarded an AI agent for driving the boundary count to zero, this would have looked like a spectacular success.</p>
+<p>That T-shirt is file 076 in our audit of 100 AI-generated GLBs. Across <strong>58,627,353 triangles</strong>, we saw the same trap in different forms. A surprisingly consequential decision comes before you run a repair algorithm. What counts as the same vertex?</p>
+<p><a href="#explorer">Explore all 100 files</a> · <a href="../verification/study.json">Download the measurements</a></p>
+<section id="explorer" aria-label="Explore individual files">
+<div class="cap">EXPLORE THE 100 FILES</div>
+<h2>Change the counting rule</h2>
+<p>Each square represents one GLB. Pick a file to see both counts. Files follow the original audit order.</p>
+<div class="key"><span>52 files lose all boundaries</span><span>19 retain boundaries</span><span>29 have none in either view</span></div>
+<div id="grid"></div>
+<div class="controls"><label for="sample">File</label><select id="sample"></select></div>
+<div aria-live="polite"><strong id="object"></strong><div id="caption"></div>
+<table><thead><tr><th>Edges</th><th>Vertex IDs</th><th>Exact XYZ</th></tr></thead>
+<tbody><tr><th>Boundary</th><td id="b1"></td><td id="b2"></td></tr>
+<tr><th>3+ faces</th><td id="m1"></td><td id="m2"></td></tr></tbody></table>
+<p id="uv"></p></div>
+<noscript>Use the measurements download below instead.</noscript>
+</section><h2 id="two-triangles-six-vertices-one-seam">Two triangles, six vertices, one seam</h2>
+<p>Imagine two triangles forming a square. If they share the same two vertex IDs along the diagonal, the diagonal has two incident faces. Only the four outer edges appear on the boundary.</p>
+<p>Now cut the texture atlas along the diagonal. Each side can have a different coordinate in the texture image. An exporter can store two copies of each endpoint, at exactly the same XYZ position, with different UV coordinates. The square still looks continuous. Count edges by vertex ID and you now find <strong>six</strong> boundary edges, including both sides of the diagonal.</p>
+<figure><svg viewBox="0 0 650 242" role="img" aria-label="Four outer edges around two triangles versus six edges when both sides of a UV seam have distinct vertex IDs. The gap illustrates index separation only.">
+<g fill="#ddf2eb" stroke="#007464" stroke-width="4"><path d="M90 24H240V174H90Z"/><path d="M409 24H559V174Z M399 34V184H549Z"/></g>
+<path d="M90 24L240 174" stroke="#56747d" stroke-dasharray="6 5" stroke-width="3"/>
+<path d="M409 24L559 174 M399 34L549 184" stroke="#b74a24" stroke-width="5"/>
+<g text-anchor="middle" fill="#102e3b" font-family="system-ui" font-size="20" font-weight="650"><text x="165" y="219">4 boundary edges</text><text x="481" y="219">6 boundary edges</text></g></svg><figcaption>Shared indices on the left. Split UVs on the right. The gap is drawn for clarity. The XYZ endpoints coincide.</figcaption></figure><p>A boundary edge is an edge used by one triangle under a particular counting rule. A hole is a claim about the surface you intended to build. One hole can involve hundreds of edges. A UV seam can look like two open borders.</p>
+<p>We measured every complete file twice, keeping the triangle list fixed.</p>
+<ol type="1">
+<li><strong>Indexed view.</strong> Count connectivity using the vertex IDs supplied by the asset.</li>
+<li><strong>Position view.</strong> Temporarily assign one ID to vertices at exactly equal XYZ coordinates and recount. No tolerance, vertex motion or file write.</li>
+</ol>
+<p>The second view lets us ask what a weld might connect. It can also connect unrelated parts that happen to touch. We never saved this diagnostic grouping as a repaired model.</p>
+<h2 id="in-52-files-the-entire-boundary-count-went-away">In 52 files, the entire boundary count went away</h2>
+<p>Of the 100 files, <strong>71</strong> had at least one indexed boundary edge. In <strong>52</strong> of those, the count fell to zero in the position view. All 52 declared UV coordinates. In every one, we sampled at least one pair of coincident boundary edges with different UVs. The sample shows evidence of seams without explaining every edge.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th>Generator</th>
+<th style="text-align: right;">Files</th>
+<th style="text-align: right;">Files with boundary edges</th>
+<th style="text-align: right;">Files with edges shared by 3+ faces</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hunyuan3D-2.1</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">34 → 0</td>
+<td style="text-align: right;">1 → 1</td>
+</tr>
+<tr class="even">
+<td>TRELLIS.2-4B</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">33 → 15</td>
+<td style="text-align: right;">4 → 27</td>
+</tr>
+<tr class="odd">
+<td>TripoSG</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">4 → 4</td>
+<td style="text-align: right;">0 → 0</td>
+</tr>
+<tr class="even">
+<td><strong>All</strong></td>
+<td style="text-align: right;"><strong>100</strong></td>
+<td style="text-align: right;"><strong>71 → 19</strong></td>
+<td style="text-align: right;"><strong>5 → 28</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each arrow compares the two views of the same files. The columns count files, so a single very dense object cannot dominate the totals.</p>
+<p>Among the 52 files that lost every boundary, <strong>10 acquired their first edge with more than two incident faces</strong>. Four others already had such edges. The T-shirt belongs to that second group. We use it to show how large the disagreement can get, not how a typical file behaves.</p>
+<h2 id="three-cats-make-the-distinction-concrete">Three cats make the distinction concrete</h2>
+<p>The first three GLBs share the prompt <code>a_cat</code>. The Hunyuan3D file (000) had 15,762 indexed boundary edges. All disappeared with position grouping. All 1,024 sampled pairs differed in UVs. There were no edges with more than two faces in either view.</p>
+<p>The TRELLIS file (001) went from 63,292 boundary edges to zero and acquired one edge with more than two faces. The TripoSG file (002) had zero of both in both views. A single “close every boundary” policy would have treated the first two cats alike and passed over the third. We still wouldn't know whether any of them could be printed.</p>
+<p>For a counterexample, the fish in file 023 had 14 boundary edges under both rules. Exact coordinate grouping explains none of them. We would inspect those regions before deciding whether an opening belongs there.</p>
+<h2 id="what-should-a-repair-agent-do-with-that-information">What should a repair agent do with that information?</h2>
+<p>Ask what the asset is for. A textured render, a collision mesh and a solid for printing have different requirements. For a render, preserve the texture seams. For a solid, inspect vertex connectivity and intersections, then check the exported file against the dimensions that matter. If the intended geometry is unknown, keep the original and report the uncertainty.</p>
+<p>In a <a href="../verification/#review">separate cleanup replay</a> we selected 33 eligible files from this cohort and kept eight controls. The operation was narrow. Remove zero-area triangles and subsequent same-winding index duplicates while preserving the retained index order, attributes and embedded images. All 33 review copies passed that comparison. All eight controls stayed unchanged.</p>
+<p>Then we <a href="../verification/strict-0.10.0.json">ran strict geometry checks</a> on the same 33 saved copies with version 0.10.0. <strong>Six passed, 16 needed review and 11 failed.</strong> A copy can preserve exactly what you asked it to preserve and still fail a different requirement. Even those six passes say nothing about rendered appearance or fit on a particular printer.</p>
+<h2 id="try-it-on-your-own-glb">Try it on your own GLB</h2>
+<p>With <a href="https://docs.astral.sh/uv/">uv</a> installed, run this read-only inspection in a fresh output directory. The first invocation downloads the package. The model stays on your machine.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uvx</span> <span class="at">--from</span> mesh-repair-mcp==0.11.0 mesh-repair glb model.glb <span class="at">--out-dir</span> audit</span></code></pre></div>
+<p>Open <code>audit/report.html</code>. In <code>audit/report.json</code>, compare <code>indexed.boundary</code> with <code>positions.boundary</code>. Then look at <code>positions.nonmanifold</code> and <code>seams.uv_split</code>. If one number falls and another rises, inspect the location before authorizing an edit. For a closed-solid requirement, run the command again with <code>--strict</code> and a new directory, and read <code>delivery_status</code>.</p>
+<p>No GLB handy? <a href="../verification/sample-en.html">Inspect the textured sample</a> or <a href="../share/">try a different repair with an approved reference</a>.</p>
+<h2 id="how-to-reproduce-the-counts">How to reproduce the counts</h2>
+<p>We selected 33 shared prompt stems by a fixed hash order and one additional Hunyuan3D file from a <a href="https://huggingface.co/datasets/3d-arena/3d-arena/tree/7ccea51c54a516056d45e089d0436b39dd7d8dd0/outputs">pinned 3D Arena snapshot</a>. We verified input lengths and SHA-256 hashes. Edge counts exclude zero-area triangles and include duplicate faces. Our two readers agreed on both sets of metrics. Seam checks inspect up to 1,024 paired boundaries per file.</p>
+<p>This is a fixed sample of exports. Different tessellations, texture choices and exporters affect the counts. The study cannot rank the generators or estimate how frequently AI creates broken geometry. We did not print these models or establish ground truth for every opening.</p>
+<p><a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/benchmarks/generated">Sampling and definitions</a> · <a href="https://github.com/alphadl/mesh-repair-mcp/actions/runs/51802791859">Original audit</a> · <a href="https://github.com/alphadl/mesh-repair-mcp/actions/runs/51814423226">Second reader</a> · <a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/benchmarks/generated/recount.py">Recount the data</a></p>
+<p>The next time a repair tool tells you it closed thousands of edges, ask for the same counts on the untouched input under both rules. Sometimes the most useful result is finding out why the file looked broken in the first place.</p>
+</article><footer><a href="../playground/">Try an STL locally</a><a href="https://github.com/alphadl/mesh-repair-mcp">Source on GitHub ↗</a></footer></main>
+<script>
+const rows = [[0,"Hunyuan3D-2.1","a cat",40000,15762,0,0,0,1024,1024,1],[1,"TRELLIS.2-4B","a cat",283567,63292,0,0,1,1024,1024,1],[2,"TripoSG","a cat",972336,0,0,0,0,0,0,0],[3,"Hunyuan3D-2.1","an elephant",40000,7896,0,0,0,1024,1024,1],[4,"TRELLIS.2-4B","an elephant",283766,115504,0,0,648,1024,1024,1],[5,"TripoSG","an elephant",971480,0,0,0,0,0,0,0],[6,"Hunyuan3D-2.1","an avocado",40000,9708,0,0,0,1024,1024,1],[7,"TRELLIS.2-4B","an avocado",297521,66718,0,0,0,1024,1024,1],[8,"TripoSG","an avocado",845788,0,0,0,0,0,0,0],[9,"Hunyuan3D-2.1","A photograph of a portrait of a statue of a pharaoh wearing steampunk glasses",40000,17662,0,0,0,1024,1024,1],[10,"TRELLIS.2-4B","A photograph of a portrait of a statue of a pharaoh wearing steampunk glasses",297746,67338,0,0,0,1024,1024,1],[11,"TripoSG","A photograph of a portrait of a statue of a pharaoh wearing steampunk glasses",1008680,0,0,0,0,0,0,0],[12,"Hunyuan3D-2.1","an armchair",40000,4324,0,0,0,1024,1024,1],[13,"TRELLIS.2-4B","an armchair",299193,165582,51,1,3610,1024,1024,2],[14,"TripoSG","an armchair",2127420,0,0,0,0,0,0,0],[15,"Hunyuan3D-2.1","an antique chest with three drawers",40000,13648,0,0,0,1024,1024,1],[16,"TRELLIS.2-4B","an antique chest with three drawers",288038,207270,426,0,2947,1023,1024,2],[17,"TripoSG","an antique chest with three drawers",1733108,0,0,0,0,0,0,0],[18,"Hunyuan3D-2.1","three quarters view of a rusty old red pickup truck with white doors and a smashed windshield",40000,17716,0,0,0,1024,1024,1],[19,"TRELLIS.2-4B","three quarters view of a rusty old red pickup truck with white doors and a smashed windshield",283327,121866,6,0,386,1023,1024,2],[20,"TripoSG","three quarters view of a rusty old red pickup truck with white doors and a smashed windshield",2007808,0,0,0,0,0,0,0],[21,"Hunyuan3D-2.1","a fish",40000,10394,0,0,0,1024,1024,1],[22,"TRELLIS.2-4B","a fish",280452,81980,0,0,9,1024,1024,1],[23,"TripoSG","a fish",502158,14,14,0,0,0,0,2],[24,"Hunyuan3D-2.1","A photo of a Japanese Porcelain Imari vase on the ground below a wooden chair",40000,4964,0,0,0,1024,1024,1],[25,"TRELLIS.2-4B","A photo of a Japanese Porcelain Imari vase on the ground below a wooden chair",294647,56084,12,0,556,1024,1024,2],[26,"TripoSG","A photo of a Japanese Porcelain Imari vase on the ground below a wooden chair",2057252,0,0,0,0,0,0,0],[27,"Hunyuan3D-2.1","a light shining on a giraffe in a street",40000,12684,0,0,0,1024,1024,1],[28,"TRELLIS.2-4B","a light shining on a giraffe in a street",298380,5152,0,0,0,1024,1024,1],[29,"TripoSG","a light shining on a giraffe in a street",402568,0,0,0,0,0,0,0],[30,"Hunyuan3D-2.1","a bamboo ladder",40000,11736,0,0,0,1024,1024,1],[31,"TRELLIS.2-4B","a bamboo ladder",295188,76010,0,0,1,1024,1024,1],[32,"TripoSG","a bamboo ladder",434764,0,0,0,0,0,0,0],[33,"Hunyuan3D-2.1","bond",40000,4548,0,0,0,1024,1024,1],[34,"TRELLIS.2-4B","bond",282939,161735,105,0,5738,1023,1024,2],[35,"TripoSG","bond",2289276,0,0,0,0,0,0,0],[36,"Hunyuan3D-2.1","A rhino beetle this size of a tank grapples a real life passenger airplane on the tarmac",40000,15684,0,0,0,1024,1024,1],[37,"TRELLIS.2-4B","A rhino beetle this size of a tank grapples a real life passenger airplane on the tarmac",292367,202029,3,0,12651,1024,1024,2],[38,"TripoSG","A rhino beetle this size of a tank grapples a real life passenger airplane on the tarmac",1127852,0,0,0,0,0,0,0],[39,"Hunyuan3D-2.1","a small house",40000,9428,0,0,0,1024,1024,1],[40,"TRELLIS.2-4B","a small house",279556,160603,51,0,1264,1024,1024,2],[41,"TripoSG","a small house",2423396,0,0,0,0,0,0,0],[42,"Hunyuan3D-2.1","a blue t-shirt with a dinosaur on it",40000,7058,0,0,0,1024,1024,1],[43,"TRELLIS.2-4B","a blue t-shirt with a dinosaur on it",285516,65276,0,0,0,1024,1024,1],[44,"TripoSG","a blue t-shirt with a dinosaur on it",1226416,0,0,0,0,0,0,0],[45,"Hunyuan3D-2.1","a coffee maker",40000,8938,0,0,0,1024,1024,1],[46,"TRELLIS.2-4B","a coffee maker",289147,237590,354,0,4065,1024,1024,2],[47,"TripoSG","a coffee maker",2444200,1144,1144,0,0,0,0,2],[48,"Hunyuan3D-2.1","chair",40000,8302,0,0,0,1024,1024,1],[49,"TRELLIS.2-4B","chair",277670,138397,405,0,3936,1024,1024,2],[50,"TripoSG","chair",708188,0,0,0,0,0,0,0],[51,"Hunyuan3D-2.1","a handpalm",40000,4866,0,0,0,1024,1024,1],[52,"TRELLIS.2-4B","a handpalm",299006,128596,0,0,0,1024,1024,1],[53,"TripoSG","a handpalm",733924,0,0,0,0,0,0,0],[54,"Hunyuan3D-2.1","a bundle of blue and yellow flowers in a vase",40000,15016,0,0,0,1024,1024,1],[55,"TRELLIS.2-4B","a bundle of blue and yellow flowers in a vase",282142,252555,3,0,15001,1024,1024,2],[56,"TripoSG","a bundle of blue and yellow flowers in a vase",2043320,0,0,0,0,0,0,0],[57,"Hunyuan3D-2.1","a fox",40000,14746,0,0,0,1024,1024,1],[58,"TRELLIS.2-4B","a fox",280490,171261,0,1,1041,1024,1024,1],[59,"TripoSG","a fox",1525648,0,0,0,0,0,0,0],[60,"Hunyuan3D-2.1","A photo of a Ming Dynasty vase on a leather topped table",40000,7880,0,0,0,1024,1024,1],[61,"TRELLIS.2-4B","A photo of a Ming Dynasty vase on a leather topped table",284393,39778,138,0,0,1024,1024,2],[62,"TripoSG","A photo of a Ming Dynasty vase on a leather topped table",1629364,0,0,0,0,0,0,0],[63,"Hunyuan3D-2.1","a snowy owl standing in a grassy field",40000,9748,0,0,0,1024,1024,1],[64,"TRELLIS.2-4B","a snowy owl standing in a grassy field",282079,94678,0,1,2,1021,1024,1],[65,"TripoSG","a snowy owl standing in a grassy field",1436312,0,0,0,0,0,0,0],[66,"Hunyuan3D-2.1","feeling",40000,6536,0,0,0,1024,1024,1],[67,"TRELLIS.2-4B","feeling",275576,77014,0,0,610,1024,1024,1],[68,"TripoSG","feeling",585624,0,0,0,0,0,0,0],[69,"Hunyuan3D-2.1","a thumbnail image of an ice cream cone",40000,9086,0,0,0,1024,1024,1],[70,"TRELLIS.2-4B","a thumbnail image of an ice cream cone",298750,4996,0,0,1,1024,1024,1],[71,"TripoSG","a thumbnail image of an ice cream cone",539200,0,0,0,0,0,0,0],[72,"Hunyuan3D-2.1","molecule",40000,7760,0,0,0,1024,1024,1],[73,"TRELLIS.2-4B","molecule",291882,97908,0,0,633,1024,1024,1],[74,"TripoSG","molecule",1472504,0,0,0,0,0,0,0],[75,"Hunyuan3D-2.1","a black t-shirt with the peace sign on it",40000,6694,0,0,0,1024,1024,1],[76,"TRELLIS.2-4B","a black t-shirt with the peace sign on it",291066,366469,0,5,65350,1024,1024,1],[77,"TripoSG","a black t-shirt with the peace sign on it",2233220,0,0,0,0,0,0,0],[78,"Hunyuan3D-2.1","a metallic blue sphere to the left of a brown cardboard box",40000,4964,0,0,0,1024,1024,1],[79,"TRELLIS.2-4B","a metallic blue sphere to the left of a brown cardboard box",287836,62063,87,0,325,1024,1024,2],[80,"TripoSG","a metallic blue sphere to the left of a brown cardboard box",2514634,604,604,0,0,0,0,2],[81,"Hunyuan3D-2.1","an antique chest",40000,7528,0,0,0,1024,1024,1],[82,"TRELLIS.2-4B","an antique chest",289182,138251,961,0,1997,1024,1024,2],[83,"TripoSG","an antique chest",2042892,0,0,0,0,0,0,0],[84,"Hunyuan3D-2.1","an ornate gold harp",40000,18614,0,0,0,1024,1024,1],[85,"TRELLIS.2-4B","an ornate gold harp",296059,167972,0,0,2351,1024,1024,1],[86,"TripoSG","an ornate gold harp",534448,0,0,0,0,0,0,0],[87,"Hunyuan3D-2.1","a nerdy bear wearing glasses and a bowtie",40000,12168,0,0,0,1024,1024,1],[88,"TRELLIS.2-4B","a nerdy bear wearing glasses and a bowtie",294382,66592,0,0,1,1024,1024,1],[89,"TripoSG","a nerdy bear wearing glasses and a bowtie",1617900,0,0,0,0,0,0,0],[90,"Hunyuan3D-2.1","a large stone pedestal without a statue of a horse on it",40000,10016,0,1,1,1024,1024,1],[91,"TRELLIS.2-4B","a large stone pedestal without a statue of a horse on it",282897,146252,24,0,1550,1024,1024,2],[92,"TripoSG","a large stone pedestal without a statue of a horse on it",549196,0,0,0,0,0,0,0],[93,"Hunyuan3D-2.1","an abstract painting of a spaceship",40000,13770,0,0,0,1024,1024,1],[94,"TRELLIS.2-4B","an abstract painting of a spaceship",282726,211154,0,0,2920,1024,1024,1],[95,"TripoSG","an abstract painting of a spaceship",1892944,0,0,0,0,0,0,0],[96,"Hunyuan3D-2.1","artificial intelligence",40000,26550,0,0,0,1024,1024,1],[97,"TRELLIS.2-4B","artificial intelligence",290513,333271,9,0,9341,1024,1024,2],[98,"TripoSG","artificial intelligence",3115534,64,64,0,0,0,0,2],[99,"Hunyuan3D-2.1","a large open book",40000,13708,0,0,0,1024,1024,1]];
+const get = id => document.getElementById(id), select = get('sample');
+const fmt = n => n.toLocaleString('en-US'), idOf = n => String(n).padStart(3,'0');
+function show(n){
+  const [id,model,prompt,faces,b1,b2,m1,m2,uv,total] = rows[n];
+  select.value=String(id);
+  get('object').textContent=prompt;
+  get('caption').textContent=model+'  /  '+fmt(faces)+' triangles';
+  for(const [key,v] of Object.entries({b1,b2,m1,m2})) get(key).textContent=fmt(v);
+  get('uv').textContent=total ? fmt(uv)+' of '+fmt(total)+' sampled pairs split at UV coordinates.' : 'No paired boundary edges sampled.';
+  Array.from(get('grid').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
+}
+rows.forEach(([id,model,prompt,,,,,,,,group])=>{
+ const b=document.createElement('button');
+ b.className='g'+group;
+ b.title=idOf(id)+' · '+model+' · '+prompt;
+ b.setAttribute('aria-label',b.title);
+ b.onclick=()=>show(id);
+ get('grid').append(b);
+ select.add(new Option(idOf(id)+' · '+model,String(id)));
+});
+select.onchange=()=>show(Number(select.value));
+show(76);
+</script></body></html>
