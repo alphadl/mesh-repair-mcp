@@ -76,6 +76,16 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en]{display:none}
 <div lang="zh"><h2>哪些情况需要人工复核</h2><p>检查对象是应用修改器之前的基础网格。修复面朝向只适用于单个封闭、可定向、由三角面或四边面组成的壳体。</p><p>开口曲面、镜像变换、修改器和形态键等情况需人工复核。插件保留开口，不检查自相交或可打印性。</p><p>更多操作请参阅 <a href="https://github.com/alphadl/mesh-repair-mcp#readme">CLI 与 MCP 工具</a>。</p></div>
 </article>
 </section>
+<article id="user-asset">
+<div lang="en"><h2>Recheck your own file in background Blender</h2>
+<p>For an STL, plain triangle OBJ or geometry NPZ, the standalone 0.11.0 example runs Auto, checks a repaired copy in Blender and writes a local report. Use a fresh output directory. This runs separately from the sidebar extension and leaves your .blend project alone.</p>
+<p>On the original <a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/blender-user-asset.md#open-cascade-propeller">Open CASCADE propeller</a>, Auto removed one degenerate triangle without a reference. Blender 4.3.2 reopened a closed, consistently oriented copy with 7,374 faces.</p>
+<p><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.11.0/docs/blender-user-asset.md">Setup and commands ↗</a> · <a href="../#repair">Try Auto first →</a></p></div>
+<div lang="zh"><h2>用后台 Blender 复验自己的模型</h2>
+<p>对于 STL、纯三角面 OBJ 和几何 NPZ，可运行 0.11.0 的独立脚本。它会调用 Auto，用 Blender 复验修复副本，并在新目录生成本地报告。脚本与侧栏插件独立运行，不改动 .blend 工程。</p>
+<p>在没有参考件的情况下，Auto 从 <a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/blender-user-asset.md#open-cascade-propeller">Open CASCADE 原始螺旋桨模型</a>中清除了一个退化面。Blender 4.3.2 重新导入副本，确认剩余 7,374 个面构成闭合且朝向一致的网格。</p>
+<p><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.11.0/docs/blender-user-asset.md">安装和运行命令 ↗</a> · <a href="../?lang=zh#repair">先试试 Auto →</a></p></div>
+</article>
 <footer><a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/blender/mesh_repair_mcp/LICENSE">GPL-3.0-or-later</a><a href="https://github.com/alphadl/mesh-repair-mcp/actions/runs/51803744307"><span lang="en">Installation test</span><span lang="zh">安装实测</span></a><a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml"><span lang="en">Report an issue</span><span lang="zh">反馈问题</span></a></footer>
 </main>
 <script>

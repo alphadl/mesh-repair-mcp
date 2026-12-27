@@ -65,7 +65,7 @@ html[lang=zh] h1,html[lang=zh] h2{letter-spacing:0}
 <p class="intro" data-zh="一圈缺失的材料让套筒断成两截。分别连接内壁和外壁，用 96 个新三角面补齐缺口，保留全部 480 个原始三角面和中间的通孔。">A missing band split the part in two. Bridging the inner and outer walls separately added 96 triangles, kept all 480 original triangles and left the central bore open.</p>
 <figure>
 <img src="collar.png" width="1550" height="596" alt="Before and after repair. Orange marks 96 open boundary edges. Green marks the bridge joining the two halves." id="pair">
-<figcaption data-zh="左图橙色为 96 条开放边，右图绿色为新增面。修复后开放边为 0，两个部分连成一个整体。自相交尚未排除，仍需复核。">Open edges fell from 96 to 0 and two components became one. The result still needs review because the self-intersection check was inconclusive.</figcaption>
+<figcaption data-zh="左图橙色为 96 条开放边，右图绿色为新增面。修复后开放边为 0，两个部分连成一个整体。原始桥接实验未能排除自相交，因此保留了复核标记。">Open edges fell from 96 to 0 and two components became one. The original bridge experiment recorded a review flag because its intersection check was inconclusive.</figcaption>
 </figure>
 <div class="actions">
 <a class="cta" href="../gallery/#missing-collar" data-zh="旋转查看两个模型 ↗">Rotate both models ↗</a>
@@ -73,6 +73,8 @@ html[lang=zh] h1,html[lang=zh] h2{letter-spacing:0}
 <a href="../gallery/cases/missing-collar/after.obj" download data-zh="修复候选 OBJ">Candidate OBJ</a>
 <a href="../gallery/cases/missing-collar/recipe.json" data-zh="复核记录 JSON">Evidence JSON</a>
 </div>
+<p class="intro" style="margin-top:20px" data-zh="在 0.11.0 里，可把完整的套筒当作已知目标，另做一次缺面恢复实验。实际模型需提供已确认的封闭参考件。原始桥接记录保持不变。">In 0.11.0, use the intact collar as a known target for a separate restoration exercise. For your own model, supply an approved closed reference. The original bridge record stays unchanged.</p>
+<div class="actions"><a id="restore" href="../#repair" data-zh="下载样例并查看补面命令 →">Get the files and restoration command →</a></div>
 </section>
 <section id="share">
 <p class="kicker" data-zh="征集真实工作流">Call for real workflows</p>
@@ -110,7 +112,7 @@ if(new URLSearchParams(location.search).get("lang")==="zh"){
   document.getElementById("pair").alt="左图标出 96 条开放边，右图用绿色显示连起两部分的新增面。";
   const lang=document.getElementById("lang");
   lang.href="./";lang.lang="en";lang.textContent="English";
-  for(const id of ["home","spacing","auto"])document.getElementById(id).search="?lang=zh";
+  for(const id of ["home","spacing","auto","restore"])document.getElementById(id).search="?lang=zh";
 }
 </script>
 </body>
