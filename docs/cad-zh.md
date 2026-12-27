@@ -18,11 +18,11 @@ uvx --from mesh-repair-mcp==0.11.0 mesh-repair plate-loop --requirements '60×40
 
 ### 用自己的模型修复和复验
 
-STL、纯三角面 OBJ、几何 NPZ 都可以直接运行 `mesh-repair auto part.stl --lang zh`。若手头有同一实体、同一坐标系下的核准原件，可以先比较，再决定是否按原件补回缺面。
+把 `part.stl` 换成自己的 STL、纯三角面 OBJ 或几何 NPZ 文件，在装有 uv 的终端运行 `uvx --from mesh-repair-mcp==0.11.0 mesh-repair auto part.stl --lang zh`。若手头有同一实体、同一坐标系下的核准原件，可以先比较，再决定是否按原件补回缺面。
 
 ```sh
-mesh-repair auto damaged.stl --reference approved.stl --inspect-only --lang zh
-mesh-repair auto damaged.stl --reference approved.stl --restore-missing --lang zh
+uvx --from mesh-repair-mcp==0.11.0 mesh-repair auto damaged.stl --reference approved.stl --inspect-only --lang zh
+uvx --from mesh-repair-mcp==0.11.0 mesh-repair auto damaged.stl --reference approved.stl --restore-missing --lang zh
 ```
 
 第二条命令只接受原有顶点位置和保留面与参考件完全对应的情况。参考件须独立通过实体验收。修复后和导出回读时都会对比完整的有向三角面，并复验图纸要求。没有参考件时，工具不会猜测哪些孔可以封。MCP 调用 `mesh_auto_repair` 时传入 `reference_path`，仅在明确要求补面时加 `restore_missing=true`。可查看[套筒的 96 个补面和保留的通孔](https://liamding.cc/mesh-repair-mcp/auto/collar-zh.html)，或[用 Blender 独立复验](blender-user-asset.md)。

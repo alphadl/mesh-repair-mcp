@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[![PyPI v0.10.0](https://img.shields.io/badge/PyPI-v0.10.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.10.0/)
+[![PyPI v0.11.0](https://img.shields.io/badge/PyPI-v0.11.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.11.0/)
 [![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
 [![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![GitHub Marketplace](https://img.shields.io/badge/GitHub-Marketplace-2088FF?logo=github&logoColor=white)](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check)
@@ -27,13 +27,15 @@ uvx --from mesh-repair-mcp==0.11.0 mesh-repair auto part.stl
 **Have an approved copy of the same solid?** Compare against it first. Only request restoration if the missing triangles belong in your part.
 
 ```sh
-mesh-repair auto damaged.stl --reference approved.stl --inspect-only
-mesh-repair auto damaged.stl --reference approved.stl --restore-missing
+uvx --from mesh-repair-mcp==0.11.0 mesh-repair auto damaged.stl --reference approved.stl --inspect-only
+uvx --from mesh-repair-mcp==0.11.0 mesh-repair auto damaged.stl --reference approved.stl --restore-missing
 ```
 
 The second command requires exactly matching vertex positions and retained triangles. It checks the reference, the repaired geometry and the reopened export. A changed triangulation, an incomplete intersection search or a sampled-only bound blocks delivery. In MCP, pass `reference_path` and explicitly set `restore_missing=true` for this operation.
 
 [Try both files](https://liamding.cc/mesh-repair-mcp/#repair) · [96 restored faces, through-bore intact](https://liamding.cc/mesh-repair-mcp/auto/collar-en.html) · [Use your own reference](docs/auto.md#restore-known-missing-faces) · [Recheck in Blender](docs/blender-user-asset.md) · [中文指南](docs/cad-zh.md)
+
+For a repair without a reference, [run the Open CASCADE propeller through Blender](docs/blender-user-asset.md#open-cascade-propeller). Auto removed one degenerate triangle from the original sample. Blender 4.3.2 reopened a closed, consistently oriented copy with 7,374 faces.
 
 [What changed for `needs_review`](docs/intersections.md#what-can-clear-a-review-in-011) · A 147,456-face collar now completes the intersection check under the same two-million face-box limit. The search uses additional internal box tests. Unresolved contacts still require review.
 
@@ -175,17 +177,17 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 ```yaml
 - name: Verify the exported plate
   id: plate
-  uses: alphadl/mesh-repair-mcp@3c55686485d192c50b301a28b1895085d9615115
+  uses: alphadl/mesh-repair-mcp@daf31ad6fd212eb0465bc31e005e71cbbd224d22
   with:
     stl: out/plate.stl
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.10.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.11.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
 
 Open the job summary to see drawing targets, measured values and deviations. The action uploads HTML and JSON reports for seven days even when verification blocks delivery. Set `upload: 'false'` for local reports only. To include recoverable model geometry in an interactive offline view, opt in with `preview: 'true'`. [Report examples and outputs](docs/action.md)
 
-The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/3c55686485d192c50b301a28b1895085d9615115/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/daf31ad6fd212eb0465bc31e005e71cbbd224d22/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 ## Repair coverage
 

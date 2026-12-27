@@ -65,7 +65,9 @@ On the refined collar, the search completed in 1,288,062 face-box comparisons. I
 
 ### Engineering exports under a constrained budget
 
-We inspected ten Open CASCADE example STLs and selected the four that passed the default solid checks in this checkout for a controlled comparison. For each original file, we set `max_broadphase_tests` to ten times its triangle count on both versions. This deliberately tight limit exposes budget exhaustion. It does not estimate the review rate for users at default settings.
+We inspected ten unmodified Open CASCADE example STLs. With the default solid checks, 0.10 and 0.11 agreed on all ten files. Four were ready and six failed inspection. Running Auto without a reference left the four ready files alone, repaired [the propeller](blender-user-asset.md#open-cascade-propeller) and withheld the other five on both versions.
+
+We selected the four that passed inspection for a controlled comparison. For each original file, we set `max_broadphase_tests` to ten times its triangle count on both versions. This deliberately tight limit exposes budget exhaustion. It does not estimate the review rate for users at default settings.
 
 | Open CASCADE example | Faces | 0.10 | 0.11 | Face-box tests in 0.11 |
 | --- | ---: | --- | --- | ---: |

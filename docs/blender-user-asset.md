@@ -19,6 +19,18 @@ For a local trial with no downloads after installation, try the included example
 python examples/blender_user_asset.py examples/meshes/inverted-tetrahedron.obj tetra-review
 ```
 
+## Open CASCADE propeller
+
+For a file with an existing defect, try the original Open CASCADE sample without a reference. The following path is for a local Linux installation. Use the location of your own copy and an empty destination path.
+
+```sh
+python examples/blender_user_asset.py /usr/share/opencascade/data/stl/propeller.stl propeller-check
+```
+
+The ASCII STL we tested has SHA-256 `290e3da717cfcb0cc8130581863089104ab598b2cae5cd61912bbb309c1f14d2`. One of its 7,375 triangles repeats a corner. Auto removed the degenerate triangle. The reopened STL and Blender 4.3.2 both reported one closed component, consistent winding and complete floating-point intersection coverage on the 7,374 remaining triangles. The source hash stayed unchanged. This run checked geometry alone.
+
+Binary STL rounds coordinates to float32. The [face report](face-changes.md) matches positions exactly, so it records unmatched rows and `partial_motion` here. For a separate check we rounded input corners to float32, sorted the three positions within each triangle and compared triangle counts including duplicates. Every exported triangle matched. Only the degenerate input triangle was absent. Supply your own tolerances when dimensional precision matters.
+
 ## Restore a known missing patch
 
 If you have an intact export of the same solid with the same vertex positions and matching triangulation, pass it explicitly. Use a reference you trust to include only the intended geometry.
@@ -34,6 +46,8 @@ The reference alone requests comparison. Restoring missing triangles requires `-
 The [collar test](../tests/test_blender_user_asset.py) starts with two binary STL files derived from the gallery. It restores 96 missing triangles, closes the wall and keeps the through-bore. The Blender readback matches the intact STL's oriented triangles exactly.
 
 A higher-precision OBJ can pass Auto and still fail Blender import verification. Blender stores vertex positions as float32. With the original gallery OBJ pair, the imported positions move slightly and fail the default zero-deviation comparison. Keep the higher-precision export outside Blender when exact coordinates matter. Rounding the reference to clear a failed check would change the acceptance criteria.
+
+If a triangle collapses or flips during import, the example withholds the copy. In 0.11.0 the shared check can report `STL float32 rounding` even for OBJ or NPZ files. The message refers to coordinate precision. The input stays in its original format.
 
 ## Read the decision
 
