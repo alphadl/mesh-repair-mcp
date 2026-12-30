@@ -2,6 +2,20 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
+[![PyPI v0.11.0](https://img.shields.io/badge/PyPI-v0.11.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.11.0/)
+[![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
+[![Official MCP Registry listing for io.github.alphadl/mesh-repair-mcp](https://img.shields.io/badge/MCP-Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
+[![Mesh Repair MCP STL Check on GitHub Marketplace](https://img.shields.io/badge/Marketplace-2088FF?logo=github&logoColor=white)](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check)
+[![Glama TDQS grade A for the five Core tool definitions](https://img.shields.io/badge/Glama_TDQS-A-15803D)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp#tool-definition-quality)
+[![Mesh Repair MCP core, CLI and server use the MIT license](https://img.shields.io/badge/Core_license-MIT-475569)](LICENSE)
+<br>
+[![Companion nodes listed in ComfyUI-Manager](https://img.shields.io/badge/ComfyUI--Manager-Listed-6366F1)](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797)
+[![Vidimus Cloud — 10 uncached calls on synthetic meshes with v0.11.0](https://img.shields.io/badge/Vidimus-Cloud_tested-4F46B0)](https://liamding.cc/mesh-repair-mcp/cases/#vidimus "10 uncached Vidimus Cloud calls on synthetic meshes with v0.11.0")
+[![Repair verified by reopening the exported STL in Blender 4.3.2](https://img.shields.io/badge/Blender-4.3.2_tested-C35A16)](docs/blender-user-asset.md#open-cascade-propeller)
+[![100 AI-generated GLB files audited](https://img.shields.io/badge/GLB_audit-100-087F8C)](docs/100-models.md)
+[![58,627,353 triangles in the 100 audited GLBs](https://img.shields.io/badge/Triangles-58.6M-087F8C)](benchmarks/generated/study.json)
+[![CAD acceptance tested with three MCP clients and seven cases each](https://img.shields.io/badge/CAD-3_clients_%C3%97_7_cases-2563EB)](examples/integrations/cad_acceptance/README.md)
+
 **AI can generate a 3D model. Can you trust the exported file?**
 
 Check a model locally, repair a copy and reopen it to verify the saved geometry. Supply a drawing to catch errors a watertight mesh can hide.
@@ -15,23 +29,6 @@ Check a model locally, repair a copy and reopen it to verify the saved geometry.
 **[We made 366,469 boundary edges disappear without fixing a single triangle](https://liamding.cc/mesh-repair-mcp/100-models/)**
 
 100 AI-generated GLBs · 58,627,353 triangles · [Read on GitHub](docs/100-models.md) · [Recount the data](benchmarks/generated/recount.py)
-
-<details>
-<summary>Release, CI, registries and validation</summary>
-
-[![PyPI v0.11.0](https://img.shields.io/badge/PyPI-v0.11.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.11.0/)
-[![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
-[![Official MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
-[![GitHub Marketplace](https://img.shields.io/badge/GitHub-Marketplace-2088FF?logo=github&logoColor=white)](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check)
-[![Glama TDQS A, 4.3 out of 5 for five tool definitions](https://img.shields.io/badge/Glama_TDQS-A_4.3%2F5-15803D)](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp#tool-definition-quality)
-<br>
-[![100 complete GLBs audited](https://img.shields.io/badge/GLB_audit-100_models-087F8C)](https://liamding.cc/mesh-repair-mcp/verification/)
-[![58.6 million triangles audited](https://img.shields.io/badge/Triangles_audited-58.6M-087F8C)](benchmarks/generated/study.json)
-[![Tested with Blender 4.3.2](https://img.shields.io/badge/Blender-4.3.2_tested-D66B12?logo=blender&logoColor=white)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/blender-extension.yml)
-[![Companion nodes listed in ComfyUI-Manager](https://img.shields.io/badge/ComfyUI--Manager-Listed-6366F1)](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797)
-[![CAD acceptance across 3 clients and 7 cases](https://img.shields.io/badge/CAD-3_clients_%C3%97_7_cases-2563EB)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/cad-acceptance.yml)
-
-</details>
 
 ## Repair your own model in 0.11
 
