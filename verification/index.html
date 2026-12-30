@@ -158,6 +158,14 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 <p data-zh="下方示例是单独构造的带纹理四面体，含一个重复面和一个退化面。">The sample report uses a separate synthetic textured tetrahedron with one duplicate face and one degenerate face.</p>
 <div class="links"><a id="sample" href="sample-en.html" data-zh="查看带纹理四面体的修复报告 →">Inspect the textured tetrahedron report →</a><a id="alternate" href="sample-zh.html" data-zh="English report">中文报告</a><a id="previousStudy" href="../generated/" data-zh="原始拓扑审计与局部测试">Original topology audit and patch tests</a></div>
 </section>
+<section id="vertex-links">
+<div class="row"><h2 data-zh="0.12.0 · 边都正常，角点仍可能有问题">0.12.0 · When edge checks miss a corner contact</h2>
+<a href="../100-models/#vertex-links" data-zh="100 个模型的逐项结果（英文） →">Explore all 100 files →</a></div>
+<p data-zh="两个封闭立方体只在一个角点接触。两种视图的边界边和非流形边都为 0。按原索引检查时没有非流形顶点，按完全相同的 XYZ 坐标只读分组后，接触点出现两个不连通的环。严格检查要求复核。">Two closed cubes touch at one corner. Both views have zero boundary and overfull edges. Each indexed vertex is regular. Grouping identical XYZ coordinates without modifying the file reveals two disconnected rings at one vertex. Strict inspection calls for review.</p>
+<div class="links"><a href="corner-en.html">English report</a><a href="corner-zh.html">中文报告</a><a download href="corner-cubes.glb">GLB ↓</a><a download href="corner.json">JSON ↓</a></div>
+<p data-zh="在原有的 100 个 GLB 中，28 个分组后在原本正常的位置出现非流形顶点，其中 9 个的异常顶点总数反而减少了。分组后边界边和非流形边同时归零的 38 个样本中，均未检出非流形顶点。">Across the original 100 GLBs, 28 gained defects at previously regular positions. Nine of those had fewer defective vertices overall. All 38 files that lost every boundary and had no overfull edges after grouping also had zero grouped vertex defects.</p>
+<div class="links"><a href="vertex-links.json" download data-zh="下载 100 个 GLB 的逐项数据 ↓">Per-file results for 100 GLBs ↓</a></div>
+</section>
 <section id="strict">
 <div class="row"><h2 data-zh="0.10.0 · 同一批副本，重新检查自相交">0.10.0 · Self-intersections on identical copies</h2>
 <a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intersections.md" data-zh="复现实验 ↗">Reproduce ↗</a></div>

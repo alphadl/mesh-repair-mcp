@@ -1,0 +1,118 @@
+{
+  "vertex_changes": {
+    "grouping": {
+      "verification_coverage": "complete",
+      "unmatched_regions": 0,
+      "resolved_defects": 0,
+      "persistent_defects": 0,
+      "introduced_defects": 1,
+      "examples": {
+        "resolved": [],
+        "persistent": [],
+        "introduced": [
+          7
+        ]
+      }
+    },
+    "copy": null
+  },
+  "introduced_nonmanifold_vertices": 1,
+  "introduced_without_overfull_edge": 1,
+  "indexed": {
+    "vertices": 16,
+    "faces": 24,
+    "duplicates": 0,
+    "degenerate": 0,
+    "boundary": 0,
+    "nonmanifold": 0,
+    "winding": 0,
+    "nonmanifold_vertices": 0,
+    "vertex_links": {
+      "status": "complete",
+      "reason": null
+    }
+  },
+  "positions": {
+    "vertices": 15,
+    "faces": 24,
+    "duplicates": 0,
+    "degenerate": 0,
+    "boundary": 0,
+    "nonmanifold": 0,
+    "winding": 0,
+    "nonmanifold_vertices": 1,
+    "vertex_links": {
+      "status": "complete",
+      "reason": null
+    }
+  },
+  "risks": [
+    "coincident_positions",
+    "positions_nonmanifold_vertices"
+  ],
+  "attributes": {
+    "primitives": 2,
+    "nodes": 2,
+    "materials": 1,
+    "textures": 1,
+    "images": 1,
+    "image_mime_mismatches": 0,
+    "image_mime_examples": [],
+    "uv_sets": [
+      "TEXCOORD_0"
+    ],
+    "normal_primitives": 2
+  },
+  "seams": {
+    "paired_boundaries": 0,
+    "sampled_pairs": 0,
+    "uv_split": 0,
+    "normal_split": 0,
+    "material_split": 0,
+    "primitive_split": 0,
+    "node_split": 0,
+    "unclassified": 0,
+    "examples": []
+  },
+  "manifold_mappings": [],
+  "regions": {
+    "indexed_nonmanifold_vertices": [],
+    "positions_nonmanifold_vertices": [
+      {
+        "id": 7,
+        "xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "indexed_boundary": [],
+    "indexed_nonmanifold": [],
+    "grouped_nonmanifold_xyz": []
+  },
+  "schema_version": 1,
+  "source_sha256": "0b9be7a06115e51f02524c76e5f3a6e76c62e949c129502f74605b41ff2c57b7",
+  "source_name": "corner-cubes.glb",
+  "status": "needs_review",
+  "source_status": "needs_review",
+  "scope": "static_triangle_edge_incidence_vertex_links_and_index_cleanup",
+  "strict": true,
+  "review": false,
+  "review_eligible": false,
+  "delivery_scope": "closed_indexed_geometry",
+  "delivery_status": "needs_review",
+  "verification": null,
+  "not_checked": [
+    "self_intersections",
+    "strict_vertex_links",
+    "rendered_appearance",
+    "design_intent",
+    "printability"
+  ],
+  "repair_requested": false,
+  "withheld_reason": null,
+  "candidate": null,
+  "report_json": "corner.json",
+  "report_html": "corner-en.html"
+}

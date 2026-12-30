@@ -6,26 +6,26 @@ Supply drawing requirements to check supported dimensions and tolerances. Withou
 
 MCP clients launch the PyPI package `mesh-repair-mcp` over stdio. The registry name is `io.github.alphadl/mesh-repair-mcp`. The project website hosts static demos and documentation. It has no remote MCP endpoint.
 
-With uv installed, run `uvx --from mesh-repair-mcp==0.11.1 mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
+With uv installed, run `uvx --from mesh-repair-mcp==0.12.0 mesh-repair cad-demo --out plate-demo` in a fresh directory. All four example plates are watertight. Only the nominal plate matches the drawing. Inspect `plate-demo/report.json` for measurements.
 
 ## Field notes and local sharing
 
 - [100 AI-generated GLBs](https://liamding.cc/mesh-repair-mcp/100-models/) compares the same triangles with two different definitions of vertex identity. Inspect all 100 records.
 - [Mesh repair skill](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/share.md) generates a separate local share directory. [Sample card](https://liamding.cc/mesh-repair-mcp/share/). Preview shape can be confidential. Use `--metrics-only` to omit it.
 
-## Local mesh repair in 0.11.1
+## Local mesh repair in 0.12.0
 
-Use `uvx --from mesh-repair-mcp==0.11.1 mesh-repair auto part.stl` for cleanup of a local STL, plain triangle OBJ or geometry NPZ. For a comparison only, run `mesh-repair auto damaged.stl --reference approved.stl --inspect-only`. To request restoration, run `mesh-repair auto damaged.stl --reference approved.stl --restore-missing` or pass `reference_path` and `restore_missing=true` to `mesh_auto_repair`. Use an approved, closed reference with exactly matching geometry. Restoration uses existing vertices. Never assume that an opening is a defect.
+Use `uvx --from mesh-repair-mcp==0.12.0 mesh-repair auto part.stl` for cleanup of a local STL, plain triangle OBJ or geometry NPZ. For a comparison only, run `mesh-repair auto damaged.stl --reference approved.stl --inspect-only`. To request restoration, run `mesh-repair auto damaged.stl --reference approved.stl --restore-missing` or pass `reference_path` and `restore_missing=true` to `mesh_auto_repair`. Use an approved, closed reference with exactly matching geometry. Restoration uses existing vertices. Never assume that an opening is a defect.
 
 Read the report. A healthy input may need no copy. For a repaired file require `status=ready`, `export_verified=true` and a nonempty `output_path`. Withhold delivery on `needs_review` or failure. A partial intersection search cannot clear the mesh.
 
 - [Local commands and synthetic collar](https://liamding.cc/mesh-repair-mcp/#repair) includes two geometry-only OBJ files for comparison and restoration. [Collar report](https://liamding.cc/mesh-repair-mcp/auto/collar-en.html).
-- [Auto guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.11.1/docs/auto.md) explains reference checks, supported files and delivery limits.
-- [Blender recheck](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.11.1/docs/blender-user-asset.md) describes an optional standalone script for local geometry files, separate from the sidebar extension.
+- [Auto guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.12.0/docs/auto.md) explains reference checks, supported files and delivery limits.
+- [Blender recheck](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.12.0/docs/blender-user-asset.md) describes an optional standalone script for local geometry files, separate from the sidebar extension.
 
 ## Format support and previous checks
 
-Run `mesh-repair doctor --json` to see [installed format support](https://github.com/alphadl/mesh-repair-mcp/blob/v0.11.1/docs/dependencies.md). Read the zero-based face_changes rows and download all edits when the preview is truncated. See [bracket face changes](https://liamding.cc/mesh-repair-mcp/auto/bracket-faces.csv) and [strict replay on 33 identical copies](https://liamding.cc/mesh-repair-mcp/verification/#strict). A partial negative intersection search remains unknown.
+Run `mesh-repair doctor --json` to see [installed format support](https://github.com/alphadl/mesh-repair-mcp/blob/v0.12.0/docs/dependencies.md). Read the zero-based face_changes rows and download all edits when the preview is truncated. See [bracket face changes](https://liamding.cc/mesh-repair-mcp/auto/bracket-faces.csv) and [strict replay on 33 identical copies](https://liamding.cc/mesh-repair-mcp/verification/#strict). A partial negative intersection search remains unknown.
 
 ## Install and use
 
@@ -49,7 +49,7 @@ Run `mesh-repair glb model.glb --review --out-dir review` in a fresh output dire
 
 Try `mesh-repair glb-demo --out glb-demo` or run `mesh-repair glb asset.glb --strict --out-dir audit` in a new output directory or use `mesh_glb_audit` with `strict=true` in GLB-only or Full MCP mode. Inspect `audit/report.html` and `audit/report.json` locally. Equal positions alone cannot establish whether a seam should be welded. Use `--strict --repair` to request limited index cleanup and strict checks together. Run `--review` separately. Check appearance in the target renderer. Require delivery_status=ready for closed geometry. Strict mode checks vertex links and self-intersections. The scoped status alone is insufficient. The 100-file measurements and 12 public tasks are historical 0.8.0 results. Repair targets appeared among other inputs, so these scores cannot establish generalization.
 
-- [GLB guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.11.1/docs/glb.md) describes supported scenes, edge counts, seam evidence and readback limits.
+- [GLB guide](https://raw.githubusercontent.com/alphadl/mesh-repair-mcp/v0.12.0/docs/glb.md) describes supported scenes, edge counts, seam evidence and readback limits.
 - [Whole-file results](https://liamding.cc/mesh-repair-mcp/verification/) and [study data](https://liamding.cc/mesh-repair-mcp/verification/study.json) cover 100 generated GLBs. A completed self-intersection search can still have an unknown verdict.
 - [Paired cleanup of 41 whole GLBs](https://liamding.cc/mesh-repair-mcp/verification/#whole-agents) and [per-file records](https://liamding.cc/mesh-repair-mcp/verification/whole-agents.json). Across 82 fresh Codex contexts, Python passed 33/33 targeted index repairs and Python with optional Full MCP passed 33/33. The connected agents made no MCP tool calls and solved the tasks in Python. The task covered index cleanup only.
 - [Agent choice of repair tools](https://liamding.cc/mesh-repair-mcp/verification/#adoption) and [reduced traces](https://liamding.cc/mesh-repair-mcp/verification/repair-adoption.json). Three paired comparisons reuse the same three STL repairs. Revised tool descriptions alone yielded 0/3 → 0/3 verified matches. A Full client displaying startup guidance saw 0/3 → 3/3. The Auto follow-up had 3/3 on both sides. The 0.9.0 server includes startup guidance for Full and GLB clients.
@@ -91,3 +91,10 @@ Try `mesh-repair glb-demo --out glb-demo` or run `mesh-repair glb asset.glb --st
 - [Robotics Agent Skills](https://github.com/arpitg1304/robotics-agent-skills/blob/main/skills/isaac-sim/references/assets-and-import.md#check-stl-scale-before-conversion): Community guide to checking gripper adapter STL scale before Isaac Sim import.
 
 [SolidCraft Fine STL and DFM](https://liamding.cc/mesh-repair-mcp/cases/#vidimus) covers a 12,052-triangle plate with 133/132 rim samples. Local 0.11.1 passed the complete drawing and reference checks. The hosted 0.11.0 worker required review. DFM measured a 4.00 mm sampled minimum wall on the hosted repair copy with the same SHA-256.
+
+## GLB vertex links in 0.12.0
+
+Run `uvx --from mesh-repair-mcp==0.12.0 mesh-repair glb model.glb --strict --out-dir audit` in a fresh directory. Compare indexed.nonmanifold_vertices, positions.nonmanifold_vertices and introduced_nonmanifold_vertices. Exact XYZ grouping is read-only.
+
+- [Corner-contact example and reports](https://liamding.cc/mesh-repair-mcp/verification/#vertex-links)
+- [Per-file data from the 100 GLBs](https://liamding.cc/mesh-repair-mcp/verification/vertex-links.json)

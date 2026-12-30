@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Static GLB inspection</title><style>body{background:#f7f8f4;color:#17343d;font:16px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:950px;margin:3em auto;padding:0 4vw}h1{font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere;margin:5px 0}
+h2{font-size:21px;margin:1.6em 0 .5em}header{border-top:4px solid #007378;padding-top:1em}
+small,code{overflow-wrap:anywhere;color:#415c64}strong{color:#075d62}aside{padding:16px;background:#e1eeeb;margin:16px 0}
+a{color:#075d62}.faces{overflow:auto}.faces table{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px;border-bottom:1px solid #c5d3d6}th{color:white;background:#203e48}
+td:first-child,th:first-child{text-align:left}section{display:flex;text-align:center;background:white}section div{width:33.33%}
+svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-top:1px solid #c5d3d6}
+@media(max-width:600px){section{display:block}section div{width:100%}td,th{padding:5px;font-size:14px}}</style></head>
+<body><main><header>Static GLB inspection · Index checks <strong>needs_review</strong><h1>corner-cubes.glb</h1>
+<small>SHA-256　0b9be7a06115e51f02524c76e5f3a6e76c62e949c129502f74605b41ff2c57b7</small></header>
+<h2>Closed geometry · needs_review</h2>
+<p>Initial checks blocked strict verification. The closed-ring and intersection checks did not run.</p>
+
+<aside>Read-only inspection. The original was kept. Check the intended use and appearance separately. New non-manifold locations after grouping: 1. Of these, 1 have disconnected fans without any incident edge shared by more than two faces. Inspect before welding.</aside>
+
+<h2>One source, two views</h2>
+<table><thead><tr><th>Source</th><th>Indexed</th><th>Exact positions</th></tr></thead>
+<tbody><tr><td>Vertices</td><td>16</td><td>15</td></tr><tr><td>Triangles</td><td>24</td><td>24</td></tr><tr><td>Boundary edges</td><td>0</td><td>0</td></tr><tr><td>Edges with >2 faces</td><td>0</td><td>0</td></tr><tr><td>Non-manifold vertices</td><td>0</td><td>1</td></tr><tr><td>Duplicate triangles</td><td>0</td><td>0</td></tr><tr><td>Zero-area triangles</td><td>0</td><td>0</td></tr><tr><td>Winding conflicts</td><td>0</td><td>0</td></tr></tbody></table>
+<p>Grouping is a diagnostic simulation. Boundary loss alone cannot distinguish UV seams, hard edges and coincident parts.</p>
+<h2>Non-manifold vertex changes</h2>
+<div class="faces"><table><thead><tr><th>Comparison</th>
+<th>Before only</th><th>Both</th>
+<th>New</th></tr></thead><tbody><tr><td>Grouping · XYZ</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div>
+<p>Grouping compares unique XYZ locations on the source. Copy rows compare each view against the reopened file. Rings below show the source simulation only.</p>
+<h2>Sampled edges and vertices in world space</h2>
+<section><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,275.0 150.0,150.0 150.0,275.0ZM25.0,275.0 25.0,150.0 150.0,150.0ZM25.0,275.0 150.0,275.0 150.0,150.0ZM25.0,275.0 150.0,150.0 25.0,150.0ZM25.0,275.0 150.0,275.0 150.0,275.0ZM25.0,275.0 150.0,275.0 25.0,275.0ZM150.0,275.0 150.0,150.0 150.0,150.0ZM150.0,275.0 150.0,150.0 150.0,275.0ZM150.0,150.0 25.0,150.0 25.0,150.0ZM150.0,150.0 25.0,150.0 150.0,150.0ZM25.0,150.0 25.0,275.0 25.0,275.0ZM25.0,150.0 25.0,275.0 25.0,150.0ZM150.0,150.0 275.0,25.0 275.0,150.0ZM150.0,150.0 150.0,25.0 275.0,25.0ZM150.0,150.0 275.0,150.0 275.0,25.0ZM150.0,150.0 275.0,25.0 150.0,25.0ZM150.0,150.0 275.0,150.0 275.0,150.0ZM150.0,150.0 275.0,150.0 150.0,150.0ZM275.0,150.0 275.0,25.0 275.0,25.0ZM275.0,150.0 275.0,25.0 275.0,150.0ZM275.0,25.0 150.0,25.0 150.0,25.0ZM275.0,25.0 150.0,25.0 275.0,25.0ZM150.0,25.0 150.0,150.0 150.0,150.0ZM150.0,25.0 150.0,150.0 150.0,25.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d=""/><path fill="none" stroke="#d84613" stroke-width="1.8" d=""/><circle class="introduced" cx="150.0" cy="150.0" r="3.0" stroke="#bd1733" stroke-width="1.7" fill="none"/></svg>XY</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,275.0 150.0,275.0 150.0,275.0ZM25.0,275.0 25.0,275.0 150.0,275.0ZM25.0,150.0 150.0,150.0 150.0,150.0ZM25.0,150.0 150.0,150.0 25.0,150.0ZM25.0,275.0 150.0,275.0 150.0,150.0ZM25.0,275.0 150.0,150.0 25.0,150.0ZM150.0,275.0 150.0,275.0 150.0,150.0ZM150.0,275.0 150.0,150.0 150.0,150.0ZM150.0,275.0 25.0,275.0 25.0,150.0ZM150.0,275.0 25.0,150.0 150.0,150.0ZM25.0,275.0 25.0,275.0 25.0,150.0ZM25.0,275.0 25.0,150.0 25.0,150.0ZM150.0,150.0 275.0,150.0 275.0,150.0ZM150.0,150.0 150.0,150.0 275.0,150.0ZM150.0,25.0 275.0,25.0 275.0,25.0ZM150.0,25.0 275.0,25.0 150.0,25.0ZM150.0,150.0 275.0,150.0 275.0,25.0ZM150.0,150.0 275.0,25.0 150.0,25.0ZM275.0,150.0 275.0,150.0 275.0,25.0ZM275.0,150.0 275.0,25.0 275.0,25.0ZM275.0,150.0 150.0,150.0 150.0,25.0ZM275.0,150.0 150.0,25.0 275.0,25.0ZM150.0,150.0 150.0,150.0 150.0,25.0ZM150.0,150.0 150.0,25.0 150.0,25.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d=""/><path fill="none" stroke="#d84613" stroke-width="1.8" d=""/><circle class="introduced" cx="150.0" cy="150.0" r="3.0" stroke="#bd1733" stroke-width="1.7" fill="none"/></svg>XZ</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,275.0 150.0,275.0 25.0,275.0ZM25.0,275.0 150.0,275.0 150.0,275.0ZM25.0,150.0 25.0,150.0 150.0,150.0ZM25.0,150.0 150.0,150.0 150.0,150.0ZM25.0,275.0 25.0,275.0 25.0,150.0ZM25.0,275.0 25.0,150.0 25.0,150.0ZM25.0,275.0 150.0,275.0 150.0,150.0ZM25.0,275.0 150.0,150.0 25.0,150.0ZM150.0,275.0 150.0,275.0 150.0,150.0ZM150.0,275.0 150.0,150.0 150.0,150.0ZM150.0,275.0 25.0,275.0 25.0,150.0ZM150.0,275.0 25.0,150.0 150.0,150.0ZM150.0,150.0 275.0,150.0 150.0,150.0ZM150.0,150.0 275.0,150.0 275.0,150.0ZM150.0,25.0 150.0,25.0 275.0,25.0ZM150.0,25.0 275.0,25.0 275.0,25.0ZM150.0,150.0 150.0,150.0 150.0,25.0ZM150.0,150.0 150.0,25.0 150.0,25.0ZM150.0,150.0 275.0,150.0 275.0,25.0ZM150.0,150.0 275.0,25.0 150.0,25.0ZM275.0,150.0 275.0,150.0 275.0,25.0ZM275.0,150.0 275.0,25.0 275.0,25.0ZM275.0,150.0 150.0,150.0 150.0,25.0ZM275.0,150.0 150.0,25.0 275.0,25.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d=""/><path fill="none" stroke="#a13b95" stroke-width="2.8" d=""/><path fill="none" stroke="#d84613" stroke-width="1.8" d=""/><circle class="introduced" cx="150.0" cy="150.0" r="3.0" stroke="#bd1733" stroke-width="1.7" fill="none"/></svg>YZ</div></section>
+<p><span style="color:#007378">Original boundary</span> ·
+<span style="color:#a13b95">Original >2 faces</span> ·
+<span style="color:#bd380c">Grouped >2 faces</span><span style="color:#137553"> · Indexed only</span><span style="color:#865000"> · Both views</span><span style="color:#bd1733"> · Grouped only</span></p>
+<h2>Attribute and seam evidence</h2>
+<p>2 nodes · 2 primitives ·
+1 materials · 1 images ·
+1 UV sets · 2 primitives with normals</p>
+<p>Sampled matching boundary pairs 0 / 0 ·
+UV split 0 · Normal split 0 ·
+Different materials 0 · Different primitives 0 ·
+Different nodes 0</p>
+<footer><p>Rendered appearance, design intent and printability remain unchecked. See report.json for edge examples, verification limits and copy evidence.</p></footer></main></body></html>
