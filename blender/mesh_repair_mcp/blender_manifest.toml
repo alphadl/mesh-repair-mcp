@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "mesh_repair_mcp"
-version = "0.1.0"
+version = "0.2.0"
 name = "Mesh Repair MCP"
 tagline = "Inspect mesh topology and correct face winding on a copy"
 maintainer = "Mesh Repair MCP contributors"

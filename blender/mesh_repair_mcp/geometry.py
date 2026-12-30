@@ -9,6 +9,55 @@ import bmesh
 import bpy
 
 
+def _face_links(rings, ids):
+    """Each corner joins two neighbours in the central vertex's link.
+
+    A regular link is one path or one cycle. Count incidences before testing
+    connectivity so repeated arcs and edges with 3+ faces are not lost.
+    """
+    links = {}
+    for ring in rings:
+        loop = tuple(ids[i] for i in ring)
+        if len(set(loop)) != len(loop):
+            return None, None  # A polygon collapsed under the grouping.
+        for i, center in enumerate(loop):
+            links.setdefault(center, []).append((loop[i - 1], loop[(i + 1) % len(loop)]))
+    bad = set()
+    boundary = over = 0
+    for center, arcs in links.items():
+        neighbours = {}
+        for a, b in arcs:
+            neighbours.setdefault(a, []).append(b)
+            neighbours.setdefault(b, []).append(a)
+        boundary += sum(len(adj) == 1 for adj in neighbours.values())
+        branches = sum(len(adj) > 2 for adj in neighbours.values())
+        over += branches
+        stack = [next(iter(neighbours))]
+        while stack:
+            stack.extend(neighbours.pop(stack.pop(), ()))
+        if branches or neighbours:
+            bad.add(center)
+    # Every incident edge contributes once at each end.
+    return dict(boundary=boundary // 2, nonmanifold=over // 2,
+                nonmanifold_vertices=len(bad)), bad
+
+
+def _vertex_views(mesh, rings):
+    """Use local coordinates as exact keys without changing any mesh data."""
+    groups = {}
+    ids = [groups.setdefault(tuple(v.co), v.index) for v in mesh.vertices]
+    indexed, raw = _face_links(rings, range(len(ids)))
+    if len(groups) == len(ids):
+        positions, grouped = indexed, raw
+    else:
+        positions, grouped = _face_links(rings, ids)
+    introduced = None
+    if grouped is not None and raw is not None:
+        introduced = len(grouped.difference(ids[i] for i in raw))
+    return dict(indexed=indexed, positions=positions,
+                introduced_nonmanifold_vertices=introduced)
+
+
 def inspect_mesh(obj):
     """Return plain counts and a face-index plan for one closed base mesh."""
     if not obj or obj.type != 'MESH' or obj.mode != 'OBJECT' or obj.data.is_editmode:
@@ -66,6 +115,15 @@ def inspect_mesh(obj):
                      winding_conflicts=conflicts,
                      mirrored=obj.matrix_world.to_3x3().determinant() < 0,
                      self_intersections="unchecked")
+        # Keep Blender's original checks for wire/loose geometry. The two
+        # additional views count polygon links only, ignoring zero-area faces.
+        rings = original if not degenerate else [
+            ring for ring, f in zip(original, faces) if f.calc_area() > 0]
+        stats.update(_vertex_views(mesh, rings))
+        if (not stats["positions"] or not stats["indexed"]
+                or stats["positions"]["nonmanifold_vertices"]
+                or stats["indexed"]["nonmanifold_vertices"]):
+            return stats, None
         if (shells != 1 or duplicates or boundary or wire or over or degenerate
                 or bad_vertices or any(len(f.verts) > 4 for f in faces)):
             return stats, None

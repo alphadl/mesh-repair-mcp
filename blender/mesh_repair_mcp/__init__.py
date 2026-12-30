@@ -125,7 +125,7 @@ class MESHREPAIRMCP_PT_panel(bpy.types.Panel):
             ("boundary", "Boundary edges", "边界边"),
             ("wire", "Wire edges", "孤立边"),
             ("overused", "Edges with 3+ faces", "连接三个及以上面的边"),
-            ("nonmanifold_vertices", "Non-manifold vertices", "非流形顶点"),
+            ("nonmanifold_vertices", "Blender non-manifold", "Blender 非流形顶点"),
             ("duplicates", "Repeated face sets", "重复顶点集的面"),
             ("degenerate", "Zero-area faces", "零面积面"),
             ("winding_conflicts", "Winding conflicts", "朝向冲突边"),
@@ -137,6 +137,19 @@ class MESHREPAIRMCP_PT_panel(bpy.types.Panel):
             if after:
                 value += " → " + str(after.get(key, "–"))
             row.label(text=value)
+        # Keep these separate from the before/after winding counts above.
+        box.label(text=tr("Vertex links · source", "顶点邻域 · 原件"))
+        for key, en, cn in (
+            ("indexed", "Non-manifold · ID", "非流形顶点 · 原索引"),
+            ("positions", "Non-manifold · XYZ", "非流形顶点 · 同坐标"),
+            ("introduced_nonmanifold_vertices", "New at equal XYZ", "同坐标分组新增"),
+        ):
+            value = before.get(key)
+            if isinstance(value, dict):
+                value = value["nonmanifold_vertices"]
+            row = box.row()
+            row.label(text=tr(en, cn))
+            row.label(text=tr("Unknown", "未完成") if value is None else str(value))
         if result["candidate"]:
             box.label(text=result["candidate"], icon='HIDE_ON')
             box.label(text=tr("Unhide in Outliner to review", "在大纲视图显示副本后复核"))

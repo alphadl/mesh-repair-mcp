@@ -2,11 +2,21 @@
 
 Inspect the active object's base mesh and fix inconsistent face winding on a separate copy. This Blender extension runs entirely in Blender. It needs no external Python, package installation, MCP client or network access. For CAD dimensions, file delivery checks or agent-controlled edits, use the [full project](../README.md).
 
+## Vertex links in 0.2.0
+
+Inspect compares vertex links on the source polygons by index and by exact
+local XYZ coordinates. In one mesh with two closed cubes touching at a
+corner, separate IDs give zero bad links. Grouping reveals one bad link.
+The panel and JSON include newly affected locations as a count. Grouping
+is read-only. Zero-area faces are excluded from these link counts. A polygon
+with repeated grouped corners leaves that view unknown and blocks copying.
+The separate Blender count retains native BMesh checks including loose vertices.
+
 ## Install and try it
 
-[Download the Blender extension · 0.1.0 ZIP](https://liamding.cc/mesh-repair-mcp/blender/mesh_repair_mcp-0.1.0.zip)
+[Download the Blender extension · 0.2.0 ZIP](https://liamding.cc/mesh-repair-mcp/blender/mesh_repair_mcp-0.2.0.zip)
 
-1. In Blender 4.3 or newer, open **Edit → Preferences → Add-ons**. Use the menu in the upper right, choose **Install from Disk**, select `mesh_repair_mcp-0.1.0.zip` and enable **Mesh Repair MCP**. Keep the ZIP intact. If you downloaded a GitHub Actions artifact, extract the outer artifact first.
+1. In Blender 4.3 or newer, open **Edit → Preferences → Add-ons**. Use the menu in the upper right, choose **Install from Disk**, select `mesh_repair_mcp-0.2.0.zip` and enable **Mesh Repair MCP**. Keep the ZIP intact. If you downloaded a GitHub Actions artifact, extract the outer artifact first.
 2. Try a disposable cube. Enter **Edit Mode**, switch to face selection, select just one face, then choose **Mesh → Normals → Flip**. Return to **Object Mode**.
 3. In the 3D Viewport press **N**, open **Mesh Repair** and click **Inspect**. The cube should show four winding conflicts and one face to flip.
 4. Click **Fix Winding on Copy**. The extension inspects the current mesh again. The new object ends in `_Winding` or a numbered variant. The panel should show four conflicts falling to zero. The original stays visible and selected as before.
@@ -18,9 +28,11 @@ Inspect the active object's base mesh and fix inconsistent face winding on a sep
 
 ## 中文快速上手
 
-[下载 Blender 插件 · 0.1.0 安装包](https://liamding.cc/mesh-repair-mcp/blender/mesh_repair_mcp-0.1.0.zip)
+0.2.0 分别按原索引和完全相同的局部 XYZ 坐标检查面片的顶点邻域。两个封闭立方体在同一个网格中仅角点接触时，独立索引下没有非流形顶点，只读分组后会检测出一个。面板和 JSON 同时显示新增数量。邻域检查忽略零面积面。分组后若同一多边形出现重复角点，该视图显示未完成，并阻止生成副本。Blender 原有的独立检查保持不变。
 
-1. 在 Blender 4.3 或更新版本的「编辑 → 偏好设置 → 插件」中，从右上角菜单选择「从磁盘安装」，选中 `mesh_repair_mcp-0.1.0.zip` 并启用。无需安装 Python、启动 MCP 服务或联网。
+[下载 Blender 插件 · 0.2.0 安装包](https://liamding.cc/mesh-repair-mcp/blender/mesh_repair_mcp-0.2.0.zip)
+
+1. 在 Blender 4.3 或更新版本的「编辑 → 偏好设置 → 插件」中，从右上角菜单选择「从磁盘安装」，选中 `mesh_repair_mcp-0.2.0.zip` 并启用。无需安装 Python、启动 MCP 服务或联网。
 2. 在测试立方体的编辑模式下仅选中一个面，用「网格 → 法向 → 翻转」反转它。切回物体模式，按 **N** 打开 **Mesh Repair**，点击「中文」切换界面。
 3. 「检查网格」应显示 4 条朝向冲突边和 1 个需翻转的面。点击「在副本上修复面朝向」后，冲突应降至 0。原物体及共享同一网格的其他实例保持不变。
 4. 在大纲视图隐藏原物体，显示名称带有 `_Winding` 的副本，用「面朝向」叠加显示进行对比。副本默认不参与渲染。需要保留时请另存文件。

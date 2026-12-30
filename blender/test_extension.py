@@ -107,9 +107,45 @@ bpy.ops.object.mode_set(mode='EDIT')
 check(not bpy.ops.mesh_repair_mcp.winding_copy.poll(), "Edit Mode must refuse copies")
 bpy.ops.object.mode_set(mode='OBJECT')
 
+# Two closed cubes have disjoint indices. Only the exact XYZ view joins a corner.
+points = [tuple(v.co) for v in cube.data.vertices]
+quads = [tuple(p.vertices) for p in cube.data.polygons]
+quads[0] = tuple(reversed(quads[0]))  # Restore the outward face for the control.
+for offset, expected in ((2.0, 1), (2.001, 0)):
+    pair = fixture("Two cubes", quads + [tuple(i + 8 for i in q) for q in quads],
+                   points + [tuple(x + offset for x in point) for point in points])
+    state = snapshot(pair)
+    counts = inspect(pair)
+    for key in ("indexed", "positions"):
+        check(counts[key]["boundary"] == 0 and counts[key]["nonmanifold"] == 0,
+              "Unexpected bad edge")
+    check(counts["indexed"]["nonmanifold_vertices"] == 0, "Indexed cubes incorrectly joined")
+    check(counts["positions"]["nonmanifold_vertices"] == expected, "Wrong XYZ contact")
+    check(counts["introduced_nonmanifold_vertices"] == expected, "Wrong new position count")
+    check(snapshot(pair) == state, "Grouping changed input")
+    blocked(pair)
+bow = fixture("Pinch", [(0, 1, 2), (0, 3, 4)],
+              [(0, 0, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0)])
+pinch = inspect(bow)
+check(pinch["indexed"]["nonmanifold_vertices"] == 1 and
+      pinch["positions"]["nonmanifold_vertices"] == 1 and
+      pinch["introduced_nonmanifold_vertices"] == 0, "Existing defect marked as new")
+blocked(bow)
+branch = fixture("Branch", [(0, 1, 2), (1, 0, 3), (0, 1, 4)],
+                 [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0, -1, 0)])
+check(inspect(branch)["positions"] == dict(boundary=6, nonmanifold=1,
+                                          nonmanifold_vertices=2), "Missed branching links")
+blocked(branch)
+collapsed = fixture("Collapsed", [(0, 1, 2, 3)],
+                    [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 0)])
+check(inspect(collapsed)["positions"] is None, "A collapsed polygon must remain unknown")
+blocked(collapsed)
+
 # Rejections must be based on the current mesh, even after a successful check.
 broken = fixture("Missing face", OUTWARD[:-1])
 check(inspect(broken)["boundary"] == 3, "Missed opening")
+check(inspect(broken)["positions"]["nonmanifold_vertices"] == 0,
+      "An ordinary boundary is a valid link")
 blocked(broken)
 two = fixture("Two shells", OUTWARD + [tuple(i + 4 for i in f) for f in OUTWARD],
               [(offset + x, y, z) for offset in (0, 2)
