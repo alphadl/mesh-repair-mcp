@@ -82,6 +82,8 @@ Try `mesh-repair glb-demo --out glb-demo` or run `mesh-repair glb asset.glb --st
 
 ## Optional
 
+- [Vidimus · Mesh Repair & CAD Gate](https://vidimus.run/engines/alphadl/mesh-repair) runs in the cloud. The [v0.11.0 test results](https://liamding.cc/mesh-repair-mcp/cases/#vidimus) include a synthetic two-hole OBJ, a verified repair and two checks against deliberately incorrect drawing requirements.
+
 - [Hole spacing example](https://liamding.cc/mesh-repair-mcp/spacing.html): Adjust the two center positions, compare the saved STL checks and download a reproducible CLI example.
 - [Interactive plate demo](https://liamding.cc/mesh-repair-mcp/): Compare four recorded STL checks against one drawing.
 - [Integration examples](https://liamding.cc/mesh-repair-mcp/integrations/): Compare exports from build123d-mcp and OpenSCAD Agent.

@@ -111,4 +111,6 @@ Extract the ZIP and open `index.html`. The viewer runs locally. Each pair has a 
 
 The browser inspects STL topology. For drawing checks, freeze a [plate plan](https://github.com/alphadl/mesh-repair-mcp/blob/v0.11.0/docs/intent.md) and recheck the actual saved export.
 
+[Vidimus · Mesh Repair & CAD Gate](https://vidimus.run/engines/alphadl/mesh-repair) hosts Mesh Repair MCP in the cloud. The [two-hole plate and cloud results](./cases/#vidimus) show how the same repaired OBJ passed a 30.00 mm spacing target and failed a 30.50 mm target at ±0.05 mm tolerance.
+
 The [Robotics Agent Skills community guide](https://github.com/arpitg1304/robotics-agent-skills/blob/main/skills/isaac-sim/references/assets-and-import.md#check-stl-scale-before-conversion) shows how to check the scale of a gripper adapter STL before importing it into Isaac Sim.

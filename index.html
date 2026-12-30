@@ -158,11 +158,11 @@ details p {margin-top:4px}
 #cad-workflows a {font-size:13px; padding:9px 11px}
 @media(max-width:385px){nav button {font-size:12px;padding:10px 5px} header strong{font-size:15px} header .row{gap:7px}}
 
-/* Community & mentions */
+/* Integrations and community */
 #community {display:block; margin-top:28px; padding-top:24px; border-top:1px solid #c9d6d9}
 #community h2 {margin:0 0 6px; font-size:25px; letter-spacing:-.02em}
 #community .community-list {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; list-style:none; margin:16px 0 0; padding:0}
-#community .community-list li:first-child {grid-column:1/-1}
+#community .community-list li:nth-child(-n+2) {grid-column:1/-1}
 #community .community-list li {min-width:0; padding:16px; border:1px solid #d4e0e3; border-radius:12px; background:white}
 #community .community-type {display:block; color:#00675c; font-size:12px; font-weight:650}
 #community h3 {margin:5px 0 7px; font-size:18px}
@@ -385,9 +385,14 @@ details p {margin-top:4px}
   </div>
 </footer>
 <section id="community" aria-labelledby="community-title">
-  <h2 id="community-title" data-zh="社区与外部介绍">Community &amp; mentions</h2>
-  <p data-zh="工具介绍、社区收录与技术讨论。">Tool overviews, community listings and technical discussion.</p>
+  <h2 id="community-title" data-zh="生态集成与社区">Integrations &amp; community</h2>
   <ul class="community-list">
+    <li id="vidimus">
+      <span class="community-type" data-zh="云端 MCP 集成">Hosted MCP integration</span>
+      <h3><a href="https://vidimus.run/engines/alphadl/mesh-repair" target="_blank" rel="noopener noreferrer">Vidimus · Mesh Repair &amp; CAD Gate ↗</a></h3>
+      <p data-zh="在 Vidimus 云端，Mesh Repair MCP 0.11.0 从双孔板副本中移除了 1 个重复三角面，未移动任何顶点。重新读取导出文件后，实测孔距为 30.00 mm，符合 ±0.05 mm 的公差要求。">On Vidimus, Mesh Repair MCP 0.11.0 removed one duplicate triangle from a copy of a two-hole plate without moving any vertices. The exported file measured 30.00 mm between hole centers, within the ±0.05 mm tolerance.</p>
+      <a id="vidimus-results" href="cases/#vidimus" data-zh="查看 10 次云端调用结果，下载测试模型 →">See all 10 cloud calls and download the test mesh →</a>
+    </li>
     <li>
       <span class="community-type" data-zh="社区指南">Community guide</span>
       <h3><a href="https://github.com/arpitg1304/robotics-agent-skills/blob/main/skills/isaac-sim/references/assets-and-import.md#check-stl-scale-before-conversion" target="_blank" rel="noopener noreferrer">Robotics Agent Skills ↗</a></h3>
@@ -547,7 +552,7 @@ el("language").onclick = () => {
   el("glb-review").href = local("verification/#review", "verification/?lang=zh#review");
   el("glb-report").href = local("verification/sample-en.html", "verification/sample-zh.html");
   el("verification").search = el("glb-files").search = el("agent-tasks").search = el("agent-repairs").search = el("whole-agents").search = local("", "?lang=zh");
-  el("repair-example").search = el("cases").search = el("generated").search = el("blender").search = el("spacing").search = el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
+  el("vidimus-results").search = el("repair-example").search = el("cases").search = el("generated").search = el("blender").search = el("spacing").search = el("playground").search = el("setup").search = el("cad").search = local("", "?lang=zh");
   labels.forEach(node => node.textContent = node.dataset[language]);
   el("language").textContent = local("中文","English");
   showMode();

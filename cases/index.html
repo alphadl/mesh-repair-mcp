@@ -49,6 +49,7 @@ article a{font-size:15px}
 ul{padding-left:21px}li{padding-left:3px;margin:6px 0}
 small{display:block;color:var(--muted);font-size:15px;margin-top:15px;max-width:88ch}
 #share{scroll-margin-top:10px}
+#vidimus{grid-column:1/-1;scroll-margin-top:16px}
 html[lang=zh] h1,html[lang=zh] h2{letter-spacing:0}
 @media(max-width:680px){main{width:calc(100% - 32px)}.grid{grid-template-columns:1fr}header,nav{gap:12px}section{padding:30px 0}figcaption{padding:12px 14px}.brand{font-size:16px}nav{font-size:14px}figure{margin:20px -6px 0}}
 </style>
@@ -89,7 +90,7 @@ html[lang=zh] h1,html[lang=zh] h2{letter-spacing:0}
 <small data-zh="GitHub 问题会公开显示。请省略私有模型、客户信息、贴图、本地路径、凭据和未经脱敏的工作流或报告。如需附示例，请仅使用有权公开的最小复现。">GitHub issues are public. Leave out private meshes, client details, textures, local paths, credentials and unredacted workflows or reports. Only link a minimal example you have permission to share.</small>
 </section>
 <section>
-<p class="kicker" data-zh="两种工作流">Two more workflows</p>
+<p class="kicker" data-zh="三种工作流">Three more workflows</p>
 <h2 data-zh="导出后，再检查一次。">Check the file you actually saved.</h2>
 <div class="grid">
 <article><h3>ComfyUI</h3>
@@ -99,6 +100,14 @@ html[lang=zh] h1,html[lang=zh] h2{letter-spacing:0}
 <article><h3>SolidCraft</h3>
 <p data-zh="两个孔各向外偏移 0.04 mm，单个孔位仍在公差内。实际孔距为 40.08 mm，超过 40.05 mm 的上限。SolidCraft 的文档演示其内置测量工具。下方复验用 Mesh Repair MCP 单独检查导出的 STL。">Move each hole outward by 0.04 mm. Both positions pass, yet the spacing is 40.08 mm against a 40.05 mm limit. SolidCraft documents its built-in measurement. Our separate replay checks the exported STL with Mesh Repair MCP.</p>
 <a id="spacing" href="../spacing.html" data-zh="查看孔距">See the dimensions</a> · <a href="../solidcraft/" data-zh="复验 STL">Replay the STLs</a> · <a href="https://github.com/tangency-labs/solidcraft/pull/37534" data-zh="文档贡献">Docs contribution</a>
+</article>
+<article id="vidimus">
+<h3>Vidimus · Mesh Repair &amp; CAD Gate</h3>
+<p data-zh="2026 年 12 月 30 日，我们通过 Vidimus 在云端测试了 Mesh Repair MCP 0.11.0。用合成网格发起的 10 次调用均未命中缓存，累计计算时间为 21 秒。">On 30 December 2026 we tested Mesh Repair MCP 0.11.0 on synthetic meshes through Vidimus. The 10 cloud calls used 21 seconds of compute in total, with no cache hits.</p>
+<p data-zh="一块 60 × 30 × 5 mm 的双孔板有 241 个三角面，其中 1 个重复，导致 3 条非流形边。修复副本保留了 240 个三角面，118 个顶点均未移动。导出验证通过，回读结果为 ready。">A 60 × 30 × 5 mm plate had 241 triangles. One duplicate caused three non-manifold edges. Repairing a copy left 240 triangles and all 118 vertices in place. Export verification passed and the reloaded file returned ready.</p>
+<p data-zh="实测孔距为 30.00 mm，两个孔的目标直径均为 8.00 mm，公差为 ±0.05 mm。保持导出文件不变，单独将目标孔距改为 30.50 mm，或将第一个孔的目标直径改为 7.50 mm，两次都只有孔特征检查（holes）未通过。">The measured spacing was 30.00 mm. Both holes had an 8.00 mm target diameter. With the same file and ±0.05 mm tolerance, we changed only the target spacing to 30.50 mm, then separately changed only the first target diameter to 7.50 mm. Each time, only the holes check failed.</p>
+<p data-zh="缺面的四面体有 3 条边界边，未通过检查。带 UV 接缝的 GLB 按顶点索引统计有 6 条边界边，按位置统计为 0，结果为 needs_review。">The open tetrahedron failed with three boundary edges. A GLB with a UV seam returned needs_review with six boundary edges by vertex index and zero by position.</p>
+<a href="https://vidimus.run/engines/alphadl/mesh-repair" data-zh="打开 Vidimus 引擎 ↗">Open the Vidimus engine ↗</a> · <a href="vidimus-plate.obj" download data-zh="下载双孔板 OBJ">Download the plate OBJ</a> · <a href="vidimus-results.json" data-zh="查看 10 次调用结果与复验参数（JSON）">Test results and replay settings (JSON)</a>
 </article>
 </div>
 </section>
@@ -114,6 +123,7 @@ if(new URLSearchParams(location.search).get("lang")==="zh"){
   lang.href="./";lang.lang="en";lang.textContent="English";
   for(const id of ["home","spacing","auto","restore"])document.getElementById(id).search="?lang=zh";
 }
+if(location.hash==="#vidimus")document.getElementById("lang").hash="vidimus";
 </script>
 </body>
 </html>

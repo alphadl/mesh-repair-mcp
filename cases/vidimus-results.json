@@ -1,0 +1,239 @@
+{
+  "engine": "Mesh Repair & CAD Gate",
+  "engine_url": "https://vidimus.run/engines/alphadl/mesh-repair",
+  "package": "mesh-repair-mcp==0.11.0",
+  "tested_on": "2026-12-30",
+  "scope": "Selected results from 10 Vidimus Cloud calls on synthetic meshes. Call numbers below are local labels. Checks with intentionally wrong requirements used the same exported plate. Hole dimensions use fitted circles, which do not establish mechanical clearance.",
+  "usage": {
+    "cloud_calls": 10,
+    "cache_hits": 0,
+    "aggregate_compute_seconds": 21
+  },
+  "replay": [
+    "Use the mesh_repair engine. For OBJ input, pass the base64-encoded file bytes as obj_base64 with the solid profile. For the plate, use the acceptance object below. Set noCache to true for fresh execution.",
+    "Use repair_mesh with dry_run set to false on a copy. Pass its returned mesh_resource to check_mesh for each readback.",
+    "Start from the original acceptance settings for each control and change only the indicated field. Use audit_glb in inspect mode for the seam case."
+  ],
+  "inputs": {
+    "duplicate_tetrahedron": {
+      "obj_base64": "diAwIDAgMAp2IDEzIDAgMAp2IDAgNyAwCnYgMCAwIDYKZiAxIDMgMgpmIDEgMiA0CmYgMiAzIDQKZiAzIDEgNApmIDEgMyAyCg=="
+    },
+    "open_tetrahedron": {
+      "obj_base64": "diAwIDAgMAp2IDEzIDAgMAp2IDAgNyAwCnYgMCAwIDYKZiAxIDMgMgpmIDEgMiA0CmYgMiAzIDQK"
+    },
+    "plate": {
+      "file": "vidimus-plate.obj",
+      "sha256": "3a5fd3aee3738d699258d655795560413d7caf360469d891905848220b89addb",
+      "acceptance": {
+        "expected_dimensions_mm": [
+          60,
+          30,
+          5
+        ],
+        "dimension_tolerance_mm": 0.05,
+        "expected_holes": [
+          {
+            "center_mm": [
+              15,
+              15
+            ],
+            "diameter_mm": 8,
+            "tolerance_mm": 0.05
+          },
+          {
+            "center_mm": [
+              45,
+              15
+            ],
+            "diameter_mm": 8,
+            "tolerance_mm": 0.05
+          }
+        ],
+        "expected_hole_spacing": {
+          "distance_mm": 30,
+          "tolerance_mm": 0.05
+        },
+        "expected_genus": 2,
+        "expected_components": 1,
+        "require_closed": true
+      }
+    },
+    "uv_seam": {
+      "glb_base64": "Z2xURgIAAAA8AwAAfAIAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAifSwic2NlbmUiOjAsInNjZW5lcyI6W3sibm9kZXMiOlswXX1dLCJub2RlcyI6W3sibWVzaCI6MH1dLCJtZXNoZXMiOlt7InByaW1pdGl2ZXMiOlt7ImF0dHJpYnV0ZXMiOnsiUE9TSVRJT04iOjAsIlRFWENPT1JEXzAiOjF9LCJpbmRpY2VzIjoyLCJtb2RlIjo0fV19XSwiYnVmZmVycyI6W3siYnl0ZUxlbmd0aCI6MTY0fV0sImJ1ZmZlclZpZXdzIjpbeyJidWZmZXIiOjAsImJ5dGVPZmZzZXQiOjAsImJ5dGVMZW5ndGgiOjg0LCJ0YXJnZXQiOjM0OTYyfSx7ImJ1ZmZlciI6MCwiYnl0ZU9mZnNldCI6ODQsImJ5dGVMZW5ndGgiOjU2LCJ0YXJnZXQiOjM0OTYyfSx7ImJ1ZmZlciI6MCwiYnl0ZU9mZnNldCI6MTQwLCJieXRlTGVuZ3RoIjoyNCwidGFyZ2V0IjozNDk2M31dLCJhY2Nlc3NvcnMiOlt7ImJ1ZmZlclZpZXciOjAsImNvbXBvbmVudFR5cGUiOjUxMjYsImNvdW50Ijo3LCJ0eXBlIjoiVkVDMyIsIm1pbiI6WzAsMCwwXSwibWF4IjpbMTMsNyw2XX0seyJidWZmZXJWaWV3IjoxLCJjb21wb25lbnRUeXBlIjo1MTI2LCJjb3VudCI6NywidHlwZSI6IlZFQzIifSx7ImJ1ZmZlclZpZXciOjIsImNvbXBvbmVudFR5cGUiOjUxMjMsImNvdW50IjoxMiwidHlwZSI6IlNDQUxBUiJ9XX2kAAAAQklOAAAAAAAAAAAAAAAAAAAAUEEAAAAAAAAAAAAAAAAAAOBAAAAAAAAAAAAAAAAAAADAQAAAAAAAAAAAAAAAAAAAAAAAAOBAAAAAAAAAUEEAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAP83MzD5mZuY+mpkZP5qZGT8AAIA/mpkZP5qZGT8AAIA/BAAFAAYAAAABAAMAAQACAAMAAgAAAAMA",
+      "mode": "inspect",
+      "sha256": "a5617d6d137c80a65e17bd5b426bcadec5c1909f435e255232699700e4401f40"
+    }
+  },
+  "calls": [
+    {
+      "call": 1,
+      "tool": "check_mesh",
+      "input": "duplicate_tetrahedron",
+      "verdict": "failed",
+      "topology": {
+        "num_vertices": 4,
+        "num_faces": 5,
+        "duplicate_faces": 1,
+        "non_manifold_edges": 3
+      }
+    },
+    {
+      "call": 2,
+      "tool": "repair_mesh",
+      "input": "duplicate_tetrahedron",
+      "dry_run": false,
+      "verdict": "ready",
+      "export_verified": true,
+      "removed_faces": 1,
+      "moved_vertices": 0
+    },
+    {
+      "call": 3,
+      "tool": "check_mesh",
+      "input": "export from call 2",
+      "verdict": "ready",
+      "topology": {
+        "num_vertices": 4,
+        "num_faces": 4,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "duplicate_faces": 0
+      }
+    },
+    {
+      "call": 4,
+      "tool": "check_mesh",
+      "input": "open_tetrahedron",
+      "verdict": "failed",
+      "topology": {
+        "num_vertices": 4,
+        "num_faces": 3,
+        "boundary_edges": 3
+      }
+    },
+    {
+      "call": 5,
+      "tool": "check_mesh",
+      "input": "plate",
+      "verdict": "failed",
+      "topology": {
+        "num_vertices": 118,
+        "num_faces": 241,
+        "boundary_edges": 0,
+        "non_manifold_edges": 3,
+        "duplicate_faces": 1
+      },
+      "failed_checks": [
+        "topology",
+        "self_intersections"
+      ]
+    },
+    {
+      "call": 6,
+      "tool": "repair_mesh",
+      "input": "plate",
+      "dry_run": false,
+      "verdict": "ready",
+      "operations": [
+        "clean",
+        "orient"
+      ],
+      "removed_faces": 1,
+      "moved_vertices": 0,
+      "after_topology": {
+        "num_vertices": 118,
+        "num_faces": 240,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "duplicate_faces": 0
+      },
+      "export_verified": true,
+      "export_sha256": "79d2589d36e6a5ee338fcf741e6228b0bb630bf185b64b3417aab81bd63fa5c6"
+    },
+    {
+      "call": 7,
+      "tool": "check_mesh",
+      "input": "export from call 6",
+      "input_sha256": "79d2589d36e6a5ee338fcf741e6228b0bb630bf185b64b3417aab81bd63fa5c6",
+      "acceptance_override": {},
+      "verdict": "ready",
+      "topology": {
+        "num_vertices": 118,
+        "num_faces": 240,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "duplicate_faces": 0
+      },
+      "hole_spacing_mm": 30,
+      "failed_checks": []
+    },
+    {
+      "call": 8,
+      "tool": "check_mesh",
+      "input": "export from call 6",
+      "input_sha256": "79d2589d36e6a5ee338fcf741e6228b0bb630bf185b64b3417aab81bd63fa5c6",
+      "acceptance_override": {
+        "expected_hole_spacing.distance_mm": 30.5
+      },
+      "verdict": "failed",
+      "topology": {
+        "num_vertices": 118,
+        "num_faces": 240,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "duplicate_faces": 0
+      },
+      "hole_spacing_mm": 30,
+      "failed_checks": [
+        "holes"
+      ]
+    },
+    {
+      "call": 9,
+      "tool": "check_mesh",
+      "input": "export from call 6",
+      "input_sha256": "79d2589d36e6a5ee338fcf741e6228b0bb630bf185b64b3417aab81bd63fa5c6",
+      "acceptance_override": {
+        "expected_holes[0].diameter_mm": 7.5
+      },
+      "verdict": "failed",
+      "topology": {
+        "num_vertices": 118,
+        "num_faces": 240,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "duplicate_faces": 0
+      },
+      "hole_spacing_mm": 30,
+      "failed_checks": [
+        "holes"
+      ]
+    },
+    {
+      "call": 10,
+      "tool": "audit_glb",
+      "input": "uv_seam",
+      "verdict": "needs_review",
+      "mode": "inspect",
+      "repair_requested": false,
+      "indexed": {
+        "vertices": 7,
+        "faces": 4,
+        "duplicates": 0,
+        "degenerate": 0,
+        "boundary": 6,
+        "nonmanifold": 0,
+        "winding": 0
+      },
+      "positions": {
+        "vertices": 4,
+        "faces": 4,
+        "duplicates": 0,
+        "degenerate": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0
+      }
+    }
+  ]
+}
