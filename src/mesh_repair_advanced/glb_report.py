@@ -54,6 +54,23 @@ def _projection(preview, axes, removed_ids, witnesses):
         for x, y in points:
             svg.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.8"/>')
         svg.append("</g>")
+    if "introduced" in preview:
+        markers = (
+            ("resolved", "#137553", 5.5),
+            ("persistent", "#865000", 4.2),
+            ("introduced", "#bd1733", 3.0),
+        )
+    else:
+        # Show only what was actually checked when a view is unavailable.
+        markers = (("indexed_vertices", "#5424ad", 5.6),
+                   ("positions_vertices", "#a62c00", 3.0))
+    for key, color, radius in markers:
+        points = (preview[key][:, axes] - low - extent / 2) * scale * [1, -1] + 150
+        for x, y in points:
+            svg.append(
+                f'<circle class="{key}" cx="{x:.1f}" cy="{y:.1f}" r="{radius}" '
+                f'stroke="{color}" stroke-width="1.7" fill="none"/>'
+            )
     return "".join(svg) + "</svg>"
 
 
@@ -163,22 +180,27 @@ def render(report, preview, lang):
     rows = []
     review = report.get("review", False)
     copy = report["candidate"] if review else None
+
+    def count(value):
+        return tr("Incomplete", "未完成") if value is None else f"{value:,}"
+
     comparison = []
     for key, en, zh in (
         ("vertices", "Vertices", "顶点"),
         ("faces", "Triangles", "三角面"),
         ("boundary", "Boundary edges", "边界边"),
         ("nonmanifold", "Edges with >2 faces", "超过两面共用的边"),
+        ("nonmanifold_vertices", "Non-manifold vertices", "非流形顶点"),
         ("duplicates", "Duplicate triangles", "重复三角面"),
         ("degenerate", "Zero-area triangles", "零面积三角面"),
         ("winding", "Winding conflicts", "绕序冲突"),
     ):
         a, b = report["indexed"][key], report["positions"][key]
-        rows.append(f"<tr><td>{tr(en, zh)}</td><td>{a:,}</td><td>{b:,}</td></tr>")
+        rows.append(f"<tr><td>{tr(en, zh)}</td><td>{count(a)}</td><td>{count(b)}</td></tr>")
         if copy:
             after = copy["readback"]["indexed"][key]
             comparison.append(
-                f"<tr><td>{tr(en, zh)}</td><td>{a:,}</td><td>{after:,}</td></tr>"
+                f"<tr><td>{tr(en, zh)}</td><td>{count(a)}</td><td>{count(after)}</td></tr>"
             )
     edits = (report["candidate"] or {}).get("face_changes")
     removed_ids = [r["source_face_id"] for r in edits["rows"]] if edits else []
@@ -226,6 +248,19 @@ def render(report, preview, lang):
             "Check the intended use and appearance separately.",
             "请另行检查用途与外观。",
         )
+    introduced = report["introduced_nonmanifold_vertices"]
+    if introduced is None:
+        action += " " + tr(
+            "Vertex checks are incomplete. See the coverage reason in report.json.",
+            "顶点检查未完成，具体原因见 report.json。",
+        )
+    elif introduced:
+        isolated = report["introduced_without_overfull_edge"]
+        action += " " + tr(
+            f"New non-manifold locations after grouping: {introduced:,}. "
+            f"Of these, {isolated:,} have disconnected fans without any incident edge shared by more than two faces. Inspect before welding.",
+            f"坐标分组后新增 {introduced:,} 处非流形顶点。其中 {isolated:,} 处的面扇互不连通，且相邻边均未超过两面共用。焊接前请检查这些接触点。",
+        )
     if attrs["image_mime_mismatches"]:
         action += " " + tr(
             "Image type and file signature disagree. Check the original texture metadata.",
@@ -252,13 +287,13 @@ def render(report, preview, lang):
         )
     elif report["strict"]:
         detail = tr(
-            "The initial checks blocked verification. Vertex links and self-intersections remain unchecked.",
-            "未通过前置检查，未检查顶点邻域和自交。",
+            "Initial checks blocked strict verification. The closed-ring and intersection checks did not run.",
+            "未通过前置检查，未执行严格闭环复核和自交检查。",
         )
     else:
         detail = tr(
-            "Vertex links and self-intersections remain unchecked. Use --strict for closed geometry.",
-            "未检查顶点邻域和自交。闭合几何验收请使用 --strict。",
+            "Use --strict to verify closed rings and check self-intersections.",
+            "请使用 --strict 复核顶点闭环并检查自交。",
         )
     gate = tr("Closed geometry", "闭合几何验收")
     changes = ""
@@ -279,12 +314,39 @@ def render(report, preview, lang):
 <th>{tr("Copy", "副本")}</th></tr></thead><tbody>{"".join(comparison)}</tbody></table>
 <p><strong>{tr("Remaining flags", "残留风险")}</strong> · <code>{escape(flags)}</code></p>
 <small>candidate.glb · SHA-256　{copy["sha256"]}</small>"""
-    legend = ""
+    delta = report["vertex_changes"]
+    comparisons = [(tr("Grouping · XYZ", "坐标分组 · XYZ"), delta["grouping"])]
+    if delta["copy"]:
+        label = tr("Copy", "副本") if report["candidate"] else tr("Withheld copy", "未输出的副本")
+        comparisons.extend([
+            (label + tr(" · ID", " · 索引"), delta["copy"]["indexed"]),
+            (label + " · XYZ", delta["copy"]["positions"]),
+        ])
+    delta_rows = []
+    for name, change in comparisons:
+        values = "".join(
+            f"<td>{count(change[field])}</td>"
+            for field in ("resolved_defects", "persistent_defects", "introduced_defects")
+        )
+        delta_rows.append(f"<tr><td>{name}</td>{values}</tr>")
+    if "introduced" in preview:
+        legend = (
+            '<span style="color:#137553"> · ' + tr("Indexed only", "仅原索引异常")
+            + '</span><span style="color:#865000"> · ' + tr("Both views", "两视图均异常")
+            + '</span><span style="color:#bd1733"> · ' + tr("Grouped only", "仅分组后异常")
+            + "</span>"
+        )
+    else:
+        legend = (
+            '<span style="color:#5424ad"> · ' + tr("Indexed vertices", "原始索引顶点")
+            + '</span><span style="color:#a62c00"> · ' + tr("Grouped vertices", "分组顶点")
+            + "</span>"
+        )
     if edits:
         changes += _face_table(edits, tr)
         if not review:
             changes += f"<p><small>candidate.glb · SHA-256　{edits['candidate_sha256']}</small></p>"
-        legend = (
+        legend += (
             '<span style="color:#1749a2"> · '
             + tr("Removed faces shown in the table", "表中所列移除面")
             + "</span>"
@@ -332,7 +394,12 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
             "坐标分组仅用于模拟。仅凭边界消失无法区分 UV 接缝、硬边与重合部件。",
         )
     }</p>
-<h2>{tr("Sampled edges in world space", "世界坐标中的抽样边")}</h2>
+<h2>{tr("Non-manifold vertex changes", "非流形顶点变化")}</h2>
+<div class="faces"><table><thead><tr><th>{tr("Comparison", "比较范围")}</th>
+<th>{tr("Before only", "仅之前异常")}</th><th>{tr("Both", "持续异常")}</th>
+<th>{tr("New", "新增异常")}</th></tr></thead><tbody>{"".join(delta_rows)}</tbody></table></div>
+<p>{tr("Grouping compares unique XYZ locations on the source. Copy rows compare each view against the reopened file. Rings below show the source simulation only.", "坐标分组按源文件中不同的 XYZ 位置统计。副本行在同一视图下比较原件与回读副本。下图圆圈仅标记源文件的模拟分组结果。")}</p>
+<h2>{tr("Sampled edges and vertices in world space", "世界坐标中的抽样边与顶点")}</h2>
 <section>{views}</section>
 <p><span style="color:#007378">{tr("Original boundary", "原始边界")}</span> ·
 <span style="color:#a13b95">{tr("Original >2 faces", "原始超过两面共边")}</span> ·

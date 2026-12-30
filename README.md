@@ -30,6 +30,9 @@ Check a model locally, repair a copy and reopen it to verify the saved geometry.
 
 100 AI-generated GLBs · 58,627,353 triangles · [Read on GitHub](docs/100-models.md) · [Recount the data](benchmarks/generated/recount.py)
 
+[126 non-manifold vertices became one. The remaining one was new.](docs/100-models.md#vertex-links)
+See how exact position grouping changed vertex links on the same 100 GLBs.
+
 ## Repair your own model in 0.11
 
 Start with a local STL, plain triangle OBJ or geometry NPZ. Auto keeps the original and writes an offline report. By default it cleans up duplicate or degenerate faces and corrects winding. Open edges stay open.

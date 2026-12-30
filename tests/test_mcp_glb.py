@@ -30,6 +30,7 @@ class GLBClientTests(unittest.TestCase):
             )
             report = json.loads(proc.stdout)
             self.assertEqual(report["status"], "pass")
+            self.assertEqual(report["positions"]["nonmanifold_vertices"], 0)
             self.assertIn('lang="zh"', Path(report["report_html"]).read_text(encoding="utf-8"))
             self.assertIsNone(report["candidate"])
 
@@ -48,6 +49,8 @@ class GLBClientTests(unittest.TestCase):
                 self.assertFalse(inspected["error"], inspected)
                 self.assertEqual(inspected["result"]["status"], "failed")
                 self.assertIsNone(inspected["result"]["candidate"])
+                self.assertEqual(inspected["result"]["indexed"]["nonmanifold_vertices"], 3)
+                self.assertEqual(inspected["result"]["introduced_nonmanifold_vertices"], 0)
                 self.assertTrue(audit(repair=True)["error"])
                 self.assertTrue(audit(out_dir="relative")["error"])
                 self.assertTrue(audit(input_path="https://example.org/asset.glb")["error"])
@@ -56,6 +59,10 @@ class GLBClientTests(unittest.TestCase):
                 repair = audit(out_dir=str(root / "copy"), repair=True)
                 self.assertFalse(repair["error"], repair)
                 self.assertIn("self_intersections", repair["result"]["not_checked"])
+                delta = repair["result"]["vertex_changes"]["copy"]["indexed"]
+                self.assertEqual(3, delta["resolved_defects"])
+                self.assertEqual(0, delta["introduced_defects"])
+                self.assertNotIn("examples", delta)
                 candidate = repair["result"]["candidate"]
                 self.assertTrue(candidate["review_required"])
                 self.assertTrue(candidate["readback"]["all_vertex_attributes_equal"])

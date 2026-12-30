@@ -58,6 +58,37 @@ In a [separate cleanup replay](https://liamding.cc/mesh-repair-mcp/verification/
 
 Then we [ran strict geometry checks](https://liamding.cc/mesh-repair-mcp/verification/strict-0.10.0.json) on the same 33 saved copies with version 0.10.0. **Six passed, 16 needed review and 11 failed.** A copy can preserve exactly what you asked it to preserve and still fail a different requirement. Even those six passes say nothing about rendered appearance or fit on a particular printer.
 
+## Vertex links
+
+**126 non-manifold vertices became one. The remaining one was new.**
+
+We returned to the same 100 files to check a [corner-contact example suggested
+by Séga Diarrah](https://github.com/alphadl/mesh-repair-mcp/issues/20).
+Two closed cubes meet at a single corner. Give each cube its own ID there.
+Every edge has two incident faces in both views. Group the corner by XYZ
+and two disconnected rings now share one vertex.
+
+We found a similar local pattern in file 061. Three source IDs (71407, 88137
+and 150166) mapped to group 109728. Six triangles formed one ring and four
+formed another. There were no edges with more than two incident faces in
+either view. Unlike the cubes, this file still had 138 boundary edges elsewhere.
+
+Across all 100 files, the number with a non-manifold vertex fell from 65 to 29.
+In 28 files grouping introduced a defect at a location where every original
+vertex had a regular link. **Nine of these 28 had a lower total count.**
+Every one of the 28 already had a defect elsewhere before grouping.
+
+Among the 52 files that lost every boundary, 13 had newly affected sites.
+In nine of those files, at least one new site had no incident edge shared
+by more than two faces. All 38 files with neither boundaries nor overfull
+edges after losing their boundaries also had zero grouped vertex defects.
+We saw no extra file-level rejection in that subset. The point of checking
+locations is to see what changes even when the total goes down.
+
+[Definitions and counts](../benchmarks/generated/README.md#vertex-links) ·
+[Per-file measurements](../benchmarks/generated/vertex-links.json) ·
+[Read a change report](glb.md#track-local-changes)
+
 ## Try it on your own GLB
 
 With [uv](https://docs.astral.sh/uv/) installed, run this read-only inspection in a fresh output directory. The first invocation downloads the package. The model stays on your machine.

@@ -220,6 +220,34 @@ class ReviewGLB(unittest.TestCase):
         output = parse(Path(c["path"]).read_bytes())
         np.testing.assert_equal(output.parts[0].faces, TETRA + [[0, 1, 5]])
 
+    def test_readback_tracks_exact_defect_sets_in_each_view(self):
+        h, b, _ = fixture(faces=TETRA + [TETRA[0]])
+        r = self.run_case(h, b, review=True)
+        self.assertTrue(r["candidate"]["readback"]["topology_nonregression"])
+        for delta in r["vertex_changes"]["copy"].values():
+            self.assertEqual(3, delta["resolved_defects"])
+            self.assertEqual(0, delta["introduced_defects"])
+            self.assertEqual(0, delta["persistent_defects"])
+            self.assertEqual("complete", delta["verification_coverage"])
+
+    def test_lower_count_cannot_hide_new_location_on_reopened_copy(self):
+        # Fault injection simulates a regressing readback in just one view.
+        # All legacy count gates pass. Only a full ID comparison catches it.
+        h, b, _ = fixture(faces=TETRA + [TETRA[0]])
+        old = np.array([0, 1, 2])
+        empty = np.array([], dtype=int)
+        new = np.array([3])
+        for view, after in (("indexed", [new, empty]), ("positions", [empty, new])):
+            with patch("mesh_repair_advanced.glb_audit._vertex_defects",
+                       side_effect=[old, old, *after]):
+                r = self.run_case(h, b, review=True)
+            self.assertIsNone(r["candidate"])
+            self.assertEqual(f"introduced_{view}_nonmanifold_vertices", r["withheld_reason"])
+            delta = r["vertex_changes"]["copy"][view]
+            self.assertEqual(3, delta["resolved_defects"])
+            self.assertEqual([3], delta["examples"]["introduced"])
+            self.assertNotEqual("ready", r["delivery_status"])
+
     def test_candidate_rejects_payload_corruption_and_reordering(self):
         h, b = textured()
         old_patch = glb._patch

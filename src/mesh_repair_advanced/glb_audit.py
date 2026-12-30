@@ -15,7 +15,55 @@ def _degenerate(vertices, faces):
     return bad
 
 
-def _metrics(vertices, faces, local_bad=None):
+# The parser allows 8M triangles. Bound the extra sort permutation and
+# corner-component workspace independently of the existing edge audit.
+_MAX_LINK_FACES = 4_000_000
+
+
+def _vertex_defects(origins, order, double, multi, n):
+    """Find bad links in the nonzero-area triangle multiset, ignoring winding.
+
+    A corner at v is one edge of its link. A mesh edge (v,w) is a link
+    node of degree equal to its triangle incidence. Mark degree >2 at both
+    endpoints immediately. Else the link is a union of paths and cycles,
+    so it suffices to count connected components of corners at each v.
+    """
+    bad = np.zeros(n, dtype=bool)
+    bad[multi] = True
+
+    # Pair the two face corners at each endpoint of every double edge.
+    # Match by vertex ID even when the faces traverse it in the same direction.
+    def endpoints(ids):
+        nxt = ids + 1 - 3 * (ids % 3 == 2).astype(np.int32)
+        flip = origins[ids] > origins[nxt]
+        return np.concatenate((np.where(flip, nxt, ids), np.where(flip, ids, nxt)))
+
+    left = endpoints(order[double])
+    right = endpoints(order[double + 1])
+    corners = np.arange(len(origins), dtype=np.int32)
+    parent = corners.copy()
+    # Concurrent unions only point to lower IDs. Compress before discarding
+    # resolved pairs. Stop conservatively on an adversarial work overrun.
+    for _ in range(64):
+        if not len(left):
+            break
+        np.minimum.at(parent, np.maximum(left, right), np.minimum(left, right))
+        while True:
+            shorter = parent[parent]
+            if np.array_equal(shorter, parent):
+                break
+            parent = shorter
+        left, right = parent[left], parent[right]
+        keep = left != right
+        left, right = left[keep], right[keep]
+    if len(left):
+        return None
+    roots = origins[parent == corners]
+    bad |= np.bincount(roots, minlength=n) > 1
+    return np.flatnonzero(bad)
+
+
+def _metrics(vertices, faces, local_bad=None, *, links=False):
     n = len(vertices)
     order = np.sort(faces, axis=1)
     if n < 2**21:
@@ -32,8 +80,20 @@ def _metrics(vertices, faces, local_bad=None):
     j = np.roll(i.reshape(-1, 3), -1, axis=1).ravel()
     # Low bit encodes direction. Equal undirected keys sort together.
     edges = (np.minimum(i, j).astype(np.int64) * n + np.maximum(i, j)) * 2 + (i < j)
-    edges.sort()
-    del i, j
+    del j
+    reason = None
+    permutation = None
+    if links and len(i) // 3 > _MAX_LINK_FACES:
+        reason = "face_budget"
+    elif links:
+        try:
+            permutation = edges.argsort().astype(np.int32)
+            edges = edges[permutation]
+        except MemoryError:
+            permutation = None
+            reason = "memory_limit"
+    if permutation is None:
+        edges.sort()
     same = edges[1:] == edges[:-1]
     edges >>= 1
     starts = np.r_[0, 1 + np.flatnonzero(edges[1:] != edges[:-1])]
@@ -55,7 +115,21 @@ def _metrics(vertices, faces, local_bad=None):
         nonmanifold=len(multi),
         winding=winding,
     )
-    return stats, boundary, multi
+    del edges, same, starts, count
+    defects = None
+    if permutation is not None:
+        try:
+            defects = _vertex_defects(i, permutation, double, multi, n)
+            if defects is None:
+                reason = "work_budget"
+        except MemoryError:
+            reason = "memory_limit"
+    if links:
+        stats["nonmanifold_vertices"] = None if defects is None else len(defects)
+        stats["vertex_links"] = dict(
+            status="incomplete" if reason else "complete", reason=reason
+        )
+    return stats, boundary, multi, defects
 
 
 def _sample(values, n):
@@ -175,7 +249,7 @@ def _manifold(asset):
                 f[ids] = vals
             if not np.array_equal(actual, f):
                 raise ValueError("Manifold indices differ from declared merge")
-            stats, _, _ = _metrics(v, f.reshape(-1, 3))
+            stats, _, _, _ = _metrics(v, f.reshape(-1, 3))
             if any(
                 stats[k]
                 for k in (
@@ -202,7 +276,37 @@ def indexed_scene(asset):
     return v, f
 
 
-def audit(asset):
+def vertex_changes(before, after):
+    """Compare full, unique defect IDs in a verified common ID space.
+
+    The simulation uses XYZ groups on both sides. The reopened copy uses
+    unchanged source IDs or unchanged XYZ groups, never an approximate match.
+    """
+    if before is None or after is None:
+        return dict(
+            verification_coverage="incomplete",
+            unmatched_regions=None,
+            resolved_defects=None,
+            persistent_defects=None,
+            introduced_defects=None,
+            examples=None,
+        ), None
+    groups = {
+        "resolved": np.setdiff1d(before, after, assume_unique=True),
+        "persistent": np.intersect1d(before, after, assume_unique=True),
+        "introduced": np.setdiff1d(after, before, assume_unique=True),
+    }
+    return dict(
+        verification_coverage="complete",
+        unmatched_regions=0,
+        resolved_defects=len(groups["resolved"]),
+        persistent_defects=len(groups["persistent"]),
+        introduced_defects=len(groups["introduced"]),
+        examples={key: _sample(ids, 24).tolist() for key, ids in groups.items()},
+    ), groups
+
+
+def audit(asset, *, defect_ids=None):
     parts = asset.parts
     v, f = indexed_scene(asset)
     # Affine transforms preserve collinearity, but world-space roundoff
@@ -214,10 +318,12 @@ def audit(asset):
         local_bad = np.concatenate(
             [_degenerate(p.attrs["POSITION"], p.faces) for p in parts]
         )
-    indexed, boundary, multi = _metrics(v, f, local_bad)
+    indexed, boundary, multi, raw_ids = _metrics(v, f, local_bad, links=True)
     unique, inv = np.unique(v, axis=0, return_inverse=True)
     inv = inv.ravel().astype(np.int32)
-    positions, remaining, hazard = _metrics(unique, inv[f], local_bad)
+    positions, remaining, hazard, grouped_ids = _metrics(
+        unique, inv[f], local_bad, links=True
+    )
     del remaining
     seams = _seams(parts, boundary, inv)
     attrs = dict(
@@ -249,7 +355,33 @@ def audit(asset):
             risks.append("grouped_" + k)
     if any(np.linalg.det(p.transform[:3, :3]) < 0 for p in parts):
         risks.append("mirrored_node")
+    if defect_ids is not None:
+        # Keep full IDs in memory for copy verification only. Never compare
+        # the bounded examples or serialize a mesh-sized list in a report.
+        defect_ids.update(indexed=raw_ids, positions=grouped_ids)
+    original_sites = None if raw_ids is None else np.unique(inv[raw_ids])
+    grouping, groups = vertex_changes(original_sites, grouped_ids)
+    isolated = None
+    if groups is not None:
+        # Exclude endpoints of overfull edges to isolate disconnected fans.
+        isolated = len(np.setdiff1d(groups["introduced"], hazard.ravel()))
+    for name, ids in (("indexed", raw_ids), ("positions", grouped_ids)):
+        if ids is None:
+            risks.append(name + "_vertex_links_incomplete")
+        elif len(ids):
+            risks.append(name + "_nonmanifold_vertices")
+
+    def examples(ids, coords):
+        if ids is None:
+            return None
+        return [
+            dict(id=int(idx), xyz=coords[idx].tolist()) for idx in _sample(ids, 24)
+        ]
+
     result = dict(
+        vertex_changes=dict(grouping=grouping, copy=None),
+        introduced_nonmanifold_vertices=grouping["introduced_defects"],
+        introduced_without_overfull_edge=isolated,
         indexed=indexed,
         positions=positions,
         risks=risks,
@@ -257,6 +389,8 @@ def audit(asset):
         seams=seams,
         manifold_mappings=_manifold(asset),
         regions={
+            "indexed_nonmanifold_vertices": examples(raw_ids, v),
+            "positions_nonmanifold_vertices": examples(grouped_ids, unique),
             "indexed_boundary": _sample(boundary, 24).tolist(),
             "indexed_nonmanifold": _sample(multi, 24).tolist(),
             "grouped_nonmanifold_xyz": unique[_sample(hazard, 24)].tolist(),
@@ -266,8 +400,14 @@ def audit(asset):
     outline = v[_sample(f, 1600)]
     preview = {
         "context": outline,
+        "indexed_vertices": v[_sample(raw_ids, 360)] if raw_ids is not None else v[:0],
+        "positions_vertices": unique[_sample(grouped_ids, 360)]
+        if grouped_ids is not None else unique[:0],
         "boundary": v[_sample(boundary, 360)],
         "hazard": unique[_sample(hazard, 360)],
         "indexed": v[_sample(multi, 360)],
     }
+    if groups is not None:
+        for key, ids in groups.items():
+            preview[key] = unique[_sample(ids, 360)]
     return result, preview

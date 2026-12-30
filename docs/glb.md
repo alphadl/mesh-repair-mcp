@@ -26,7 +26,10 @@ mesh-repair glb model.glb --out-dir inspection-zh --lang zh
 Open `report.html` locally. Its three projections overlay sampled source
 boundary edges in teal, original over-incident edges in purple and over-incident
 edges after grouping in orange. The background shows up to 1,600 triangles.
-Each overlay shows up to 360 edges. Use the counts and the indexed edge
+Each overlay shows up to 360 edges or vertices per class. For exact grouping,
+green rings mark sites affected only before grouping, amber rings mark sites
+affected in both views and red rings mark new defects. When a view is
+incomplete, only the available raw markers appear. Use the counts and the indexed edge
 examples in `report.json` to investigate the affected area. The HTML contains
 sampled shape information. The JSON includes absolute paths and coordinates.
 Check both before sharing them.
@@ -73,6 +76,28 @@ includes `mesh_glb_audit`. Supply absolute local paths in either mode.
   incidence excludes zero-area faces and includes duplicates. `nonmanifold`
   counts edges incident to more than two faces. `winding` counts two-face
   edges traversed in the same direction.
+- `indexed.nonmanifold_vertices` and `positions.nonmanifold_vertices` count
+  vertices whose incident triangles do not form one fan. One connected cycle
+  (interior) or path (regular open boundary) is valid. A branch or multiple
+  components count once per affected vertex. Links use the same nonzero-area
+  faces and duplicate multiplicity as edge incidence, regardless of winding.
+  Unreferenced vertices are ignored. A doubled triangle remains a separate
+  duplicate defect even if the link multigraph has degree two.
+- Each view reports `vertex_links.status` as `complete` or `incomplete`.
+  Above 4,000,000 nonzero-area triangles, on link workspace exhaustion or
+  after 64 unresolved union rounds, the count is null and `reason` identifies
+  the limit. An incomplete view blocks closed delivery and review copies.
+  `not_checked` distinguishes these from the separate `strict_vertex_links`
+  check performed only on eligible closed geometry.
+- `regions.indexed_nonmanifold_vertices` and
+  `regions.positions_nonmanifold_vertices` include up to 24 zero-based IDs
+  and world XYZ examples per view. Indexed IDs follow scene traversal.
+  Grouped IDs follow lexicographic XYZ order and are not source indices.
+- `introduced_nonmanifold_vertices` counts bad position groups for which no
+  source ID was bad. `introduced_without_overfull_edge` counts the subset
+  with disconnected fans and no incident edge used more than twice.
+  Both are null if either view is incomplete. See the
+  [100-file recount](../benchmarks/generated/README.md#vertex-links).
 - `seams` samples up to 1,024 groups of exactly two matching boundary edges.
   UV and normal differences compare like-typed stored values at the aligned
   endpoints. Distinct materials, primitives and nodes are recorded separately.
@@ -84,11 +109,45 @@ includes `mesh_glb_audit`. Supply absolute local paths in either mode.
 
 | `status` | Default exit | Meaning |
 |---|---:|---|
-| `pass` | 0 | The scoped triangle and edge checks raised no flags. |
+| `pass` | 0 | The scoped triangle, edge and vertex checks raised no flags. |
 | `repaired` | 0 | A new review copy passed the scoped readback checks. |
 | `needs_review` | 1 | Inspect boundaries, coincident positions or reflected nodes before proceeding. |
 | `failed` | 1 | Indexed defects remain and no candidate was produced. |
 | `error` | 2 | Input, file handling or readback failed. |
+
+## Track local changes
+
+A smaller count can hide a new failure. In [file 061](100-models.md#vertex-links),
+the indexed count fell from 126 to one after exact grouping. All 126 affected
+locations dropped out and the remaining one was new.
+
+Read `vertex_changes.grouping` for the simulation. All defective indexed IDs
+at one exact XYZ location contribute just once. A site with at least one
+defective source ID is already affected. The counts describe locations in
+the two views, without claiming the grouping repaired the file.
+
+| Field | Meaning |
+|---|---|
+| `resolved_defects` | Affected only before |
+| `persistent_defects` | Affected at the same ID or location in both sets |
+| `introduced_defects` | Affected only after |
+| `verification_coverage` | `complete` or `incomplete` for this comparison |
+| `unmatched_regions` | Zero under the verified exact mapping, null for incomplete comparisons |
+| `examples` | Up to 24 IDs per class in local JSON, omitted from the compact MCP response |
+
+When a staged copy passes the identity checks, `vertex_changes.copy.indexed`
+compares its vertex IDs to the source IDs. `vertex_changes.copy.positions`
+compares XYZ groups to the source XYZ groups. IDs stay aligned because this
+operation leaves all vertex arrays, transforms and ordering unchanged. No
+nearest-neighbor matching is attempted. `copy` is null if no comparison ran.
+A withheld copy can still have comparison evidence. Incomplete comparisons
+use null counts. The checker uses the full ID sets before taking examples.
+
+Even a single new non-manifold vertex in either view blocks a review copy,
+including when the total stays constant or falls. Existing edge, face,
+attribute and strict verification requirements still apply. This comparison
+covers vertex manifoldness only. A persistent site could have changed its fan
+structure and a change elsewhere may require additional checks.
 
 ## Make an index-cleanup copy for review
 
@@ -114,7 +173,7 @@ the single-primitive layout described below, including validated
 
 The tool reopens the file and independently recomputes the permitted index
 sequence. It compares attributes, binary payload and metadata and withholds
-copies if boundary, non-manifold, winding, duplicate or degenerate counts grow
+copies if boundary, non-manifold edge or vertex, winding, duplicate or degenerate counts grow
 in either topology view. Counts cannot establish visual equivalence.
 Inspect both the source and the saved result.
 
@@ -188,8 +247,10 @@ Two closed shells that cross can still have `status: pass`.
 | `failed` | 1 | Unresolved indexed defect, disconnected vertex link or confirmed intersection. |
 
 Errors still exit 2. Without `--strict`, scoped exit codes stay unchanged and
-delivery never reports `ready`. Strict verification starts only after the scoped
-checks clear. It counts disconnected rings at indexed vertices and checks the
+delivery never reports `ready`. A newly detected indexed pinch now fails the
+source check. A grouped-only pinch calls for review. On geometry that clears
+the original edge gate with both link counts complete, strict verification
+independently recounts disconnected rings at indexed vertices and checks the
 entire selected scene for triangle intersections in world space, including
 pairs from different instances. There is no position weld. When a repair is
 attempted, the same gate runs on the reopened staged file before publication.

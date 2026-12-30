@@ -978,11 +978,21 @@ def dispatch_agent_tool(
             result = {
                 key: report[key] for key in (
                     "status", "source_sha256", "indexed", "positions", "risks",
+                    "introduced_nonmanifold_vertices", "introduced_without_overfull_edge",
                     "source_status", "attributes", "scope", "not_checked",
                     "review", "review_eligible", "strict", "repair_requested",
                     "delivery_scope", "delivery_status", "verification",
                     "withheld_reason", "candidate", "report_json", "report_html",
                 )
+            }
+            def summary(delta):
+                return {k: v for k, v in delta.items() if k != "examples"}
+
+            changes = report["vertex_changes"]
+            result["vertex_changes"] = {
+                "grouping": summary(changes["grouping"]),
+                "copy": {k: summary(v) for k, v in changes["copy"].items()}
+                if changes["copy"] else None,
             }
             _glb_follow_up(result, args)
             result["seams"] = {

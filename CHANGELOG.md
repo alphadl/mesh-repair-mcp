@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Inspect non-manifold vertices in both the indexed and exact-position GLB views. The JSON and bilingual HTML reports show which locations changed, including when the total fell. An incomplete check returns a null count. [Issue #20](https://github.com/alphadl/mesh-repair-mcp/issues/20)
+- Withhold GLB review copies that introduce a vertex defect in either view. Compare all IDs on readback, retain the existing strict checks and keep position grouping read-only. [Guide](docs/glb.md#track-local-changes)
+- Recount [vertex links on the original 100 GLBs](docs/100-models.md#vertex-links). Of 28 files with newly affected locations, nine had fewer non-manifold vertices after grouping.
+
 ## 0.11.1 · 2026-12-30
 
 - Verify nominal Z bores when a CAD exporter samples the two rims at different angles or counts. Both fits must certify the same wall triangles and satisfy the same drawing. Keep the 1 ppm radial bound, 10° normal limit, exact exterior check and restriction on pin clearance.

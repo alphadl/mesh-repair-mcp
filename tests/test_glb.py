@@ -90,6 +90,19 @@ def fixture(points=POINTS, faces=TETRA, uv=None):
     return h, buf, view
 
 
+def corner_cubes():
+    # Two instances of a closed unit cube. Only (1, 1, 1) coincides.
+    points = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
+              [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]
+    faces = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7],
+             [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5],
+             [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]]
+    h, b, _ = fixture(points, faces)
+    h["nodes"].append({"mesh": 0, "translation": [1, 1, 1]})
+    h["scenes"][0]["nodes"].append(1)
+    return h, b
+
+
 class TestGLB(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -107,6 +120,125 @@ class TestGLB(unittest.TestCase):
             result, json.loads(Path(result["report_json"]).read_text(encoding="utf-8"))
         )
         return result
+
+    def test_corner_touching_cubes(self):
+        h, b = corner_cubes()
+        for lang in ("en", "zh"):
+            self.out = self.root / lang
+            r = self.run_case(h, b, lang=lang, strict=True, repair=True)
+            for view, n, count in (("indexed", 16, 0), ("positions", 15, 1)):
+                stats = r[view]
+                self.assertEqual((n, 24, 0, 0, 0, count), tuple(stats[k] for k in (
+                    "vertices", "faces", "boundary", "nonmanifold", "winding",
+                    "nonmanifold_vertices")))
+                self.assertEqual("complete", stats["vertex_links"]["status"])
+            self.assertEqual(1, r["introduced_nonmanifold_vertices"])
+            self.assertEqual(1, r["introduced_without_overfull_edge"])
+            delta = r["vertex_changes"]["grouping"]
+            self.assertEqual("complete", delta["verification_coverage"])
+            self.assertEqual(0, delta["unmatched_regions"])
+            self.assertEqual({"resolved": [], "persistent": [], "introduced": [7]},
+                             delta["examples"])
+            self.assertIsNone(r["vertex_changes"]["copy"])
+            self.assertIn("positions_nonmanifold_vertices", r["risks"])
+            self.assertEqual([], r["regions"]["indexed_nonmanifold_vertices"])
+            self.assertEqual([{"id": 7, "xyz": [1, 1, 1]}],
+                             r["regions"]["positions_nonmanifold_vertices"])
+            self.assertEqual("needs_review", r["delivery_status"])
+            self.assertIsNone(r["candidate"])
+            self.assertIsNone(r["verification"])
+            self.assertFalse((self.out / "candidate.glb").exists())
+            html = Path(r["report_html"]).read_text(encoding="utf-8")
+            label = "非流形顶点" if lang == "zh" else "Non-manifold vertices"
+            self.assertIn(f"{label}</td><td>0</td><td>1</td>", html)
+            self.assertEqual(3, html.count('class="introduced"'))
+            self.assertNotIn('class="resolved"', html)
+
+        # No epsilon weld, even a very small gap keeps both links separate.
+        h["nodes"][1]["translation"][0] += 1e-9
+        self.out = self.root / "gap"
+        r = self.run_case(h, b)
+        self.assertEqual(16, r["positions"]["vertices"])
+        self.assertEqual(0, r["positions"]["nonmanifold_vertices"])
+
+    def test_incomplete_links_are_unknown_and_never_certify(self):
+        h, b, _ = fixture()
+        with patch("mesh_repair_advanced.glb_audit._MAX_LINK_FACES", 3):
+            r = self.run_case(h, b, strict=True)
+            self.assertEqual("needs_review", r["delivery_status"])
+            self.assertIsNone(r["introduced_nonmanifold_vertices"])
+            for view in ("indexed", "positions"):
+                self.assertIsNone(r[view]["nonmanifold_vertices"])
+                self.assertEqual("face_budget", r[view]["vertex_links"]["reason"])
+                self.assertIn(view + "_vertex_links", r["not_checked"])
+                self.assertIsNone(r["regions"][view + "_nonmanifold_vertices"])
+            html = Path(r["report_html"]).read_text(encoding="utf-8")
+            self.assertIn("<td>Incomplete</td><td>Incomplete</td>", html)
+            self.out = self.root / "blocked"
+            h, b, _ = fixture(faces=TETRA + [TETRA[0]])
+            r = self.run_case(h, b, review=True)
+            self.assertIsNone(r["candidate"])
+            self.assertEqual("incomplete_indexed_vertex_links", r["withheld_reason"])
+
+    def test_one_incomplete_view_does_not_hide_the_other(self):
+        from mesh_repair_advanced.glb_audit import _vertex_defects
+
+        def limited(*args):
+            if args[-1] == 15:
+                raise MemoryError
+            return _vertex_defects(*args)
+
+        with patch("mesh_repair_advanced.glb_audit._vertex_defects", side_effect=limited):
+            r = self.run_case(*corner_cubes(), strict=True, lang="zh")
+        self.assertEqual(0, r["indexed"]["nonmanifold_vertices"])
+        self.assertIsNone(r["positions"]["nonmanifold_vertices"])
+        self.assertIsNone(r["introduced_without_overfull_edge"])
+        delta = r["vertex_changes"]["grouping"]
+        self.assertEqual("incomplete", delta["verification_coverage"])
+        for k in ("introduced_defects", "persistent_defects", "resolved_defects",
+                  "unmatched_regions", "examples"):
+            self.assertIsNone(delta[k])
+        self.assertEqual("memory_limit", r["positions"]["vertex_links"]["reason"])
+        self.assertEqual("needs_review", r["delivery_status"])
+        self.assertIn("非流形顶点</td><td>0</td><td>未完成</td>",
+                      Path(r["report_html"]).read_text(encoding="utf-8"))
+
+    def test_boundary_links_branching_degeneracy_and_winding(self):
+        points = POINTS + [[-1, 0, 0], [0, -1, 0], [0, 0, -1], [7, 7, 7]]
+        for i, (faces, expected) in enumerate([
+            ([[0, 1, 2], [0, 2, 3]], []),  # one boundary fan
+            ([[0, 1, 2], [0, 3, 2]], []),  # winding conflict only
+            ([[0, 1, 2], [0, 4, 5]], [0]),  # two open fans
+            (TETRA + [[0, 4, 5]], [0]),  # cycle plus path
+            ([[0, 1, 2], [0, 1, 3], [0, 1, 5]], [0, 1]),
+            ([[0, 1, 2], [0, 1, 4], [0, 0, 3]], []),  # zero areas ignored
+            ([[0, 0, 0]], []),
+            ([[0, 1, 2]] * 3, [0, 1, 2]),  # retain multiplicity
+        ]):
+            self.out = self.root / str(i)
+            h, b, _ = fixture(points, faces)
+            r = self.run_case(h, b)
+            for view in ("indexed", "positions"):
+                self.assertEqual(len(expected), r[view]["nonmanifold_vertices"])
+            self.assertEqual(expected, [item["id"] for item in
+                                        r["regions"]["indexed_nonmanifold_vertices"]])
+
+    def test_many_defective_source_ids_map_to_one_persistent_site(self):
+        # Both source vertices at (0,0,0) have two disconnected triangle fans.
+        points = [[0, 0, 0], [0, 0, 0]]
+        for z in range(1, 5):
+            points.extend([[1, 0, z], [0, 1, z]])
+        faces = [[0, 2, 3], [0, 4, 5], [1, 6, 7], [1, 8, 9]]
+        h, b, _ = fixture(points, faces)
+        r = self.run_case(h, b)
+        self.assertEqual(2, r["indexed"]["nonmanifold_vertices"])
+        self.assertEqual(1, r["positions"]["nonmanifold_vertices"])
+        delta = r["vertex_changes"]["grouping"]
+        self.assertEqual(1, delta["persistent_defects"])
+        self.assertEqual(0, delta["introduced_defects"])
+        self.assertEqual(0, delta["resolved_defects"])
+        self.assertEqual(3, Path(r["report_html"]).read_text(
+            encoding="utf-8").count('class="persistent"'))
 
     def test_intact(self):
         h, b, _ = fixture()
@@ -187,14 +319,18 @@ class TestGLB(unittest.TestCase):
         r = self.run_case(h, b, strict=True)
         self.assertEqual("needs_review", r["delivery_status"])
         self.assertIsNone(r["verification"])
-        self.assertIn("vertex_links", r["not_checked"])
+        self.assertIn("strict_vertex_links", r["not_checked"])
+        self.assertEqual(0, r["indexed"]["nonmanifold_vertices"])
 
     def test_strict_rejects_two_closed_rings_at_one_vertex(self):
         points = POINTS + [[-1, 0, 0], [0, -1, 0], [0, 0, -1]]
         faces = TETRA + np.array([0, 4, 6, 5])[TETRA].tolist()
         h, b, _ = fixture(points, faces)
         r = self.run_case(h, b, strict=True)
-        self.assertEqual(("pass", "failed"), (r["status"], r["delivery_status"]))
+        self.assertEqual(("failed", "failed"), (r["status"], r["delivery_status"]))
+        self.assertEqual(1, r["indexed"]["nonmanifold_vertices"])
+        self.assertEqual(1, r["positions"]["nonmanifold_vertices"])
+        self.assertEqual(0, r["introduced_nonmanifold_vertices"])
         self.assertEqual(1, r["verification"]["vertex_links"]["non_manifold_vertices"])
 
     def test_cleanup_preserves_source_and_appearance_data(self):

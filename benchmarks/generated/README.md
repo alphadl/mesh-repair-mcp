@@ -30,6 +30,53 @@ Run `python benchmarks/generated/study.py --out verification-site` to validate t
 - We ignore appearance references in memory and load the scene with Trimesh processing off. UV presence means at least one primitive declares `TEXCOORD_0`. It says nothing about UV quality. Position grouping uses exact equality after loading, with no distance threshold. It can merge separate parts or intentional seams.
 - Duplicate tests ignore winding. Edge incidence excludes zero-area triangles and includes duplicate faces. Winding conflicts require two incident faces traversing the edge in the same direction. Neither view establishes design intent, self-intersection freedom or printability.
 
+## Vertex links
+
+[Issue #20](https://github.com/alphadl/mesh-repair-mcp/issues/20) asks what
+edge counts miss. Two closed cubes with separate IDs at one coincident corner
+have zero boundaries and zero edges with more than two faces under both rules.
+Exact XYZ grouping turns two independent rings into one vertex with two fans.
+
+We reloaded all 100 pinned GLBs. Lengths, SHA-256 digests before and after
+inspection, and all seven historical metrics in both views matched. All 200
+vertex checks completed. [Derived counts](vertex-links.json) contain no meshes.
+
+| Files | N | Indexed affected | Grouped affected | First affected | Count rose | New locations | New disconnected fans without an incident >2 edge |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All | 100 | 65 | 29 | 0 | 19 | 28 | 24 |
+| All boundaries disappeared | 52 | 50 | 14 | 0 | 6 | 13 | 9 |
+| Of those, no grouped edge with >2 faces | 38 | 36 | 0 | 0 | 0 | 0 | 0 |
+
+Every cell counts files. In the JSON, `indexed` and `positions` count
+affected vertices per view. `resolved`, `persistent` and `introduced` count
+distinct XYZ locations affected before only, in both views and after only.
+Several indexed defects can share a location. `new_disconnected` is the last
+column's per-file vertex count.
+
+The offline recount also reports `fewer_with_new`. Files 001, 004, 022, 031,
+061, 064, 067, 079 and 088 had lower counts but newly affected locations.
+Seven of these nine were in the subset of 52.
+
+A file is first affected if the indexed count was zero and the grouped count
+is positive. A new location is a bad position
+group whose original IDs all had regular links. This can happen even when the
+overall count drops. The last column excludes vertices touching an edge with
+more than two faces. Other edges elsewhere in the file may still be flagged.
+
+File 061 went from 126 affected vertices to one. That one is new. Source
+IDs 71407, 88137 and 150166 map to grouped ID 109728. Its ten triangles
+form separate six- and four-triangle rings. No grouped edge has more than
+two faces, but 138 boundaries remain elsewhere. In contrast, none of the 38
+files in the last row exhibited the closed-cube pattern. These counts do not
+establish watertightness, design intent or safe welding.
+
+Run `python benchmarks/generated/recount.py` for the offline comparison.
+With the updated package installed, add `--inputs originals --out fresh.json`
+to recompute from the exact files named `000.glb` through `099.glb`. The
+script rejects incomplete coverage, changed inputs and historical mismatches.
+The new JSON must match `vertex-links.json`. The original edge measurements
+and historical delivery verdicts remain unchanged.
+
 ## Local recovery with known answers
 
 [Patch selection and scoring](compare.py) take one connected 256-triangle open surface from each position view. Growth starts near a large triangle and can try alternative seeds. Accepted patches have a boundary and no detected duplicates, zero-area triangles, winding conflicts or edges with more than two incident faces. This deliberately selects simple local surfaces. We run each [recipe](adapters.py) twice per patch, once untouched and once with one reversed face, one duplicate, one degenerate triangle and an unused vertex together.

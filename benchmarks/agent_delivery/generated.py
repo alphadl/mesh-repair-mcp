@@ -27,14 +27,21 @@ def run(inputs, out, index):
         report = run_glb(raw_path, out / name, repair=True)
         seconds = time.perf_counter() - start
         unchanged = hashlib.sha256(raw_path.read_bytes()).hexdigest() == spec["sha256"]
+        # Preserve the pinned edge study schema. Vertex data is measured
+        # separately by benchmarks/generated/recount.py.
+        historical = {
+            view: {k: v for k, v in report[view].items()
+                   if k not in ("nonmanifold_vertices", "vertex_links")}
+            for view in ("indexed", "positions")
+        }
         item = {
             "id": spec["id"], "model": spec["model"], "sha256": spec["sha256"],
             "status": report["status"], "source_status": report["source_status"],
-            "unchanged": unchanged, "indexed": report["indexed"], "positions": report["positions"],
+            "unchanged": unchanged, **historical,
             "risks": report["risks"], "withheld_reason": report["withheld_reason"],
             "seams": {k: v for k, v in report["seams"].items() if k != "examples"},
             "attributes": report["attributes"], "seconds": round(seconds, 6),
-            "same_metrics": all(report[k] == spec[k] for k in ("indexed", "positions")),
+            "same_metrics": all(historical[k] == spec[k] for k in ("indexed", "positions")),
             "candidate": None,
         }
         valid = unchanged and report["source_sha256"] == spec["sha256"]

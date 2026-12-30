@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from .auto_repair import _local_path, _new_directory
-from .glb_audit import _degenerate, audit, indexed_scene
+from .glb_audit import _degenerate, audit, indexed_scene, vertex_changes
 from .glb_faces import CSV_NAME, face_changes, verify_index_order
 from .glb_io import MAX_BYTES, encode, parse
 from .glb_report import render
@@ -93,8 +93,9 @@ def _verify_copy(original, restored, kept, *, review=False):
             "GLB readback changed the surface, metadata or attribute payload"
         )
     removed, twin = verify_index_order(before, after, review=review)
-    result, _ = audit(restored)
-    return result, removed, twin
+    copy_ids = {}
+    result, _ = audit(restored, defect_ids=copy_ids)
+    return result, removed, twin, copy_ids
 
 
 def _pinched_vertices(faces, vertex_count):
@@ -208,7 +209,7 @@ def _review_eligible(asset, report):
     return bool(stats["duplicates"] and len(_retained(part.faces)) < len(part.faces))
 
 
-def _candidate(asset, directory, strict, report, review, source_hash):
+def _candidate(asset, directory, strict, report, review, source_hash, source_ids):
     blocker = _scope_blocker(asset, review)
     if blocker:
         return None, blocker, None
@@ -225,11 +226,22 @@ def _candidate(asset, directory, strict, report, review, source_hash):
         if saved != payload:
             raise ValueError("GLB candidate changed during write")
         restored = parse(saved)
-        checked, removed, twin = _verify_copy(asset, restored, kept, review=review)
+        checked, removed, twin, copy_ids = _verify_copy(
+            asset, restored, kept, review=review
+        )
+        # The copy verifier requires byte-identical attributes, identical
+        # transforms and unchanged vertex order. Each view has stable IDs.
+        changes_by_view = {
+            view: vertex_changes(source_ids[view], copy_ids[view])[0]
+            for view in ("indexed", "positions")
+        }
+        report["vertex_changes"]["copy"] = changes_by_view
         if review:
-            worse = regression(report, checked)
+            worse = regression(report, checked, changes_by_view)
             if worse:
                 return None, worse, None
+        elif any(d["verification_coverage"] != "complete" for d in changes_by_view.values()):
+            return None, "incomplete_vertex_comparison", None
         elif checked["risks"]:
             return None, "unresolved_" + checked["risks"][0], None
         digest = sha256(saved).hexdigest()
@@ -308,7 +320,8 @@ def run_glb(
     asset_bytes = _read(source)
     digest = sha256(asset_bytes).hexdigest()
     asset = parse(asset_bytes)
-    report, preview = audit(asset)
+    source_ids = {} if repair else None
+    report, preview = audit(asset, defect_ids=source_ids)
     risks = report["risks"]
     status = "pass"
     if risks:
@@ -316,7 +329,13 @@ def run_glb(
             "failed"
             if any(
                 k in risks
-                for k in ("duplicates", "degenerate", "nonmanifold", "winding")
+                for k in (
+                    "duplicates",
+                    "degenerate",
+                    "nonmanifold",
+                    "winding",
+                    "indexed_nonmanifold_vertices",
+                )
             )
             else "needs_review"
         )
@@ -333,18 +352,28 @@ def run_glb(
                 or report["indexed"]["duplicates"]
             ):
                 candidate, reason, verification = _candidate(
-                    asset, directory, strict, report, review, digest
+                    asset, directory, strict, report, review, digest, source_ids
                 )
             else:
                 reason = "no_index_defect"
-        if strict and status == "pass":
+        # Preserve the independent closed-ring and intersection checks on
+        # assets that previously passed the edge gate, even for a known pinch.
+        if strict and set(risks) <= {
+            "indexed_nonmanifold_vertices",
+            "positions_nonmanifold_vertices",
+        }:
             verification = _strict_verification(asset, "source", digest)
+            if risks:  # A second check may never override known vertex defects.
+                verification["status"] = "failed"
         delivery = "failed" if status == "failed" and not candidate else "needs_review"
         not_checked = ["rendered_appearance", "design_intent", "printability"]
         if verification:
             delivery = verification["status"]
         else:
-            not_checked = ["self_intersections", "vertex_links", *not_checked]
+            not_checked = ["self_intersections", "strict_vertex_links", *not_checked]
+        for view in ("indexed", "positions"):
+            if report[view]["nonmanifold_vertices"] is None:
+                not_checked.append(view + "_vertex_links")
         if sha256(_read(source)).hexdigest() != digest:
             raise ValueError("Source changed during GLB inspection")
         report.update(
@@ -353,7 +382,7 @@ def run_glb(
             source_name=source.name,
             status="repaired" if candidate else status,
             source_status=status,
-            scope="static_triangle_edge_incidence_and_index_cleanup",
+            scope="static_triangle_edge_incidence_vertex_links_and_index_cleanup",
             strict=strict,
             review=review,
             review_eligible=not repair

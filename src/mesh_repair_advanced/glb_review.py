@@ -89,10 +89,21 @@ def supported_extensions(asset):
     )
 
 
-def regression(source, checked):
-    """Residual incidence flags are allowed only when no count grows."""
+def regression(source, checked, changes):
+    """Keep all count gates and reject any newly affected vertex ID."""
     for view in ("indexed", "positions"):
         for key in ("boundary", "nonmanifold", "winding", "degenerate", "duplicates"):
             if checked[view][key] > source[view][key]:
                 return f"worsened_{view}_{key}"
+        before = source[view]["nonmanifold_vertices"]
+        after = checked[view]["nonmanifold_vertices"]
+        delta = changes[view]
+        if (before is None or after is None
+                or delta["verification_coverage"] != "complete"
+                or delta["unmatched_regions"] != 0):
+            return f"incomplete_{view}_vertex_links"
+        if after > before:
+            return f"worsened_{view}_nonmanifold_vertices"
+        if delta["introduced_defects"]:
+            return f"introduced_{view}_nonmanifold_vertices"
     return None
