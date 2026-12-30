@@ -134,6 +134,8 @@ Choose one mode per project. Replace `codex` with `claude`, `cursor` or `vscode`
 
 For GLB requests over MCP choose GLB or Full. [Tool reference](docs/tools.md) · [Illustrated examples](docs/tool-examples.md)
 
+For a hosted MCP option, use [Vidimus · Mesh Repair & CAD Gate](https://vidimus.run/engines/alphadl/mesh-repair). The engine processes meshes in the cloud. Only send files you can share with Vidimus.
+
 <details>
 <summary>More clients, CAD integrations and Blender setup</summary>
 
@@ -299,7 +301,7 @@ Full mode exposes **48 tools**. A 49th, `mesh_build_from_code`, runs trusted Ble
 ## Ecosystem integrations & community
 
 <details>
-<summary>Community listings and coverage</summary>
+<summary>Hosted integrations, community listings and coverage</summary>
 
 [![MCPservers.org](https://img.shields.io/badge/MCPservers.org-374151)](https://mcpservers.org/servers/alphadl/mesh-repair-mcp)
 [![Mesh Repair MCP on mcprush](https://mcprush.com/badge/mesh-repair-mcp/compact.svg)](https://mcprush.com/to/mesh-repair-mcp?ref=badge)
@@ -307,6 +309,7 @@ Full mode exposes **48 tools**. A 49th, `mesh_build_from_code`, runs trusted Ble
 
 | Source | Type | What it covers |
 | --- | --- | --- |
+| [Vidimus · Mesh Repair & CAD Gate](https://vidimus.run/engines/alphadl/mesh-repair) | Hosted MCP integration | [10 uncached cloud calls on synthetic meshes](https://liamding.cc/mesh-repair-mcp/cases/#vidimus) with v0.11.0. Removing one duplicate triangle left 240 faces. The reloaded plate passed the 30.00 ± 0.05 mm spacing check and failed a 30.50 mm target at the same tolerance. |
 | [Glama](https://glama.ai/mcp/servers/alphadl/mesh-repair-mcp#tool-definition-quality) | Tool definition quality | The December 2026 TDQS grade covers the five Core tool definitions. |
 | [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager) | Upstream integration | [Merged PR #3797](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797) added [ComfyUI Mesh Repair](https://github.com/alphadl/ComfyUI-MeshRepair#install) to the custom node catalog. |
 | [The American Industrialist](https://www.theamericanindustrialist.com/feed/mesh-repair-mcp-0-3-1-checks-cad-stl-exports-against-drawing) | Tool overview | CAD export checks in the v0.3.1 release. |
