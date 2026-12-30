@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[![PyPI v0.11.1](https://img.shields.io/badge/PyPI-v0.11.1-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.11.1/)
+[![PyPI v0.12.0](https://img.shields.io/badge/PyPI-v0.12.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.12.0/)
 [![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
 [![Official MCP Registry listing for io.github.alphadl/mesh-repair-mcp](https://img.shields.io/badge/MCP-Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![Mesh Repair MCP STL Check on GitHub Marketplace](https://img.shields.io/badge/Marketplace-2088FF?logo=github&logoColor=white)](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check)
@@ -20,7 +20,7 @@
 
 Check a model locally, repair a copy and reopen it to verify the saved geometry. Supply a drawing to catch errors a watertight mesh can hide.
 
-[**Try an STL in your browser**](https://liamding.cc/mesh-repair-mcp/playground/) · [**Repair my model**](#repair-your-own-model-in-011) · [**Add to my agent**](#one-skill) · [中文](https://liamding.cc/mesh-repair-mcp/?lang=zh)
+[**Try an STL in your browser**](https://liamding.cc/mesh-repair-mcp/playground/) · [**Repair my model**](#repair-your-own-model) · [**Add to my agent**](#one-skill) · [中文](https://liamding.cc/mesh-repair-mcp/?lang=zh)
 
 [![Six measured mesh comparisons. A hollow collar goes from 96 open edges to zero while keeping its bore. Other cases show winding, smoothing, simplification, debris removal and hole filling.](docs/images/comparisons/repairs.gif)](https://liamding.cc/mesh-repair-mcp/gallery/)
 
@@ -33,7 +33,9 @@ Check a model locally, repair a copy and reopen it to verify the saved geometry.
 [126 non-manifold vertices became one. The remaining one was new.](docs/100-models.md#vertex-links)
 See how exact position grouping changed vertex links on the same 100 GLBs.
 
-## Repair your own model in 0.11
+<a name="repair-your-own-model-in-011"></a>
+
+## Repair your own model
 
 Start with a local STL, plain triangle OBJ or geometry NPZ. Auto keeps the original and writes an offline report. By default it cleans up duplicate or degenerate faces and corrects winding. Open edges stay open.
 
@@ -95,6 +97,8 @@ uvx --from mesh-repair-mcp==0.12.0 mesh-repair glb model.glb --strict --out-dir 
 ```
 
 Read **`delivery_status`** in `review/report.json`. Only `ready` clears the strict closed-geometry checks. Two shells can pass the index checks (`status: pass`) and still intersect. Incomplete searches never clear this gate. Check appearance in your renderer.
+
+[Two cubes touching at a corner](https://liamding.cc/mesh-repair-mcp/verification/#vertex-links) have no boundary or overfull edges. Grouping identical positions reveals one non-manifold vertex. In [9 of 100 GLBs](https://liamding.cc/mesh-repair-mcp/100-models/#vertex-links), the total fell even as new defects appeared. Check `introduced_nonmanifold_vertices` alongside both totals.
 
 [Example report](https://liamding.cc/mesh-repair-mcp/verification/sample-en.html) · [Formats and exit codes](docs/glb.md) · [100-file study](https://liamding.cc/mesh-repair-mcp/verification/) · [中文实测](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh) · [Try the CAD demo](#try-the-plate)
 
@@ -210,17 +214,17 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 ```yaml
 - name: Verify the exported plate
   id: plate
-  uses: alphadl/mesh-repair-mcp@5ee49297502fd7391a8ca600ebdcbd5e9ee6aa28
+  uses: alphadl/mesh-repair-mcp@a3b2688a26597120fe3735b41f9b78727d9d19d1
   with:
     stl: out/plate.stl
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.11.1 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.12.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
 
 Open the job summary to see drawing targets, measured values and deviations. The action uploads HTML and JSON reports for seven days even when verification blocks delivery. Set `upload: 'false'` for local reports only. To include recoverable model geometry in an interactive offline view, opt in with `preview: 'true'`. [Report examples and outputs](docs/action.md)
 
-The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/5ee49297502fd7391a8ca600ebdcbd5e9ee6aa28/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/a3b2688a26597120fe3735b41f9b78727d9d19d1/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 ## Repair coverage
 

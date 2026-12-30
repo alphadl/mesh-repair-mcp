@@ -111,6 +111,11 @@ def generated(root=ROOT):
     commit, checker = links["action_commit"], links["action_package_version"]
     if not re.fullmatch(r"[0-9a-f]{40}", commit) or not re.fullmatch(VERSION, checker):
         raise ValueError("The README Action requires a reviewed full SHA and package version")
+    # The standalone runner also needs a wheel that is already on PyPI.
+    runner = "skills/mesh-repair/scripts/repair.py"
+    edit(runner, lambda s: pinned_text(s, checker))
+    if output[runner].count(f'"mesh-repair-mcp=={checker}"') != 1:
+        raise ValueError("Expected one pinned mesh-repair-mcp dependency in the skill runner")
     # The Action pin advances after PyPI publication. A dynamic badge fetched
     # while staging a release can cache the previous package under the new URL.
     badge = (f"[![PyPI v{checker}](https://img.shields.io/badge/PyPI-v{checker}-2463A1"

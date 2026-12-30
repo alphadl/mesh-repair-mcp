@@ -55,7 +55,7 @@ Historical results, migration guards and changelog entries are not rewritten.
 The README's reviewed Action SHA and the package that SHA installs are kept
 in `release-links.json`. After the Action checks pass and the package is available
 on PyPI, update both fields and run `python scripts/sync_release.py` again.
-The PyPI badge and its link use this published package version. Each release
+The PyPI badge, its link and the standalone agent skill runner use this published package version. Each release
 has its own badge URL, so previewing the README during a build cannot cache
 the previous version at the new address.
 

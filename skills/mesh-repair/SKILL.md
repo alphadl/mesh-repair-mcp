@@ -27,7 +27,10 @@ uv run --no-project --script "<skill-directory>/scripts/repair.py" "/absolute/pa
    Use `--lang zh` for Chinese local reports. A new folder is required for every
    fresh run. If the default already exists, supply a fresh `--out-dir`.
 4. Read the local report JSON. For GLB use `delivery_status`, never the indexed
-   status alone. Exit 0 means the scoped checks passed, 1 failed, 3 needs review,
+   status alone. Compare `indexed.nonmanifold_vertices` and
+   `positions.nonmanifold_vertices`. Report `introduced_nonmanifold_vertices`
+   even when the total fell. Missing or null counts are unknown. Grouping
+   identical positions is read-only. Exit 0 means the scoped checks passed, 1 failed, 3 needs review,
    2 is a tool error. If the job fails or evidence is missing, stop and surface it.
    Never promise printability or delivery of a withheld candidate.
 5. Respond in the user's language. Name the failed or unresolved checks, measured
