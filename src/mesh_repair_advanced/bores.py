@@ -164,6 +164,7 @@ def _check_cylinders(wall, faces, cap_edges, rims):
     if not 0 < len(rims) <= _MAX_BORES:
         raise _Unsupported("Unresolved cylindrical wall contours.")
     remaining = np.ones(len(wall), dtype=bool)
+    groups = {}
     max_error = 0.0
     min_alignment = 1.0
     for rim in rims:
@@ -201,9 +202,12 @@ def _check_cylinders(wall, faces, cap_edges, rims):
             raise _Unsupported("A cylinder facet is too coarse, tilted or folded.")
         max_error = max(max_error, float(errors[selected].max()))
         min_alignment = min(min_alignment, alignment)
+        # Identify a bore by its complete set of wall triangles. The sets
+        # are disjoint, so their combined storage is linear in the mesh.
+        groups[np.flatnonzero(selected).tobytes()] = rim
         remaining[selected] = False
     _check_walls(wall[remaining], faces[remaining], cap_edges[remaining])
-    return {
+    return groups, {
         "coverage": "sampled_z_cylinders",
         "max_wall_radial_residual": max_error,
         "max_wall_normal_angle_degrees": math.degrees(math.acos(min_alignment)),
@@ -214,6 +218,24 @@ def _check_cylinders(wall, faces, cap_edges, rims):
             "No pin clearance or free passage guarantee."
         ],
     }
+
+
+def _split_contours(contours):
+    outer = []
+    holes = []
+    for loop in contours:
+        rim = np.asarray(loop)
+        xy = rim - rim[0]
+        area = _cross(xy, np.roll(xy, -1, axis=0)).sum()
+        if area == 0:
+            raise _Unsupported("Degenerate wall contour.")
+        if area > 0:
+            outer.append(loop)
+        else:
+            holes.append(rim)
+    if len(outer) != 1:
+        raise _Unsupported("Expected one outer plate contour.")
+    return outer[0], holes
 
 
 def _rims(mesh, topology, pin_requested):
@@ -256,29 +278,32 @@ def _rims(mesh, topology, pin_requested):
     sampled = multi and np.any(signed[sides] != 0)
     if not sampled:
         _check_walls(wall, mesh.faces[sides], cap_edges)
-    contours = _contours(wall, at_bottom, reverse=False)
-    if contours != _contours(wall, at_top, reverse=True):
-        raise _Unsupported("Unmatched through-wall contours.")
+    bottom_loops = _contours(wall, at_bottom, reverse=False)
+    top_loops = _contours(wall, at_top, reverse=True)
+    outer, holes = _split_contours(bottom_loops)
+    if not sampled:
+        if bottom_loops != top_loops:
+            raise _Unsupported("Unmatched through-wall contours.")
+        coverage = {"coverage": "multi_level_z_extrusion"} if multi else {}
+        return holes, None, coverage
+    if pin_requested:
+        raise _Unsupported("Pin clearance requires exact vertical wall facets.")
 
-    outer = 0
-    holes = []
-    for loop in contours:
-        rim = np.asarray(loop)
-        xy = rim - rim[0]
-        area = _cross(xy, np.roll(xy, -1, axis=0)).sum()
-        if area == 0:
-            raise _Unsupported("Degenerate wall contour.")
-        if area > 0:
-            outer += 1
-        else:
-            holes.append(rim)
-    if outer != 1:
-        raise _Unsupported("Expected one outer plate contour.")
-    if sampled:
-        if pin_requested:
-            raise _Unsupported("Pin clearance requires exact vertical wall facets.")
-        return holes, _check_cylinders(wall, mesh.faces[sides], cap_edges, holes)
-    return holes, {"coverage": "multi_level_z_extrusion"} if multi else {}
+    # A tessellator can sample each circular rim independently. Only accept
+    # this for nominal cylindrical measurements, never for the outer outline.
+    upper_outer, upper_holes = _split_contours(top_loops)
+    if outer != upper_outer or len(holes) != len(upper_holes):
+        raise _Unsupported("Unmatched through-wall contours.")
+    faces = mesh.faces[sides]
+    lower_groups, coverage = _check_cylinders(wall, faces, cap_edges, holes)
+    if bottom_loops == top_loops:
+        return holes, None, coverage
+    upper_groups, other = _check_cylinders(wall, faces, cap_edges, upper_holes)
+    if lower_groups.keys() != upper_groups.keys():
+        raise _Unsupported("Opposite rims do not certify the same cylindrical walls.")
+    for key in ("max_wall_radial_residual", "max_wall_normal_angle_degrees"):
+        coverage[key] = max(coverage[key], other[key])
+    return list(lower_groups.values()), [upper_groups[k] for k in lower_groups], coverage
 
 
 def _measure(rim):
@@ -372,6 +397,14 @@ def _compare(actual, rims, expected, spacing):
     tolerances = [m.get("tolerance", _DEFAULT_TOLERANCE) for m in expected]
     distances = np.linalg.norm(target[:, None] - centers, axis=2)
     diameter_errors = np.abs(sizes[:, None] - diameters)
+    # Use a single drawing assignment for both ends. Never average away a
+    # tolerance miss, even when both fits meet the cylinder residual bound.
+    upper = None
+    if "upper_rim" in actual[0]:
+        upper = np.array([m["upper_rim"]["center"] for m in actual])
+        upper_sizes = np.array([m["upper_rim"]["diameter"] for m in actual])
+        distances = np.maximum(distances, np.linalg.norm(target[:, None] - upper, axis=2))
+        diameter_errors = np.maximum(diameter_errors, np.abs(sizes[:, None] - upper_sizes))
     errors = np.maximum(distances, diameter_errors)
     allowed = errors <= np.asarray(tolerances)[:, None]
     for i, hole in enumerate(expected):
@@ -396,8 +429,18 @@ def _compare(actual, rims, expected, spacing):
     if len(actual) == 2:
         distance = float(np.linalg.norm(centers[0] - centers[1]))
         extra["measured_spacing"] = distance
+        if upper is not None:
+            extra["lower_spacing"] = distance
+            extra["upper_spacing"] = float(np.linalg.norm(upper[0] - upper[1]))
         if spacing is not None:
-            error = abs(distance - spacing["distance"])
+            if upper is not None:
+                # Older consumers display just measured_spacing. Give them
+                # the controlling measurement, including an upper-only miss.
+                extra["measured_spacing"] = max(
+                    (distance, extra["upper_spacing"]),
+                    key=lambda value: abs(value - spacing["distance"]),
+                )
+            error = abs(extra["measured_spacing"] - spacing["distance"])
             tolerance = spacing.get("tolerance", _DEFAULT_TOLERANCE)
             extra.update(
                 spacing_error=error,
@@ -422,7 +465,7 @@ def evaluate_bores(mesh, expected_holes, expected_hole_spacing=None, *, topology
         with np.errstate(over="raise", invalid="raise", divide="raise"):
             if topology is None:
                 topology = NumpyBackend().inspect_topology(mesh)
-            rims, coverage = _rims(
+            rims, upper_rims, coverage = _rims(
                 mesh, topology, any("pin_diameter" in h for h in expected_holes)
             )
             report.update(coverage)
@@ -433,9 +476,11 @@ def evaluate_bores(mesh, expected_holes, expected_hole_spacing=None, *, topology
                     "status": "fail",
                     "details": "Through-hole count differs from the requested count.",
                 }
-            ordered = sorted(
-                ((_measure(r), r) for r in rims), key=lambda pair: pair[0]["center"]
-            )
+            fits = [_measure(r) for r in rims]
+            if upper_rims is not None:
+                for fit, upper in zip(fits, upper_rims):
+                    fit["upper_rim"] = _measure(upper)
+            ordered = sorted(zip(fits, rims), key=lambda pair: pair[0]["center"])
             actual = [m for m, _ in ordered]
             verdict = _compare(
                 actual, [r for _, r in ordered], expected_holes, expected_hole_spacing

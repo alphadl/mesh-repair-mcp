@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.11.1 · 2026-12-30
+
+- Verify nominal Z bores when a CAD exporter samples the two rims at different angles or counts. Both fits must certify the same wall triangles and satisfy the same drawing. Keep the 1 ppm radial bound, 10° normal limit, exact exterior check and restriction on pin clearance.
+- Report both end spacings for independently sampled rims. The reported spacing and error use the end farthest from the requested distance.
+- [Replay the SolidCraft Fine case](https://github.com/alphadl/mesh-repair-mcp/blob/v0.11.1/examples/solidcraft/fine.md) with a 133/132-vertex bore. The new drawing check ran locally. Vidimus handled CAD, copy repair and DFM on a byte-identical export. Its 0.11.0 worker still required review for the bore check during this test.
+
 ## 0.11.0 · 2026-12-27
 
 - Compare a local STL, plain triangle OBJ or geometry NPZ with an approved reference at input, after cleanup and on readback. Use `mesh-repair auto part.stl --reference approved.stl` or pass `reference_path` to `mesh_auto_repair`. Without explicit deviation limits both thresholds default to zero.

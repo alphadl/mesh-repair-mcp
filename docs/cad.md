@@ -11,7 +11,7 @@ Choose a fresh demo directory. The generated plate is centered on X and Y and sp
 Z = 0 to 6 mm.
 
 ```sh
-python -m pip install mesh-repair-mcp==0.11.0
+python -m pip install mesh-repair-mcp==0.11.1
 mesh-repair doctor
 mesh-repair cad-demo --out plate-demo
 mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
@@ -81,8 +81,14 @@ subdivisions. See the [SolidCraft replay](../examples/solidcraft/README.md).
 The rim fit needs at least
 12 samples with no angular gap above 36° and low radial residual. Blind holes,
 counterbores, chamfers, tilted walls or poor sampling can return `unknown`.
-When cap contours match but a CAD kernel resamples a cylindrical wall at
-different angles, `sampled_z_cylinders` reports nominal fits only. Every wall
+For adaptive tessellation, `sampled_z_cylinders` reports nominal fits only.
+The exterior contours must still match. Independently sampled bore rims must
+identify exactly the same wall triangles from both ends. The lower fit and
+`upper_rim` must match one drawing target, with the larger center and diameter
+errors reported. With two holes, `lower_spacing` and `upper_spacing` record
+both distances. The end farthest from the requested spacing determines
+`measured_spacing` and the verdict. See the [Fine STL case](../examples/solidcraft/fine.md).
+Every wall
 vertex must lie within one part per million of its fitted radius. Each facet
 normal must be within 10° of the inward radial direction at its three vertices.
 Nonzero XY edge spans must exceed two parts per million of the radius. A request
