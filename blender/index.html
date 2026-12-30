@@ -43,14 +43,16 @@ html[lang=en] [lang=zh],html[lang=zh] [lang=en]{display:none}
 <main>
 <nav><a id="home" href="../">← Mesh Repair MCP</a><a href="?lang=zh" id="language"><span lang="en">中文</span><span lang="zh">English</span></a></nav>
 <header>
-<small>BLENDER 4.3+ &nbsp; / &nbsp; v0.1.0</small>
+<small>BLENDER 4.3+ &nbsp; / &nbsp; v0.2.0</small>
 <h1 lang="en">Fix reversed faces on a copy in Blender</h1><h1 lang="zh">在 Blender 副本上修复反向面</h1>
 <p lang="en">Inspect the active mesh in the sidebar. Keep the original and its linked instances intact while you compare the result. Runs offline with Blender’s own tools.</p>
 <p lang="zh">在侧栏检查当前网格，保留原件和共享网格的其他实例。使用 Blender 自带工具离线运行，无需额外安装 Python 或启动 MCP 服务。</p>
+<p lang="en">Inspect compares vertex links by ID and by exact local XYZ. Two closed cubes touching at one corner can have zero bad links by ID and one after grouping. The comparison leaves the mesh unchanged.</p>
+<p lang="zh">检查时分别按原索引和完全相同的局部坐标统计非流形顶点。两个封闭立方体在同一网格中仅角点接触时，原索引下为 0，分组后为 1。分组不会改动网格。</p>
 <div class="actions">
-<a class="download" href="mesh_repair_mcp-0.1.0.zip" download><span lang="en">Download extension</span><span lang="zh">下载插件</span> ↓ ZIP</a>
+<a class="download" href="mesh_repair_mcp-0.2.0.zip" download><span lang="en">Download extension</span><span lang="zh">下载插件</span> ↓ ZIP</a>
 <a href="https://github.com/alphadl/mesh-repair-mcp/tree/main/blender"><span lang="en">Guide and source</span><span lang="zh">双语指南与源码</span> ↗</a>
-<a href="mesh_repair_mcp-0.1.0.zip.sha256">SHA-256</a>
+<a href="mesh_repair_mcp-0.2.0.zip.sha256">SHA-256</a>
 </div>
 </header>
 <figure>
