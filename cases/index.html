@@ -50,6 +50,13 @@ ul{padding-left:21px}li{padding-left:3px;margin:6px 0}
 small{display:block;color:var(--muted);font-size:15px;margin-top:15px;max-width:88ch}
 #share{scroll-margin-top:10px}
 #vidimus{grid-column:1/-1;scroll-margin-top:16px}
+#vidimus h4{font-size:18px;margin:22px 0 6px}
+#vidimus .data{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:16px 0}
+#vidimus .data div{background:white;padding:14px 17px}
+#vidimus .data dt{font-size:14px;color:var(--muted)}
+#vidimus .data dd{font-size:21px;line-height:1.4;font-weight:650;margin:2px 0 0;font-variant-numeric:tabular-nums}
+#vidimus details{border-top:1px solid var(--rule);margin-top:19px;padding:12px 0 0}
+#vidimus summary{cursor:pointer;font-weight:650;color:var(--green)}
 html[lang=zh] h1,html[lang=zh] h2{letter-spacing:0}
 @media(max-width:680px){main{width:calc(100% - 32px)}.grid{grid-template-columns:1fr}header,nav{gap:12px}section{padding:30px 0}figcaption{padding:12px 14px}.brand{font-size:16px}nav{font-size:14px}figure{margin:20px -6px 0}}
 </style>
@@ -102,12 +109,30 @@ html[lang=zh] h1,html[lang=zh] h2{letter-spacing:0}
 <a id="spacing" href="../spacing.html" data-zh="查看孔距">See the dimensions</a> · <a href="../solidcraft/" data-zh="复验 STL">Replay the STLs</a> · <a href="https://github.com/tangency-labs/solidcraft/pull/37534" data-zh="文档贡献">Docs contribution</a>
 </article>
 <article id="vidimus">
-<h3>Vidimus · Mesh Repair &amp; CAD Gate</h3>
+<h3 data-zh="在 Vidimus 上从 SolidCraft 到 DFM">From SolidCraft to DFM on Vidimus</h3>
+<p data-zh="一块 60 × 32 × 4 mm 的双孔板，右孔下缘有 133 个顶点，上缘只有 132 个。两端采样不同，依然可以用同一组孔壁三角面验证直径和孔距。">The right bore of a 60 × 32 × 4 mm plate has 133 vertices on its lower rim and 132 on its upper rim. Both fits identified exactly the same wall triangles.</p>
+<dl class="data">
+<div><dt data-zh="修复前后面数">Triangles before → after</dt><dd>12,053 → 12,052</dd></div>
+<div><dt data-zh="上下两端孔距">Spacing at both ends</dt><dd>30.00 mm</dd></div>
+<div><dt data-zh="顶点最大位移">Max. vertex movement</dt><dd>0 mm</dd></div>
+<div><dt data-zh="最小采样壁厚">Sampled minimum wall</dt><dd>4.00 mm</dd></div>
+</dl>
+<p data-zh="在 SolidCraft Fine 导出的副本上，我们复制了一个面并翻转另一个面。DFM 拒绝测量损坏件。修复后，两个直径 8 mm 的孔均符合 ±0.05 mm 公差。将目标孔距改为 30.50 mm 或把一个目标孔径改为 8.50 mm，检查均失败。">We duplicated one triangle and reversed another on a copy of the Fine STL. DFM rejected the damaged part. After repair, both Ø8 mm bores passed at ±0.05 mm. Changing the spacing target to 30.50 mm or one diameter to 8.50 mm failed the drawing check.</p>
+<p data-zh="2026 年 12 月 30 日实测时，Vidimus 托管的 0.11.0 仍将孔洞标为需复核。我们另取云端几何修复副本，并在本地用 0.11.1 按完整图纸独立修复和回读。两份输出的 SHA-256 相同，回读后的有向三角面与原始参考件完全一致。">On 30 December 2026 the hosted 0.11.0 worker still returned needs_review for the bores. We obtained a separate geometry repair on Vidimus and independently ran the full drawing and reference checks locally with 0.11.1. The repaired files had the same SHA-256. The reopened oriented triangles matched the original reference exactly.</p>
+<p data-zh="Vidimus DFM 直接读取云端修复副本。按 +Z 方向打印、排除底板接触面后，45° 悬垂检查未发现超限面。12,052 条测厚射线中有 201 条未解析。结果仅覆盖已测位置，不能证明销规一定能穿过或零件一定能打印。">Vidimus DFM read the hosted copy directly. The +Z, 45° overhang check flagged no triangles after excluding bed contact. Of 12,052 thickness rays, 201 were unresolved. The result covers sampled locations and does not certify pin fit or printability.</p>
+<div class="actions">
+<a class="cta" href="solidcraft-fine.stl" download data-zh="下载原始 Fine STL">Download the Fine STL</a>
+<a href="solidcraft-fine.json" data-zh="测量值与文件校验（JSON）">Measurements and hashes (JSON)</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/5ee49297502fd7391a8ca600ebdcbd5e9ee6aa28/examples/solidcraft/fine.md" data-zh="复验步骤与脚本 ↗">Replay the test ↗</a>
+<a href="https://vidimus.run/engines/alphadl/mesh-repair" data-zh="打开 Vidimus 引擎 ↗">Open the Vidimus engine ↗</a>
+</div>
+<details><summary data-zh="此前的 10 次云端调用和 OBJ 下载">Earlier cloud test · 10 calls and OBJ download</summary>
 <p data-zh="2026 年 12 月 30 日，我们通过 Vidimus 在云端测试了 Mesh Repair MCP 0.11.0。用合成网格发起的 10 次调用均未命中缓存，累计计算时间为 21 秒。">On 30 December 2026 we tested Mesh Repair MCP 0.11.0 on synthetic meshes through Vidimus. The 10 cloud calls used 21 seconds of compute in total, with no cache hits.</p>
 <p data-zh="一块 60 × 30 × 5 mm 的双孔板有 241 个三角面，其中 1 个重复，导致 3 条非流形边。修复副本保留了 240 个三角面，118 个顶点均未移动。导出验证通过，回读结果为 ready。">A 60 × 30 × 5 mm plate had 241 triangles. One duplicate caused three non-manifold edges. Repairing a copy left 240 triangles and all 118 vertices in place. Export verification passed and the reloaded file returned ready.</p>
 <p data-zh="实测孔距为 30.00 mm，两个孔的目标直径均为 8.00 mm，公差为 ±0.05 mm。保持导出文件不变，单独将目标孔距改为 30.50 mm，或将第一个孔的目标直径改为 7.50 mm，两次都只有孔特征检查（holes）未通过。">The measured spacing was 30.00 mm. Both holes had an 8.00 mm target diameter. With the same file and ±0.05 mm tolerance, we changed only the target spacing to 30.50 mm, then separately changed only the first target diameter to 7.50 mm. Each time, only the holes check failed.</p>
 <p data-zh="缺面的四面体有 3 条边界边，未通过检查。带 UV 接缝的 GLB 按顶点索引统计有 6 条边界边，按位置统计为 0，结果为 needs_review。">The open tetrahedron failed with three boundary edges. A GLB with a UV seam returned needs_review with six boundary edges by vertex index and zero by position.</p>
 <a href="https://vidimus.run/engines/alphadl/mesh-repair" data-zh="打开 Vidimus 引擎 ↗">Open the Vidimus engine ↗</a> · <a href="vidimus-plate.obj" download data-zh="下载双孔板 OBJ">Download the plate OBJ</a> · <a href="vidimus-results.json" data-zh="查看 10 次调用结果与复验参数（JSON）">Test results and replay settings (JSON)</a>
+</details>
 </article>
 </div>
 </section>

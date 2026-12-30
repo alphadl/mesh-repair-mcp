@@ -1,0 +1,393 @@
+{
+  "title": "SolidCraft Fine STL, through-bore checks and DFM",
+  "date": "2026-12-30",
+  "scope": "Hybrid replay. Hosted 0.11.0 still required review. Local 0.11.1 verified the full drawing and exact reference. Vidimus DFM used the hosted copy with the identical SHA-256. No physical print or pin-fit certification.",
+  "code_commit": "5ee49297502fd7391a8ca600ebdcbd5e9ee6aa28",
+  "solidcraft": {
+    "version": "0.63.0",
+    "commands": [
+      {
+        "command": "solid.box",
+        "params": {
+          "length": 60,
+          "width": 32,
+          "height": 4,
+          "corner": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "command": "solid.hole",
+        "params": {
+          "position": [
+            15,
+            16,
+            4
+          ],
+          "diameter": 8
+        }
+      },
+      {
+        "command": "solid.hole",
+        "params": {
+          "position": [
+            45,
+            16,
+            4
+          ],
+          "diameter": 8
+        }
+      }
+    ],
+    "quality": "fine",
+    "file": "solidcraft-fine.stl",
+    "sha256": "46e788834814ce881a8fb74eec6c43619fb464b59dee921bb9c2d9f103edb401",
+    "triangles": 12052
+  },
+  "drawing": {
+    "require_closed": true,
+    "expected_dimensions_mm": [
+      60,
+      32,
+      4
+    ],
+    "dimension_tolerance_mm": 0.05,
+    "expected_holes": [
+      {
+        "center_mm": [
+          15,
+          16
+        ],
+        "diameter_mm": 8,
+        "tolerance_mm": 0.05
+      },
+      {
+        "center_mm": [
+          45,
+          16
+        ],
+        "diameter_mm": 8,
+        "tolerance_mm": 0.05
+      }
+    ],
+    "expected_hole_spacing": {
+      "distance_mm": 30,
+      "tolerance_mm": 0.05
+    },
+    "expected_components": 1,
+    "expected_genus": 2
+  },
+  "damage": {
+    "duplicate_face_index": 0,
+    "reversed_face_index": 6026,
+    "sha256": "1a3e817536c966faaf857eaaf05b1ac2602ab798b0e03c9f08bbafa4a44a5866",
+    "topology": {
+      "num_vertices": 6024,
+      "num_faces": 12053,
+      "num_components": 1,
+      "is_closed": true,
+      "boundary_edges": 0,
+      "non_manifold_edges": 3,
+      "non_manifold_vertices": 3,
+      "inward_components": 0,
+      "degenerate_faces": 0,
+      "duplicate_faces": 1,
+      "winding_consistent": false,
+      "genus": null,
+      "euler_characteristic": null
+    },
+    "dfm_wall_error": "MESH_NOT_WATERTIGHT"
+  },
+  "vidimus_hosted": {
+    "version": "0.11.0",
+    "full_contract": {
+      "verdict": "needs_review",
+      "export_verified": false,
+      "holes": {
+        "name": "holes",
+        "status": "unknown",
+        "coverage": "two_plane_z_extrusion",
+        "details": "Unmatched through-wall contours."
+      }
+    },
+    "separate_copy": {
+      "scope": "Solid profile, envelope, genus and component count only. Hole checks enforced separately on the identical bytes.",
+      "output_sha256": "a1c9764e7c21305bbf0220d38fb9934cf77390999ad60496ef01165c64709828",
+      "full_recheck": "needs_review",
+      "unknown_checks": [
+        "holes"
+      ]
+    }
+  },
+  "local_mcp": {
+    "version": "0.11.1",
+    "input_sha256": "1a3e817536c966faaf857eaaf05b1ac2602ab798b0e03c9f08bbafa4a44a5866",
+    "status": "ready",
+    "output_sha256": "a1c9764e7c21305bbf0220d38fb9934cf77390999ad60496ef01165c64709828",
+    "reference_coverage": "exact_oriented_triangles",
+    "export_verified": true,
+    "changes": [
+      {
+        "source_face_id": 6026,
+        "vertex_ids": [
+          3696,
+          3385,
+          3386
+        ],
+        "candidate_face_id": 6026,
+        "candidate_vertex_ids": [
+          3696,
+          3386,
+          3385
+        ],
+        "max_displacement": 0,
+        "reason": "winding_reversed"
+      },
+      {
+        "source_face_id": 12052,
+        "vertex_ids": [
+          0,
+          1,
+          2
+        ],
+        "candidate_face_id": null,
+        "candidate_vertex_ids": null,
+        "max_displacement": null,
+        "reason": "duplicate",
+        "retained_source_face_id": 0,
+        "retained_candidate_face_id": 0
+      }
+    ],
+    "vertices_moved": 0,
+    "topology": {
+      "num_vertices": 6024,
+      "num_faces": 12052,
+      "num_components": 1,
+      "is_closed": true,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "non_manifold_vertices": 0,
+      "inward_components": 0,
+      "degenerate_faces": 0,
+      "duplicate_faces": 0,
+      "winding_consistent": true,
+      "genus": 2,
+      "euler_characteristic": -2
+    },
+    "readback": "ready",
+    "holes": {
+      "coverage": "sampled_z_cylinders",
+      "expected_count": 2,
+      "limitations": [
+        "Nominal fits only. Each wall vertex must be within 1 ppm of the fitted radius and each incident facet normal within 10 degrees of inward radial. Nonzero XY edge spans must exceed 2 ppm of the radius. No pin clearance or free passage guarantee."
+      ],
+      "max_wall_radial_residual": 0.000001984137204313896,
+      "max_wall_normal_angle_degrees": 3.291802905378243,
+      "actual_count": 2,
+      "status": "pass",
+      "measured_spacing": 30.000000032350677,
+      "lower_spacing": 30.000000032350677,
+      "upper_spacing": 30.000000024111507,
+      "spacing_error": 3.2350676804071554e-8,
+      "spacing_tolerance": 0.05,
+      "spacing_status": "pass",
+      "measurements": [
+        {
+          "center": [
+            14.999999936777419,
+            15.999999966051162
+          ],
+          "diameter": 8.000000031545254,
+          "rim_vertices": 133,
+          "max_radial_residual": 0.0000012541318650249877,
+          "upper_rim": {
+            "center": [
+              14.999999936777419,
+              15.999999966051162
+            ],
+            "diameter": 8.000000031545254,
+            "rim_vertices": 133,
+            "max_radial_residual": 0.0000012541318650249877
+          },
+          "expected_index": 0,
+          "center_error": 7.176084148721336e-8,
+          "diameter_error": 3.154525352044857e-8,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "center": [
+            44.9999999691281,
+            15.999999935393788
+          ],
+          "diameter": 8.000000035141609,
+          "rim_vertices": 133,
+          "max_radial_residual": 0.0000019615047461840618,
+          "upper_rim": {
+            "center": [
+              44.99999996088893,
+              15.99999993100358
+            ],
+            "diameter": 8.000000044470324,
+            "rim_vertices": 132,
+            "max_radial_residual": 0.0000019568867797303824
+          },
+          "expected_index": 1,
+          "center_error": 7.931066636490994e-8,
+          "diameter_error": 4.447032431187381e-8,
+          "tolerance": 0.05,
+          "status": "pass"
+        }
+      ],
+      "details": "Checked fitted centers, diameters and any requested spacing in input coordinates."
+    },
+    "controls": [
+      {
+        "requirement": "spacing 30.50 mm",
+        "status": "failed",
+        "failed": [
+          "holes"
+        ],
+        "unknown": []
+      },
+      {
+        "requirement": "first diameter 8.50 mm",
+        "status": "failed",
+        "failed": [
+          "holes"
+        ],
+        "unknown": []
+      },
+      {
+        "requirement": "second center x = 45.10 mm",
+        "status": "failed",
+        "failed": [
+          "holes"
+        ],
+        "unknown": []
+      },
+      {
+        "requirement": "first pin diameter 7 mm and 0.05 mm radial gap",
+        "status": "needs_review",
+        "failed": [],
+        "unknown": [
+          "holes"
+        ]
+      }
+    ]
+  },
+  "vidimus_dfm": {
+    "process": "fdm",
+    "envelope": {
+      "sha256": "a1c9764e7c21305bbf0220d38fb9934cf77390999ad60496ef01165c64709828",
+      "limits_declared": {
+        "build_volume_mm": {
+          "x": 65,
+          "y": 35,
+          "z": 10
+        }
+      },
+      "measured": {
+        "x_mm": 60,
+        "y_mm": 32,
+        "z_mm": 4,
+        "volume_mm3": 7278.0680055103
+      },
+      "violation_count": 0,
+      "mesh_topology": {
+        "closed": true,
+        "watertight": true,
+        "manifold": true,
+        "orientation_consistent": true,
+        "connected_component_count": 1,
+        "boundary_edge_count": 0,
+        "non_manifold_edge_count": 0,
+        "non_manifold_vertex_count": 0,
+        "degenerate_triangle_count": 0
+      }
+    },
+    "overhangs": {
+      "sha256": "a1c9764e7c21305bbf0220d38fb9934cf77390999ad60496ef01165c64709828",
+      "limits_declared": {
+        "max_overhang_deg": 45,
+        "build_direction": [
+          0,
+          0,
+          1
+        ],
+        "exclude_build_plate": true,
+        "build_plate_tolerance_mm": 0.05
+      },
+      "measured": {
+        "total_surface_area_mm2": 4576.057221545318,
+        "overhang_area_mm2": 0,
+        "overhang_triangle_count": 0,
+        "total_triangle_count": 12052,
+        "build_plate_excluded_area_mm2": 1819.508742375932,
+        "build_plate_excluded_triangle_count": 1567,
+        "build_plate_plane_mm": 0
+      },
+      "violation_count": 0,
+      "mesh_topology": {
+        "closed": true,
+        "watertight": true,
+        "manifold": true,
+        "orientation_consistent": true,
+        "connected_component_count": 1,
+        "boundary_edge_count": 0,
+        "non_manifold_edge_count": 0,
+        "non_manifold_vertex_count": 0,
+        "degenerate_triangle_count": 0
+      }
+    },
+    "wall": {
+      "sha256": "a1c9764e7c21305bbf0220d38fb9934cf77390999ad60496ef01165c64709828",
+      "limits_declared": {
+        "min_thickness_mm": 2
+      },
+      "measured": {
+        "min_thickness_mm": 3.9999999999999996,
+        "min_position_mm": [
+          48.36491266886393,
+          21.212026596069336,
+          4
+        ],
+        "sample_count": 12052,
+        "valid_ray_count": 11851
+      },
+      "violation_count": 0,
+      "ray_coverage": {
+        "sampled_triangle_count": 12052,
+        "valid_ray_count": 11851,
+        "unresolved_ray_count": 201
+      },
+      "mesh_topology": {
+        "closed": true,
+        "watertight": true,
+        "manifold": true,
+        "orientation_consistent": true,
+        "connected_component_count": 1,
+        "boundary_edge_count": 0,
+        "non_manifold_edge_count": 0,
+        "non_manifold_vertex_count": 0,
+        "degenerate_triangle_count": 0
+      }
+    },
+    "controls": {
+      "x_limit_mm": 59,
+      "x_violations": [
+        {
+          "axis": "x",
+          "measured_mm": 60,
+          "limit_mm": 59,
+          "failure_class": "borderline_nuanced"
+        }
+      ],
+      "wall_limit_mm": 4.5,
+      "wall_violation_count": 47
+    }
+  }
+}
