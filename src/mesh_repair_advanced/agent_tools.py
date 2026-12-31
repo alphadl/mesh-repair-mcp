@@ -105,13 +105,13 @@ def list_agent_tools(*, allow_code_execution=False):
             "Before modeling, pass only requirements to prepare a plate drawing without a mesh. "
             "If planned, retain plan and plan.id. For read-only checks pass input_path with one of plan, requirements or acceptance. "
             "Use expected_plan_id to reject changes. Ask any returned questions before proceeding. "
-            "Without requirements or a plan or acceptance, ready covers geometry only. Use reference_path for deviation checks.",
+            "Without a drawing, acceptance or reference, ready covers geometry only. Use reference_path for deviation checks.",
             {
                 **cad_input,
                 **drawing,
                 "reference_path": {
                     **text,
-                    "description": "Independent local reference mesh for deviation checks. Omit if unavailable.",
+                    "description": "Independent local file. Without either deviation limit, surface distance and normal angle both default to zero. Omit if unavailable.",
                 },
             },
         ),

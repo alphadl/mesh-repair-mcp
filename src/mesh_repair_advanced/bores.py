@@ -273,9 +273,11 @@ def _rims(mesh, topology, pin_requested):
     wall = points[sides]
     at_top = upper[sides] & np.roll(upper[sides], -1, axis=1)
     at_bottom = lower[sides] & np.roll(lower[sides], -1, axis=1)
-    multi = np.any(~(upper | lower))
     cap_edges = at_top | at_bottom
-    sampled = multi and np.any(signed[sides] != 0)
+    # Independently sampled rims can meet directly across the full depth.
+    # A nonvertical facet requires the cylinder checks even when no vertex
+    # lies between the caps. Exterior facets must still be exactly vertical.
+    sampled = np.any(signed[sides] != 0)
     if not sampled:
         _check_walls(wall, mesh.faces[sides], cap_edges)
     bottom_loops = _contours(wall, at_bottom, reverse=False)
@@ -284,6 +286,7 @@ def _rims(mesh, topology, pin_requested):
     if not sampled:
         if bottom_loops != top_loops:
             raise _Unsupported("Unmatched through-wall contours.")
+        multi = np.any(~(upper | lower))
         coverage = {"coverage": "multi_level_z_extrusion"} if multi else {}
         return holes, None, coverage
     if pin_requested:

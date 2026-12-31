@@ -635,7 +635,7 @@ def main(argv=None) -> int:
     drawing_options(check)
     check.add_argument("--profile", choices=("solid", "surface"), default="solid")
     check.add_argument(
-        "--reference", type=Path, help="Reference mesh for deviation checks"
+        "--reference", type=Path, help="Independent reference mesh. If neither deviation limit is set, both default to zero."
     )
     check.add_argument(
         "--json", action="store_true", help="Print a machine-readable verdict"

@@ -121,6 +121,8 @@ through-holes can use the following `mesh_session_open` arguments.
 }
 ```
 
+For STL-to-STL repairs, the writer can switch to ASCII to preserve coordinates that float32 would change. See the [Auto readback fields](auto.md#scope-and-safeguards). Conversions from other formats still use binary STL.
+
 Use `mesh_session_export` with the session ID, inspected version and a distinct
 STL path. Binary STL rounds coordinates to float32. The writer reopens the
 temporary file and checks triangle coordinates, shared vertices and winding.

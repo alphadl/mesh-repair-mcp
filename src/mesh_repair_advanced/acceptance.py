@@ -59,6 +59,7 @@ def verify_stl_readback(mesh, status, contract, reference=None):
     return {
         "status": status,
         "fingerprint": report["fingerprint"],
+        "stl_readback": mesh.metadata.get("stl_readback"),
         "checks": checks,
         "num_components": topology["num_components"],
         "boundary_edges": topology["boundary_edges"],

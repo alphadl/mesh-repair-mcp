@@ -16,6 +16,10 @@ from mesh_repair_advanced.io import load_mesh, save_mesh
 from mesh_repair_advanced.stl import write_stl
 
 
+def _force_binary_copy(mesh, staged):
+    write_stl(staged, mesh.vertices, mesh.faces)
+
+
 class AutoRepairTests(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -66,6 +70,11 @@ class AutoRepairTests(unittest.TestCase):
         self.assertEqual(data["before"]["topology"]["duplicate_faces"], 1)
         self.assertEqual(data["after"]["topology"]["duplicate_faces"], 0)
         self.assertTrue(data["guard"]["exact_indexed_surface"])
+        self.assertEqual(data["stl_readback"], {
+            "encoding": "binary", "exact_coordinates": True, "max_vertex_displacement": 0.0,
+        })
+        self.assertIn("二进制 STL · 回读后相对导出前的最大顶点位移 0",
+                      Path(data["report_path"]).read_text(encoding="utf-8"))
         self.assertEqual(data["guard"]["status"], "accepted")
         self.assertEqual(
             data["guard"]["shape_method"], "sampled_symmetric_surface_distance"
@@ -154,24 +163,57 @@ class AutoRepairTests(unittest.TestCase):
                 self.assertNotEqual(data["after"]["checks"][name]["status"], "pass")
                 self.assertIsNone(data["output_path"])
 
-    def test_float32_rounding_must_still_meet_the_original_contract(self):
-        source = self.root / "precise.stl"
-        self.vertices[1, 0] = length = 1.00000002
+    def ascii_source(self, vertices, faces):
+        source = self.root / "precise.STL"
         lines = ["solid precise"]
-        for face in self.faces[:, ::-1]:
+        for face in faces:
             lines += ["facet normal 0 0 0", "outer loop"]
             lines.extend(
-                "vertex " + " ".join(map(str, point)) for point in self.vertices[face]
+                "vertex " + " ".join(map(str, point)) for point in vertices[face]
             )
             lines += ["endloop", "endfacet"]
         source.write_text("\n".join([*lines, "endsolid precise"]))
-        data = self.review(
-            source,
-            acceptance={
-                "expected_dimensions": [length, 1, 1],
-                "dimension_tolerance": 0,
-            },
-        )
+        return source
+
+    def test_ascii_cleanup_keeps_small_features_far_from_the_origin(self):
+        for origin in [100_000.0, 1_000_000.0]:
+            with self.subTest(origin=origin):
+                vertices = origin + self.vertices * 0.1
+                source = self.ascii_source(vertices, np.vstack([self.faces, self.faces[0]]))
+                data = self.review(source)
+                self.assertEqual(data["status"], "ready")
+                self.assertEqual(data["stl_readback"], {
+                    "encoding": "ascii", "exact_coordinates": True, "max_vertex_displacement": 0.0,
+                })
+                self.assertIn("ASCII STL · Maximum vertex displacement on readback 0",
+                              Path(data["report_path"]).read_text(encoding="utf-8"))
+                out = load_mesh(data["output_path"])
+                np.testing.assert_array_equal(out.vertices[out.faces], vertices[self.faces])
+                self.assertEqual(data["face_changes"]["removed_faces"], 1)
+                self.assertEqual(data["face_changes"]["added_faces"], 0)
+                self.assertEqual(data["face_changes"]["coverage"], "complete")
+                self.assertEqual(data["face_changes"]["rows"][0]["reason"], "duplicate")
+
+    def test_auto_withholds_rounded_stl_even_without_a_dimension_contract(self):
+        source = self.ascii_source(1_000_000 + self.vertices * 0.1, self.faces[:, ::-1])
+        with patch("mesh_repair_advanced.auto_repair.save_mesh", _force_binary_copy):
+            data = self.review(source)
+        self.assertEqual(data["status"], "needs_review")
+        self.assertEqual(data["reason"], "export_mismatch")
+        self.assertIsNone(data["output_path"])
+        self.assertFalse(data["stl_readback"]["exact_coordinates"])
+        self.assertAlmostEqual(data["stl_readback"]["max_vertex_displacement"], 0.025)
+
+    def test_float32_rounding_must_still_meet_the_original_contract(self):
+        self.vertices[1, 0] = length = 1.00000002
+        source = self.ascii_source(self.vertices, self.faces[:, ::-1])
+        contract = {"expected_dimensions": [length, 1, 1], "dimension_tolerance": 0}
+        exact = self.review(source, acceptance=contract)
+        self.assertTrue(exact["export_verified"])
+        self.assertEqual(exact["after"]["checks"]["dimensions"]["status"], "pass")
+
+        with patch("mesh_repair_advanced.auto_repair.save_mesh", _force_binary_copy):
+            data = self.review(source, acceptance=contract)
         self.assertEqual(data["before"]["checks"]["dimensions"]["status"], "pass")
         self.assertEqual(data["after"]["checks"]["dimensions"]["status"], "fail")
         self.assertEqual(data["reason"], "export_mismatch")

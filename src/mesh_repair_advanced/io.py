@@ -19,7 +19,7 @@ import numpy as np
 from .dependencies import ASSET_FORMATS, ASSETS_INSTALL, BUILTIN_FORMATS, require_trimesh
 from .models import MeshData
 from .errors import DeliveryReviewError, RecoveryError
-from .stl import check_stl, decode_stl, write_stl
+from .stl import binary_exact, check_stl, decode_stl, write_ascii_stl, write_stl
 
 _FORMATS = {"." + ext for ext in BUILTIN_FORMATS + ASSET_FORMATS}
 
@@ -285,9 +285,18 @@ def staged_mesh(mesh: MeshData, path: str | Path, *, overwrite: bool):
                     ),
                 )
         elif target.suffix.lower() == ".stl":
-            write_stl(temporary_path, vertices, faces)
+            # Preserve every retained coordinate when repairing an STL. Cross-format
+            # conversions retain the binary writer and their existing contract checks.
+            from_stl = source and Path(source).suffix.lower() == ".stl"
+            ascii_output = from_stl and not binary_exact(vertices)
+            if ascii_output:
+                write_ascii_stl(temporary_path, vertices, faces)
+            else:
+                write_stl(temporary_path, vertices, faces)
             decoded = load_mesh(temporary_path)
-            check_stl(vertices, faces, decoded)
+            decoded.metadata["stl_readback"] = check_stl(
+                vertices, faces, decoded, encoding="ascii" if ascii_output else "binary"
+            )
         elif target.suffix.lower() == ".gltf":
             # trimesh exports glTF as multiple sidecar files. Atomic, self-contained
             # GLB is supported instead; no partial directory writes are attempted.

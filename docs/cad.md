@@ -11,7 +11,7 @@ Choose a fresh demo directory. The generated plate is centered on X and Y and sp
 Z = 0 to 6 mm.
 
 ```sh
-python -m pip install mesh-repair-mcp==0.12.0
+python -m pip install mesh-repair-mcp==0.12.1
 mesh-repair doctor
 mesh-repair cad-demo --out plate-demo
 mesh-repair check plate-demo/nominal.stl --contract plate-demo/plate.json --json
@@ -45,7 +45,11 @@ mesh-repair check part.stl --contract requirements.json --json
 The default solid profile checks closure. Choose `--profile surface` for an
 intentionally open surface. Dimensions, hole locations and design intent need
 explicit requirements. Use `--reference original.stl` for requested deviation
-checks. The tool reads the input without creating a session or writing a mesh.
+checks. The file must be independent of the input, including hard links.
+Both Check and Auto default to zero surface distance and zero normal deviation
+when you supply a reference without either limit. Set just one limit to request
+only that check. A sampled bound alone cannot clear the comparison. Check reads
+the input without creating a session or writing a mesh.
 
 | Exit | Status | Action |
 | --- | --- | --- |

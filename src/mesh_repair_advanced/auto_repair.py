@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from itertools import count
 import json
 import os
@@ -16,12 +15,12 @@ from agentic_mesh.geometry import Surface
 from agentic_mesh.blender import _sha
 
 from .acceptance import evaluate, freeze_contract
-from .cad import GLB_GUIDANCE, _scope, _summary
+from .cad import GLB_GUIDANCE, _file_acceptance, _scope, _summary
 from .cleanup import cleanup_operations
 from .core import RepairSession
 from .io import load_mesh, save_mesh
 from .models import MeshData, RepairPolicy
-from .stl import check_stl
+from .stl import check_stl, stl_encoding
 
 
 def _local_path(value):
@@ -88,7 +87,9 @@ def _export(data, mesh, target, policy, contract, reference):
                 save_mesh(mesh, staged)
             decoded = _read(staged)
             if target.suffix == ".stl":
-                check_stl(mesh.vertices, mesh.faces, decoded)
+                data["stl_readback"] = check_stl(
+                    mesh.vertices, mesh.faces, decoded, encoding=stl_encoding(staged)
+                )
             elif decoded.fingerprint() != mesh.fingerprint():
                 raise ValueError("Readback changed indexed geometry")
             readback = RepairSession(decoded, backend="numpy", policy=policy)
@@ -98,6 +99,14 @@ def _export(data, mesh, target, policy, contract, reference):
             if checked["status"] != "ready":
                 data.update(
                     status=checked["status"], reason="export_mismatch", after=checked
+                )
+                return decoded
+            if target.suffix == ".stl" and not data["stl_readback"]["exact_coordinates"]:
+                # The cleanup guard concerns in-memory positions. A rounded copy
+                # can still pass topology, and can distort small features arbitrarily.
+                data.update(
+                    status="needs_review", reason="export_mismatch", after=checked,
+                    details=["STL readback moved vertices relative to the repair candidate."],
                 )
                 return decoded
             if reference is not None:
@@ -217,7 +226,6 @@ def auto_repair(
     if binding.get("status") == "needs_review":
         return binding
     policy = RepairPolicy.for_profile(profile, allow_fill_holes=False)
-    options = {} if acceptance is None else deepcopy(acceptance)
     source = _local_path(input_path)
     extension = source.suffix.lower()
     if extension == ".glb":
@@ -228,20 +236,15 @@ def auto_repair(
         raise ValueError(f"Input file does not exist: {source}")
     reference = None
     reference_info = None
+    path = None
     if reference_path is not None:
         path = _local_path(reference_path)
         if path.suffix.lower() not in (".stl", ".npz", ".obj") or not path.is_file():
             raise ValueError("Provide an existing local STL, geometry NPZ or plain triangle OBJ reference")
-        if path.samefile(source):
-            raise ValueError("Use an independent reference file, never the input itself")
+    options = _file_acceptance(acceptance, source, path)
+    if path is not None:
         reference_digest = _sha(path)
         reference = _read(path)
-        # An explicit reference always adds a comparison. Keep every declared
-        # constraint and budget, including either requested deviation limit.
-        if not isinstance(options, dict):
-            raise ValueError("acceptance must be an object")
-        if not {"max_surface_distance", "max_normal_angle_degrees"}.intersection(options):
-            options.update(max_surface_distance=0, max_normal_angle_degrees=0)
         reference_info = {
             "path": str(path), "fingerprint": reference.fingerprint(), "sha256": reference_digest
         }

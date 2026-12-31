@@ -38,7 +38,7 @@ Use `--cad` for this group and [mesh_compare](tool-examples.md#user-content-demo
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`mesh_check`](tool-examples.md#user-content-demo-mesh-check) | `input_path` for inspection or `requirements` for planning | Read-only check of an export. Set `acceptance` and, for deviation checks, `reference_path`. Defaults to the solid profile. |
+| [`mesh_check`](tool-examples.md#user-content-demo-mesh-check) | `input_path` for inspection or `requirements` for planning | Read-only check of an export. Use an independent `reference_path` for deviation checks. If `acceptance` specifies neither deviation limit, both default to zero. Defaults to the solid profile. |
 | [`mesh_fix`](tool-examples.md#user-content-demo-mesh-fix) | `input_path` | Try cleanup and orientation under the chosen requirements. Return the baseline and candidate IDs for `mesh_compare`. |
 | [`mesh_deliver`](tool-examples.md#user-content-demo-mesh-deliver) | `session_id`, `expected_version`, `output_path` | Publish a ready candidate to a new STL or NPZ. Recheck staged STL geometry. |
 

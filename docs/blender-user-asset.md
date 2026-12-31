@@ -29,7 +29,7 @@ python examples/blender_user_asset.py /usr/share/opencascade/data/stl/propeller.
 
 The ASCII STL we tested has SHA-256 `290e3da717cfcb0cc8130581863089104ab598b2cae5cd61912bbb309c1f14d2`. One of its 7,375 triangles repeats a corner. Auto removed the degenerate triangle. The reopened STL and Blender 4.3.2 both reported one closed component, consistent winding and complete floating-point intersection coverage on the 7,374 remaining triangles. The source hash stayed unchanged. This run checked geometry alone.
 
-Binary STL rounds coordinates to float32. The [face report](face-changes.md) matches positions exactly, so it records unmatched rows and `partial_motion` here. For a separate check we rounded input corners to float32, sorted the three positions within each triangle and compared triangle counts including duplicates. Every exported triangle matched. Only the degenerate input triangle was absent. Supply your own tolerances when dimensional precision matters.
+This earlier run used binary STL, which rounds coordinates to float32. Since 0.12.1 an STL repair can preserve higher precision in ASCII. Blender's own import can still round the result. The earlier [face report](face-changes.md) matches positions exactly, so it records unmatched rows and `partial_motion` here. For a separate check we rounded input corners to float32, sorted the three positions within each triangle and compared triangle counts including duplicates. Every exported triangle matched. Only the degenerate input triangle was absent. Supply your own tolerances when dimensional precision matters.
 
 ## Restore a known missing patch
 

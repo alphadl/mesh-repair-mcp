@@ -607,6 +607,12 @@ def render_report(data, before, after=None) -> str:
             else t("Surface preservation unverified", "未通过表面一致性检查")
         )
         log += f"<p>{guard}</p>"
+    precision = data.get("stl_readback")
+    if precision:
+        encoding = "ASCII STL" if precision["encoding"] == "ascii" else t("Binary STL", "二进制 STL")
+        label = t("Maximum vertex displacement on readback", "回读后相对导出前的最大顶点位移")
+        displacement = _number(precision["max_vertex_displacement"])
+        log += f"<p>{encoding} · {label} {displacement}</p>"
     if data.get("reference"):
         name = _file(data["reference"]["path"])
         certified = current["coverage"]["surface_distance"] == "exact_oriented_triangles"

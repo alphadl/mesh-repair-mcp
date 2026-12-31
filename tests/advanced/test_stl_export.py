@@ -9,6 +9,7 @@ import numpy as np
 
 from mesh_repair_advanced.io import AssetIOError, load_mesh, save_mesh
 from mesh_repair_advanced.models import MeshData
+from mesh_repair_advanced.stl import write_ascii_stl
 from mesh_repair_advanced.tools import repair_mesh
 from mesh_repair_advanced.workspace import WorkspaceManager
 
@@ -65,9 +66,42 @@ class STLExportTests(unittest.TestCase):
         self.assertTrue(receipt["candidate_only"])
         self.assertEqual(receipt["readback"]["status"], "needs_review")
         self.assertEqual(receipt["readback"]["checks"]["surface_distance"], "unknown")
+        precision = receipt["readback"]["stl_readback"]
+        self.assertEqual(precision["encoding"], "binary")
+        self.assertFalse(precision["exact_coordinates"])
+        self.assertAlmostEqual(precision["max_vertex_displacement"], 4e-8, places=13)
         self.assertEqual(
             receipt["readback"]["fingerprint"], load_mesh(self.target).fingerprint()
         )
+
+    def test_high_precision_stl_session_preserves_all_corners_after_reindexing(self):
+        self.source = self.root / "precise.stl"
+        write_ascii_stl(self.source, self.mesh.vertices, self.mesh.faces)
+        sid = self.open(expected_dimensions=[1.00000004, 1, 1], dimension_tolerance=0)
+        receipt = self.manager.export(sid, self.target)
+        self.assertEqual(receipt["readback"]["status"], "ready")
+        self.assertEqual(receipt["readback"]["stl_readback"], {
+            "encoding": "ascii", "exact_coordinates": True, "max_vertex_displacement": 0.0,
+        })
+        decoded = load_mesh(self.target)
+        np.testing.assert_array_equal(
+            decoded.vertices[decoded.faces], self.mesh.vertices[self.mesh.faces]
+        )
+
+    def test_ascii_writer_losing_precision_does_not_overwrite_target(self):
+        path = self.root / "precise.stl"
+        write_ascii_stl(path, self.mesh.vertices, self.mesh.faces)
+        mesh = load_mesh(path)
+        self.target.write_bytes(b"existing destination")
+
+        def rounded(path, vertices, faces):
+            write_ascii_stl(path, vertices.astype(np.float32).astype(np.float64), faces)
+
+        with patch("mesh_repair_advanced.io.write_ascii_stl", rounded):
+            with self.assertRaisesRegex(AssetIOError, "coordinates"):
+                save_mesh(mesh, self.target, overwrite=True)
+        self.assertEqual(self.target.read_bytes(), b"existing destination")
+        self.assertFalse(list(self.root.glob(".mesh-repair-*")))
 
     def test_unindexed_stl_cannot_merge_distinct_vertices_or_flatten_faces(self):
         for vertices, reason in (

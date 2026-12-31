@@ -1,5 +1,6 @@
 """File checks and a conservative CAD workflow built on existing delivery gates."""
 
+from copy import deepcopy
 from pathlib import Path
 
 from .acceptance import evaluate, freeze_contract
@@ -81,6 +82,26 @@ def _scope(options):
     return "geometry_only"
 
 
+def _file_acceptance(acceptance, source, reference):
+    """Bind an independent reference to actual checks for both file entry points."""
+    options = {} if acceptance is None else deepcopy(acceptance)
+    if reference is None:
+        return options
+    if not isinstance(options, dict):
+        raise ValueError("acceptance must be an object")
+    try:
+        same = Path(reference).expanduser().samefile(Path(source).expanduser())
+    except FileNotFoundError:
+        # Let the format reader produce its normal missing-input diagnostic.
+        same = False
+    if same:
+        raise ValueError("Use an independent reference file, never the input itself")
+    # An explicit distance-only or normal-only request stays single-purpose.
+    if not {"max_surface_distance", "max_normal_angle_degrees"}.intersection(options):
+        options.update(max_surface_distance=0, max_normal_angle_degrees=0)
+    return options
+
+
 def _check_input(path):
     # Support the same plain triangles as auto repair in the NumPy-only install.
     # Attribute-bearing or polygonal files retain the existing advanced checks.
@@ -160,13 +181,14 @@ def mesh_check(
     if binding.get("status") == "needs_review":
         return binding
     policy = RepairPolicy.for_profile(profile)
-    contract = freeze_contract({} if acceptance is None else acceptance, policy)
+    options = _file_acceptance(acceptance, input_path, reference_path)
+    contract = freeze_contract(options, policy)
     mesh = _check_input(input_path)
     session = RepairSession(mesh, backend="numpy", policy=policy)
     reference = _check_input(reference_path) if reference_path is not None else None
     evidence = evaluate(None, 0, session, reference, contract)
     result = _summary(input_path, evidence)
-    result["scope"] = _scope(acceptance or {})
+    result["scope"] = _scope(options)
     result.update(binding)
     if binding:
         result["cad_corrections"] = corrections(result, acceptance)

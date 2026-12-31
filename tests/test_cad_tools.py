@@ -258,6 +258,64 @@ class CadToolsTests(unittest.TestCase):
         self.assertEqual((code, json.loads(stdout)["status"]), (0, "ready"))
         self.assertEqual(load_mesh(self.input).metadata["blender_source"], source)
 
+    def test_reference_enforces_deviation_by_default_in_cli_and_mcp(self):
+        from agentic_mesh.plate_demo import plate, write_stl
+
+        reference = self.root / "nominal.stl"
+        shifted = self.root / "offset.stl"
+        write_stl(reference, plate())
+        write_stl(shifted, plate(dx=0.5))
+        code, stdout = self.cli("check", shifted, "--reference", reference, "--json")
+        checked = json.loads(stdout)
+        self.assertEqual((code, checked["status"]), (1, "failed"))
+        self.assertEqual(checked["scope"], "declared_geometry")
+        self.assertGreater(checked["checks"]["surface_distance"]["sampled_max"], .4)
+        auto = auto_repair(shifted, mode="inspect", reference_path=reference)
+        result = self.rpc(
+            self.server(project_dir=self.root.resolve()), "mesh_check",
+            input_path=shifted.name, reference_path=reference.name,
+        )["result"]["structuredContent"]
+        for key in ("surface_distance", "normal_deviation"):
+            self.assertEqual(checked["checks"][key]["threshold"], 0)
+            self.assertEqual(checked["checks"][key], auto["before"]["checks"][key])
+            self.assertEqual(checked["checks"][key], result["checks"][key])
+
+    def test_check_rejects_self_and_aliases_but_accepts_independent_equal_files(self):
+        reference = self.root / "independent.npz"
+        reference.write_bytes(self.input.read_bytes())
+        options = {"expected_genus": 0}
+        result = mesh_check(self.input, reference_path=reference, acceptance=options)
+        self.assertEqual(result["status"], "ready")
+        self.assertTrue(result["checks"]["surface_distance"]["exact_pass"])
+        self.assertEqual(options, {"expected_genus": 0})
+        server = self.server(project_dir=self.root.resolve())
+        linked = self.root / "linked.npz"
+        os.link(self.input, linked)
+        for path in (self.input, linked):
+            with self.subTest(path=path):
+                code, stdout = self.cli("check", self.input, "--reference", path, "--json")
+                self.assertEqual(code, 2)
+                self.assertIn("independent reference", json.loads(stdout)["error"])
+                result = self.rpc(
+                    server, "mesh_check", input_path=self.input.name,
+                    reference_path=path.name, acceptance={"max_surface_distance": .1},
+                )["result"]
+                self.assertTrue(result["isError"])
+                self.assertIn("independent reference", json.dumps(result))
+
+    def test_reference_does_not_invent_a_second_declared_limit(self):
+        reference = self.root / "original.npz"
+        reference.write_bytes(self.input.read_bytes())
+        for option, check, omitted in (
+            ("max_surface_distance", "surface_distance", "normal_deviation"),
+            ("max_normal_angle_degrees", "normal_deviation", "surface_distance"),
+        ):
+            with self.subTest(option=option):
+                options = {option: .1}
+                data = mesh_check(self.input, reference_path=reference, acceptance=options)
+                self.assertEqual(data["checks"][check]["threshold"], .1)
+                self.assertNotIn(omitted, data["checks"])
+
     def test_missing_reference_never_uses_input_as_its_own_reference(self):
         report = mesh_check(self.input, acceptance={"max_surface_distance": 0.1})
         self.assertEqual(report["status"], "needs_review")

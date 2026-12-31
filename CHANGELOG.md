@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.12.1 · 2026-12-31
+
+- Preserve high-precision STL coordinates during STL repair. Use round-trip ASCII when binary float32 would move vertices. Auto reports the encoding and maximum displacement and withholds a changed surface on readback.
+- Make `mesh_check` and `check --reference` use the same limits as Auto. Supplying neither deviation limit requests zero distance and zero normal deviation. Reject the input itself and hard link aliases as references.
+- Verify independently sampled circular rims even when all wall vertices are on the cap planes. Subdividing a remote exterior edge no longer changes the bore verdict. Pin clearance still requires exact vertical facets.
+
 ## 0.12.0 · 2026-12-31
 
 - Inspect non-manifold vertices in both the indexed and exact-position GLB views. The JSON and bilingual HTML reports show which locations changed, including when the total fell. An incomplete check returns a null count. [Issue #20](https://github.com/alphadl/mesh-repair-mcp/issues/20)
