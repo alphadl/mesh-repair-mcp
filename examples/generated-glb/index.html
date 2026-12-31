@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103743">
+<meta name="description" content="Compare two cats from 3D Arena. Explore why one GLB passed a local repair and the other stayed in review.">
+<title>Two cats, one verified repair · Mesh Repair MCP</title>
+<style>
+:root{--ink:#103743;--paper:#f5f8f7;--light:#cddfdd;--teal:#006957;--amber:#93430c;--muted:#46636c}
+*{box-sizing:border-box}
+html{scroll-padding:1rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header div,footer{width:min(100% - 36px,970px);margin:auto}
+header{background:var(--ink);color:white;padding:25px 0 36px}
+a{color:var(--teal);text-underline-offset:4px}
+header a{color:#8defd0}
+nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.95rem}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1,h2{line-height:1.1;letter-spacing:-.043em;text-wrap:balance}
+h1{font-size:clamp(2rem,6.1vw,3.6rem);margin:32px 0 12px}
+header p{max-width:720px;color:#e1edec;font-size:1.08rem}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);margin:7px 0 12px}
+section{margin:40px 0}
+section>p{max-width:80ch;color:var(--muted)}
+.eyebrow,legend{color:var(--teal);font-size:.83rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+fieldset{padding:0;min-width:0;border:0;margin-top:20px}
+legend{padding:0;margin-bottom:7px;color:var(--muted);font-size:.77rem}
+input{position:absolute;width:1px;height:1px;opacity:0}
+label{display:inline-block;padding:9px 13px;margin:2px 2px 0 0;border:1px solid #9ab6b4;border-radius:6px;font-size:.94rem;font-weight:620;cursor:pointer;background:white}
+input:checked+label{background:var(--ink);border-color:var(--ink);color:white}
+input:focus-visible+label,a:focus-visible{outline:3px solid #d18428;outline-offset:3px}
+.result,.tablebox{background:white;border:1px solid var(--light);border-radius:14px;margin-top:14px}
+.result{display:none;grid-template-columns:1fr 1.15fr;align-items:center;gap:20px;padding:clamp(16px,3vw,28px)}
+#cat:checked~.cat,#limit:checked~.limit{display:grid}
+figure{background:#f5f9f8;border-radius:9px;padding:9px}
+svg{display:block;width:100%;max-height:245px;margin:auto;font:600 14px system-ui,sans-serif;fill:var(--ink)}
+figcaption{text-align:center;color:var(--muted);font-size:.85rem;padding:0 0 6px}
+.hint{font-size:.9rem;color:var(--muted);margin-top:12px}
+h3{font-size:clamp(1.4rem,4vw,1.85rem);line-height:1.18;letter-spacing:-.025em;margin:8px 0 12px}
+.ready,.review{font-weight:750;font-size:.92rem}
+.ready{color:var(--teal)}
+.review{color:var(--amber)}
+code{font-size:.94em;overflow-wrap:anywhere}
+pre{background:var(--ink);color:white;border-radius:7px;padding:13px 16px;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0 5px;font-size:.92rem}
+.tablebox{padding:0 clamp(10px,2.5vw,24px) 9px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:right;padding:13px 4px;border-bottom:1px solid var(--light);vertical-align:middle}
+th:first-child{text-align:left;width:44%}
+tbody td{font-size:1.1rem}
+tbody th{font-weight:500}
+thead th{font-size:.91rem}
+tfoot th,tfoot td{border:0}
+#by-id:checked~.tablebox .xyz,#by-xyz:checked~.tablebox .ids{display:none}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:16px}
+.detail p{font-size:.96rem}
+.detail strong{display:block;margin-bottom:5px}
+footer{border-top:1px solid var(--light);padding:20px 0 42px;color:var(--muted);font-size:.93rem}
+footer p+p{margin-top:10px}
+@media(max-width:650px){
+ .result,.detail{grid-template-columns:1fr;gap:15px}
+ svg{max-height:193px}
+ label{font-size:.84rem;padding:9px}
+ th,td{font-size:.86rem;padding:11px 2px}
+ tbody td{font-size:1rem}
+ thead th,.tablebox .ready,.tablebox .review{font-size:.81rem}
+ th:first-child{width:40%}
+ section{margin:30px 0}
+}
+@media print{
+ .result{display:grid;break-inside:avoid}
+ fieldset{break-inside:auto}
+ .tablebox{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div>
+<nav><a href="https://liamding.cc/mesh-repair-mcp/">Mesh Repair MCP</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/generated-glb-workflows.md">Run the examples</a></nav>
+<h1>Two cats, one verified repair</h1>
+<p>Two generators got the same prompt, <code>a_cat</code>. Grouping vertices by exact position left both cats with zero boundary edges. Only one could pass the rest of the checks.</p>
+</div></header>
+<main>
+<section id="hunyuan">
+<div class="eyebrow">01 &nbsp; / &nbsp; Hunyuan3D-2.1</div>
+<h2>How far did the surface turn?</h2>
+<p>Both repairs cleared every intersection. Switch samples to see how much the most affected triangle turned. The shaded sector shows the permitted angle between its original and final normals.</p>
+<fieldset>
+<legend>Choose an export</legend>
+<input type="radio" id="cat" name="shape" checked><label for="cat">000 · Cat</label>
+<input type="radio" id="limit" name="shape"><label for="limit">096 · Artificial intelligence</label>
+<div class="result cat">
+<figure>
+<svg viewBox="0 0 306 226" role="img" aria-label="21.24 degrees of face normal rotation, within the 30 degree limit">
+<path d="M46 196V36 A160 160 0 0 1 126 57.436Z" fill="#b2ecdd"/>
+<path d="M46 196V36" stroke="#103743" stroke-width="2"/>
+<path d="M46 196L135 41.8475" stroke="#46636c" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="9" y="25">Start</text><text x="139" y="36">30° limit</text>
+<g transform="rotate(21.240913 46 196)" fill="#006957"><path d="M46 196V36" stroke="#006957" stroke-width="4"/><circle cx="46" cy="36" r="6"/></g>
+<path d="M111 47H163" stroke="#006957" fill="none"/>
+<text x="169" y="61" fill="#006957" font-size="23">21.24°</text><circle cx="46" cy="196" r="4"/>
+</svg>
+<figcaption>Face 5632 · worst rotation</figcaption>
+</figure>
+<div><div class="ready">000 &nbsp;·&nbsp; Ready</div>
+<h3>3 crossing pairs → 0</h3>
+<p>Moving five positions affected 22 of 40,000 triangles. The repaired cat kept its UVs, materials and both texture images byte for byte.</p>
+<p class="hint">The largest move was 0.0708% of the original bounding box diagonal. Look at <code>render.glb</code> for appearance and <code>geometry.glb</code> for the closed surface.</p></div>
+</div>
+<div class="result limit">
+<figure>
+<svg viewBox="0 0 306 226" role="img" aria-label="43.13 degrees of face normal rotation, exceeding the 30 degree limit">
+<path d="M46 196V36 A160 160 0 0 1 126 57.436Z" fill="#b2ecdd"/>
+<path d="M46 196L126 57.436 A160 160 0 0 1 155.385 79.227Z" fill="#ffd5b3"/>
+<path d="M46 196V36" stroke="#103743" stroke-width="2"/>
+<path d="M46 196L135 41.8475" stroke="#46636c" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="9" y="25">Start</text><text x="139" y="36">30° limit</text>
+<g transform="rotate(43.130154 46 196)" fill="#93430c"><path d="M46 196V36" stroke="#93430c" stroke-width="4"/><circle cx="46" cy="36" r="6"/></g>
+<text x="169" y="85" fill="#93430c" font-size="23">43.13°</text><circle cx="46" cy="196" r="4"/>
+</svg>
+<figcaption>Face 38936 · worst rotation</figcaption>
+</figure>
+<div><div class="review">096 &nbsp;·&nbsp; Needs review</div>
+<h3>74 crossing pairs → 0</h3>
+<p>One face exceeded the 30° limit even though all 105 moved positions stayed within the displacement budget. Auto withheld the pair.</p>
+<p class="hint">Keep the review copies out of downstream jobs. <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/benchmarks/generated/096.md">Why keeping the same triangles fails here</a></p></div>
+</div>
+</fieldset>
+<pre><code>python -I examples/generated-glb/replay.py hunyuan run-hy --download</code></pre>
+</section>
+<section id="trellis">
+<div class="eyebrow">02 &nbsp; / &nbsp; TRELLIS.2-4B</div>
+<h2>What would a weld connect?</h2>
+<p>Change the counting rule on the original GLBs. Exact XYZ treats coincident points as one vertex. The table updates without editing either file. The last row shows the final decision after all checks.</p>
+<fieldset>
+<legend>Count edges and vertices by</legend>
+<input type="radio" id="by-id" name="count" checked><label for="by-id">Original vertex ID</label>
+<input type="radio" id="by-xyz" name="count"><label for="by-xyz">Exact XYZ</label>
+<div class="tablebox">
+<table aria-label="Counts on two original TRELLIS exports">
+<thead><tr><th scope="col"><span class="ids">Original IDs</span><span class="xyz">Exact XYZ</span></th><th scope="col">001 · Cat</th><th scope="col">043 · T-shirt</th></tr></thead>
+<tbody>
+<tr><th scope="row">Boundary edges</th><td><span class="ids">63,292</span><span class="xyz">0</span></td><td><span class="ids">65,276</span><span class="xyz">0</span></td></tr>
+<tr><th scope="row">Edges with 3+ faces</th><td><span class="ids">0</span><span class="xyz review">1</span></td><td>0</td></tr>
+<tr><th scope="row">Non-manifold vertices</th><td><span class="ids">3,113</span><span class="xyz review">2</span></td><td><span class="ids">3,091</span><span class="xyz">0</span></td></tr>
+<tr><th scope="row">Degenerate triangles</th><td>3</td><td>0</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Auto decision</th><td class="review">Needs review</td><td class="ready">Ready</td></tr></tfoot>
+</table>
+</div>
+</fieldset>
+<div class="detail">
+<p><strong>001 · Stop before moving points</strong>Both non-manifold vertices in the XYZ view appeared during grouping. The cat also has three degenerate triangles. Auto returned a report and no GLBs.</p>
+<p><strong>043 · Inspect the side view</strong>Seam reconstruction kept all 285,516 triangles in place. The shortest bounding box side is only 0.198% of the longest. Check the shape and thickness before printing.</p>
+</div>
+<pre><code>python -I examples/generated-glb/replay.py trellis run-tr --download</code></pre>
+</section>
+</main>
+<footer><p>Run the commands from the repository root after <a href="https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/generated-glb-workflows.md">setup</a>. Each downloads two pinned GLBs to a new folder. This page displays recorded measurements from Mesh Repair MCP 0.14.1. It contains no model data or textures.</p>
+<p>The crossing cases informed development. These examples illustrate four decisions. <a href="https://liamding.cc/mesh-repair-mcp/untangle/">Explore all 100 outcomes</a> · <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/benchmarks/generated/auto-glb-0.14.1.json">Check the file hashes</a></p></footer>
+</body>
+</html>

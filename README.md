@@ -76,6 +76,8 @@ The **skill** adds a local `share/` folder to the normal Auto report. Open `shar
 
 ## Check a generated GLB
 
+**Two cats, one verified repair.** Hunyuan3D and TRELLIS.2 both produced a cat with zero boundary edges after grouping matching positions. Only one passed. [Compare the two files](https://liamding.cc/mesh-repair-mcp/generated-glb/) or [replay four real GLBs on CPU](docs/generated-glb-workflows.md).
+
 Choose the output that fits the task. Use a fresh directory for each run.
 
 | Goal | Command | What to look for |
