@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Static GLB inspection</title><style>body{background:#f7f8f4;color:#17343d;font:16px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:950px;margin:3em auto;padding:0 4vw}h1{font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere;margin:5px 0}
+h2{font-size:21px;margin:1.6em 0 .5em}header{border-top:4px solid #007378;padding-top:1em}
+small,code{overflow-wrap:anywhere;color:#415c64}strong{color:#075d62}aside{padding:16px;background:#e1eeeb;margin:16px 0}
+a{color:#075d62}.faces{overflow:auto}.faces table{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px;border-bottom:1px solid #c5d3d6}th{color:white;background:#203e48}
+td:first-child,th:first-child{text-align:left}section{display:flex;text-align:center;background:white}section div{width:33.33%}
+svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-top:1px solid #c5d3d6}
+@media(max-width:600px){section{display:block}section div{width:100%}td,th{padding:5px;font-size:14px}}</style></head>
+<body><main><header>Static GLB inspection · Index checks <strong>needs_review</strong><h1>seam.glb</h1>
+<small>SHA-256　4f654d0c9dbe8af7dc9046e3ca13109141aec5007c5a2924679dcf789b61692d</small></header>
+<h2>Geometry copy · ready</h2><p>This verdict applies to geometry.glb only. Review appearance, design and printability separately.</p><p>Checked all 2 boundary pairs. UV splits 2, normal splits 0, unexplained 0.</p><p><a href="geometry.glb" download>geometry.glb</a> · <small>SHA-256　32493fa1679e76d254c40d2a8a8e60995dbf41a42c1620c5fd3014fc5759c2cd</small></p><p><a href="render.glb" download>render.glb</a> · <small>SHA-256　b4cc6cb664aefc5aabfa942d679f7ebf642c1207f84e044ba7bc49582abcb869</small></p><p>Render indices, attributes, materials and texture bytes match the input. Corrected image declarations 0.</p><p>All 4 triangles retained in order. Maximum corner displacement 0.</p><p>Self-intersections · pass · complete_float</p><p>Pairs examined 6 ·
+Clipping tests 6 ·
+Uncertain pairs 0 ·
+Tolerance 1e-08</p>
+<h2>Source · indexed geometry · needs_review</h2>
+<p>Source inspection and the separate geometry copy have independent verdicts.</p>
+
+<aside>The original file was kept. Check split attributes, open surfaces and touching parts before filling or welding.</aside>
+
+<h2>One source, two views</h2>
+<table><thead><tr><th>Source</th><th>Indexed</th><th>Exact positions</th></tr></thead>
+<tbody><tr><td>Vertices</td><td>5</td><td>4</td></tr><tr><td>Triangles</td><td>4</td><td>4</td></tr><tr><td>Boundary edges</td><td>4</td><td>0</td></tr><tr><td>Edges with >2 faces</td><td>0</td><td>0</td></tr><tr><td>Non-manifold vertices</td><td>0</td><td>0</td></tr><tr><td>Duplicate triangles</td><td>0</td><td>0</td></tr><tr><td>Zero-area triangles</td><td>0</td><td>0</td></tr><tr><td>Winding conflicts</td><td>0</td><td>0</td></tr></tbody></table>
+<p>This table simulates grouping without editing the source. Boundary loss alone cannot distinguish UV seams, hard edges and coincident parts.</p>
+<h2>Non-manifold vertex changes</h2>
+<div class="faces"><table><thead><tr><th>Comparison</th>
+<th>Before only</th><th>Both</th>
+<th>New</th></tr></thead><tbody><tr><td>Grouping · XYZ</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Grouping compares unique XYZ locations on the source. Copy rows compare each view against the reopened file. Rings below show the source simulation only.</p>
+<h2>Sampled edges and vertices in world space</h2>
+<section><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,212.5 25.0,87.5 275.0,212.5ZM25.0,212.5 275.0,212.5 25.0,212.5ZM25.0,212.5 25.0,212.5 25.0,87.5ZM275.0,212.5 25.0,87.5 25.0,212.5Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d="M25.0,212.5 275.0,212.5M25.0,212.5 25.0,87.5M275.0,212.5 25.0,212.5M25.0,87.5 25.0,212.5"/><path fill="none" stroke="#a13b95" stroke-width="2.8" d=""/><path fill="none" stroke="#d84613" stroke-width="1.8" d=""/></svg>XY</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,243.8 25.0,243.8 275.0,243.8ZM25.0,243.8 275.0,243.8 25.0,56.2ZM25.0,243.8 25.0,56.2 25.0,243.8ZM275.0,243.8 25.0,243.8 25.0,56.2Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d="M25.0,243.8 275.0,243.8M25.0,243.8 25.0,243.8M275.0,243.8 25.0,243.8M25.0,243.8 25.0,243.8"/><path fill="none" stroke="#a13b95" stroke-width="2.8" d=""/><path fill="none" stroke="#d84613" stroke-width="1.8" d=""/></svg>XZ</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M66.7,275.0 233.3,275.0 66.7,275.0ZM66.7,275.0 66.7,275.0 66.7,25.0ZM66.7,275.0 66.7,25.0 233.3,275.0ZM66.7,275.0 233.3,275.0 66.7,25.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d="M66.7,275.0 66.7,275.0M66.7,275.0 233.3,275.0M66.7,275.0 66.7,275.0M233.3,275.0 66.7,275.0"/><path fill="none" stroke="#a13b95" stroke-width="2.8" d=""/><path fill="none" stroke="#d84613" stroke-width="1.8" d=""/></svg>YZ</div></section>
+<p><span style="color:#007378">Original boundary</span> ·
+<span style="color:#a13b95">Original >2 faces</span> ·
+<span style="color:#bd380c">Grouped >2 faces</span><span style="color:#137553"> · Indexed only</span><span style="color:#865000"> · Both views</span><span style="color:#bd1733"> · Grouped only</span></p>
+<h2>Attribute and seam evidence</h2>
+<p>1 nodes · 1 primitives ·
+1 materials · 1 images ·
+1 UV sets · 0 primitives with normals</p>
+<p>Sampled matching boundary pairs 2 / 2 ·
+UV split 2 · Normal split 0 ·
+Different materials 0 · Different primitives 0 ·
+Different nodes 0</p>
+<footer><p>Rendered appearance, design intent and printability remain unchecked. See report.json for edge examples, verification limits and copy evidence.</p></footer></main></body></html>

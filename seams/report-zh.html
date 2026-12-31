@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>静态 GLB 检查</title><style>body{background:#f7f8f4;color:#17343d;font:16px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:950px;margin:3em auto;padding:0 4vw}h1{font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere;margin:5px 0}
+h2{font-size:21px;margin:1.6em 0 .5em}header{border-top:4px solid #007378;padding-top:1em}
+small,code{overflow-wrap:anywhere;color:#415c64}strong{color:#075d62}aside{padding:16px;background:#e1eeeb;margin:16px 0}
+a{color:#075d62}.faces{overflow:auto}.faces table{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px;border-bottom:1px solid #c5d3d6}th{color:white;background:#203e48}
+td:first-child,th:first-child{text-align:left}section{display:flex;text-align:center;background:white}section div{width:33.33%}
+svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-top:1px solid #c5d3d6}
+@media(max-width:600px){section{display:block}section div{width:100%}td,th{padding:5px;font-size:14px}}</style></head>
+<body><main><header>静态 GLB 检查 · 索引检查 <strong>needs_review</strong><h1>seam.glb</h1>
+<small>SHA-256　4f654d0c9dbe8af7dc9046e3ca13109141aec5007c5a2924679dcf789b61692d</small></header>
+<h2>几何副本 · ready</h2><p>该结论仅适用于 geometry.glb。外观、设计和可打印性需另行检查。</p><p>已检查全部 2 对边界。UV 差异 2 对，法线差异 0 对，未解释 0 对。</p><p><a href="geometry.glb" download>geometry.glb</a> · <small>SHA-256　32493fa1679e76d254c40d2a8a8e60995dbf41a42c1620c5fd3014fc5759c2cd</small></p><p><a href="render.glb" download>render.glb</a> · <small>SHA-256　b4cc6cb664aefc5aabfa942d679f7ebf642c1207f84e044ba7bc49582abcb869</small></p><p>渲染索引、顶点属性、材质及纹理字节均与输入一致。修正图像格式声明 0 处。</p><p>按原顺序保留全部 4 个三角面，最大角点位移为零。</p><p>自交检查 · pass · complete_float</p><p>初筛面片对 6 ·
+裁剪检测 6 ·
+不确定面片对 0 ·
+容差 1e-08</p>
+<h2>原件 · 原始索引几何 · needs_review</h2>
+<p>原始索引检查与几何副本的验收结论分别列出。</p>
+
+<aside>已保留原文件。 填洞或焊接前，请检查属性拆点、开放曲面及接触部件。</aside>
+
+<h2>同一输入的两种视图</h2>
+<table><thead><tr><th>源文件</th><th>原始索引</th><th>精确坐标分组</th></tr></thead>
+<tbody><tr><td>顶点</td><td>5</td><td>4</td></tr><tr><td>三角面</td><td>4</td><td>4</td></tr><tr><td>边界边</td><td>4</td><td>0</td></tr><tr><td>超过两面共用的边</td><td>0</td><td>0</td></tr><tr><td>非流形顶点</td><td>0</td><td>0</td></tr><tr><td>重复三角面</td><td>0</td><td>0</td></tr><tr><td>零面积三角面</td><td>0</td><td>0</td></tr><tr><td>绕序冲突</td><td>0</td><td>0</td></tr></tbody></table>
+<p>此表模拟坐标分组，原件保持不变。仅凭边界消失无法区分 UV 接缝、硬边与重合部件。</p>
+<h2>非流形顶点变化</h2>
+<div class="faces"><table><thead><tr><th>比较范围</th>
+<th>仅之前异常</th><th>持续异常</th>
+<th>新增异常</th></tr></thead><tbody><tr><td>坐标分组 · XYZ</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>坐标分组按源文件中不同的 XYZ 位置统计。副本行在同一视图下比较原件与回读副本。下图圆圈仅标记源文件的模拟分组结果。</p>
+<h2>世界坐标中的抽样边与顶点</h2>
+<section><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,212.5 25.0,87.5 275.0,212.5ZM25.0,212.5 275.0,212.5 25.0,212.5ZM25.0,212.5 25.0,212.5 25.0,87.5ZM275.0,212.5 25.0,87.5 25.0,212.5Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d="M25.0,212.5 275.0,212.5M25.0,212.5 25.0,87.5M275.0,212.5 25.0,212.5M25.0,87.5 25.0,212.5"/><path fill="none" stroke="#a13b95" stroke-width="2.8" d=""/><path fill="none" stroke="#d84613" stroke-width="1.8" d=""/></svg>XY</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M25.0,243.8 25.0,243.8 275.0,243.8ZM25.0,243.8 275.0,243.8 25.0,56.2ZM25.0,243.8 25.0,56.2 25.0,243.8ZM275.0,243.8 25.0,243.8 25.0,56.2Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d="M25.0,243.8 275.0,243.8M25.0,243.8 25.0,243.8M275.0,243.8 25.0,243.8M25.0,243.8 25.0,243.8"/><path fill="none" stroke="#a13b95" stroke-width="2.8" d=""/><path fill="none" stroke="#d84613" stroke-width="1.8" d=""/></svg>XZ</div><div><svg viewBox="0 0 300 300" aria-hidden="true"><path fill="none" stroke="#a3bac0" stroke-width="0.45" d="M66.7,275.0 233.3,275.0 66.7,275.0ZM66.7,275.0 66.7,275.0 66.7,25.0ZM66.7,275.0 66.7,25.0 233.3,275.0ZM66.7,275.0 233.3,275.0 66.7,25.0Z"/><path fill="none" stroke="#007378" stroke-width="1.4" d="M66.7,275.0 66.7,275.0M66.7,275.0 233.3,275.0M66.7,275.0 66.7,275.0M233.3,275.0 66.7,275.0"/><path fill="none" stroke="#a13b95" stroke-width="2.8" d=""/><path fill="none" stroke="#d84613" stroke-width="1.8" d=""/></svg>YZ</div></section>
+<p><span style="color:#007378">原始边界</span> ·
+<span style="color:#a13b95">原始超过两面共边</span> ·
+<span style="color:#bd380c">分组后超过两面共边</span><span style="color:#137553"> · 仅原索引异常</span><span style="color:#865000"> · 两视图均异常</span><span style="color:#bd1733"> · 仅分组后异常</span></p>
+<h2>属性和接缝证据</h2>
+<p>1 个节点 · 1 个图元 ·
+1 种材质 · 1 张图像 ·
+1 套 UV · 0 个图元含法线</p>
+<p>同位置边界配对抽样 2 / 2 ·
+UV 拆点 2 · 法线拆点 0 ·
+跨材质 0 · 跨图元 0 ·
+跨节点 0</p>
+<footer><p>未检查渲染外观、设计意图和可打印性。边样例、验证限制和副本复验记录见 report.json。</p></footer></main></body></html>

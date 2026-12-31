@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103743">
+<meta name="description" content="Explore the 100-file GLB seam study. See which models yielded a closed geometry copy, where intersections blocked export and how Blender checked the textured copies.">
+<link rel="canonical" href="https://liamding.cc/mesh-repair-mcp/seams/">
+<title data-zh="100 份 GLB 的接缝验证 · Mesh Repair MCP">GLB seam checks on 100 models · Mesh Repair MCP</title>
+<style>
+:root{--ink:#103442;--muted:#506976;--rule:#cededf;--green:#007568;--pale:#e4f5ef;--dark:#103743;--aqua:#64e6c6;--orange:#ffb775;--gray:#92adba;--paper:#f5f8f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+p,h1,h2,h3,figure,ol{margin:0}
+h1,h2{line-height:1.12;text-wrap:balance;letter-spacing:-.04em}
+h1{font-size:clamp(35px,4.15vw,54px);margin:12px 0 16px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.22}
+:lang(zh) h1,:lang(zh) h2{letter-spacing:-.018em;line-height:1.29}
+p{color:var(--muted);text-wrap:pretty}
+a,button,summary{color:var(--green);font:inherit;font-weight:650;text-underline-offset:4px;cursor:pointer}
+a:hover,button:hover:not(:disabled){color:#003c36}
+:focus-visible{outline:3px solid #cc730b;outline-offset:3px}
+button,select,input{font:inherit;color:var(--ink);font-size:14px;min-height:40px;min-width:0;padding:7px 12px;border-radius:8px;border:1px solid #b6cacc;background:#fff}
+select{cursor:pointer}
+button{font-weight:650}
+button:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled),select:hover{border-color:var(--green)}
+header,footer,nav,.row,.pager,.links,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:16px 0;border-bottom:1px solid var(--rule);font-size:14px}
+header a{text-decoration:none;color:var(--ink)}
+.brand{display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.02em;font-weight:750}
+nav{gap:21px}
+#language{min-height:34px;padding:5px 12px}
+.hero{display:grid;grid-template-columns:1.09fr 1fr;align-items:center;gap:clamp(24px,5vw,65px);padding:44px 0 34px}
+.eyebrow,.id,.num,pre,code{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.eyebrow{font-weight:700;color:var(--green);letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.eyebrow:lang(zh){font:650 13px system-ui}
+.links{justify-content:flex-start;gap:12px 22px;font-size:14px;margin-top:20px}
+.primary{background:var(--green);color:white;padding:9px 15px;border-radius:8px;text-decoration:none}
+.primary:hover{background:#005b53;color:white}
+figure{padding:22px 24px 19px;border-radius:15px;background:var(--dark);color:white}
+figure h3{font-size:16px;line-height:1.3}
+figure .id{color:#b8d1d5;font-size:12px}
+#grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:clamp(3px,.42vw,6px);margin:18px 0}
+#grid i{display:block;aspect-ratio:1.12;border-radius:2px;background:var(--gray)}
+#grid .ready,.key.ready:before{background:var(--aqua)}
+#grid .failed,.key.failed:before{background:var(--orange)}
+.legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px}
+.key{display:inline-flex;gap:6px;align-items:center;color:white;text-decoration:none}
+.key:hover{color:white;text-decoration:underline}
+.key:before{content:"";width:10px;height:10px;border-radius:2px;background:var(--gray)}
+figcaption{border-top:1px solid #41636c;color:#d3e4e7;margin-top:13px;padding-top:11px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:22px 0 26px}
+.stats div{padding:0 22px;border-left:1px solid var(--rule)}
+.stats div:first-child{padding-left:0;border:none}
+.stats div:last-child{padding-right:0}
+.stats strong{font-size:clamp(24px,2.8vw,33px);letter-spacing:-.04em;line-height:1.1}
+.stats p{font-size:14px;margin-top:6px}
+section,footer{padding:32px 0;border-top:1px solid var(--rule);scroll-margin-top:8px}
+section>p{max-width:91ch;font-size:15px;margin:11px 0 18px}
+.num{font-size:14px;vertical-align:middle;color:var(--green);margin-right:11px;letter-spacing:0}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.case,dialog,.panel{background:white;border-radius:13px;border:1px solid var(--rule)}
+.case{padding:17px 19px;display:grid;gap:9px}
+.case h3{font-size:17px;letter-spacing:-.02em}
+.case .id{color:var(--muted);margin-right:7px}
+.case p,.note,footer{font-size:14px}
+.case button,.file{margin-right:auto;min-height:28px;padding:0;color:var(--green);background:none;border:0;text-align:left}
+.case button:hover,.file:hover{text-decoration:underline}
+.tag{font:650 12px/1.55 system-ui,sans-serif;padding:3px 9px;border-radius:5px;background:#e8eff2;color:#385464;display:inline-block;white-space:nowrap}
+.tag.ready{color:#006359;background:#daf6ec}
+.tag.failed{background:#fff0df;color:#98440b}
+.note{border-left:3px solid var(--green);padding-left:13px;margin:15px 0 0;color:var(--ink)}
+.filters{display:grid;grid-template-columns:1fr 1.22fr 1.2fr 1.55fr auto;gap:12px;align-items:end}
+.filters label{display:grid;font-size:13px;color:var(--muted);gap:4px;min-width:0;font-weight:550}
+.filters select,.filters input{width:100%;max-width:100%}
+.toolbar{font-size:14px;color:var(--muted);margin:15px 0 10px}
+.panel{overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{white-space:nowrap;text-align:right;border-bottom:1px solid #e0e9e9;padding:10px 14px}
+th{font-size:13px;color:#385562;background:#eaf1f1;font-weight:650}
+:is(th,td):nth-child(-n+2){text-align:left}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f6faf9}
+.file{font:650 14px ui-monospace,monospace;min-height:32px}
+.dim{color:var(--muted)}
+.pager{border-top:1px solid var(--rule);padding:11px 14px;font-size:13px;color:var(--muted)}
+.pager button{font-size:13px;min-height:34px}
+#empty{padding:28px 16px;text-align:center}
+dialog{width:min(590px,94vw);max-height:92vh;color:var(--ink);padding:22px}
+dialog::backdrop{background:#082532ae}
+dialog h2{font-size:21px}
+dialog p{margin:14px 0 0;font-size:14px}
+dialog dl{display:grid;grid-template-columns:1fr auto;margin:14px 0}
+dialog dt,dialog dd{margin:0;font-size:14px;border-bottom:1px solid var(--rule);padding:8px 0}
+dialog dd{text-align:right;font-weight:620;padding-left:14px}
+dialog dt{color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 32px;list-style:none;padding:0;margin:22px 0}
+.steps h3{font-size:16px;margin-bottom:5px}
+.steps p{font-size:14px}
+code{background:#e6efee;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
+.command{background:#e9f0ef;border-radius:9px;display:flex;align-items:start;gap:8px;padding:10px 12px 10px 16px;margin:10px 0 18px}
+pre{flex:1;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;margin:5px 0}
+.command button{min-height:31px;font-size:13px}
+footer .links{margin:0}
+@media(max-width:890px){.hero{grid-template-columns:1fr 1fr;gap:23px}.wide{display:none}th,td{padding:9px 8px;font-size:13px}.filters{gap:8px}.filters select{padding-left:7px}}
+@media(max-width:750px){.hero{grid-template-columns:1fr;padding:25px 0}.hero figure{max-width:520px;width:100%;margin:auto}.filters{grid-template-columns:1fr 1fr}.filters button{grid-column:1/-1}.stats div{padding:0 12px}.stats p{font-size:13px}.steps,.examples{grid-template-columns:1fr}.case{padding:14px 16px}section,footer{padding:25px 0}nav{gap:12px}table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:5px 10px;padding:11px 14px;border-bottom:1px solid var(--rule)}tbody tr:last-child{border:0}td{padding:0;border:0;text-align:left;font-size:13px}td:nth-child(2){grid-column:2/-1;grid-row:1;text-align:right;font-weight:600}td:nth-child(5){grid-column:1;grid-row:2}td:nth-child(6){grid-row:2;grid-column:2/-1;text-align:right}td:nth-child(3),td:nth-child(4){color:var(--muted);grid-row:3;grid-column:1/3}td:nth-child(4){grid-column:3;text-align:right}td:nth-child(3):before,td:nth-child(4):before{content:attr(data-label) "  ";font-size:12px}.file{min-height:30px}.pager{gap:6px;padding:10px}.pager button{padding:5px 8px}}
+@media(max-width:530px){.brand{font-size:15px}header{padding:13px 0}nav>a{display:none}.stats{grid-template-columns:1fr;gap:11px;padding:20px 0}.stats div{display:grid;grid-template-columns:123px 1fr;gap:6px;align-items:center;border:0;padding:0}.stats p{margin:0}figure{padding:16px}.legend{gap:7px 12px}.command{flex-wrap:wrap;padding:11px 14px}pre{flex:1 1 100%;font-size:12px}dialog{padding:15px}dialog h2{font-size:18px}.row{gap:7px}}
+@media print{header nav,.filters,.pager,.command button{display:none}figure{print-color-adjust:exact}section,.case{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand local" href="../"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path fill="#00796b" d="M13 0 25 7v12L13 26 1 19V7Z"/><path d="M1 7l12 6 12-6M13 13v13M1 19 13 0l12 19" fill="none" stroke="#fff" stroke-width="1.1"/></svg>Mesh Repair MCP</a>
+<nav><a href="#cases" class="wide" data-zh="案例">Examples</a><a href="#files" data-zh="逐件查看">Files</a><a href="#method" class="wide" data-zh="验证方法">Method</a><a href="#try" data-zh="本地试用">Try it</a><button id="language" type="button">中文</button></nav>
+</header>
+<div class="hero">
+<div>
+<div class="eyebrow" data-zh="0.13.0 版 · 3D Arena 的 100 份 GLB">v0.13.0 · 100 GLBs from 3D Arena</div>
+<h1 data-zh="保留纹理，重建闭合几何">Keep the texture. Recover closed geometry.</h1>
+<p data-zh="纹理接缝会让一条边看起来像两条开口。我们找到了 37 份可能闭合的模型。25 份通过了几何验证，另外 12 份因自交被拦下。">A texture seam can make a shared edge look like two open borders. Of 37 promising models, 25 passed the closed geometry checks. Self-intersections blocked the other 12.</p>
+<div class="links"><a class="primary" href="#try" data-zh="在本地试用">Try it locally</a><a href="#files" data-zh="查看全部 100 份结果">Explore all 100 files</a></div>
+</div>
+<figure>
+<div class="row"><h3 data-zh="哪些文件生成了几何副本？">Which files yielded geometry?</h3><span class="id">000–099</span></div>
+<div id="grid" aria-hidden="true"></div>
+<div class="legend">
+<a href="#files" class="key ready" data-filter="ready" data-zh="25 份已通过">25 ready</a>
+<a href="#files" class="key failed" data-filter="failed" data-zh="12 份未通过">12 failed</a>
+<a href="#files" class="key" data-filter="needs_review" data-zh="63 份待复核">63 need review</a>
+</div>
+<figcaption data-zh="每格代表一份文件，按编号排列。选择图例可筛选结果。63 份待复核的文件没有进入接缝重建，部分文件本身就没有索引边界。">Each tile is one file in ID order. Select a label to filter. The 63 files marked for review skipped seam reconstruction, including files with no indexed boundaries.</figcaption>
+</figure>
+</div>
+<div class="stats">
+<div><strong>313,224</strong><p data-zh="在 37 个候选模型中逐对核对的边界边">pairs of boundary edges checked across 37 candidates</p></div>
+<div><strong>2,020,648</strong><p data-zh="25 份几何副本中角点坐标和顺序均保留的三角形">triangles preserved in order, corner for corner, across 25 geometry copies</p></div>
+<div><strong>38 / 38</strong><p data-zh="渲染副本在 Blender 的 7 个视角下均与原件逐像素一致">textured copies matched their originals pixel for pixel in all seven Blender views</p></div>
+</div>
+<section id="cases">
+<h2><span class="num">01</span><span data-zh="同样是边界归零，结果却不同">Zero boundary edges, different outcomes</span></h2>
+<p data-zh="下列四份文件在按世界坐标精确分组后，边界边都变成了零。分组只用于模拟连接关系，原件的渲染顶点始终分开保留。">Grouping identical world coordinates removed all boundary edges in these four examples. The grouping simulates connectivity while keeping the original render vertices separate.</p>
+<div class="examples">
+<article class="case">
+<div class="row"><h3><span class="id">003</span><span data-zh="大象">Elephant</span></h3><span class="tag ready" data-zh="几何通过">Ready</span></div>
+<p data-zh="3,948 对边界都有不同的 UV。闭合副本保留了 40,000 个三角形。渲染副本还将一处误写为 PNG 的声明修正为 JPEG。">All 3,948 pairs had distinct UVs. The closed copy retained 40,000 triangles. The textured copy also corrected one JPEG image labelled as PNG.</p>
+<button type="button" data-record="3">Hunyuan3D-2.1 ↗</button>
+</article>
+<article class="case">
+<div class="row"><h3><span class="id">010</span><span data-zh="法老图案薄片">Thin pharaoh model</span></h3><span class="tag ready" data-zh="几何通过">Ready</span></div>
+<p data-zh="33,669 对接缝验证通过，保留了全部 297,746 个三角形和两张 WebP 贴图。原件已是薄片，包围盒最短边只有最长边的约 0.2%。">All 33,669 seam pairs passed. Both WebP textures and all 297,746 triangles survived. The original was already thin, with a bounding box about 0.2% as deep as it was wide.</p>
+<button type="button" data-record="10">TRELLIS.2-4B ↗</button>
+</article>
+<article class="case">
+<div class="row"><h3><span class="id">000</span><span data-zh="猫">Cat</span></h3><span class="tag failed" data-zh="自交，已拦截">Failed</span></div>
+<p data-zh="7,881 对接缝均可配对，但检测到至少 3 对三角形自交。只保留了修正图片类型的渲染副本，未输出几何副本。">All 7,881 seam pairs matched. At least three triangle pairs intersected, so only the textured copy with its image type corrected was saved.</p>
+<button type="button" data-record="0">Hunyuan3D-2.1 ↗</button>
+</article>
+<article class="case">
+<div class="row"><h3><span class="id">076</span><span data-zh="黑色 T 恤">Black T-shirt</span></h3><span class="tag" data-zh="待复核">Needs review</span></div>
+<p data-zh="分组后，非流形边从 5 条升至 65,350 条，非流形顶点达 50,734 个。流程在重建前停止，没有写出副本。">After grouping, non-manifold edges rose from 5 to 65,350, with 50,734 non-manifold vertices. The workflow stopped before reconstruction and wrote no copy.</p>
+<button type="button" data-record="76">TRELLIS.2-4B ↗</button>
+</article>
+</div>
+</section>
+<section id="files">
+<h2><span class="num">02</span><span data-zh="逐份查看验证结果">Inspect each file</span></h2>
+<p data-zh="点开编号可查看拓扑计数和拦截原因。状态只针对几何副本。破折号表示没有进行该项检查。">Select a file ID for topology counts and reasons. Status refers to the geometry copy. A dash marks a check that did not run.</p>
+<div class="filters">
+<label><span data-zh="文件编号">File ID</span><input id="search" type="search" inputmode="numeric" placeholder="000–099" maxlength="3"></label>
+<label><span data-zh="生成模型">Generator</span><select id="model"><option value="" data-zh="全部模型">All generators</option><option>Hunyuan3D-2.1</option><option>TRELLIS.2-4B</option><option>TripoSG</option></select></label>
+<label><span data-zh="几何状态">Geometry status</span><select id="status"><option value="" data-zh="全部状态">All statuses</option><option value="ready" data-zh="已通过">Ready</option><option value="failed" data-zh="未通过">Failed</option><option value="needs_review" data-zh="待复核">Needs review</option></select></label>
+<label><span data-zh="输出文件">Files saved</span><select id="output"><option value="" data-zh="全部输出情况">All outputs</option><option value="both" data-zh="几何和渲染副本">Geometry and render</option><option value="render" data-zh="仅渲染副本">Render only</option><option value="none" data-zh="无副本">No copy</option><option value="mime" data-zh="已修正图片类型">Image type corrected</option></select></label>
+<button type="button" id="reset" data-zh="重置">Reset</button>
+</div>
+<div class="toolbar"><span id="count" aria-live="polite"></span><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.13.0/benchmarks/generated/geometry-0.13.0.json" data-zh="查看逐件 JSON 记录 ↗">Per-file JSON ↗</a></div>
+<div class="panel">
+<table><thead><tr><th>ID</th><th data-zh="生成模型">Generator</th><th data-zh="三角形">Triangles</th><th data-zh="核对的边对">Pairs checked</th><th data-zh="几何状态">Geometry status</th><th data-zh="输出文件">Files saved</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="empty" hidden data-zh="没有匹配的文件。请更改筛选条件。">No matching files. Try another filter.</p>
+<div class="pager"><button id="prev" data-zh="上一页">Previous</button><span id="page"></span><button id="next" data-zh="下一页">Next</button></div>
+</div>
+</section>
+<section id="method">
+<h2><span class="num">03</span><span data-zh="如何验证这两份副本">How we checked both copies</span></h2>
+<div class="steps">
+<div><h3 data-zh="100 份原件，37 份候选">100 originals, 37 candidates</h3><p data-zh="用 SHA-256 核对固定版本的 3D Arena 文件。52 份文件按相同坐标分组后，原有边界全部消失。其中 15 份仍有拓扑或三角形缺陷。其余 37 份进入逐边检查。所有原件的哈希均保持不变。">We checked each pinned 3D Arena file by SHA-256. In 52 files, grouping exact coordinates cleared all indexed boundaries. Fifteen still had topology or triangle defects. The other 37 advanced to full seam checks. All source hashes stayed unchanged.</p></div>
+<div><h3 data-zh="逐对检查接缝">Check every pair</h3><p data-zh="之前只抽查了 37,888 对。这次全部检查后，313,223 对的 UV 不同，另 1 对只在法线上有差异，出现在 052 号文件。还需检查相邻三角形的方向、顶点连接和自交。">The earlier sample covered 37,888 pairs. The full check found 313,223 pairs with distinct UVs. One more pair in file 052 differed only in its normals. We also checked edge orientation, vertex connectivity and self-intersections.</p></div>
+<div><h3 data-zh="验证 25 份闭合几何副本">Verify 25 closed geometry copies</h3><p data-zh="通过后，geometry.glb 只包含几何。独立读取器逐个核对世界坐标下的三角形角点、顺序和有向边，并对照 render.glb 中的 EXT_mesh_manifold 连接映射。">On success, geometry.glb contains geometry alone. A separate reader compared world-space triangle corners, order and directed edges. It checked connectivity against the EXT_mesh_manifold mapping in render.glb.</p></div>
+<div><h3 data-zh="对比 38 份渲染副本">Compare 38 textured copies</h3><p data-zh="25 份成对输出，13 份仅生成修正图片声明的渲染副本。34 份修正了图片类型。独立核对渲染索引、顶点属性、材质及 76 张贴图的字节和解码像素。Blender 4.3.2 用原始 PBR 材质、固定相机与光照，在 Cycles CPU 上以 192 × 192 渲染，每像素采样 4 次。另用 6 个统一斜向视角，以 384 × 384 复验。共 266 组，逐像素差异为零。">Twenty-five files yielded both copies. Another 13 yielded only a textured copy. Across the 38, we corrected 34 image declarations and checked render indices, attributes, materials and all 76 textures by bytes and decoded pixels. Blender 4.3.2 rendered each pair at 192 × 192 with the original PBR materials, fixed camera and lighting, and four Cycles CPU samples per pixel. We repeated the comparison at 384 × 384 from six oblique directions. All 266 pairs matched pixel for pixel.</p></div>
+</div>
+<p class="note" data-zh="Trimesh 独立复读发现，25 个几何副本均闭合、面朝向一致，三角形角点不变。010、028、043、052 号原件的包围盒最短边均不到最长边的 0.2%。沿坐标轴侧看时，这些薄片几乎不可见，故补测统一使用三组互相垂直的斜向轴，分别从正反方向观察。">Trimesh independently confirmed closed geometry, consistent winding and identical triangle corners in all 25 copies. In originals 010, 028, 043 and 052, the shortest bounding box extent was under 0.2% of the longest. These models virtually disappeared edge-on. For the extra views, we used the same three orthogonal oblique axes in both directions for every pair.</p>
+<div class="links"><a href="views-0.13.0.json" download data-zh="下载 228 组补测的像素哈希 ↓">228 extra image comparisons ↓</a><a href="solids-0.13.0.json" download data-zh="下载 25 份独立几何验证记录 ↓">25 independent geometry checks ↓</a></div>
+<p class="note" data-zh="独立格式检查 · glTF Validator 在 38 个对应原件中发现 34 个图片 URI 错误，63 个输出文件均为零错误。34 个渲染副本仍有原文件的图片 URI 和材质透明度参数警告。该验证器不识别 EXT_mesh_manifold，映射由独立读取器复核。">glTF Validator found 34 image URI errors among the 38 corresponding originals and zero errors across the 63 outputs. The same 34 render copies retained image URI and material alpha cutoff warnings. The validator does not interpret EXT_mesh_manifold. A separate reader checked the mapping.</p>
+<p class="note" data-zh="这些结果只适用于这批固定样本。七个视角不能覆盖所有表面和渲染器。几何通过只表示在给定浮点容差下完成了检查，仍需另行确认设计意图、尺寸和可打印性。请勿据此推断普遍修复成功率或给生成模型排名。">Results apply to this fixed sample. Seven views cannot cover every surface or renderer. A geometry pass covers the checks at the stated floating-point tolerance. Design intent, dimensions and printability need separate validation. The study cannot establish a general repair rate or rank generators.</p>
+<div class="links"><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.13.0/benchmarks/generated/geometry_trial.py" data-zh="复现脚本 ↗">Replay script ↗</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.13.0/docs/glb.md" data-zh="GLB 使用指南 ↗">GLB guide ↗</a><a class="local" href="../verification/" data-zh="原始 100 份模型研究">Original 100-file study</a></div>
+</section>
+<section id="try">
+<h2><span class="num">04</span><span data-zh="在本地试一次">Try a seam locally</span></h2>
+<p data-zh="下载下面的合成示例。这个带贴图的四面体沿 UV 拆分了一个顶点，几何副本把 4 条边界边恢复为 0 条。">Download a small synthetic example. A UV split at one vertex left this textured tetrahedron with four boundary edges. The geometry copy has zero.</p>
+<div class="links"><a href="seam.glb" download data-zh="原件 ↓">Original ↓</a><a href="render.glb" download data-zh="渲染副本 ↓">Render copy ↓</a><a href="geometry.glb" download data-zh="几何副本 ↓">Geometry copy ↓</a><a id="example-report" href="report-en.html" data-zh="打开验证报告 →">Read the report →</a></div>
+<p data-zh="安装 Mesh Repair MCP 0.13.0 后，在空目录中运行这两条命令。第一条生成带 UV 接缝的示例，第二条检查并输出两份副本。">With Mesh Repair MCP 0.13.0 installed, run both commands in an empty directory. The first creates a UV seam example. The second checks it and writes both copies.</p>
+<div class="command"><pre>mesh-repair glb-demo --out demo
+mesh-repair glb demo/seam.glb --geometry-copy</pre><button class="copy" data-zh="复制">Copy</button></div>
+<p data-zh="要检查自己的静态 GLB，可在本地使用 uvx。以下命令允许在完整解码后修正内嵌 PNG 和 JPEG 的类型声明。原始图片数据保持不变。">To check your own static GLB with uvx, this optional command also allows corrections to embedded PNG and JPEG declarations after full decoding. Image bytes stay unchanged.</p>
+<div class="command"><pre>uvx --from 'mesh-repair-mcp[textures]==0.13.0' mesh-repair glb model.glb --geometry-copy --fix-image-types</pre><button class="copy" data-zh="复制">Copy</button></div>
+<p class="note"><span data-zh="自动化流程请读取报告中的">For automation, check</span> <code>geometry_copy.status</code><span data-zh="。只有 ready 才有通过验证的几何副本。渲染副本可单独生成。">. Only ready means a verified geometry copy exists. A textured copy can be saved separately.</span></p>
+</section>
+<footer><a class="local" href="../">Mesh Repair MCP</a><div class="links"><a class="local" href="../install/" data-zh="安装">Install</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/v0.13.0" data-zh="查看源码 ↗">Source ↗</a><a href="#files" data-zh="回到表格 ↑">Back to files ↑</a></div></footer>
+</main>
+<dialog id="detail" aria-labelledby="name">
+<div class="row"><h2 id="name"></h2><button type="button" id="close" data-zh="关闭">Close</button></div>
+<div id="evidence"></div>
+</dialog>
+<script id="metrics" type="application/json">[{"id":0,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":15762,"grouped":0,"badEdges":0,"badVertices":0,"pairs":7881,"uv":7881,"normals":0,"hits":3,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":1,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":283567,"edges":63292,"grouped":0,"badEdges":1,"badVertices":2,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]},{"id":2,"model":"TripoSG","status":"needs_review","output":"none","faces":972336,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":3,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":7896,"grouped":0,"badEdges":0,"badVertices":0,"pairs":3948,"uv":3948,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":4,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":283766,"edges":115504,"grouped":0,"badEdges":648,"badVertices":1254,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_duplicates","positions_nonmanifold","positions_duplicates","grouped_vertex_defect"]},{"id":5,"model":"TripoSG","status":"needs_review","output":"none","faces":971480,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":6,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":9708,"grouped":0,"badEdges":0,"badVertices":0,"pairs":4854,"uv":4854,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":7,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":297521,"edges":66718,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_degenerate"]},{"id":8,"model":"TripoSG","status":"needs_review","output":"none","faces":845788,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":9,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":17662,"grouped":0,"badEdges":0,"badVertices":0,"pairs":8831,"uv":8831,"normals":0,"hits":11,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":10,"model":"TRELLIS.2-4B","status":"ready","output":"both","faces":297746,"edges":67338,"grouped":0,"badEdges":0,"badVertices":0,"pairs":33669,"uv":33669,"normals":0,"hits":0,"corrected":0,"changed":0,"blockers":[]},{"id":11,"model":"TripoSG","status":"needs_review","output":"none","faces":1008680,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary","indexed_degenerate","positions_degenerate"]},{"id":12,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":4324,"grouped":0,"badEdges":0,"badVertices":0,"pairs":2162,"uv":2162,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":13,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":299193,"edges":165582,"grouped":51,"badEdges":3610,"badVertices":6053,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_nonmanifold","indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":14,"model":"TripoSG","status":"needs_review","output":"none","faces":2127420,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary","indexed_degenerate","positions_degenerate"]},{"id":15,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":13648,"grouped":0,"badEdges":0,"badVertices":0,"pairs":6824,"uv":6824,"normals":0,"hits":23,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":16,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":288038,"edges":207270,"grouped":426,"badEdges":2947,"badVertices":4929,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":17,"model":"TripoSG","status":"needs_review","output":"none","faces":1733108,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":18,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":17716,"grouped":0,"badEdges":0,"badVertices":0,"pairs":8858,"uv":8858,"normals":0,"hits":3,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":19,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":283327,"edges":121866,"grouped":6,"badEdges":386,"badVertices":831,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":20,"model":"TripoSG","status":"needs_review","output":"none","faces":2007808,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary","indexed_degenerate","positions_degenerate"]},{"id":21,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":10394,"grouped":0,"badEdges":0,"badVertices":0,"pairs":5197,"uv":5197,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":22,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":280452,"edges":81980,"grouped":0,"badEdges":9,"badVertices":18,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["positions_nonmanifold","grouped_vertex_defect"]},{"id":23,"model":"TripoSG","status":"needs_review","output":"none","faces":502158,"edges":14,"grouped":14,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["unpaired_boundary"]},{"id":24,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":4964,"grouped":0,"badEdges":0,"badVertices":0,"pairs":2482,"uv":2482,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":25,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":294647,"edges":56084,"grouped":12,"badEdges":556,"badVertices":1211,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":26,"model":"TripoSG","status":"needs_review","output":"none","faces":2057252,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":27,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":12684,"grouped":0,"badEdges":0,"badVertices":0,"pairs":6342,"uv":6342,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":28,"model":"TRELLIS.2-4B","status":"ready","output":"both","faces":298380,"edges":5152,"grouped":0,"badEdges":0,"badVertices":0,"pairs":2576,"uv":2576,"normals":0,"hits":0,"corrected":0,"changed":0,"blockers":[]},{"id":29,"model":"TripoSG","status":"needs_review","output":"none","faces":402568,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":30,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":11736,"grouped":0,"badEdges":0,"badVertices":0,"pairs":5868,"uv":5868,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":31,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":295188,"edges":76010,"grouped":0,"badEdges":1,"badVertices":3,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["positions_nonmanifold","grouped_vertex_defect"]},{"id":32,"model":"TripoSG","status":"needs_review","output":"none","faces":434764,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":33,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":4548,"grouped":0,"badEdges":0,"badVertices":0,"pairs":2274,"uv":2274,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":34,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":282939,"edges":161735,"grouped":105,"badEdges":5738,"badVertices":7839,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":35,"model":"TripoSG","status":"needs_review","output":"none","faces":2289276,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":36,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":15684,"grouped":0,"badEdges":0,"badVertices":0,"pairs":7842,"uv":7842,"normals":0,"hits":3,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":37,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":292367,"edges":202029,"grouped":3,"badEdges":12651,"badVertices":15216,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":38,"model":"TripoSG","status":"needs_review","output":"none","faces":1127852,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":39,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":9428,"grouped":0,"badEdges":0,"badVertices":0,"pairs":4714,"uv":4714,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":40,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":279556,"edges":160603,"grouped":51,"badEdges":1264,"badVertices":2379,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":41,"model":"TripoSG","status":"needs_review","output":"none","faces":2423396,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary","indexed_duplicates","indexed_degenerate","positions_duplicates","positions_degenerate"]},{"id":42,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":7058,"grouped":0,"badEdges":0,"badVertices":0,"pairs":3529,"uv":3529,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":43,"model":"TRELLIS.2-4B","status":"ready","output":"both","faces":285516,"edges":65276,"grouped":0,"badEdges":0,"badVertices":0,"pairs":32638,"uv":32638,"normals":0,"hits":0,"corrected":0,"changed":0,"blockers":[]},{"id":44,"model":"TripoSG","status":"needs_review","output":"none","faces":1226416,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":45,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":8938,"grouped":0,"badEdges":0,"badVertices":0,"pairs":4469,"uv":4469,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":46,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":289147,"edges":237590,"grouped":354,"badEdges":4065,"badVertices":7072,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":47,"model":"TripoSG","status":"needs_review","output":"none","faces":2444200,"edges":1144,"grouped":1144,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_degenerate","unpaired_boundary"]},{"id":48,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":8302,"grouped":0,"badEdges":0,"badVertices":0,"pairs":4151,"uv":4151,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":49,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":277670,"edges":138397,"grouped":405,"badEdges":3936,"badVertices":6374,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_winding","indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":50,"model":"TripoSG","status":"needs_review","output":"none","faces":708188,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":51,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":4866,"grouped":0,"badEdges":0,"badVertices":0,"pairs":2433,"uv":2433,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":52,"model":"TRELLIS.2-4B","status":"ready","output":"both","faces":299006,"edges":128596,"grouped":0,"badEdges":0,"badVertices":0,"pairs":64298,"uv":64297,"normals":2,"hits":0,"corrected":0,"changed":0,"blockers":[]},{"id":53,"model":"TripoSG","status":"needs_review","output":"none","faces":733924,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":54,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":15016,"grouped":0,"badEdges":0,"badVertices":0,"pairs":7508,"uv":7508,"normals":0,"hits":3,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":55,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":282142,"edges":252555,"grouped":3,"badEdges":15001,"badVertices":28146,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":56,"model":"TripoSG","status":"needs_review","output":"none","faces":2043320,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary","indexed_duplicates","indexed_degenerate","positions_duplicates","positions_degenerate"]},{"id":57,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":14746,"grouped":0,"badEdges":0,"badVertices":0,"pairs":7373,"uv":7373,"normals":0,"hits":5,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":58,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":280490,"edges":171261,"grouped":0,"badEdges":1041,"badVertices":2291,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_nonmanifold","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]},{"id":59,"model":"TripoSG","status":"needs_review","output":"none","faces":1525648,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":60,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":7880,"grouped":0,"badEdges":0,"badVertices":0,"pairs":3940,"uv":3940,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":61,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":284393,"edges":39778,"grouped":138,"badEdges":0,"badVertices":1,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":62,"model":"TripoSG","status":"needs_review","output":"none","faces":1629364,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":63,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":9748,"grouped":0,"badEdges":0,"badVertices":0,"pairs":4874,"uv":4874,"normals":0,"hits":6,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":64,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":282079,"edges":94678,"grouped":0,"badEdges":2,"badVertices":4,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_nonmanifold","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]},{"id":65,"model":"TripoSG","status":"needs_review","output":"none","faces":1436312,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":66,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":6536,"grouped":0,"badEdges":0,"badVertices":0,"pairs":3268,"uv":3268,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":67,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":275576,"edges":77014,"grouped":0,"badEdges":610,"badVertices":1081,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_duplicates","positions_nonmanifold","positions_duplicates","grouped_vertex_defect"]},{"id":68,"model":"TripoSG","status":"needs_review","output":"none","faces":585624,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary","indexed_degenerate","positions_degenerate"]},{"id":69,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":9086,"grouped":0,"badEdges":0,"badVertices":0,"pairs":4543,"uv":4543,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":70,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":298750,"edges":4996,"grouped":0,"badEdges":1,"badVertices":2,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["positions_nonmanifold","positions_duplicates","grouped_vertex_defect"]},{"id":71,"model":"TripoSG","status":"needs_review","output":"none","faces":539200,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":72,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":7760,"grouped":0,"badEdges":0,"badVertices":0,"pairs":3880,"uv":3880,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":73,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":291882,"edges":97908,"grouped":0,"badEdges":633,"badVertices":1278,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["positions_nonmanifold","positions_duplicates","grouped_vertex_defect"]},{"id":74,"model":"TripoSG","status":"needs_review","output":"none","faces":1472504,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":75,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":6694,"grouped":0,"badEdges":0,"badVertices":0,"pairs":3347,"uv":3347,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":76,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":291066,"edges":366469,"grouped":0,"badEdges":65350,"badVertices":50734,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_nonmanifold","indexed_winding","indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]},{"id":77,"model":"TripoSG","status":"needs_review","output":"none","faces":2233220,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":78,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":4964,"grouped":0,"badEdges":0,"badVertices":0,"pairs":2482,"uv":2482,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":79,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":287836,"edges":62063,"grouped":87,"badEdges":325,"badVertices":688,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":80,"model":"TripoSG","status":"needs_review","output":"none","faces":2514634,"edges":604,"grouped":604,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["unpaired_boundary"]},{"id":81,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":7528,"grouped":0,"badEdges":0,"badVertices":0,"pairs":3764,"uv":3764,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":82,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":289182,"edges":138251,"grouped":961,"badEdges":1997,"badVertices":2276,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":83,"model":"TripoSG","status":"needs_review","output":"none","faces":2042892,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary","indexed_degenerate","positions_degenerate"]},{"id":84,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":18614,"grouped":0,"badEdges":0,"badVertices":0,"pairs":9307,"uv":9307,"normals":0,"hits":6,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":85,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":296059,"edges":167972,"grouped":0,"badEdges":2351,"badVertices":4573,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]},{"id":86,"model":"TripoSG","status":"needs_review","output":"none","faces":534448,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":87,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":12168,"grouped":0,"badEdges":0,"badVertices":0,"pairs":6084,"uv":6084,"normals":0,"hits":3,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":88,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":294382,"edges":66592,"grouped":0,"badEdges":1,"badVertices":2,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]},{"id":89,"model":"TripoSG","status":"needs_review","output":"none","faces":1617900,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":90,"model":"Hunyuan3D-2.1","status":"needs_review","output":"render","faces":40000,"edges":10016,"grouped":0,"badEdges":1,"badVertices":2,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":1,"changed":0,"blockers":["indexed_nonmanifold","indexed_degenerate","positions_nonmanifold","positions_degenerate","grouped_vertex_defect"]},{"id":91,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":282897,"edges":146252,"grouped":24,"badEdges":1550,"badVertices":3355,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":92,"model":"TripoSG","status":"needs_review","output":"none","faces":549196,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary"]},{"id":93,"model":"Hunyuan3D-2.1","status":"ready","output":"both","faces":40000,"edges":13770,"grouped":0,"badEdges":0,"badVertices":0,"pairs":6885,"uv":6885,"normals":0,"hits":0,"corrected":1,"changed":0,"blockers":[]},{"id":94,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":282726,"edges":211154,"grouped":0,"badEdges":2920,"badVertices":4981,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]},{"id":95,"model":"TripoSG","status":"needs_review","output":"none","faces":1892944,"edges":0,"grouped":0,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["no_indexed_boundary","indexed_duplicates","indexed_degenerate","positions_duplicates","positions_degenerate"]},{"id":96,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":26550,"grouped":0,"badEdges":0,"badVertices":0,"pairs":13275,"uv":13275,"normals":0,"hits":74,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]},{"id":97,"model":"TRELLIS.2-4B","status":"needs_review","output":"none","faces":290513,"edges":333271,"grouped":9,"badEdges":9341,"badVertices":18060,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["indexed_winding","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]},{"id":98,"model":"TripoSG","status":"needs_review","output":"none","faces":3115534,"edges":64,"grouped":64,"badEdges":0,"badVertices":0,"pairs":null,"uv":null,"normals":null,"hits":null,"corrected":null,"changed":null,"blockers":["unpaired_boundary"]},{"id":99,"model":"Hunyuan3D-2.1","status":"failed","output":"render","faces":40000,"edges":13708,"grouped":0,"badEdges":0,"badVertices":0,"pairs":6854,"uv":6854,"normals":0,"hits":3,"corrected":1,"changed":0,"blockers":["self_intersections_fail"]}]</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('metrics').textContent);
+const idText = n => String(n).padStart(3, '0');
+const number = n => n == null ? '—' : n.toLocaleString('en-US');
+let zh = new URLSearchParams(location.search).get('lang') === 'zh';
+let page = 0;
+const t = (en, cn) => zh ? cn : en;
+const status = key => ({ready:t('Ready','已通过'),failed:t('Failed','未通过'),needs_review:t('Needs review','待复核')})[key];
+const output = key => ({both:t('Geometry + render','几何和渲染副本'),render:t('Render only','仅渲染副本'),none:t('No copy','无副本')})[key];
+const tag = key => '<span class="tag '+key+'">'+status(key)+'</span>';
+const perPage = 10;
+const langNodes = [...document.querySelectorAll('[data-zh]')];
+langNodes.forEach(n=>n.dataset.en=n.textContent);
+document.querySelectorAll('.local').forEach(n=>n.dataset.path=n.getAttribute('href'));
+$('grid').innerHTML = data.map(r=>'<i class="'+r.status+'"></i>').join('');
+function language(){
+  document.documentElement.lang=zh?'zh-CN':'en';
+  langNodes.forEach(n=>n.textContent=zh?n.dataset.zh:n.dataset.en);
+  document.querySelectorAll('.local').forEach(n=>n.setAttribute('href',n.dataset.path+(zh?'?lang=zh':'')));
+  $('example-report').href=t('report-en.html','report-zh.html');
+  $('language').textContent=t('中文','English');
+  display();
+}
+function display(){
+  const id=$('search').value.trim(), model=$('model').value, verdict=$('status').value, choice=$('output').value;
+  const list=data.filter(r=>(!id||idText(r.id).includes(id))&&(!model||r.model===model)
+    &&(!verdict||verdict===r.status)&&(!choice||(choice==='mime'?r.corrected:choice===r.output)));
+  const pages=Math.ceil(list.length/perPage);
+  page=Math.min(page,Math.max(0,pages-1));
+  const start=page*perPage;
+  $('count').textContent=t(list.length+' of 100 files', '共 100 份，匹配 '+list.length+' 份');
+  $('rows').innerHTML=list.slice(start,start+perPage).map(r=>'<tr><td><button type="button" class="file" data-record="'+r.id+'" aria-label="'+t('Inspect file ','查看文件 ')+idText(r.id)+'">'+idText(r.id)+' ↗</button></td><td>'+r.model+'</td><td data-label="'+t('Triangles','三角形')+'">'+number(r.faces)+'</td><td data-label="'+t('Pairs','边对')+'">'+number(r.pairs)+'</td><td>'+tag(r.status)+'</td><td>'+output(r.output)+'</td></tr>').join('');
+  $('prev').disabled=page===0;
+  $('next').disabled=page>=pages-1;
+  $('page').textContent=pages?t('Page '+(page+1)+' of '+pages,'第 '+(page+1)+' 页，共 '+pages+' 页'):'—';
+  $('empty').hidden=!!list.length;
+}
+function inspect(id){
+  const r=data[id];
+  const defs={
+    no_indexed_boundary:t('no indexed boundary to reconstruct','没有需要重建的索引边界'),
+    unpaired_boundary:t('unpaired edges','仍有未配对边界'),
+    grouped_vertex_defect:t('non-manifold vertices after grouping','分组后出现非流形顶点'),
+    indexed_nonmanifold:t('non-manifold source edges','原有非流形边'),
+    indexed_winding:t('conflicting face winding','原有面朝向冲突'),
+    indexed_duplicates:t('duplicate source triangles','原有重复面'),
+    indexed_degenerate:t('degenerate source triangles','原有退化面'),
+    positions_nonmanifold:t('non-manifold grouped edges','分组后有非流形边'),
+    positions_duplicates:t('duplicate grouped triangles','分组后有重复面'),
+    positions_degenerate:t('degenerate grouped triangles','分组后有退化面'),
+    self_intersections_fail:t('intersecting triangles','三角形自交')
+  };
+  $('name').textContent=idText(r.id)+' · '+r.model;
+  const fields=[
+    [t('Geometry status','几何状态'),tag(r.status)],
+    [t('Files saved','输出文件'),output(r.output)],
+    [t('Triangles','三角形'),number(r.faces)],
+    [t('Boundary edges, indexed → grouped','边界边，索引 → 分组'),number(r.edges)+' → '+number(r.grouped)],
+    [t('Non-manifold edges after grouping','分组后非流形边'),number(r.badEdges)],
+    [t('Non-manifold vertices after grouping','分组后非流形顶点'),number(r.badVertices)],
+    [t('Boundary pairs checked','完整检查的边对'),number(r.pairs)],
+    [t('Pairs with UV differences','UV 不同的边对'),number(r.uv)],
+    [t('Pairs with normal differences','法线不同的边对'),number(r.normals)],
+    [t('Intersecting pairs found','自交三角形对'),r.hits==null?'—':r.hits?'≥ '+number(r.hits):'0'],
+    [t('Image declarations corrected','修正的图片类型声明'),number(r.corrected)],
+    [t('Changed pixels across 7 views','7 个视角的差异像素总数'),number(r.changed)]
+  ];
+  $('evidence').innerHTML='<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+  const note=document.createElement('p');
+  note.textContent=r.blockers.length?t('Geometry withheld due to ','未输出几何副本的原因包括')+r.blockers.map(k=>defs[k]||k).join(t(', ','、'))+t('.','。'):t('The geometry copy passed the closure, vertex and intersection checks.','几何副本通过闭合性、顶点连接和自交检查。');
+  if([10,28,43,52].includes(id))note.textContent+=t(' The source was already thin. Its shortest bounding box extent was below 0.2% of the longest. Check the intended shape.',' 原件已是薄片，包围盒最短边不到最长边的 0.2%，请另行确认预期形状。');
+  $('evidence').appendChild(note);
+  $('detail').showModal();
+}
+function reset(verdict=''){
+  $('status').value=verdict;
+  ['search','output','model'].forEach(k=>$(k).value='');
+  page=0;display();
+}
+$('language').onclick=()=>{
+  zh=!zh;
+  const url=new URL(location.href);
+  if(zh)url.searchParams.set('lang','zh');else url.searchParams.delete('lang');
+  if(location.protocol!=='file:')history.replaceState(null,'',url);
+  language();
+};
+['search','model','output','status'].forEach(k=>$(k).addEventListener('input',()=>{page=0;display()}));
+$('reset').onclick=()=>reset();
+document.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>reset(el.dataset.filter));
+$('prev').onclick=()=>{page--;display()};
+$('next').onclick=()=>{page++;display()};
+document.addEventListener('click',e=>{
+  const item=e.target.closest('[data-record]');
+  if(item)inspect(Number(item.dataset.record));
+});
+$('close').onclick=()=>$('detail').close();
+$('detail').onclick=e=>{if(e.target===$('detail')){$('detail').close()}};
+document.querySelectorAll('.copy').forEach(button=>button.onclick=async()=>{
+  const source=button.previousElementSibling;
+  try{
+    await navigator.clipboard.writeText(source.textContent);
+    button.textContent=t('Copied','已复制');
+  }catch{
+    const range=document.createRange();range.selectNodeContents(source);
+    const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+    button.textContent=t('Selected','已选中');
+  }
+  setTimeout(()=>button.textContent=t('Copy','复制'),1700);
+});
+language();
+</script>
+</body>
+</html>
