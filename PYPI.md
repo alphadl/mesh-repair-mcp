@@ -7,7 +7,9 @@ Check the STL on disk against the drawing, preview repairs on copies and
 verify the exported mesh. The core checks run locally with Python 3.10+
 and NumPy. They require no model upload, API key or Blender installation.
 
-**New in 0.11** · Use `mesh-repair auto damaged.stl --reference approved.stl --inspect-only` to compare a file with an approved export. Replace `--inspect-only` with `--restore-missing` only to recover known missing faces on existing vertices. The saved copy must match the full oriented reference and pass all declared checks. [Try the files](https://liamding.cc/mesh-repair-mcp/#repair) · [Read the report](https://liamding.cc/mesh-repair-mcp/auto/collar-en.html) · [Reopen in Blender](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/blender-user-asset.md)
+**New in 0.14** · [Repair self-intersections on a textured GLB](https://liamding.cc/mesh-repair-mcp/untangle/). The optional local solver moves vertices near crossings, preserves render indices, UVs, materials and image bytes, and checks the exported surface again. Of 12 previously blocked 3D Arena models, 11 passed the shape limits. One stayed in review after its crossings cleared. [Replay the measured cases](https://github.com/alphadl/mesh-repair-mcp/blob/main/benchmarks/generated/untangle.md)
+
+**Reference checks** · Use `mesh-repair auto damaged.stl --reference approved.stl --inspect-only` to compare a file with an approved export. Replace `--inspect-only` with `--restore-missing` only to recover known missing faces on existing vertices. The saved copy must match the full oriented reference and pass all declared checks. [Try the files](https://liamding.cc/mesh-repair-mcp/#repair) · [Read the report](https://liamding.cc/mesh-repair-mcp/auto/collar-en.html) · [Reopen in Blender](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/blender-user-asset.md)
 
 Run `mesh-repair doctor --json` to check your [installed readers and optional backends](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/dependencies.md). Auto accepts plain triangle OBJ in the base installation. Install `mesh-repair-mcp[assets]` for general OBJ, PLY, GLB and glTF geometry in Python sessions. The optional `[native]` extra installs MeshLib only. That backend also needs separately supplied pymeshutils. NumPy now reports bounded triangle intersections. Check [face IDs and displacements](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/face-changes.md) in the repair report.
 
@@ -20,7 +22,7 @@ Run `mesh-repair doctor --json` to check your [installed readers and optional ba
 [Download the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) and run this command in the unzipped folder with [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uvx --from mesh-repair-mcp==0.13.0 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.14.0 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html` to compare the original and the verified export. The same folder contains `report.json` and `repaired.stl`. Try `offset.stl` to see a failed drawing check. Auto leaves the original intact and withholds the copy.
@@ -46,9 +48,19 @@ mesh-repair glb demo/seam.glb --geometry-copy --out-dir pair
 
 Open `pair/report.html`. A ready pair contains a textured `render.glb` and a separate `geometry.glb` for geometry tools. In MCP, request `geometry_copy=true` on `mesh_glb_audit` and require `geometry_copy.status=ready`. On 100 original GLBs, 25 of 37 seam candidates passed and 12 had self-intersections. [Workflow and limits](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/glb.md#recover-a-closed-geometry-copy) · [Per-model checks](https://liamding.cc/mesh-repair-mcp/seams/)
 
+### Repair local crossings on a copy
+
+```sh
+python -m pip install 'mesh-repair-mcp[untangle]==0.14.0'
+mesh-repair glb-demo --out local-demo
+mesh-repair glb local-demo/crossing.glb --geometry-copy --untangle --out-dir checked
+```
+
+Install the extra in the Python environment running the CLI or MCP server. Use `geometry_copy=true` and `untangle=true` on `mesh_glb_audit` for authorized local edits. Only a `ready` geometry copy can be used downstream. Files with a `review-` prefix need human review. The base installation and default audit do not run this solver. [Supported inputs, dependencies and limits](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/glb.md#repair-local-crossings)
+
 ## Check a CAD export
 
-Installing 0.13.0 also provides `mesh-repair-view`. Send it an STL to open a local measurement report. Add `--contract=plate.json` to compare against your own drawing. A model can be closed and still miss a tolerance.
+Installing 0.14.0 also provides `mesh-repair-view`. Send it an STL to open a local measurement report. Add `--contract=plate.json` to compare against your own drawing. A model can be closed and still miss a tolerance.
 
 [SolidCraft desktop and panel](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) · [FreeCAD macro](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/freecad) · [CadQuery and two MCP servers](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/cadquery) · [build123d pin clearance](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/build123d)
 
@@ -110,7 +122,7 @@ Hole measurements cover straight circular through-bores along Z on a single flat
 This command starts with the right hole 0.5 mm too far out. It checks the STL, corrects the CAD parameter once and checks a fresh export against the same drawing. No input file or external CAD engine is required.
 
 ```sh
-uvx --from mesh-repair-mcp==0.13.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
+uvx --from mesh-repair-mcp==0.14.0 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
 ```
 
 Open the two reports linked from `trial/trace.json`. The measured spacing changes from **40.50 mm (blocked)** to **40.00 mm (accepted)**. The [English and Chinese planning guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intent.md) explains how to keep the drawing fixed. Automatic regeneration is limited to this two-bore plate recipe. For other parts, use your own CAD source and check each export.

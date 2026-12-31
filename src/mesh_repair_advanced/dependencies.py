@@ -133,7 +133,7 @@ def dependency_report(backend="numpy"):
                     "Static GLB reports by default. Explicit review or repair may write "
                     "a separate index-cleanup copy if eligible. geometry_copy requests "
                     "a verified seam reconstruction. Correcting JPEG/PNG declarations "
-                    "also requires the textures extra (Pillow>=11.2)."
+                    "requires Pillow>=11.2. Local self-intersection repair requires the untangle extra."
                 ),
             },
         },

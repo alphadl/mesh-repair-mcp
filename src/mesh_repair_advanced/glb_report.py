@@ -185,26 +185,61 @@ def _geometry_section(pair, tr):
             f'Checked all {seams["checked_pairs"]:,} boundary pairs. UV splits {seams["uv_split"]:,}, normal splits {seams["normal_split"]:,}, unexplained {seams["unclassified"]:,}.',
             f'已检查全部 {seams["checked_pairs"]:,} 对边界。UV 差异 {seams["uv_split"]:,} 对，法线差异 {seams["normal_split"]:,} 对，未解释 {seams["unclassified"]:,} 对。',
         ) + "</p>")
+    repair = pair.get("untangle", {})
+    adjusted = repair.get("status") in ("repaired", "needs_review")
+    if repair:
+        parts.append("<h3>" + tr("Local crossing repair", "局部自交修复") +
+                     " · " + escape(repair["status"]) + "</h3>")
+    if adjusted:
+        metrics = repair["metrics"]
+        count = metrics["over_limit_faces"]
+        examples = ", ".join(map(str, metrics["over_limit_examples"]))
+        parts.append("<p>" + tr(
+            f'Intersecting pairs {repair["before_pairs"]} → 0. Moved {metrics["changed_positions"]} positions across {metrics["changed_triangles"]} triangles.',
+            f'自交由 {repair["before_pairs"]} 对降至 0 对。移动 {metrics["changed_positions"]} 个空间位置，涉及 {metrics["changed_triangles"]} 个面。',
+        ) + "</p><p>" + tr(
+            f'Maximum displacement {metrics["max_displacement_relative"]:.6%} of the original diagonal (limit 0.1%). Largest face normal change {metrics["max_normal_angle"]:.3f}° (limit 30°). Principal stretches {metrics["stretch_min"]:.6f} – {metrics["stretch_max"]:.6f} (limits 0.80 – 1.25).',
+            f'最大位移占原包围盒对角线的 {metrics["max_displacement_relative"]:.6%}（上限 0.1%）。最大面法线转角为 {metrics["max_normal_angle"]:.3f}°（上限 30°）。主伸缩为 {metrics["stretch_min"]:.6f} 至 {metrics["stretch_max"]:.6f}（允许 0.80 至 1.25）。',
+        ) + "</p>")
+        if count:
+            parts.append("<p><strong>" + tr(
+                f'Review only. {count} faces exceeded the limits. Zero-based examples include {examples}.',
+                f'仅供复核。共有 {count} 个面超出保真限制。示例面编号（从零起算）为 {examples}。',
+            ) + "</strong></p>")
     if pair["blockers"]:
-        parts.append("<p>" + tr("Geometry withheld", "未输出几何副本") + " · " +
+        parts.append("<p>" + tr("Geometry approval withheld", "几何副本未获通过") + " · " +
                      escape(", ".join(pair["blockers"])) + "</p>")
-    for key in ("geometry", "render"):
-        if pair[key + "_path"]:
-            name = key + ".glb"
+    for key in ("geometry", "render", "review_geometry", "review_render"):
+        if pair.get(key + "_path"):
+            name = key.replace("_", "-") + ".glb"
             parts.append(f'<p><a href="{name}" download>{name}</a> · '
                          f'<small>SHA-256　{pair[key + "_sha256"]}</small></p>')
     if pair["render"]:
         count = pair["render"]["image_types_fixed"]
-        parts.append("<p>" + tr(
-            f'Render indices, attributes, materials and texture bytes match the input. Corrected image declarations {count}.',
-            f'渲染索引、顶点属性、材质及纹理字节均与输入一致。修正图像格式声明 {count} 处。',
-        ) + "</p>")
+        if adjusted:
+            text = tr(
+                f'Render indices, non-position attributes, materials and texture bytes match the source. Corrected image declarations {count}.',
+                f'渲染索引、除坐标外的顶点属性、材质和纹理字节均与原件一致。修正图像格式声明 {count} 处。',
+            )
+        else:
+            text = tr(
+                f'Render indices, attributes, materials and texture bytes match the input. Corrected image declarations {count}.',
+                f'渲染索引、顶点属性、材质及纹理字节均与输入一致。修正图像格式声明 {count} 处。',
+            )
+        parts.append("<p>" + text + "</p>")
     if pair["readback"]:
         n = pair["readback"]["indexed"]["faces"]
-        parts.append("<p>" + tr(
-            f'All {n:,} triangles retained in order. Maximum corner displacement 0.',
-            f'按原顺序保留全部 {n:,} 个三角面，最大角点位移为零。',
-        ) + "</p>")
+        if adjusted:
+            text = tr(
+                f'All {n:,} triangles retained in order. Render and geometry copies have identical oriented corners.',
+                f'按原顺序保留全部 {n:,} 个三角面。修复后的渲染副本与几何副本的角点位置及顺序一致。',
+            )
+        else:
+            text = tr(
+                f'All {n:,} triangles retained in order. Maximum corner displacement 0.',
+                f'按原顺序保留全部 {n:,} 个三角面，最大角点位移为零。',
+            )
+        parts.append("<p>" + text + "</p>")
     if pair["verification"]:
         checks = pair["verification"]["self_intersections"]
         parts.append("<p>" + tr("Self-intersections", "自交检查") + " · " +

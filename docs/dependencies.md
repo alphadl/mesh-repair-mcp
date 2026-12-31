@@ -9,6 +9,10 @@ mesh-repair doctor --json
 
 The Full MCP catalog exposes `mesh_capabilities`. Pass `{"backend":"numpy"}` to check the Python geometry adapter. Its `input_formats` and `output_formats` reflect usable imports. Check `tool_formats` when choosing a specific tool and `optional_dependencies` to diagnose missing or incompatible packages. An omitted optional package leaves the base installation usable.
 
+## Local GLB crossing repair
+
+Install `python -m pip install 'mesh-repair-mcp[untangle]'` in the Python environment that runs the command or server. This extra supplies SciPy, threadpoolctl, Pillow and libigl. The solver uses `igl.copyleft.cgal` for triangle intersection queries. Check [upstream terms](../PROVENANCE.md) and wheel availability for the target platform. These components are installed separately. The base package keeps its NumPy workflow. [Try the textured crossing example](glb.md#repair-local-crossings).
+
 ## Choose a reader
 
 | Tool or path | Base install | Additional support |

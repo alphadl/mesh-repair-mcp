@@ -37,7 +37,7 @@ def version(root=ROOT):
 
 def pinned_text(text, release):
     for prefix in (
-        r"mesh-repair-mcp(?:==|@|%40)", r"mesh-repair-mcp\[textures\]==",
+        r"mesh-repair-mcp(?:==|@|%40)", r"mesh-repair-mcp\[(?:textures|untangle)\]==",
         r"/project/mesh-repair-mcp/",
         r"mesh_repair_mcp-",
         r"PyPI(?: version)? ",

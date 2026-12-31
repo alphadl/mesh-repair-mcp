@@ -1,4 +1,4 @@
-"""Read-only static GLB QA and optional index-only repair on a reviewed copy."""
+"""Static GLB QA, index cleanup and optional verified geometry copies."""
 
 from __future__ import annotations
 
@@ -123,7 +123,7 @@ def _pinched_vertices(faces, vertex_count):
     return int(np.count_nonzero(rings > 1))
 
 
-def _strict_verification(asset, target, digest):
+def _strict_verification(asset, target, digest, *, max_pairs=8):
     # Only called after both topology views have cleared their scoped checks.
     vertices, faces = indexed_scene(asset)
     pinched = _pinched_vertices(faces, len(vertices))
@@ -132,7 +132,7 @@ def _strict_verification(asset, target, digest):
     # limit still bounds dense or pathological inputs.
     checks = triangle_intersections(
         MeshData(vertices, faces),
-        max_pairs=8,
+        max_pairs=max_pairs,
         max_broadphase_tests=min(64_000_000, max(2_000_000, 24 * len(faces))),
     )
     if checks["violation_count_at_least"]:
@@ -303,7 +303,7 @@ def _candidate(asset, directory, strict, report, review, source_hash, source_ids
 
 def run_glb(
     input_path, out_dir=None, *, repair=False, strict=False, review=False, lang="en",
-    geometry_copy=False, fix_image_types=False,
+    geometry_copy=False, fix_image_types=False, untangle=False,
 ):
     """Inspect a local static GLB. No mode publishes a production-ready artifact."""
     if type(repair) is not bool or type(strict) is not bool or lang not in ("en", "zh"):
@@ -318,6 +318,8 @@ def run_glb(
         raise ValueError("Expected boolean geometry_copy and fix_image_types flags")
     if geometry_copy and (repair or review or strict):
         raise ValueError("geometry_copy is a separate workflow from repair, review and strict")
+    if type(untangle) is not bool or (untangle and not geometry_copy):
+        raise ValueError("untangle must be boolean and requires geometry_copy")
     if fix_image_types and not geometry_copy:
         raise ValueError("fix_image_types requires geometry_copy")
     repair = repair or review
@@ -416,7 +418,8 @@ def run_glb(
             from .glb_geometry import geometry_copy as build_copy
 
             report["geometry_copy"] = build_copy(
-                asset, asset_bytes, source, directory, report, context, fix_image_types, written
+                asset, asset_bytes, source, directory, report, context, fix_image_types, written,
+                untangle=untangle,
             )
             if sha256(_read(source)).hexdigest() != digest:
                 raise ValueError("Source changed during seam verification")
@@ -466,6 +469,10 @@ def main(argv=None):
         help="Verify all split boundaries and write separate render and closed geometry GLBs",
     )
     parser.add_argument(
+        "--untangle", action="store_true",
+        help="With --geometry-copy, attempt bounded local crossing repair on a copy. Requires the untangle extra.",
+    )
+    parser.add_argument(
         "--fix-image-types", action="store_true",
         help="With --geometry-copy, correct verified JPEG/PNG declarations using Pillow",
     )
@@ -480,6 +487,7 @@ def main(argv=None):
             strict=args.strict,
             review=args.review,
             geometry_copy=args.geometry_copy,
+            untangle=args.untangle,
             fix_image_types=args.fix_image_types,
             lang=args.lang,
         )
@@ -503,6 +511,8 @@ def main(argv=None):
         pair = result["geometry_copy"]
         if not args.json:
             print("Geometry copy:", pair["status"], pair["geometry_path"] or ", ".join(pair["blockers"]))
+            if pair.get("review_geometry_path"):
+                print("Review only:", pair["review_geometry_path"], pair["review_render_path"])
             if pair["render_path"]:
                 print("Render copy:", pair["render_path"])
         return 0 if pair["status"] == "ready" else 1

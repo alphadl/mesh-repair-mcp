@@ -125,7 +125,7 @@ def list_agent_tools(*, allow_code_execution=False):
             "the exact sequence and non-index payload. Inspect candidate.residual_risks. "
             "See candidate.face_changes for zero-based removals and a full CSV path when truncated. "
             "For closed geometry require strict=true and delivery_status=ready. "
-            "For an authorized seam reconstruction use geometry_copy=true alone, then "
+            "For an authorized seam reconstruction use geometry_copy=true. Add untangle=true only for requested local crossing repair. Then "
             "require geometry_copy.status=ready and geometry_copy.geometry_path for the closed copy. "
             "Check appearance and printability separately.",
             {
@@ -134,6 +134,10 @@ def list_agent_tools(*, allow_code_execution=False):
                 "geometry_copy": {
                     **boolean, "default": False,
                     "description": "For one static primitive, verify exact UV or normal seams. Write a render GLB and separately verified geometry GLB. Excludes strict, review and repair.",
+                },
+                "untangle": {
+                    **boolean, "default": False,
+                    "description": "Only with geometry_copy and the untangle extra. Move local positions on a static copy, preserve UVs and texture bytes, and recheck the whole mesh. Never deliver review-only paths.",
                 },
                 "fix_image_types": {
                     **boolean, "default": False,
@@ -862,6 +866,8 @@ def _glb_follow_up(result, arguments):
         result["next_step"] = (
             "Use geometry_copy.geometry_path only for closed geometry. Inspect the render copy separately."
             if result["geometry_copy"]["status"] == "ready" else
+            "Inspect the review-only pair and geometry_copy.untangle.metrics. Do not deliver it."
+            if result["geometry_copy"].get("review_geometry_path") else
             "Geometry was withheld. Inspect geometry_copy.blockers. A render copy alone cannot clear this check."
         )
         return

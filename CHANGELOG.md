@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.14.0 · 2027-01-01
+
+- Repair local self-intersections on eligible static GLBs with `mesh-repair glb model.glb --geometry-copy --untangle` or `geometry_copy=true` and `untangle=true` on `mesh_glb_audit`. Install the optional `mesh-repair-mcp[untangle]` extra. [Run the textured sample](https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.0/docs/glb.md#repair-local-crossings).
+- Keep the source intact, move UV seam duplicates together and preserve render indices, materials and texture bytes. Check the complete proposed surface with libigl/CGAL and the saved geometry with the NumPy verifier. Report maximum displacement, face normal changes and principal stretches. Over-limit pairs receive review-only filenames and a nonzero CLI exit.
+- [Replay the 37 original seam candidates](https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.0/benchmarks/generated/untangle.md). All 25 previous pairs kept their hashes. All 143 crossings on the other 12 cleared, 11 passed the shape limits and one face of model 096 stayed in review. The combined result is 36 ready pairs out of 37 screened files.
+
 ## 0.13.0 · 2027-01-01
 
 - Request `mesh-repair glb model.glb --geometry-copy` or `geometry_copy=true` on `mesh_glb_audit`. For eligible split seams, keep render indices, UVs and textures intact in `render.glb` and write a separate `geometry.glb`. The render copy includes a verified `EXT_mesh_manifold` mapping.

@@ -109,7 +109,7 @@ def _stage(path, payload):
     return parse(saved), sha256(saved).hexdigest()
 
 
-def _reopen_geometry(asset, mapped, stage, result):
+def _reopen_geometry(asset, mapped, stage, result, *, max_pairs=8):
     from .glb import _strict_verification
 
     reopened, digest = _stage(stage, _geometry_payload(asset, mapped))
@@ -133,7 +133,7 @@ def _reopen_geometry(asset, mapped, stage, result):
     if readback["risks"]:
         result["blockers"].append("geometry_readback_risks")
         return
-    verification = _strict_verification(reopened, "geometry_copy", digest)
+    verification = _strict_verification(reopened, "geometry_copy", digest, max_pairs=max_pairs)
     result["verification"] = verification
     result["status"] = verification["status"]
     if verification["status"] != "ready":
@@ -142,10 +142,10 @@ def _reopen_geometry(asset, mapped, stage, result):
         result["blockers"].append(issue)
 
 
-def _plan(asset, report, context, result):
+def _plan(asset, report, context, result, *, untangle=False):
     blockers = result["blockers"]
     raw, grouped = report["indexed"], report["positions"]
-    if not raw["boundary"]:
+    if not raw["boundary"] and not untangle:
         blockers.append("no_indexed_boundary")
     for name, stats in (("indexed", raw), ("positions", grouped)):
         if stats["vertex_links"]["status"] != "complete":
@@ -167,7 +167,8 @@ def _plan(asset, report, context, result):
     return mapped
 
 
-def geometry_copy(asset, original, source, directory, report, context, fix_image_types, written):
+def geometry_copy(asset, original, source, directory, report, context, fix_image_types, written,
+                  *, untangle=False):
     """Stage both artifacts. A failed geometry check never publishes the geometry."""
     from .glb import _read, _scope_blocker
     from .glb_render import render_payload
@@ -179,24 +180,61 @@ def geometry_copy(asset, original, source, directory, report, context, fix_image
         seams=dict(coverage="not_checked", checked_pairs=0),
         fix_image_types=fix_image_types,
     )
+    if untangle:
+        from .glb_untangle import MAX_PAIRS, propose
+
+        repair = result["untangle"] = dict(status="not_attempted")
+        result.update(review_geometry_path=None, review_render_path=None,
+                      review_geometry_sha256=None, review_render_sha256=None)
     reason = _scope_blocker(asset, True)
     if reason:
         result["blockers"].append(reason)
         return result
-    mapped = _plan(asset, report, context, result)
+    mapped = _plan(asset, report, context, result, untangle=untangle)
     with TemporaryDirectory(dir=directory) as temp:
         geometry = Path(temp) / "geometry.glb"
         render = Path(temp) / "render.glb"
+        review_only = False
+        adjusted = False
         if mapped is not None:
-            _reopen_geometry(asset, mapped, geometry, result)
-        ready = result["status"] == "ready"
-        if not ready and not (fix_image_types and asset.image_mismatches):
+            _reopen_geometry(asset, mapped, geometry, result, max_pairs=MAX_PAIRS if untangle else 8)
+        if untangle and result["status"] == "ready":
+            repair.update(status="not_needed", before_pairs=0)
+        if untangle and result["blockers"] == ["self_intersections_fail"]:
+            before = result["verification"]
+            proposal = propose(asset, before["self_intersections"], repair)
+            if proposal is None:
+                result["blockers"].append(repair["reason"])
+            else:
+                # Stage a fresh pair. Do not publish the intersecting input
+                # geometry, even if other readback checks on it passed.
+                new_asset, new_bytes = proposal
+                stage = Path(temp) / "repaired.glb"
+                retry = dict(status="failed", blockers=[], verification=None)
+                _reopen_geometry(new_asset, mapped, stage, retry)
+                if retry["status"] != "ready":
+                    repair.update(status="failed", reason="geometry_recheck_failed")
+                    result["blockers"].append(repair["reason"])
+                else:
+                    adjusted = True
+                    asset, original, geometry = new_asset, new_bytes, stage
+                    result.update(retry)
+                    result["readback"]["reference"] = "adjusted_render"
+                    review_only = not repair["metrics"]["passes"]
+                    repair.update(status="needs_review" if review_only else "repaired", after_pairs=0)
+                    if review_only:
+                        result.update(status="needs_review", blockers=["fidelity_limit_exceeded"])
+        paired = result["status"] == "ready" or review_only
+        if not paired and not (fix_image_types and asset.image_mismatches):
             return result
         payload, evidence = render_payload(
-            asset, original, mapped if ready else None, fix_image_types=fix_image_types
+            asset, original, mapped if paired else None, fix_image_types=fix_image_types
         )
+        if adjusted:
+            evidence.update(attributes_equal=False, non_position_attributes_equal=True,
+                            position_changed=True)
         reopened, digest = _stage(render, payload)
-        if ready and not _manifold(reopened):
+        if paired and not _manifold(reopened):
             raise ValueError("Missing verified manifold mapping in render copy")
         if fix_image_types and reopened.image_mismatches:
             raise ValueError("Unresolved image declarations after readback")
@@ -207,9 +245,12 @@ def geometry_copy(asset, original, source, directory, report, context, fix_image
             (render, "render", digest),
             (geometry, "geometry", (result["verification"] or {}).get("sha256")),
         ):
-            if key == "geometry" and not ready:
+            if key == "geometry" and not paired:
                 continue
-            target = directory / staged.name
+            name = ("review-" if review_only else "") + key + ".glb"
+            if review_only:
+                key = "review_" + key
+            target = directory / name
             os.link(staged, target)
             written.append(target)
             result[key + "_path"] = str(target)

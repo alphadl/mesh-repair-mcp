@@ -45,13 +45,57 @@ Require `geometry_copy.status == "ready"` and use `geometry_copy.geometry_path`.
 **Optional image correction.** Install the extra in the environment running the tool and opt in explicitly.
 
 ```sh
-python -m pip install 'mesh-repair-mcp[textures]==0.13.0'
+python -m pip install 'mesh-repair-mcp[textures]==0.14.0'
 mesh-repair glb model.glb --geometry-copy --fix-image-types --out-dir corrected
 ```
 
 For MCP, add `"fix_image_types": true` to the call above. This requires `geometry_copy`. For supported mismatches the tool fully decodes the embedded JPEG or PNG and corrects its declaration without re-encoding the image. A successful correction can produce a render-only copy when geometry is blocked. The extension is only added for a verified pair.
 
 [Explore 100 original files](https://liamding.cc/mesh-repair-mcp/seams/) · [Reproduce the Blender comparisons](../benchmarks/generated/README.md#seam-reconstruction-in-013)
+
+## Repair local crossings
+
+A verified seam map can still leave the surface intersecting itself. Add `--untangle` to allow bounded local position edits on a separate copy. Run the following example in a fresh directory.
+
+```sh
+python -m pip install 'mesh-repair-mcp[untangle]==0.14.0'
+mesh-repair glb-demo --out local-demo
+mesh-repair glb local-demo/crossing.glb --geometry-copy --untangle --out-dir checked
+```
+
+Open `checked/report.html`. The sample has three crossing pairs. Compare it with a second run without `--untangle` in a different output directory. The source file stays untouched.
+
+For a GLB-only MCP server, use `uvx --from 'mesh-repair-mcp[untangle]==0.14.0' mesh-repair-mcp --glb` or install the extra in the server's Python environment. Call `mesh_glb_audit` with absolute paths.
+
+```json
+{
+  "input_path": "/data/asset.glb",
+  "out_dir": "/data/checked",
+  "geometry_copy": true,
+  "untangle": true
+}
+```
+
+Add `fix_image_types=true` for supported image declaration mismatches. The extra includes Pillow. The default audit, Auto and seam-only commands never request local position edits. Use this mode separately from `review`, `repair` and `strict`.
+
+### Read the copy verdict
+
+| `geometry_copy.status` | What to do |
+| --- | --- |
+| `ready` | Use `geometry_path` for the closed geometry. Use `render_path` for the textured surface. Review appearance separately. |
+| `needs_review` with `review_geometry_path` | Both files passed the geometry checks but a local shape limit was exceeded. Inspect `review-geometry.glb` and `review-render.glb` manually. The normal delivery paths are empty. |
+| Other outcomes | Check `blockers` and `untangle.reason`. An image correction alone may still create a render copy. No repaired geometry is authorized. |
+
+The CLI exits 0 for a ready pair, 1 for a withheld or review-only result and 2 for a command error. The outer report describes the original. The copy's `verification.status` describes its geometric checks alone. Always use `geometry_copy.status` as the final gate. The `readback` compares the two copies with each other. To measure change from the source, read `geometry_copy.untangle.metrics`.
+
+### What the solver checks
+
+1. Verify the input as one opaque indexed static triangle primitive. Check split boundaries and closed oriented vertex links. Already closed indexed meshes can also enter this mode. Only attempt a move after a complete search identifies ordinary crossings or crossings at a shared vertex. Incomplete searches, coplanar contacts and ambiguous matches are withheld. Position edits require an identity transform and no authored normal or tangent attributes.
+2. Group identical coordinates and move each UV split together. Search for local positions using signed tetrahedron volumes and a constrained optimizer. The solver tries at most 320 fits across at most 100,000 faces and 128 reported pairs, with at most 16 movable vertices per local fit. Dense patches can stop earlier. A failed step withholds the proposed repair.
+3. After float32 rounding, compare all affected faces, including neighbors. Each vertex may move at most 0.1% of the original used-vertex bounding-box diagonal. The geometric normal of each face may turn at most 30°. The two principal stretches of its local map must each lie in [0.80, 1.25]. Flipped faces, degenerate geometry or an unresolved crossing invalidate the repair. `over_limit_examples` lists up to 24 zero-based face indices in original order.
+4. Check the complete proposed surface with libigl/CGAL. Reopen the closed copy and independently check topology, vertex links, triangle order and self-intersections with the package's NumPy detector. Read back render indices, UVs, materials, embedded image bytes and the optional manifold mapping. Only positions change among vertex attributes. No triangles are deleted or remeshed.
+
+These limits are conservative workflow choices. Viewport appearance, clearances and manufacturing tolerances still need their own checks. Read the [37-file replay](../benchmarks/generated/untangle.md) and [optional dependency notes](dependencies.md#local-glb-crossing-repair).
 
 ## Run a local inspection
 

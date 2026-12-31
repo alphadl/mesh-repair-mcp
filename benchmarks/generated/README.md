@@ -1,5 +1,7 @@
 # Auditing 100 generated GLBs
 
+[0.14 local crossing repair](untangle.md) revisits the same 37 seam candidates with paired geometry checks and six Blender views per repaired model.
+
 [Explore the results](https://liamding.cc/mesh-repair-mcp/generated/) · [中文报告](https://liamding.cc/mesh-repair-mcp/generated/?lang=zh) · [Measurements](results.json) · [Five-shard run](https://github.com/alphadl/mesh-repair-mcp/actions/runs/51802791859)
 
 **Should an agent fill every open edge it sees?** In 52 of these files, boundary edges disappear when vertices at exactly the same position share an index. All 52 declare UV coordinates. Ten of the 52 also acquire edges with more than two incident faces in that view. Preserve the original indexing and check how an asset uses seams and coincident surfaces before changing it.

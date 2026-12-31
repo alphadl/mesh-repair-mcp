@@ -6,6 +6,7 @@ To try Mesh Repair MCP on a small mesh, start with the [project README](../READM
 
 | I want to… | Read |
 | --- | --- |
+| Repair crossings on textured copies | [Local shape limits and review paths](glb.md#repair-local-crossings) · [37-model replay](../benchmarks/generated/untangle.md) |
 | Preserve GLB textures and reconstruct closed geometry | [Exact seam workflow](glb.md#recover-a-closed-geometry-copy) |
 | Recover known missing faces from an approved solid | [Reference checks and restoration](auto.md#restore-known-missing-faces) |
 | Check the saved mesh in a separate Blender process | [Blender import verification](blender-user-asset.md) |

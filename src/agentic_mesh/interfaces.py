@@ -205,7 +205,8 @@ _GLB_GUIDE = (
     "For closed geometry use strict=true instead, adding repair=true only if authorized. "
     "Require delivery_status=ready for that gate. Check appearance separately. "
     "For separate render and closed geometry GLBs from exact seams, request geometry_copy=true "
-    "alone and require geometry_copy.status=ready for geometry_copy.geometry_path."
+    "and require geometry_copy.status=ready for geometry_copy.geometry_path. "
+    "Only add untangle=true for authorized local crossing repair. Never deliver review-only copies."
 )
 
 

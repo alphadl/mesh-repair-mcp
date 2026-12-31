@@ -32,7 +32,7 @@ Use `mesh-repair setup codex --mode glb` for this one tool, or use Full. The Aut
 | --- | --- | --- |
 | [`mesh_glb_audit`](tool-examples.md#user-content-demo-mesh-glb-audit) | `input_path`, `out_dir` | Compare indexed and position-grouped topology without welding. Use absolute paths and a fresh directory. `review`, `repair` and `strict` default to false. For authorized [index cleanup](glb.md#make-an-index-cleanup-copy-for-review), use `review: true` and inspect `candidate.residual_risks` or `withheld_reason`. Never combine it with strict verification. Use `strict: true` to check vertex links and intersections across instances. For closed geometry require `delivery_status: ready`. `status` covers scoped index checks only. Set `lang` to `en` or `zh`. Review appearance separately. |
 
-For a [separate textured and closed pair](glb.md#recover-a-closed-geometry-copy), set `geometry_copy=true` alone. Require `geometry_copy.status=ready` and use `geometry_copy.geometry_path`. Optional `fix_image_types=true` with this mode needs the textures extra and can return a render-only copy. Both options default to false.
+For a [separate textured and closed pair](glb.md#recover-a-closed-geometry-copy), set `geometry_copy=true`. Require `geometry_copy.status=ready` and use `geometry_copy.geometry_path`. Optional `fix_image_types=true` requires Pillow and can return a render-only copy. Add [`untangle=true`](glb.md#repair-local-crossings) with the untangle extra only for authorized local position edits. Treat `review_geometry_path` and `review_render_path` as inspection files. All three flags default to false.
 
 ## CAD checks
 

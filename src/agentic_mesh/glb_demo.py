@@ -21,7 +21,7 @@ def _texture():
             + chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND", b""))
 
 
-def textured_sample(*, seam=False):
+def textured_sample(*, seam=False, crossing=False):
     """Self-contained static GLB with nonconstant UVs and a four-color texture."""
     pos = [(0, 0, 0), (2, 0, 0), (0, 1, 0), (0, 0, 1.5)]
     uv = [(0, 0), (1, 0), (0, 1), (1, 1)]
@@ -30,6 +30,16 @@ def textured_sample(*, seam=False):
         pos.append(pos[0])
         uv.append((0.5, 0.5))
         indices = [4, *indices[1:12]]
+    if crossing:
+        # A second shell grazes the bottom of the first tetrahedron.
+        # One apex penetrates by 0.0004 units at an interior point of a face.
+        pos = [(0, 0, 0), (2, 0, 0), (0, 1, 0), (0, 0, 1.5),
+               (0, 0, 0), (0.1, 0.1, -1), (1.2, 0.1, -1),
+               (0.1, 0.8, -1), (0.5, 0.3, 0.0004)]
+        uv = [(0, 0), (1, 0), (0, 1), (1, 1), (0.5, 0.5),
+              (0, 0), (1, 0), (0, 1), (1, 1)]
+        base = [0, 2, 1, 0, 1, 3, 0, 3, 2, 1, 2, 3]
+        indices = [4, *base[1:], *(i + 5 for i in base)]
     buf = bytearray()
     views = []
     for raw in (np.array(pos, "<f4").tobytes(), np.array(uv, "<f4").tobytes(),
@@ -45,7 +55,7 @@ def textured_sample(*, seam=False):
         "buffers": [{"byteLength": len(buf)}], "bufferViews": views,
         "accessors": [
             dict(bufferView=0, count=len(pos), componentType=5126, type="VEC3",
-                 min=[0, 0, 0], max=[2, 1, 1.5]),
+                 min=[0, 0, -1 if crossing else 0], max=[2, 1, 1.5]),
             dict(bufferView=1, count=len(pos), componentType=5126, type="VEC2"),
             dict(bufferView=2, count=len(indices), componentType=5123, type="SCALAR"),
         ],
@@ -83,6 +93,8 @@ def run_demo(options):
             stream.write(textured_sample())
         with (root / "seam.glb").open("xb") as stream:
             stream.write(textured_sample(seam=True))
+        with (root / "crossing.glb").open("xb") as stream:
+            stream.write(textured_sample(crossing=True))
         return review(source, root / "review", lang=options.lang, repair=True, as_json=options.json)
     except (OSError, RuntimeError, ValueError, TypeError, OverflowError) as exc:
         if options.json:

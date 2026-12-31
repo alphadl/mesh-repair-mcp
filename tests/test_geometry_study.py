@@ -53,3 +53,22 @@ class TestGeometryStudy(unittest.TestCase):
             if item["shortest_over_longest"] < 0.002:
                 thin.append(item["id"])
         self.assertEqual(thin, [10, 28, 43, 52])
+
+
+class TestLocalRepairStudy(unittest.TestCase):
+    def test_repair_replay_and_fidelity_gate(self):
+        import json
+        from benchmarks.generated.untangle_recount import summarize
+
+        folder = Path(__file__).resolve().parents[1] / "benchmarks" / "generated"
+        data = json.loads((folder / "untangle.json").read_bytes())
+        result = summarize(data)
+        self.assertEqual(result, data["summary"])
+        self.assertEqual(result["status"], dict(unchanged=25, verified=11, review=1, withheld=0))
+        self.assertEqual(result["ready"], 36)
+        self.assertEqual(result["before_pairs"], result["eliminated_pairs"])
+        self.assertEqual(result["views"], 72)
+        # A successful geometry check alone must never promote the outlier.
+        next(row for row in data["rows"] if row["status"] == "review")["status"] = "verified"
+        with self.assertRaises(ValueError):
+            summarize(data)
