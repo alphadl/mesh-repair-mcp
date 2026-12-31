@@ -21,11 +21,15 @@ def _texture():
             + chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND", b""))
 
 
-def textured_sample():
+def textured_sample(*, seam=False):
     """Self-contained static GLB with nonconstant UVs and a four-color texture."""
     pos = [(0, 0, 0), (2, 0, 0), (0, 1, 0), (0, 0, 1.5)]
     uv = [(0, 0), (1, 0), (0, 1), (1, 1)]
     indices = [0, 2, 1, 0, 1, 3, 0, 3, 2, 1, 2, 3, 0, 2, 1]
+    if seam:
+        pos.append(pos[0])
+        uv.append((0.5, 0.5))
+        indices = [4, *indices[1:12]]
     buf = bytearray()
     views = []
     for raw in (np.array(pos, "<f4").tobytes(), np.array(uv, "<f4").tobytes(),
@@ -40,9 +44,9 @@ def textured_sample():
         "nodes": [{"mesh": 0}], "meshes": [{"primitives": [prim]}],
         "buffers": [{"byteLength": len(buf)}], "bufferViews": views,
         "accessors": [
-            dict(bufferView=0, count=4, componentType=5126, type="VEC3",
+            dict(bufferView=0, count=len(pos), componentType=5126, type="VEC3",
                  min=[0, 0, 0], max=[2, 1, 1.5]),
-            dict(bufferView=1, count=4, componentType=5126, type="VEC2"),
+            dict(bufferView=1, count=len(pos), componentType=5126, type="VEC2"),
             dict(bufferView=2, count=len(indices), componentType=5123, type="SCALAR"),
         ],
         "images": [{"bufferView": 3, "mimeType": "image/png"}],
@@ -77,6 +81,8 @@ def run_demo(options):
         source = root / "textured.glb"
         with source.open("xb") as stream:
             stream.write(textured_sample())
+        with (root / "seam.glb").open("xb") as stream:
+            stream.write(textured_sample(seam=True))
         return review(source, root / "review", lang=options.lang, repair=True, as_json=options.json)
     except (OSError, RuntimeError, ValueError, TypeError, OverflowError) as exc:
         if options.json:

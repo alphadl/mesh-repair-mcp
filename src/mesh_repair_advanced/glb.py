@@ -302,7 +302,8 @@ def _candidate(asset, directory, strict, report, review, source_hash, source_ids
 
 
 def run_glb(
-    input_path, out_dir=None, *, repair=False, strict=False, review=False, lang="en"
+    input_path, out_dir=None, *, repair=False, strict=False, review=False, lang="en",
+    geometry_copy=False, fix_image_types=False,
 ):
     """Inspect a local static GLB. No mode publishes a production-ready artifact."""
     if type(repair) is not bool or type(strict) is not bool or lang not in ("en", "zh"):
@@ -313,6 +314,12 @@ def run_glb(
         raise ValueError("Expected a boolean review flag")
     if review and strict:
         raise ValueError("review and strict are mutually exclusive")
+    if type(geometry_copy) is not bool or type(fix_image_types) is not bool:
+        raise ValueError("Expected boolean geometry_copy and fix_image_types flags")
+    if geometry_copy and (repair or review or strict):
+        raise ValueError("geometry_copy is a separate workflow from repair, review and strict")
+    if fix_image_types and not geometry_copy:
+        raise ValueError("fix_image_types requires geometry_copy")
     repair = repair or review
     source = _local_path(input_path)
     if source.suffix.lower() != ".glb":
@@ -321,7 +328,8 @@ def run_glb(
     digest = sha256(asset_bytes).hexdigest()
     asset = parse(asset_bytes)
     source_ids = {} if repair else None
-    report, preview = audit(asset, defect_ids=source_ids)
+    context = {} if geometry_copy else None
+    report, preview = audit(asset, defect_ids=source_ids, seam_context=context)
     risks = report["risks"]
     status = "pass"
     if risks:
@@ -385,7 +393,8 @@ def run_glb(
             scope="static_triangle_edge_incidence_vertex_links_and_index_cleanup",
             strict=strict,
             review=review,
-            review_eligible=not repair
+            review_eligible=not geometry_copy
+            and not repair
             and not strict
             and _review_eligible(asset, report),
             delivery_scope="index_cleanup_review"
@@ -403,6 +412,14 @@ def run_glb(
         if candidate:
             sample = [e["vertex_ids"] for e in candidate["face_changes"]["rows"]]
             preview["removed"] = asset.parts[0].vertices[sample]
+        if geometry_copy:
+            from .glb_geometry import geometry_copy as build_copy
+
+            report["geometry_copy"] = build_copy(
+                asset, asset_bytes, source, directory, report, context, fix_image_types, written
+            )
+            if sha256(_read(source)).hexdigest() != digest:
+                raise ValueError("Source changed during seam verification")
         html = render(report, preview, lang)
         with json_path.open("x", encoding="utf-8") as stream:
             written.append(json_path)
@@ -444,6 +461,14 @@ def main(argv=None):
         action="store_true",
         help="Require closed geometry, manifold vertex links and a complete intersection check",
     )
+    parser.add_argument(
+        "--geometry-copy", action="store_true",
+        help="Verify all split boundaries and write separate render and closed geometry GLBs",
+    )
+    parser.add_argument(
+        "--fix-image-types", action="store_true",
+        help="With --geometry-copy, correct verified JPEG/PNG declarations using Pillow",
+    )
     parser.add_argument("--lang", choices=("en", "zh"), default="en")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -454,6 +479,8 @@ def main(argv=None):
             repair=args.repair,
             strict=args.strict,
             review=args.review,
+            geometry_copy=args.geometry_copy,
+            fix_image_types=args.fix_image_types,
             lang=args.lang,
         )
     except (ValueError, OSError) as exc:
@@ -464,12 +491,21 @@ def main(argv=None):
         return 2
     if args.json:
         print(json.dumps(result, allow_nan=False))
+    elif args.geometry_copy:
+        print("Source:", result["source_status"], "·", result["report_html"])
     else:
         print(
             f"{result['status']} · geometry: {result['delivery_status']} · {result['report_html']}"
         )
         if result["candidate"]:
             print("Review only:", result["candidate"]["path"])
+    if args.geometry_copy:
+        pair = result["geometry_copy"]
+        if not args.json:
+            print("Geometry copy:", pair["status"], pair["geometry_path"] or ", ".join(pair["blockers"]))
+            if pair["render_path"]:
+                print("Render copy:", pair["render_path"])
+        return 0 if pair["status"] == "ready" else 1
     if args.strict:
         return 0 if result["delivery_status"] == "ready" else 1
     return 0 if result["status"] in ("pass", "repaired") else 1

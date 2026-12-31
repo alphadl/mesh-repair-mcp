@@ -6,6 +6,7 @@ import numpy as np
 
 from mesh_repair_advanced.bores import _compare, evaluate_bores
 from mesh_repair_advanced.models import MeshData
+from mesh_repair_advanced.plans import corrections
 from mesh_repair_advanced.verification import verify_mesh
 
 
@@ -92,6 +93,22 @@ class BoreSamplingTests(unittest.TestCase):
         self.assertEqual(check["lower_spacing"], 30)
         self.assertAlmostEqual(check["upper_spacing"], 30.000002)
         self.assertEqual(check["measured_spacing"], check["upper_spacing"])
+        report = {"failed_checks": ["holes"], "unknown_checks": [],
+                  "checks": {"holes": dict(check, measurements=fits)}}
+        edits = corrections(report, {"expected_holes": targets[::-1]})
+        self.assertEqual([e["rim"] for e in edits], ["upper", "upper"])
+        self.assertEqual([e["measured"] for e in edits], [m["upper_rim"]["center"] for m in fits])
+
+    def test_cad_corrections_choose_the_controlling_rim_per_parameter(self):
+        target = {"center": [0, 0], "diameter": 5, "tolerance": 1e-6}
+        fits = [{"center": [0, 0], "diameter": 5.000002,
+                 "upper_rim": {"center": [0, 2e-6], "diameter": 5}}]
+        check = _compare(fits, [], [target], None)
+        report = {"failed_checks": ["holes"], "unknown_checks": [],
+                  "checks": {"holes": dict(check, measurements=fits)}}
+        edits = corrections(report, {"expected_holes": [target]})
+        self.assertEqual([(e["rim"], e["measured"]) for e in edits],
+                         [("upper", [0, 2e-6]), ("lower", 5.000002)])
 
     def test_matching_nominal_rims_do_not_excuse_bad_walls(self):
         for defect in ("outer", "dent", "tilt", "taper"):

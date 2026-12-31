@@ -169,6 +169,50 @@ def _intersection_evidence(checks, tr):
     )
 
 
+def _geometry_section(pair, tr):
+    if not pair:
+        return ""
+    parts = [
+        "<h2>" + tr("Geometry copy", "几何副本") + " · " + escape(pair["status"]) + "</h2>",
+        "<p>" + tr(
+            "This verdict applies to geometry.glb only. Review appearance, design and printability separately.",
+            "该结论仅适用于 geometry.glb。外观、设计和可打印性需另行检查。",
+        ) + "</p>",
+    ]
+    seams = pair["seams"]
+    if seams["coverage"] == "complete":
+        parts.append("<p>" + tr(
+            f'Checked all {seams["checked_pairs"]:,} boundary pairs. UV splits {seams["uv_split"]:,}, normal splits {seams["normal_split"]:,}, unexplained {seams["unclassified"]:,}.',
+            f'已检查全部 {seams["checked_pairs"]:,} 对边界。UV 差异 {seams["uv_split"]:,} 对，法线差异 {seams["normal_split"]:,} 对，未解释 {seams["unclassified"]:,} 对。',
+        ) + "</p>")
+    if pair["blockers"]:
+        parts.append("<p>" + tr("Geometry withheld", "未输出几何副本") + " · " +
+                     escape(", ".join(pair["blockers"])) + "</p>")
+    for key in ("geometry", "render"):
+        if pair[key + "_path"]:
+            name = key + ".glb"
+            parts.append(f'<p><a href="{name}" download>{name}</a> · '
+                         f'<small>SHA-256　{pair[key + "_sha256"]}</small></p>')
+    if pair["render"]:
+        count = pair["render"]["image_types_fixed"]
+        parts.append("<p>" + tr(
+            f'Render indices, attributes, materials and texture bytes match the input. Corrected image declarations {count}.',
+            f'渲染索引、顶点属性、材质及纹理字节均与输入一致。修正图像格式声明 {count} 处。',
+        ) + "</p>")
+    if pair["readback"]:
+        n = pair["readback"]["indexed"]["faces"]
+        parts.append("<p>" + tr(
+            f'All {n:,} triangles retained in order. Maximum corner displacement 0.',
+            f'按原顺序保留全部 {n:,} 个三角面，最大角点位移为零。',
+        ) + "</p>")
+    if pair["verification"]:
+        checks = pair["verification"]["self_intersections"]
+        parts.append("<p>" + tr("Self-intersections", "自交检查") + " · " +
+                     checks["status"] + " · " + checks["coverage"] + "</p>")
+        parts.append(_intersection_evidence(checks, tr))
+    return "".join(parts)
+
+
 def render(report, preview, lang):
     def tr(en, zh):
         return zh if lang == "zh" else en
@@ -220,7 +264,10 @@ def render(report, preview, lang):
         for name, axes in [("XY", [0, 1]), ("XZ", [0, 2]), ("YZ", [1, 2])]
     )
     reason = report["withheld_reason"]
-    if report["candidate"]:
+    pair = report.get("geometry_copy")
+    if pair:
+        action = tr("The original file was kept.", "已保留原文件。")
+    elif report["candidate"]:
         c = report["candidate"]
         removed = c["removed_faces"]
         action = tr(
@@ -296,6 +343,12 @@ def render(report, preview, lang):
             "请使用 --strict 复核顶点闭环并检查自交。",
         )
     gate = tr("Closed geometry", "闭合几何验收")
+    if pair:
+        gate = tr("Source · indexed geometry", "原件 · 原始索引几何")
+        detail = tr(
+            "Source inspection and the separate geometry copy have independent verdicts.",
+            "原始索引检查与几何副本的验收结论分别列出。",
+        )
     changes = ""
     if review:
         gate = tr("Review only · index cleanup", "仅供审阅 · 索引清理")
@@ -378,6 +431,7 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
         status
     }</strong><h1>{escape(report["source_name"])}</h1>
 <small>SHA-256　{report["source_sha256"]}</small></header>
+{_geometry_section(pair, tr)}
 <h2>{gate} · {report["delivery_status"]}</h2>
 <p>{escape(detail)}</p>
 {evidence}
@@ -390,8 +444,8 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
 <tbody>{"".join(rows)}</tbody></table>
 <p>{
         tr(
-            "Grouping is a diagnostic simulation. Boundary loss alone cannot distinguish UV seams, hard edges and coincident parts.",
-            "坐标分组仅用于模拟。仅凭边界消失无法区分 UV 接缝、硬边与重合部件。",
+            "This table simulates grouping without editing the source. Boundary loss alone cannot distinguish UV seams, hard edges and coincident parts.",
+            "此表模拟坐标分组，原件保持不变。仅凭边界消失无法区分 UV 接缝、硬边与重合部件。",
         )
     }</p>
 <h2>{tr("Non-manifold vertex changes", "非流形顶点变化")}</h2>

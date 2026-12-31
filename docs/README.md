@@ -6,6 +6,7 @@ To try Mesh Repair MCP on a small mesh, start with the [project README](../READM
 
 | I want to… | Read |
 | --- | --- |
+| Preserve GLB textures and reconstruct closed geometry | [Exact seam workflow](glb.md#recover-a-closed-geometry-copy) |
 | Recover known missing faces from an approved solid | [Reference checks and restoration](auto.md#restore-known-missing-faces) |
 | Check the saved mesh in a separate Blender process | [Blender import verification](blender-user-asset.md) |
 | Find the right package for each file type | [Dependencies](dependencies.md) |

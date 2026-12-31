@@ -1,5 +1,5 @@
 [project]
 name = "mesh-repair-desktop"
-version = "0.12.1"
+version = "0.13.0"
 requires-python = ">=3.10"
-dependencies = ["mesh-repair-mcp==0.12.1"]
+dependencies = ["mesh-repair-mcp==0.13.0"]

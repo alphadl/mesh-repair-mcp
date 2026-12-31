@@ -4,6 +4,44 @@
 
 **Should an agent fill every open edge it sees?** In 52 of these files, boundary edges disappear when vertices at exactly the same position share an index. All 52 declare UV coordinates. Ten of the 52 also acquire edges with more than two incident faces in that view. Preserve the original indexing and check how an asset uses seams and coincident surfaces before changing it.
 
+## Seam reconstruction in 0.13
+
+[Browse the cases](https://liamding.cc/mesh-repair-mcp/seams/) · [All 100 records](geometry-0.13.0.json) · [Use the tool](../../docs/glb.md#recover-a-closed-geometry-copy)
+
+We ran the installed 0.13.0 wheel on all 100 unchanged 3D Arena GLBs, with both `geometry_copy` and `fix_image_types` enabled. Input IDs and SHA-256 values match the [original study](study.json) and [vertex-link inventory](vertex-links.json). The groups were defined from those earlier measurements.
+
+| Screen | Files | Result |
+| --- | ---: | --- |
+| Indexed boundaries remain after grouping, or none to start with | 48 | No geometry emitted |
+| Boundaries disappear but other topology defects remain | 15 | No geometry emitted |
+| Closed, clean grouped topology | 37 | 25 ready, 12 withheld for self-intersections |
+
+The earlier diagnostic sampled 37,888 edge pairs across the 37 candidates. This pass inspected all 313,224 pairs. UV splits explained 313,223 and one had a normal split alone. For the 25 ready files, 435,426 indexed boundary edges became zero in the geometry copies. All 2,020,648 oriented triangles retained their original positions and order. An independent raw reader compared triangle corners, verified paired edges and matched connectivity to the render mapping. The package's full floating-point intersection test ran on reopened geometry. For example, file 000 had at least three violations despite closed grouped topology.
+
+We checked 38 render copies, including 13 image-declaration-only outputs. Across 76 embedded textures we compared payload hashes and decoded RGBA hashes, alongside index arrays, vertex attributes and material data. We corrected 34 incorrect image declarations without re-encoding. Blender 4.3.2 imported the source and copy with both textures loaded. In a fixed orthographic view per pair, Cycles CPU at four samples produced zero changed RGBA pixels across 38 pairs of 192 × 192 images. This checks one camera and lighting setup per model. It cannot certify other renderers, hidden surfaces or design intent. The 25 of 37 result applies to this screen and corpus only.
+
+Recount the checked-in evidence offline with the standard library.
+
+```sh
+python benchmarks/generated/recount_geometry.py benchmarks/generated/geometry-0.13.0.json
+```
+
+For a fresh run, use Python 3.12, Blender 4.3.2 on PATH and the pinned [3D Arena outputs](https://huggingface.co/datasets/3d-arena/3d-arena/tree/7ccea51c54a516056d45e089d0436b39dd7d8dd0/outputs). Save each original as its zero-padded inventory ID from `000.glb` to `099.glb`. The runner rejects mismatched inputs. Render hashes can depend on the environment, so compare each pair within one run.
+
+```sh
+python -m pip install 'mesh-repair-mcp[textures]==0.13.0' numpy==2.3.5 Pillow==13.0.0
+python -I benchmarks/generated/geometry_trial.py --originals /path/to/originals --output replay.json
+python benchmarks/generated/recount_geometry.py replay.json
+```
+
+For a separate format check, add `--work retained` to the replay command, using a new directory. Install `gltf-validator@2.0.0-dev.3.10` in a temporary Node project and run the following from the repository root on Linux or macOS.
+
+```sh
+NODE_PATH=/path/to/project/node_modules node benchmarks/generated/validate_geometry.cjs replay.json /path/to/originals retained
+```
+
+Of the 38 matched originals, 34 had an `INVALID_URI` error. All 63 outputs had zero validator errors. Those 34 render copies retained the same warnings about embedded image URIs and material alpha cutoff. The validator does not understand `EXT_mesh_manifold`. The independent reader above checks its mapping.
+
 ## Version 0.8 whole-file verification
 
 [Inspect individual files](https://liamding.cc/mesh-repair-mcp/verification/) · [中文结果](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh) · [Measurements](study.json) · [GLB run](https://github.com/alphadl/mesh-repair-mcp/actions/runs/51814423226) · [Search run](https://github.com/alphadl/mesh-repair-mcp/actions/runs/51814355204)

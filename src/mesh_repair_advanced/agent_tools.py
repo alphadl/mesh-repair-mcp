@@ -125,10 +125,20 @@ def list_agent_tools(*, allow_code_execution=False):
             "the exact sequence and non-index payload. Inspect candidate.residual_risks. "
             "See candidate.face_changes for zero-based removals and a full CSV path when truncated. "
             "For closed geometry require strict=true and delivery_status=ready. "
+            "For an authorized seam reconstruction use geometry_copy=true alone, then "
+            "require geometry_copy.status=ready and geometry_copy.geometry_path for the closed copy. "
             "Check appearance and printability separately.",
             {
                 "input_path": {**text, "description": "Absolute local GLB path."},
                 "out_dir": {**text, "description": "New absolute report directory."},
+                "geometry_copy": {
+                    **boolean, "default": False,
+                    "description": "For one static primitive, verify exact UV or normal seams. Write a render GLB and separately verified geometry GLB. Excludes strict, review and repair.",
+                },
+                "fix_image_types": {
+                    **boolean, "default": False,
+                    "description": "Only with geometry_copy. Verify JPEG/PNG decoding with Pillow and correct declarations on a render copy, even if geometry is withheld.",
+                },
                 "review": {
                     **boolean, "default": False,
                     "description": "Write a checked copy for human review if eligible. The original stays intact. Other issues may remain. Never grants delivery. Incompatible with strict.",
@@ -848,6 +858,13 @@ def _build(manager, code, parent_build_id=None, label=None):
 
 def _glb_follow_up(result, arguments):
     """Offer an opt-in copy only after inspection. Never relax a strict request."""
+    if arguments.get("geometry_copy"):
+        result["next_step"] = (
+            "Use geometry_copy.geometry_path only for closed geometry. Inspect the render copy separately."
+            if result["geometry_copy"]["status"] == "ready" else
+            "Geometry was withheld. Inspect geometry_copy.blockers. A render copy alone cannot clear this check."
+        )
+        return
     if arguments.get("strict"):
         return
     if arguments.get("review"):
@@ -994,6 +1011,14 @@ def dispatch_agent_tool(
                 "copy": {k: summary(v) for k, v in changes["copy"].items()}
                 if changes["copy"] else None,
             }
+            if "geometry_copy" in report:
+                pair = result["geometry_copy"] = dict(report["geometry_copy"])
+                if pair["verification"]:
+                    verified = pair["verification"]
+                    pair["verification"] = dict(verified, self_intersections={
+                        k: v for k, v in verified["self_intersections"].items()
+                        if k not in ("pairs", "limitations")
+                    })
             _glb_follow_up(result, args)
             result["seams"] = {
                 key: value for key, value in report["seams"].items() if key != "examples"

@@ -131,7 +131,9 @@ def dependency_report(backend="numpy"):
                 "output": ["glb"],
                 "scope": (
                     "Static GLB reports by default. Explicit review or repair may write "
-                    "a separate index-cleanup copy if eligible."
+                    "a separate index-cleanup copy if eligible. geometry_copy requests "
+                    "a verified seam reconstruction. Correcting JPEG/PNG declarations "
+                    "also requires the textures extra (Pillow>=11.2)."
                 ),
             },
         },

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.13.0 · 2027-01-01
+
+- Request `mesh-repair glb model.glb --geometry-copy` or `geometry_copy=true` on `mesh_glb_audit`. For eligible split seams, keep render indices, UVs and textures intact in `render.glb` and write a separate `geometry.glb`. The render copy includes a verified `EXT_mesh_manifold` mapping.
+- Check every candidate seam, preserve triangle order and coordinates, reopen the geometry and require closed vertex links and a complete, clear self-intersection check. The source verdict stays separate. [Workflow and limits](https://github.com/alphadl/mesh-repair-mcp/blob/v0.13.0/docs/glb.md#recover-a-closed-geometry-copy)
+- With the optional textures extra, add `--fix-image-types` to correct verified JPEG/PNG declarations on a copy without re-encoding images. This can produce a render-only copy when geometry is withheld.
+- [Replay 100 original GLBs](https://github.com/alphadl/mesh-repair-mcp/blob/v0.13.0/benchmarks/generated/README.md#seam-reconstruction-in-013). Of 37 candidates, 25 passed and 12 had self-intersections. All 38 render copies matched the source pixels in one fixed Blender view each.
+- For two independently fitted bore rims, report the end responsible for each CAD correction and its measured value.
+
 ## 0.12.1 · 2026-12-31
 
 - Preserve high-precision STL coordinates during STL repair. Use round-trip ASCII when binary float32 would move vertices. Auto reports the encoding and maximum displacement and withholds a changed surface on readback.

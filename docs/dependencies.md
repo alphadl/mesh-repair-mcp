@@ -16,7 +16,7 @@ The Full MCP catalog exposes `mesh_capabilities`. Pass `{"backend":"numpy"}` to 
 | `mesh_open` and preview CLI | Plain triangle OBJ, STL, geometry NPZ and mesh JSON | Preview export writes OBJ, NPZ or JSON |
 | `mesh_auto_repair` | Plain triangle OBJ, STL and geometry NPZ | Same inputs with extras |
 | `mesh_check` | Plain triangle OBJ, STL and geometry NPZ | The assets extra can also triangulate polygonal OBJ and read PLY, GLB and glTF geometry |
-| `mesh_glb_audit` and `mesh-repair glb` | [Static GLB reports](glb.md) by default | Explicit review or repair may write a separate index-cleanup copy when eligible, with no extra required |
+| `mesh_glb_audit` and `mesh-repair glb` | [Static GLB reports](glb.md) by default | Explicit review or repair may write a separate index-cleanup copy when eligible, with no extra required. [Seam reconstruction](glb.md#recover-a-closed-geometry-copy) uses the base install. Only optional JPEG/PNG correction needs `[textures]` and Pillow 11.2 or newer |
 | `mesh_file_inspect`, `mesh_repair`, `mesh_fix`, Python sessions and [manifest evaluation](asset-evaluation.md) | STL and geometry NPZ | The assets extra reads GLB, glTF, OBJ and PLY |
 | `mesh_session_export` and `mesh_repair` output | STL and geometry NPZ | The assets extra writes GLB, OBJ and PLY. Use GLB for a single-file result |
 | `mesh_deliver` | STL and geometry NPZ | Same outputs with extras |

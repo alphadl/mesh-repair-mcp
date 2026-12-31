@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[![PyPI v0.12.0](https://img.shields.io/badge/PyPI-v0.12.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.12.0/)
+[![PyPI v0.12.1](https://img.shields.io/badge/PyPI-v0.12.1-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.12.1/)
 [![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
 [![Official MCP Registry listing for io.github.alphadl/mesh-repair-mcp](https://img.shields.io/badge/MCP-Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![Mesh Repair MCP STL Check on GitHub Marketplace](https://img.shields.io/badge/Marketplace-2088FF?logo=github&logoColor=white)](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check)
@@ -40,16 +40,16 @@ See how exact position grouping changed vertex links on the same 100 GLBs.
 Start with a local STL, plain triangle OBJ or geometry NPZ. Auto keeps the original and writes an offline report. By default it cleans up duplicate or degenerate faces and corrects winding. Open edges stay open.
 
 ```sh
-uvx --from mesh-repair-mcp==0.12.1 mesh-repair auto part.stl
+uvx --from mesh-repair-mcp==0.13.0 mesh-repair auto part.stl
 ```
 
-**In 0.12.1** STL repairs preserve high-precision coordinates with [ASCII fallback and readback checks](docs/auto.md#scope-and-safeguards). Check and Auto now agree on reference limits and reject self-comparisons. [Release notes](CHANGELOG.md)
+**New in 0.13**  [Keep the texture and recover a closed surface](docs/glb.md#recover-a-closed-geometry-copy). On 100 real GLBs, 25 of 37 seam candidates passed. The other 12 had self-intersections. [Explore the 100 results](https://liamding.cc/mesh-repair-mcp/seams/) · [0.12.1 precision and CAD fixes](https://github.com/alphadl/mesh-repair-mcp/releases/tag/v0.12.1)
 
 **Have an approved copy of the same solid?** Compare against it first. Only request restoration if the missing triangles belong in your part.
 
 ```sh
-uvx --from mesh-repair-mcp==0.12.1 mesh-repair auto damaged.stl --reference approved.stl --inspect-only
-uvx --from mesh-repair-mcp==0.12.1 mesh-repair auto damaged.stl --reference approved.stl --restore-missing
+uvx --from mesh-repair-mcp==0.13.0 mesh-repair auto damaged.stl --reference approved.stl --inspect-only
+uvx --from mesh-repair-mcp==0.13.0 mesh-repair auto damaged.stl --reference approved.stl --restore-missing
 ```
 
 The second command requires exactly matching vertex positions and retained triangles. It checks the reference, the repaired geometry and the reopened export. A changed triangulation, an incomplete intersection search or a sampled-only bound blocks delivery. In MCP, pass `reference_path` and explicitly set `restore_missing=true` for this operation.
@@ -82,6 +82,7 @@ Choose the output that fits the task. Use a fresh directory for each run.
 | --- | --- | --- |
 | Inspect without changing geometry | `mesh-repair glb model.glb` | Open the HTML report and compare seams with indexed boundaries. |
 | Clean indices on a review copy | `mesh-repair glb model.glb --review` | Check `candidate.path` and `candidate.residual_risks`. Existing boundaries may remain. |
+| Recover exact UV or normal seams | `mesh-repair glb model.glb --geometry-copy` | Keep `render.glb` for appearance. Use `geometry.glb` only if `geometry_copy.status` is `ready`. |
 | Require closed geometry | `mesh-repair glb model.glb --strict` | Require `delivery_status=ready`. Check appearance and intended use separately. |
 
 [Review mode](docs/glb.md#make-an-index-cleanup-copy-for-review) keeps the original file intact. It can preserve embedded WebP textures and split UVs while dropping zero-area faces and same-winding index duplicates. It never certifies delivery.
@@ -89,13 +90,21 @@ Choose the output that fits the task. Use a fresh directory for each run.
 Try a textured sample with [uv](https://docs.astral.sh/uv/getting-started/installation/). No model download, Blender or API key is required.
 
 ```sh
-uvx --from mesh-repair-mcp==0.12.1 mesh-repair glb-demo --out glb-demo
+uvx --from mesh-repair-mcp==0.13.0 mesh-repair glb-demo --out glb-demo
 ```
+
+Try the included split-seam model. The command checks every pair of boundary edges, then checks the saved geometry for vertex defects and self-intersections.
+
+```sh
+uvx --from mesh-repair-mcp==0.13.0 mesh-repair glb glb-demo/seam.glb --geometry-copy --out-dir pair
+```
+
+With MCP, set `geometry_copy=true` on `mesh_glb_audit`. Check the nested verdict before using either path. The [guide](docs/glb.md#recover-a-closed-geometry-copy) explains how to handle a withheld copy or correct a mislabeled JPEG or PNG.
 
 Open **`glb-demo/review/report.html`** to inspect `glb-demo/textured.glb`. For your own static GLB, use a fresh report directory.
 
 ```sh
-uvx --from mesh-repair-mcp==0.12.1 mesh-repair glb model.glb --strict --out-dir review
+uvx --from mesh-repair-mcp==0.13.0 mesh-repair glb model.glb --strict --out-dir review
 ```
 
 Read **`delivery_status`** in `review/report.json`. Only `ready` clears the strict closed-geometry checks. Two shells can pass the index checks (`status: pass`) and still intersect. Incomplete searches never clear this gate. Check appearance in your renderer.
@@ -121,8 +130,8 @@ For a conservative cleanup from the terminal, run `mesh-repair auto model.glb`. 
 
 **CAD setup** · [Install in Cursor][cursor-install] · [Install in VS Code][vscode-install] · [Other clients](https://liamding.cc/mesh-repair-mcp/install/) · [中文安装](https://liamding.cc/mesh-repair-mcp/install/?lang=zh)
 
-[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC4xMi4xIiwiLS1jYWQiLCItLXdvcmtzcGFjZSIsIn4vLm1lc2gtcmVwYWlyLXdvcmtzcGFjZSJdfQ%3D%3D
-[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.12.1%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
+[cursor-install]: https://cursor.com/install-mcp?name=mesh-repair-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtZXNoLXJlcGFpci1tY3BAMC4xMy4wIiwiLS1jYWQiLCItLXdvcmtzcGFjZSIsIn4vLm1lc2gtcmVwYWlyLXdvcmtzcGFjZSJdfQ%3D%3D
+[vscode-install]: https://vscode.dev/redirect/mcp/install?name=mesh-repair-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22mesh-repair-mcp%400.13.0%22%2C%22--cad%22%2C%22--workspace%22%2C%22~%2F.mesh-repair-workspace%22%5D%7D
 
 <a name="connect-a-blender-or-mesh-agent"></a>
 
@@ -182,7 +191,7 @@ If your client uses a setup form, copy the printed Blender environment setting a
 All four sample STLs are watertight. Only one matches the two-hole drawing. Run the checker locally in a fresh directory or [open it in Colab](https://colab.research.google.com/github/alphadl/mesh-repair-mcp/blob/main/examples/plate_demo/quickstart.ipynb).
 
 ```sh
-uvx --from mesh-repair-mcp==0.12.1 mesh-repair cad-demo --out plate-demo
+uvx --from mesh-repair-mcp==0.13.0 mesh-repair cad-demo --out plate-demo
 ```
 
 Open `plate-demo/report.json`. Expect one `ready` and three `failed` verdicts for a missing, shifted or undersized hole. The bore check covers straight circular through-holes along Z on a flat plate. [Drawing requirements](docs/cad.md) · [中文指南](docs/cad-zh.md) · [Try your STL in the browser](https://liamding.cc/mesh-repair-mcp/playground/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
@@ -204,7 +213,7 @@ For a single STL, [Auto mode](docs/auto.md) exposes just the check and repair to
 [Download the sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip), unpack them and run this in the sample folder.
 
 ```sh
-uvx --from mesh-repair-mcp==0.12.1 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.13.0 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html`. Compare the [verified bracket](https://liamding.cc/mesh-repair-mcp/auto/bracket-en.html) with the [blocked export](https://liamding.cc/mesh-repair-mcp/auto/offset-en.html). Without a drawing this workflow checks geometry alone.
@@ -216,20 +225,21 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 ```yaml
 - name: Verify the exported plate
   id: plate
-  uses: alphadl/mesh-repair-mcp@a3b2688a26597120fe3735b41f9b78727d9d19d1
+  uses: alphadl/mesh-repair-mcp@12f2b1366bb3de845381a192eaff0a9940439957
   with:
     stl: out/plate.stl
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.12.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.12.1 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
 
 Open the job summary to see drawing targets, measured values and deviations. The action uploads HTML and JSON reports for seven days even when verification blocks delivery. Set `upload: 'false'` for local reports only. To include recoverable model geometry in an interactive offline view, opt in with `preview: 'true'`. [Report examples and outputs](docs/action.md)
 
-The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/a3b2688a26597120fe3735b41f9b78727d9d19d1/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/12f2b1366bb3de845381a192eaff0a9940439957/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 ## Repair coverage
 
+- **[Texture and geometry replay](benchmarks/generated/README.md#seam-reconstruction-in-013)**. The 25 closed copies kept all 2,020,648 triangles at the same coordinates. All 38 render copies, including 13 with image declaration corrections alone, matched the original pixels in one fixed Blender view per model. [Per-file evidence](benchmarks/generated/geometry-0.13.0.json)
 - **[100 unmodified GLBs](benchmarks/generated/study.json)**. In 52 files, grouping identical coordinates removed all boundary edges. Ten of those also gained non-manifold edges. The scoped audit yielded 21 passes, 44 reviews, 27 unresolved defects and 8 checked copies. Source hashes stayed unchanged. These files lack ground truth for general repair success.
 - **[Intersection search](docs/intersections.md)**. At 20 seconds per file, the indexed search completed 34/100 searches, up from 0/100 with the scalar search. Timeouts rose from 16 to 23. A completed search may still be inconclusive.
 - **[0.10.0 strict replay](https://liamding.cc/mesh-repair-mcp/verification/#strict)**. On 33 byte-identical review copies, **6** cleared the separate strict geometry checks, **16** still needed review and **11** failed. Of the 8 reaching intersection testing, 2 remained unresolved at the chosen tolerance. Earlier checks stopped the other 25. All 264 removed faces were traced back to source triangles. [Scope and reproduction](docs/intersections.md#strict-replay-on-identical-glb-copies-in-010).

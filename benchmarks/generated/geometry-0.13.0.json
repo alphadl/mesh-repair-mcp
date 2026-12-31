@@ -1,0 +1,3455 @@
+{
+  "protocol": "geometry-copy-v1",
+  "revision": "7ccea51c54a516056d45e089d0436b39dd7d8dd0",
+  "numpy": "2.3.5",
+  "package": "0.13.0",
+  "pillow": "13.0.0",
+  "blender": "4.3.2",
+  "summary": {
+    "status": {
+      "failed": 12,
+      "needs_review": 63,
+      "ready": 25
+    },
+    "renders": 38,
+    "textures": 76,
+    "geometry": 25,
+    "changed_pixels": 0
+  },
+  "rows": [
+    {
+      "id": 0,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "913940eeb8288bb0e20b3a6b43dd0c0bc8b1db0b03226bd99f05422361497a3b",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 7881,
+        "uv_split": 7881,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 8751
+      },
+      "render": {
+        "sha256": "83b48ce863d6f97f7ede869a916dd4f695cdb1b68f5628e53dfaa28b75780561",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "a12d1059eb0c9647c09abb521f66afaca6f58cd866c2268ea4a42de4d719b4a0",
+            "rgba": "08120b1acc9392456432995983cd85cb4f1cf680a9131f004a8198f67ab54fb9",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "9e584a873536c00b59dca2602e14ab7ea181e942242d040f02de60d2fd210f47",
+            "rgba": "32287a77744b5346c05aa02321bb14057bd72654e1136d827cf10c5ba9f78fd3",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 3
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 3850,
+        "source_rgba": "619e872ccaea8c9c72b3cdc81cb4256ace4d28d04c92a778a39862fd0e91555b",
+        "saved_rgba": "619e872ccaea8c9c72b3cdc81cb4256ace4d28d04c92a778a39862fd0e91555b"
+      }
+    },
+    {
+      "id": 1,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "43b2a846b10ad4a9a91e08f5e4be8c388d4b2704313a110713bd218ad4b2025e",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 2,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "d803c3c36e5c2071ec38d5649d4dcc157d88cc1677a1e11b5459e86b86ac5af0",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 3,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "667e80ab66925b66310a2e53246d61fbf39ea6e002ef1cc7edb95863ddb00f1d",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 3948,
+        "uv_split": 3948,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 4110
+      },
+      "render": {
+        "sha256": "4d7c4077965a5a1781bfb4b4b1d0966d584f9be31dad9bdc557ad5a1766f6fa6",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "145e2e9cb00fa82e1fc85361b59477478c9fa0a71e6407413c2965364b2dbb12",
+            "rgba": "3c61d353c350a940f0ad4302b82f45578565ef3d36f2aa1eccae27e340cdd758",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "93c86a18251f9a6f71f2a38cc40f9c2e04e3ce933d80b6d0ee69aad791b082d0",
+            "rgba": "7a7f3302fc4469de5d8275001a6314b25d7e39b6608c2d3486342eecfb967f9c",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "e3d44f0c6c55d68dbc1a4ce70f5ea22dfdbe1e019833195a6d4c662b18fb64b7",
+        "faces": 40000,
+        "vertices": 20000
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 6377,
+        "source_rgba": "5c8af18882d744c96925f41d21303d4b9172bdc1844e1946067ed30584ae3138",
+        "saved_rgba": "5c8af18882d744c96925f41d21303d4b9172bdc1844e1946067ed30584ae3138"
+      }
+    },
+    {
+      "id": 4,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "415a2882f5addf79114779793bbd18373d2a3516eefa2b99259979e49fe480cb",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_duplicates",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 5,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "41c431399d826071d83048fe497c7ea127ba2f062ae5ca524260b42f8c9f45f3",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 6,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "df5711aa27145fe14f56c3f18de8475925e9628d299f148a380bb6ecd65c24b1",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 4854,
+        "uv_split": 4854,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 4989
+      },
+      "render": {
+        "sha256": "13fbffb27fd31bf9666e36b3642ab43039b23bd027f17a8208fabd8a7616422f",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "fb3c35d96d1f1c99382b4241f4a7964baa45f42545550c39abdd70f5e3769bb8",
+            "rgba": "74cea7bdec157d9f8da1331f47776f2f28bf3ca982029649d8f86962512e580f",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "9c90b211fe49f950ca537e77d1b9a5e2c1d0b6e7fcb0dce625885817e4516bbd",
+            "rgba": "6f554fe752a5a3c52ec4dceaa59fddd953d47cb476fae711eeb72f98ba683429",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "743c17bf8f15a9c0b7f581f0166c09e0458663523acd1db8320a852ee5c48b19",
+        "faces": 40000,
+        "vertices": 20002
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 6887,
+        "source_rgba": "080ef60ccc7bb5f8a80e0a5a1837644b47cdb53e36b00ea13630c0d79573d3c7",
+        "saved_rgba": "080ef60ccc7bb5f8a80e0a5a1837644b47cdb53e36b00ea13630c0d79573d3c7"
+      }
+    },
+    {
+      "id": 7,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "f28276d0c607f13335e4598f52591592445f528155c7c26833909aac60ad9c13",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_degenerate"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 8,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "b6ee6fc6151530174a8ffbe792980530c9f3a103818c0d79488fab8e26cb9aac",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 9,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "a603bdb667936f9e5982b33164ec023a789333de202aa7d7f268c402004a4feb",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 8831,
+        "uv_split": 8831,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 9832
+      },
+      "render": {
+        "sha256": "81755f95b6f2c9794163b6532f9899467dd986c978a28047aa6473b0c8de0902",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "fc06738d8804d3cd782dcfed7ca4e615f5579334c4c32092e8b2bf98e8b3696d",
+            "rgba": "9f944bd3562f6b0a32b09a8c5902242d3afa2def7f68ff933ace42c53f53d4ec",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "864c5681ed3bb46e9288bc422082c35f4e7787e13754c6c0f4d7aaf03b3ddb3b",
+            "rgba": "b6cf22fe6cb7f1949128ee39e19dbb5b1b911ef10901d69853dc55d150f45d76",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 11
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 7202,
+        "source_rgba": "2050b9ecf513d803b05619af7599788c0da0d5345e7118d87387f3008166bd8f",
+        "saved_rgba": "2050b9ecf513d803b05619af7599788c0da0d5345e7118d87387f3008166bd8f"
+      }
+    },
+    {
+      "id": 10,
+      "model": "TRELLIS.2-4B",
+      "bucket": "screened",
+      "source_sha256": "b439f108a1bd67e9b32070619df533e8fc1fb2224755622f30156eeddd492802",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 33669,
+        "uv_split": 33669,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 33813
+      },
+      "render": {
+        "sha256": "3619cddceb3c8ccad561586d83ffcd60d022bf54c2904c864403d9378343d72f",
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "148b3e85636f460ec88126808d9c5b49fd7e9e47b8136093ca0cad6ac05fa23a",
+            "rgba": "aeb6283e4cb5ed0c1ba59a1e3fdfc57637438358494bda071b14250b3f48d351",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/webp"
+          },
+          {
+            "payload": "acfb0bac314f9c072511af7024c7f3479af087fec33e7f9f9e24f230ab5f9f58",
+            "rgba": "4a01646cf117afb7df4b9660c80ba6a1d95c0d931316f8c67e4ff43e59b02a5e",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/webp"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "1866bf7e83a00f9f3d2d698e4529477a0724cd527558b34e4baf499cb7bb8758",
+        "faces": 297746,
+        "vertices": 148875
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 0,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 14147,
+        "source_rgba": "68b34e4ddc3966290d650fe20db197bf1c4b4a64e8e516a047b25cfbd383b6ec",
+        "saved_rgba": "68b34e4ddc3966290d650fe20db197bf1c4b4a64e8e516a047b25cfbd383b6ec"
+      }
+    },
+    {
+      "id": 11,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "8c80e0b0e6bb059e5a59d3c2c4aae084cca6108ed65f6fa81276485d607b7178",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary",
+        "indexed_degenerate",
+        "positions_degenerate"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 12,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "70b7665f6f388222473d08fcb04fad20616e8cc3b7de23ee7233bf50835a3fdd",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 2162,
+        "uv_split": 2162,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 2210
+      },
+      "render": {
+        "sha256": "eda04251078e727c6ff3943ede97ad775d3ed45a999ee708a42c11b8954bd45c",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "ac846e8f93ce824aadc6aa747f0c45f84292bd327de5d505f29b2b62f8670d37",
+            "rgba": "dd32f6e685fcc8ca8060d19316b4fdd9f0ca6c32fb8a18d9305b8b1c1c32758d",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "7bb88c6b79317d3ef8e7caba756d4d1317389a64c7f77d11da1c7e5271c5c059",
+            "rgba": "20cdbbdfba0baa96ae65233e5ede888b03cf9b613d6511d4115ad245ceaa37d6",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "e91de6ec605984312e5899a093cbf6beb543cb6c4774e1ee579ca3ba931042a3",
+        "faces": 40000,
+        "vertices": 20002
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 11031,
+        "source_rgba": "bd2d2a55e5048efa4f1a3687ecd9311f45c86cd4641f5b2cc1dbdd293b8ffd37",
+        "saved_rgba": "bd2d2a55e5048efa4f1a3687ecd9311f45c86cd4641f5b2cc1dbdd293b8ffd37"
+      }
+    },
+    {
+      "id": 13,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "b62906569259e1a928f1d9a8c088e9b59d41804610b8d5c289374852c68faa25",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_nonmanifold",
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 14,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "7b639289f9db64531ceb394b6ab1f5fb85c0a234924754884ea47b3b9e0f8f0e",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary",
+        "indexed_degenerate",
+        "positions_degenerate"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 15,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "ca9394663ad05da011b1e293d93413787bbc1c910b60e065705463a7c2eb7df5",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 6824,
+        "uv_split": 6824,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 7533
+      },
+      "render": {
+        "sha256": "ce7cf119e00060cb4a782aacafe761266882af9df1542e327acb576178d1a6e8",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "24fdc053d207557439aaf1d9d8504b00c90defc2492946ce2ad361171255aa97",
+            "rgba": "923c6d38946a14380feafae59ed92971f5d51058c5f96efe0d3d314ed34a2de5",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "b2a1c31e7e97bd1781a48ebd0398bf7ac75a924468abfdcd277860a7ef3e25cf",
+            "rgba": "e522e393a3380ac1e329ad36e914565781bd9b5b68593cd4678e9b7338f180bf",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 23
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 12680,
+        "source_rgba": "d770c9535842620a71ee2977da54b878d9a18de1cdb7a912237b18943a60139e",
+        "saved_rgba": "d770c9535842620a71ee2977da54b878d9a18de1cdb7a912237b18943a60139e"
+      }
+    },
+    {
+      "id": 16,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "e91137c637ee6f43dbdbe08ea60e55788ebcaf4d4935096a654c905705dcc2b4",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 17,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "48c4b2a8fcabc0ac9da8ee0de7d28a165ac96f5b0d72bc01c57dcf283b7b7ab7",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 18,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "2e2d9a1aa364f140b2516938856c970ec78a08334a58b1545a224946a63950f9",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 8858,
+        "uv_split": 8858,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 9802
+      },
+      "render": {
+        "sha256": "8fc5407250a4eb765d21531fdbe7167fdcd1fb6e563573facc9d1f449b70755b",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "7f18095d1d23b43f433c1717774fe20e811ec4be5e0fba4683a91b6a57b3469c",
+            "rgba": "bbad30dce68847ce414ff5304e9909a977542b999f58e67040027cee1a029bfe",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "cca33ad3bfe24ba0eb4a8b5c7b6477431ce6c3364d365523c008373111b7ce5c",
+            "rgba": "a54d237db74758314327aba9ac9be2d0632c704780449d296a0f92e49c13acfe",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 3
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 6362,
+        "source_rgba": "3173409367ed2e95801a15e54de4fe260ec1b49f0c6412181e06fc199fc3b8ce",
+        "saved_rgba": "3173409367ed2e95801a15e54de4fe260ec1b49f0c6412181e06fc199fc3b8ce"
+      }
+    },
+    {
+      "id": 19,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "ef64d0465d105745ba36885b9fad54256d1dd8900c5f29e5378e5bd8c3069aa4",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 20,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "d01a066a6312070cc7ad254cb2ee7ab9f81db73e240bac71d69f504e123b3c2f",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary",
+        "indexed_degenerate",
+        "positions_degenerate"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 21,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "72329fe8514b5a59b29ad5f53f176916b1e6372b307b3ec21e3b1b59eb5fef03",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 5197,
+        "uv_split": 5197,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 5419
+      },
+      "render": {
+        "sha256": "479db29a53991436e08a46cd85654ca2d2ed64e396dae2e5be14913d013cebc3",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "4f8713e5c478dd4b2af94bed2d9696a500765d6ed984c95f280df58f15ed863e",
+            "rgba": "fe0aa5ac435f2eb30b04eed0a69ec1649f9f389686acc3d55ca889006da6cc40",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "55d1410871c7fe2b6fec19da4367c528f41157c757174a2da58eb326a7f6865f",
+            "rgba": "04c5144e88e94442b59d0119e7921c9b36b99a7d54e754693d5f91119e67b971",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "451ff4e1ae65e21970e78acb6b23f0117249ec6fc5b3c9f3064e68727cc54839",
+        "faces": 40000,
+        "vertices": 19994
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 5488,
+        "source_rgba": "949ad8d289a200cfbb6da895635d25fc266d3a0ac24f527999fb33450e5e1073",
+        "saved_rgba": "949ad8d289a200cfbb6da895635d25fc266d3a0ac24f527999fb33450e5e1073"
+      }
+    },
+    {
+      "id": 22,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "c99540de666e2c1a4140b28f2228be17b62119679d5b157c8790631bd75285fb",
+      "status": "needs_review",
+      "blockers": [
+        "positions_nonmanifold",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 23,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "b2aae8ce9889783e6a968bb274289dd87b0bf583ce0190bc79f98b45c4535ae2",
+      "status": "needs_review",
+      "blockers": [
+        "unpaired_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 24,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "13a1e0e1d1b7d24a5f8771cda0877198fe54a08981871af4d25ef1128f6d2e67",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 2482,
+        "uv_split": 2482,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 2584
+      },
+      "render": {
+        "sha256": "166277dc3dddd57013eb3dacbbe94a6e4700c059f7b198e950c91eece589bb2d",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "4ee53f606a963e06794cd35afe7cb451e2f6e67581f0188c792c6a187f702a5f",
+            "rgba": "c6fa653263bd7d766a1d6ad3ad6f43545e10e526ded7e00665552c85d9b32049",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "bc8b99aaa4fcdac7d9ad4acf70fbd9a87af0ea1f9cc7432f3c0f9254c0faae52",
+            "rgba": "6b7581a2cac64c7caf599f395b66078ddf1ad31dfa00d5639fd00abbe623d542",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "b0d3da486a1657b1eb0fd3764e74406debe4e2fc0edeff8ecf3095c18ba9d291",
+        "faces": 40000,
+        "vertices": 19994
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 5650,
+        "source_rgba": "9677d05a4ce198aa1bd6f4ce25b251d705979cea5c11b170b49dd2f2f7339925",
+        "saved_rgba": "9677d05a4ce198aa1bd6f4ce25b251d705979cea5c11b170b49dd2f2f7339925"
+      }
+    },
+    {
+      "id": 25,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "5bd37a713fe1d1e828303d542919fb413eee6a433e94eea06b648818d46829cb",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 26,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "01afa3a78d8737cf951ee84af2405424dd4415f410ad551ac04db5f36ad8b22b",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 27,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "f96a17712b7d1f13dd65249580a32594a66076cb47d477b830fc0f018ea53b34",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 6342,
+        "uv_split": 6342,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 6595
+      },
+      "render": {
+        "sha256": "12054bb05114d21b7fdb719a262c55f2212b768a76e7733da84a050f554f5843",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "2cb734304d851cba8c648da761c929eaffe5c9e0fb60bc9860c6d89f0310315f",
+            "rgba": "6fd7a85ceefc6c63bd8c05abfad52462fa2f8a580f740ede722964c542e9e0e7",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "cd4e906e673994f3e7a68c3dce7c3b58c5b5ab484f6bc1879c6d6249d1e10aff",
+            "rgba": "a4131a00538bfa23438a76d175ddd5f3c33f4f53e0b424f5410aecc29b133423",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "88d30bb4eafb51f4f267cecc51997ff13e286dfb7be27fdb104a8a1a840dd516",
+        "faces": 40000,
+        "vertices": 20000
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 3525,
+        "source_rgba": "4a5baa8c4e71276296c4f119f708884092abe4b1b0f1835db1e01e6a8ae7331f",
+        "saved_rgba": "4a5baa8c4e71276296c4f119f708884092abe4b1b0f1835db1e01e6a8ae7331f"
+      }
+    },
+    {
+      "id": 28,
+      "model": "TRELLIS.2-4B",
+      "bucket": "screened",
+      "source_sha256": "e6294b99f7a24cce6a8ad412668c00ed67ddf14f3c0e2dce3ae6cd0988375388",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 2576,
+        "uv_split": 2576,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 2613
+      },
+      "render": {
+        "sha256": "526fef0280bc8218e737baa40a0f709a1f1d75480be1699a7d81568dc9b7e7ad",
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "b0389292c23c47e97ee37dc2cbc1f65de020c92faf31a991348c7d07b4c23b05",
+            "rgba": "0ec2204b2ccdd1f5c83b7324fb3c5edd3da2ce04abea5bc3615f39692f080877",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/webp"
+          },
+          {
+            "payload": "1bc4be23ad8cac5a9ef16dcd5ff5f1a370d6883a45235406a9090fa32ac4ee64",
+            "rgba": "c383fb1b8710b65769f07bb489ce01645347aedcac9db00e263007ab1ba20c5e",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/webp"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "7a0c252d44b3151c1a39d3257da6e2653a87127977af093cf6114ffe9902e99a",
+        "faces": 298380,
+        "vertices": 149192
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 0,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 14143,
+        "source_rgba": "0790fb8fa3b38ea3afae2eb794bfd16432e2a182706462bab8d0a16561eb9e81",
+        "saved_rgba": "0790fb8fa3b38ea3afae2eb794bfd16432e2a182706462bab8d0a16561eb9e81"
+      }
+    },
+    {
+      "id": 29,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "1ddaa8f5f079338f5a587321620f8b4a209e2659123e5788093512d3223d45ad",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 30,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "98e5dc83950f96dbbf852cb3cd97d6d0df3edf1cd8cc48d04f3b4af2a351423a",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 5868,
+        "uv_split": 5868,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 6143
+      },
+      "render": {
+        "sha256": "a61ab2fb3ce7c2093617992b9538b0adc421c2d59e052936a7714b173a7da132",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "a7f748541f6bda19454a8c19ffe9ead9839ca92bc33a3b5aad07c47d905d198b",
+            "rgba": "a7dbd175d1b6f55ef55ebcd6d9118de4ecdc8c428845ec692ecc48cf01c61cb1",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "09a8baf0b262fab048cea874b2fb0212459e04236efa11bcc646c90261ed2476",
+            "rgba": "04cdebe0f2552c1461a81cfdffd4e328da203e7ddcdd79142545bacbd90f2d24",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "39a5a1e1504eee236f7643aa01d9e8565fd2dd2166907f95f207aeee2c4d9a55",
+        "faces": 40000,
+        "vertices": 19972
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 4765,
+        "source_rgba": "ac7159c7707a825ca506a56f22fb5d0dd3fff7a2eb8f19fdbfe053946821ece4",
+        "saved_rgba": "ac7159c7707a825ca506a56f22fb5d0dd3fff7a2eb8f19fdbfe053946821ece4"
+      }
+    },
+    {
+      "id": 31,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "5d07b97e3796d8e8a3a72a47f66e9f0aa87af1590378839f9df631f662c08638",
+      "status": "needs_review",
+      "blockers": [
+        "positions_nonmanifold",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 32,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "a85332be01b14210ee16b608f13afede43e64818d4d994b17443e8eba6e7e5b3",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 33,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "0fc64bbea2b77a4da3afe75097d029a8c9616daade3f9f151337a7c67db00857",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 2274,
+        "uv_split": 2274,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 2335
+      },
+      "render": {
+        "sha256": "1f5aa84a4383c99089798cd3b221dabd34bd59711256ecf9e941f38643c5d29d",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "79b71a936f1eb6e750089bc6a450391a73f0e1e03baa71c816d2e954b889afdf",
+            "rgba": "396c6c09fa4bb0a48d62d6766ced7564b6c2fefc886e1334b811f36732378868",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "f7d6e8f567026b8bb43abda324c63b8376fe031b98ff9883f9c296bc0f535ac5",
+            "rgba": "e368b86c03cbe977addddbcb402ab4b6a6690186dc067ccf30a1252c02735178",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "38c875f38099830bcb77aec5c18a5f1dec2522a3d641e5a8b442e7a130f7ba85",
+        "faces": 40000,
+        "vertices": 20002
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 5746,
+        "source_rgba": "5faef6fde1cf1501f9be5334a86c35b2505b1f61737eb98516adc8b15a8975b5",
+        "saved_rgba": "5faef6fde1cf1501f9be5334a86c35b2505b1f61737eb98516adc8b15a8975b5"
+      }
+    },
+    {
+      "id": 34,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "2e7594ca043a1108e8a541cdf18a89b8b12167c2e2ef4a8d3ae3f6fe6300c264",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 35,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "179c64a242403480144032d66aa99c2a5ccfc88d903832ecb26a99e1bf8b2555",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 36,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "538254e32a9ef40c614e207e15e7432716b76331eb2ca769741fadd6ac6a6570",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 7842,
+        "uv_split": 7842,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 8540
+      },
+      "render": {
+        "sha256": "b963e284a56ec3c675527569272bf31398c6ee5e8fa7649b2fa55ad2fa76244b",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "231465d17eb80e980529d871fb120a49d005c5dae913b1585e755e0811f4b5bb",
+            "rgba": "937854f3a8a0120a90675b4a4165045537cfa63ac7ebdb1bc82014678c30eae3",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "16d7595983ca46b966c3c91cc1432980a9ab4bf0dd606d98d117a3dc3a3413ef",
+            "rgba": "d2541fed36c166eb31f5d4cb432840adba77426a26f5be3449174a2bcf5701d3",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 3
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 4160,
+        "source_rgba": "096846c8c2064d4e5645eec341c65e057e114ff679a84936dc59305dbcbe5eb5",
+        "saved_rgba": "096846c8c2064d4e5645eec341c65e057e114ff679a84936dc59305dbcbe5eb5"
+      }
+    },
+    {
+      "id": 37,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "007bb45482523a6db84e3b9ca1284f1b90f33afa21829ff8ede696e6fb7cad02",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 38,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "a554e0cd617a5c894ad98c860b18dc37364c1faf640100c5281b255684675080",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 39,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "7588772414a6936c5c2ef01cc4eb77d1bf105d315a44d2e1d445e3acef193060",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 4714,
+        "uv_split": 4714,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 4960
+      },
+      "render": {
+        "sha256": "d590925c1865812f8bd44666df2f2a8a911a34db29b20dd83d40782ca73c5a41",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "492c205da01e926b31aef5a99c013078782134095d0948d85cbd3896e2752473",
+            "rgba": "e246d17179dae71a238c29f0d30385f5dbd8fb00d406a695df5d08f39f6b6da9",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "8eb9529259ca9df188e4d950cf0ed3afa9552e5cefd801f4c4e14437f2891fb1",
+            "rgba": "61c82c089d4478322445ee0f235b3925f009340b470392d8d3134a000b212dba",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "94246bd633640433cca5bcd5f12869a7fa9c4ef68303587fc6c0c0bd148f5f03",
+        "faces": 40000,
+        "vertices": 20004
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 8733,
+        "source_rgba": "461df11fa56d34a1482ce57069bbc26613b49d441045e88415298ec33bfdee24",
+        "saved_rgba": "461df11fa56d34a1482ce57069bbc26613b49d441045e88415298ec33bfdee24"
+      }
+    },
+    {
+      "id": 40,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "57d3bbd86f6dc2666d29a45b7346079f8e4c3ca08156007d1b87ba0400c3f80d",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 41,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "075e3243cf31733b71e487edb90e7e7bd7e487bc6c2a7fe31ce2dc440f6a0fba",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary",
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_duplicates",
+        "positions_degenerate"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 42,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "aeb862ac217b41ea80b21c4aae47d54972617e2f67d098ca0fee0c438578220d",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 3529,
+        "uv_split": 3529,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 3690
+      },
+      "render": {
+        "sha256": "50b7a7bda7ebcf21dd09bda16c63f3414def2908b59bcf1f7d5f580761d00c78",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "7079e55dbc1ed934b063079aa093b3a9b28b1549627ec591505e8dfc1121bda5",
+            "rgba": "692aaf6c5d67111fe795115c97d4a7a58027bac4de1e4f92d66f27e1e2744b64",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "4272be45c7407c0035c71a2182e7a30877ccf25b8c5be6ccacce3c6a73d7101a",
+            "rgba": "77523c288055d39868cbf36f659a5dcc4192e60017fc60630e32681f739d2a66",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "7f6c49f3d84ca18e29c8dd6da4f96fcd49bb5bcba23b8ff91d2ad4e68a78608e",
+        "faces": 40000,
+        "vertices": 19992
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 8861,
+        "source_rgba": "44cc86d159d6d853dda54191ff30ddfa75bfc2771f516e33ba73c96e7e07691e",
+        "saved_rgba": "44cc86d159d6d853dda54191ff30ddfa75bfc2771f516e33ba73c96e7e07691e"
+      }
+    },
+    {
+      "id": 43,
+      "model": "TRELLIS.2-4B",
+      "bucket": "screened",
+      "source_sha256": "eeded705575d6ba17483d3cfc530213861f0e32558085a0fada86837e7bed413",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 32638,
+        "uv_split": 32638,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 32775
+      },
+      "render": {
+        "sha256": "a81c313e1b9ab2d297674136e436e66876d4242f86cb1cb05be1c288771341e5",
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "fbd5749170b94d1205043d3c2624a3aa8a6b3df1f7dbf3300e407908a20951ea",
+            "rgba": "ff5629e1ea93a3bf1e88ea9c1af8a163fe17d69c076d821aca3d3e17097243f1",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/webp"
+          },
+          {
+            "payload": "1c432a2c6cdc6d598f65dbd0896ed1199a696ff91ae2e9122ff5f2e8b06061db",
+            "rgba": "c7f6ccdb666e401c87e9cdb7010aa4577aca24fe681afbd3b63541688b314879",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/webp"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "4c5f0c076d12a1a1199cac8464a7daa8cfcd30b463b551f2862b20826d1e4bb0",
+        "faces": 285516,
+        "vertices": 142760
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 0,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 13155,
+        "source_rgba": "9f6c53c9caa79e4a6fe1ef3a8734ec7cc15b3db21af3574abc133a856eafd341",
+        "saved_rgba": "9f6c53c9caa79e4a6fe1ef3a8734ec7cc15b3db21af3574abc133a856eafd341"
+      }
+    },
+    {
+      "id": 44,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "447afbe8bad47700f922eb35184a52eaa8e7645f6e838e97a966074239d36d76",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 45,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "9aee54a6b16f901a1717717b1846d3de4afef52b18c88d6519f1456f10544627",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 4469,
+        "uv_split": 4469,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 4751
+      },
+      "render": {
+        "sha256": "fa557eef397db5dc1f1c26c5dae9bf2ff71413fd715f598436c273febc2b7924",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "5e8e26862670c17fcb15b5bce91d032806227e858546aad63a8b73a687734f9b",
+            "rgba": "359ca4dfd87ae06e8c88707e96f1dde95e571d94b29b5fb9a2308ed5ccc880bf",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "540043475c722ec5ef0caeec0f71376153718218195b831b6b13e3a446c61b26",
+            "rgba": "4e411ad75d1e8a53232286ca38582d925347e7d2297e311959334b2aa2b89b07",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "61c2e83d671e69ba0f64b214018dcc365242a01d8b2325f7281522dc252c171d",
+        "faces": 40000,
+        "vertices": 19964
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 11551,
+        "source_rgba": "f797be065bc18828576988b8e4245acbeadb45efeab6b839815fe971b39ae2f7",
+        "saved_rgba": "f797be065bc18828576988b8e4245acbeadb45efeab6b839815fe971b39ae2f7"
+      }
+    },
+    {
+      "id": 46,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "c02e2968d7d4ef6ce1dc05106f9ccdbd3d2a6412133e4c5ad6dd1ccbc3216a83",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 47,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "66769e82c8b39df2c01612737c9c403b6708dbd033f0c19445dbf108c8927821",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_degenerate",
+        "unpaired_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 48,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "5e7e735452095d00d90db5377565df1ff675b76eeae3384b458e8899ad8c3037",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 4151,
+        "uv_split": 4151,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 4273
+      },
+      "render": {
+        "sha256": "3b231bad069b0f5702f4444b1ddb7e58ac62e060b1969fae5fe94fa60f230323",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "d3f61264b180e8f2b94cd8366b064d8ec0180614501c0860e820b911a10c381a",
+            "rgba": "fd510e6034954a32e1b4112c1f33bc677ded370d0e0182c1c9f82f5afbe5ad03",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "aa808c72acc8b4871e4b23c103862e94a669c2d5f2133ce0988775ddc2bf5b37",
+            "rgba": "cd8f2e41c1c82801887407dc819befbb168b61be504b0349867240db48357260",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "6d316578dc88821c895e5566167dd529a7a8546ab36eaa906e8937468676e54e",
+        "faces": 40000,
+        "vertices": 19998
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 6411,
+        "source_rgba": "096548fc908b3bfa6ff734834b2447bc27ecee49907cf0978fe2cf3cfbc4951e",
+        "saved_rgba": "096548fc908b3bfa6ff734834b2447bc27ecee49907cf0978fe2cf3cfbc4951e"
+      }
+    },
+    {
+      "id": 49,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "b69cbc59a7510da7f563befafcf6d1c958d8fd4ecced412ebb081864474874bc",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_winding",
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 50,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "d3ff631a831f3e51d81d3a80ce6196d547d87d05b9622ad35003f50123d312e7",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 51,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "2a4f5d6ae2d841a119928c911d85db4f4c9ce0d31d231dd9a15bc61f4da3639b",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 2433,
+        "uv_split": 2433,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 2481
+      },
+      "render": {
+        "sha256": "23e3355caae1a685905f0396dc9a7bac93b9cc9c015531038382dac8602eb998",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "40a12338fac27c9cb43c9f4f09fa98906aefed13d0aa3048555be50751f8f42d",
+            "rgba": "e1eb57150457d71b50e39d5c5185cc4562045d7f46f4a6406aac8c5af7c6058e",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "ed3955a20c65fe8521e12ef65cbc4829c7a3ef2d1915e384e4ff502a32e72ab0",
+            "rgba": "f146eef2c8dc66ac800b7393270a11c2d14e3335968341e9a4ca67208d105444",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "03ec2bb41a39d45a805421be6a85e7bc8978a89c47235aa6f516897fa036fa80",
+        "faces": 40000,
+        "vertices": 20002
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 7106,
+        "source_rgba": "ceba7e585482131c8f0cb819c51f16bb2e7bb2b5bd5687f628ca758c987f4bc9",
+        "saved_rgba": "ceba7e585482131c8f0cb819c51f16bb2e7bb2b5bd5687f628ca758c987f4bc9"
+      }
+    },
+    {
+      "id": 52,
+      "model": "TRELLIS.2-4B",
+      "bucket": "screened",
+      "source_sha256": "ec50d7f88d9c3f119e2aee83df39f1dc62af9bb3f53424ef4dfd39991481f267",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 64298,
+        "uv_split": 64297,
+        "normal_split": 2,
+        "unclassified": 0,
+        "merged_vertices": 64547
+      },
+      "render": {
+        "sha256": "6c021d6bbd70b613fddb5db604e342cfbb3aabddc5612bb3fce782155bf70ae3",
+        "attributes": [
+          "NORMAL",
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "dd621f9f348c2e267a9f6e0f3cface78c239adf50a46dadbc66ef4bea65ea726",
+            "rgba": "4ba9d001ecf83bed85600322e3f87964fbf1a48b4e6e53a1d237334e7b6c677a",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/webp"
+          },
+          {
+            "payload": "78ba20179756db7363216b87cfb19275726a86cd9af78a83ae185974345c9503",
+            "rgba": "19ab7ae1b7b4399877ab71fa0804eee3f1f8f3b04566518294f2d7a9c7ac0f56",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/webp"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "5171c3ded83cc1563f6aa1c547114a13f41d92db6b47af784a20efb266da34dd",
+        "faces": 299006,
+        "vertices": 149505
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 0,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 14145,
+        "source_rgba": "0edcfab56fb4e076e76a4816ec438ae46668e90352511932f2d990ecdc06bbf3",
+        "saved_rgba": "0edcfab56fb4e076e76a4816ec438ae46668e90352511932f2d990ecdc06bbf3"
+      }
+    },
+    {
+      "id": 53,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "c3d42b406616a708aca0808b59b1d31a5e3191aab6abf5efb86600a72a34a9cd",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 54,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "820f8cbd37e55a2c1564ba94696fac0404adb01c61d827e351c1d4d27996d8f8",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 7508,
+        "uv_split": 7508,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 8019
+      },
+      "render": {
+        "sha256": "d2cd03a85dab1470341ff5082df9d9ccbf8aa6012e05a9d7f496797ccb5222fd",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "5d146b599d19908f0c6f4d5311835c458db9fb305c853b47d6a3a9a69ab14411",
+            "rgba": "981605df827affdc5e1e5a5837e6488c83a3c57f478dd0fa43de7ce0c790b89e",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "2b85468031b432c2d0b21a32829040a2c6f4da228ffeb1f2fcabe9f09a78da88",
+            "rgba": "8e85a007f5087cdbbe4634b45b6c2230d7799a0c5aaea973d021b6a052eea54f",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 3
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 8674,
+        "source_rgba": "76ce4f343e6d770161dc9ff2a8bdc1312570f3e0e188e4013b649b67c52844f9",
+        "saved_rgba": "76ce4f343e6d770161dc9ff2a8bdc1312570f3e0e188e4013b649b67c52844f9"
+      }
+    },
+    {
+      "id": 55,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "c48fc74c7351a86a06e4fc9ab557ec062c9bdf36f093e80cc810f180486bc1b9",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 56,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "dabf2f31b3f5baa281715bd097afaa3a048a150dc28c6b36746a199c519a1125",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary",
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_duplicates",
+        "positions_degenerate"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 57,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "55040d77ba7f079a240a643306c0f4d039e4d3b436c7d683082b01e30339688f",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 7373,
+        "uv_split": 7373,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 7992
+      },
+      "render": {
+        "sha256": "3a495598fc0c0d05e5791e8eacabb0f43927689d71c5ff533fe1e65993a1ef01",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "8e07fcb3e60d75bb61ed2e84ffe3ac882e4b5bd8c3da6495b603e09c1a570734",
+            "rgba": "75f6ab8af28136624b81419a92d71064332c88d051ecc8cece16634552e495d3",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "74c8717714b8e6ee76daacf6de68ef5dfede6b7650b1637d35355f85622a92c9",
+            "rgba": "b2f14b27491629196e8f93f14b3f6dc0a05aecfb51d97a03c4ff97f382f5b315",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 5
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 4268,
+        "source_rgba": "9effcca360d1cbcaade62acb439f04b33632e173d19ec0f3cbda7bf25a836779",
+        "saved_rgba": "9effcca360d1cbcaade62acb439f04b33632e173d19ec0f3cbda7bf25a836779"
+      }
+    },
+    {
+      "id": 58,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "e4ba991bae2283951c177b1b6225adc7370a650e6a32362e275f6bc31186b44e",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_nonmanifold",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 59,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "29d071fcca72d7056321f1a09cf1b2b81fcb0f4cc0f49707614f2b7f5e65b923",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 60,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "40c680bb14e9ffa97e5f22a52acdb3b61665037eaf1066ea26bc19378148603b",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 3940,
+        "uv_split": 3940,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 4064
+      },
+      "render": {
+        "sha256": "1096ba6ca91517f7dd10ac80404c02b5f7992c1dfc8a62ebf0485869aae5ca44",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "aae25111e8768dc94016f16d90b034f144f28d12276dee136dd0ea55458da016",
+            "rgba": "cd4de3226dadda46ea98917882fa91cba7a162a5dee2b8915eb8bbb47a5a2356",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "67cab9ee142965ede46c1422f5e65de530c75215b3cedddea009fbd1c39ad1cc",
+            "rgba": "06d2126df1f6ac3c1eb06a981069e6f47070c9b0b50241625049fa3203a314df",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "080078f9539babf67d344368279c9122ac55d33092de29e18f05d6439c6b9ca8",
+        "faces": 40000,
+        "vertices": 20010
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 5644,
+        "source_rgba": "9ef381d62be4e35159a0b396f9102ed5c44cc42c491a770b40d85951f64e600d",
+        "saved_rgba": "9ef381d62be4e35159a0b396f9102ed5c44cc42c491a770b40d85951f64e600d"
+      }
+    },
+    {
+      "id": 61,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "f08d914f5024df9cb123686a1410da3708ef3fe60a62f6cc50e35c60b104c364",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 62,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "0f7e8d736a8366c77061ce784b66729a526fa72963ca5441570c92df63620549",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 63,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "859946fdcf2a8dcadbe3ea92a5ebe1165061735c510c5d3455be5050624abbb8",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 4874,
+        "uv_split": 4874,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 5149
+      },
+      "render": {
+        "sha256": "8b6f6f6f32e36edf48290ae4b0e09aecc3581dfe39288913bb41bae57f4aa69e",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "ca926ab77171d42553e1b2acc44cdb00831a0c4d7ed67d02a37d626d895e6c12",
+            "rgba": "3da90bb42e9429991543ba436063077b08529eee19e0d22035562e100d83e883",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "3eed52aec725a02142115de5752ba90f834794f199ca2e921e1a6a6d30cc83d8",
+            "rgba": "d76f184747de59427255019e87002f337920dd1abf277923021be35af70f760b",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 6
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 7212,
+        "source_rgba": "3ac9676fb0b48aed0729e7fa200a1ec896af5ab13bb0f8e783b038ec2192b142",
+        "saved_rgba": "3ac9676fb0b48aed0729e7fa200a1ec896af5ab13bb0f8e783b038ec2192b142"
+      }
+    },
+    {
+      "id": 64,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "d851232b4bcd922629d31a239fd08601c5770e96e91c297cc8d7639ec98fb5aa",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_nonmanifold",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 65,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "6a3e3cf35b33ef14b52314075e3e3bdafae1022b6f62d18f760cf037f65fded8",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 66,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "e299a66fbbdf4eea83de4f27e2508319d2c436963fd79594f74fb787262c89c3",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 3268,
+        "uv_split": 3268,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 3391
+      },
+      "render": {
+        "sha256": "ca37d5fc578b7418a77a02e75749531def55423063d1f92111303757f873a13c",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "74cccac4b63e021beee443cd99e72edb0c208ff2f0c64528bcd7b55553b8e10e",
+            "rgba": "56912884bd98224c54144671541a05f7517f49f61bb814d2f316c3df56b32bae",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "acb47edba81ce8180c766e065a28d9caddec35597e3e7bccac3bda6d52fa5dec",
+            "rgba": "f357a300866f8f549f04c13470424159afd7af8da36f0d01e1f6f7c64ee0d4b4",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "af7d21783b7a5edab98a7e5cbc007ba4408e5555d1e99f8e5b5e97079ff8c207",
+        "faces": 40000,
+        "vertices": 19996
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 6527,
+        "source_rgba": "2f1cbc12543f4606081b0eccbe16f5ee8090a2c5b8ce8d011550538b388f4e8d",
+        "saved_rgba": "2f1cbc12543f4606081b0eccbe16f5ee8090a2c5b8ce8d011550538b388f4e8d"
+      }
+    },
+    {
+      "id": 67,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "30d6c580bf9311362e7315b50c02fe6a3a9aa9cf31017bbe8cf8a9e471b38f65",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_duplicates",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 68,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "e821d435cd6365193964247873314177e51740d385d966f907aa437e3f221632",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary",
+        "indexed_degenerate",
+        "positions_degenerate"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 69,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "e58629943be777d5297e6e9c86665701948e0815b201f5e53810674cd608b171",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 4543,
+        "uv_split": 4543,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 4648
+      },
+      "render": {
+        "sha256": "f8a4eaf46572381fc7f3527d6723ffddd54173b080de053ecad5923f366b8945",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "aafaabaf9dcd57886674f5766be88ea79cfa62afd87bca2b6645e734f1775a49",
+            "rgba": "31217521539748e9775575616acf8072057500efad7bcb3c00f05cc19810eb9e",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "9e332b69ab9ba228250dca88a32a0bfb3b0627b34bf03061b336333cc18d854f",
+            "rgba": "c247ee3c79821ced5be2a3e2ae4eee8bafebf9bc241c929b7b0b1e8fdeba8e31",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "56122c04f54730ee7af1a996fc0b4dde731823a683a5df7d1c7cff549a85e636",
+        "faces": 40000,
+        "vertices": 20002
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 4865,
+        "source_rgba": "e346f551edb9c4297661c146dbd29f5af725d113a04f22ed7124a844c414eee5",
+        "saved_rgba": "e346f551edb9c4297661c146dbd29f5af725d113a04f22ed7124a844c414eee5"
+      }
+    },
+    {
+      "id": 70,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "b2952f98554b3f6bb9fabaa9b5a39e87ce2aaac9b909c08d59cd9f22d80a0ac2",
+      "status": "needs_review",
+      "blockers": [
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 71,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "c4bdca24c6c14496948bdfa79505462d158ea63ca33af764ac7077a76ce77e7f",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 72,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "268c0fe454e8c8188f0cffc2466af84da494fbbb3716329e2d7215695757bc02",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 3880,
+        "uv_split": 3880,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 4028
+      },
+      "render": {
+        "sha256": "82f390e68e467367ccd55de57492a46dd7a125748c284d00516f057739adc44b",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "2fe3c6d479f78d6cb2380f64c111474ef067d539e417a212ae86164154cfe955",
+            "rgba": "888df9b8f9a5546ea1d542d35734c3719135b70ff158c213a22ce3fb4cb3627b",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "cc808ae684dd3b2f2920f5930c8174fac2ab95d14144ed7cef9ef82ce84b16d4",
+            "rgba": "61794167590fb34f6c9e5d997126a4db7bcd2372972ed6d901c31676df25ace2",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "54a64dbe2604e653f0e95df420b839ea66fca855ec8a787d10001d30d2b5a61e",
+        "faces": 40000,
+        "vertices": 20004
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 1350,
+        "source_rgba": "da979ede1f54973cc51c8954a596ed38263903f71af7e807ad24337aafcdbf1d",
+        "saved_rgba": "da979ede1f54973cc51c8954a596ed38263903f71af7e807ad24337aafcdbf1d"
+      }
+    },
+    {
+      "id": 73,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "bd76af293ab4cbeac29890d12dee48accf2097803c1dbd875b3176ec80dfedcc",
+      "status": "needs_review",
+      "blockers": [
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 74,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "eed344dc03efb225a3cceaf831d4c084df3dd072a6456ec7ad89db72928808c4",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 75,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "d46a5d0de04d9e66e6a828d118e93d8e399698c47ce03cf6c0464ee039454846",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 3347,
+        "uv_split": 3347,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 3461
+      },
+      "render": {
+        "sha256": "e6b0f57c162034761d9817a639a79bba03928853a25a20c3856f03279d488f07",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "1c7c7a30449c3220111071255c63893bf39e357f7100bdf09fe0cd091444e6c5",
+            "rgba": "a260eade2a1c548f78658afbd5e124bc9bfb62190ebf60d1e5a7fbd3e744b10c",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "3fb26f19cc34ea3feb60cf4000a630ef8b65d0bb4eea2a650d41b809b20e9dc9",
+            "rgba": "1b33c831c6e75e0bbc25add7d7846aeddb466c6b9aaa3c23d339a9b3751c31cd",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "cef4f1d977a32a7d927e1a534ebe4c607cbefa48e40f39eff5ebda24b9aee5c4",
+        "faces": 40000,
+        "vertices": 19994
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 9134,
+        "source_rgba": "4efac65481a558a557d82180cd4861cd88fb20525bc3b0f29f750d418d229620",
+        "saved_rgba": "4efac65481a558a557d82180cd4861cd88fb20525bc3b0f29f750d418d229620"
+      }
+    },
+    {
+      "id": 76,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "29a698bec6ca9eaa08e12ca4bafeeba4a16fc9f06208c8d5093a287898a56745",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_nonmanifold",
+        "indexed_winding",
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 77,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "b20203320656f59f39c649af4a31bf3f06f6db6a41bc5e6268b21fdd3553474a",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 78,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "c42b33e65fa7fb856126658ca7de5ac238ac83047d26a4accc3aae6eb0e25d1e",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 2482,
+        "uv_split": 2482,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 2549
+      },
+      "render": {
+        "sha256": "222a6cfe64fd46b98acd446da66de6cb243b5349bc2c5fce626a3124450e3c12",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "eccb7a5571ad1e0b4bc98e222dc96ba48e033617242e920d824ac302206d57a7",
+            "rgba": "35777508e6b70c596d26de8884046cb86729e7c19e2728347735e620dff48ad0",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "5fac611332694df975503c1ceabe2ca4543f904b1497d0bcbc888f9ee8b98e46",
+            "rgba": "d8d283c37bc6349dc77730028e679a0a7ab08ad7d899ea3e420ba5494e8b5814",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "f4eae27dec5d8204dc7b46eb389dbe67104856ad4ed393cefa45dd179a751544",
+        "faces": 40000,
+        "vertices": 20000
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 11732,
+        "source_rgba": "ed7e2b2f9bb28a4c13903ecd150ca0ed0d26f318243f0a422f24de09b1b7029e",
+        "saved_rgba": "ed7e2b2f9bb28a4c13903ecd150ca0ed0d26f318243f0a422f24de09b1b7029e"
+      }
+    },
+    {
+      "id": 79,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "20afc50d2c4e50cd960dd83ff80d43207d89acd47947440f7403ae82ee298915",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 80,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "71453f13acc3cc1bfeccbadab24232e713b94aec90bb5e42c657687bb12a97a6",
+      "status": "needs_review",
+      "blockers": [
+        "unpaired_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 81,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "ce7c0b5c78c86536da1238d25b8f19dadcb1f19abdd9736a5717dcab20b60adf",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 3764,
+        "uv_split": 3764,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 3952
+      },
+      "render": {
+        "sha256": "1c73b7e9837a2646353f2afae2c542f64d3dcd4c5c50ea39e7f2daef404c373f",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "1678fd436562f575d80de3f536cdd9a33216bafa83933aa27c7a5a1c7159f7b6",
+            "rgba": "5cec7177defec7b8fa034cfe3b78c12b88178a5cbbf5cc80fb6169420207634b",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "c7f184537a6ce7509d542e8cb609d63ff167ea2beda4eb1b9f6f845a8d1567f1",
+            "rgba": "652b7562929abe55e9e3edce8871f1d18d95de2578ff199e905a887d740ea958",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "e1495f6b4e2725b42253410547fcb0c7444bd26fc71cf2c09e18c59fd5ef4167",
+        "faces": 40000,
+        "vertices": 19982
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 14205,
+        "source_rgba": "bc43b736988cc8dcb928ece2f6051857654138dabd3457255367bcfb65b488fe",
+        "saved_rgba": "bc43b736988cc8dcb928ece2f6051857654138dabd3457255367bcfb65b488fe"
+      }
+    },
+    {
+      "id": 82,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "a793235327d31bdf09c95673cd03478cc87cb54d889e92073b9e080d6c531e4f",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 83,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "42b502c1c308489a0a1e19305ace6a7df48d540361f30081a8e501d9e7366d60",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary",
+        "indexed_degenerate",
+        "positions_degenerate"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 84,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "9e7b18d3caf5b3c4400ed12ff55cbc404c3ab074894f01d7e72ffc6c90d7aed7",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 9307,
+        "uv_split": 9307,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 10488
+      },
+      "render": {
+        "sha256": "163ef661a78eb98766288579f617ba2fe05e85fd275d26dd7d6adeed3270327c",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "5d6815313e8487b2fb794ee16a3fdd8cac622827b360523fc01cc5e2e7b4545f",
+            "rgba": "94fade28d87152f2cea431399cac22c656fb01044b6d4160076f33b59df8c159",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "1cd19e5d467bb9b35cafcfb804a0db6a0df36722422361126b56b60fc1f184ee",
+            "rgba": "69ded617cb9cba589439fab7a39320e70a9c918f60304d0625d3cfbab9221284",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 6
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 6480,
+        "source_rgba": "e75129e30838002800769853cb16618c304f4a556595da367344d05cef6de307",
+        "saved_rgba": "e75129e30838002800769853cb16618c304f4a556595da367344d05cef6de307"
+      }
+    },
+    {
+      "id": 85,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "31f9ad815b217586a7d2d26d1fae2a394518b756569d51a1fae24ea5f2d50ec2",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 86,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "052f994cd1209819b8eb103580e6c615c9a7da57925d2ae93ddb13272455be31",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 87,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "f765ff7b6b4bdff3b3897d4e451b0918ca329324f496f6983a916a797a9e0b63",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 6084,
+        "uv_split": 6084,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 6554
+      },
+      "render": {
+        "sha256": "62bcc74a8e3b412039e00f3ca2d00344dc608e3dbaa51936ac99d1a28944b70d",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "adbf41b77890079cbfaf0a60ee8842b0fd757211456b4671842453514661e2fe",
+            "rgba": "52d8ebb1efb0dbef1f735c1a7fa9492acb9f52428140b8dab51860d093f625a3",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "15a1cdbd05d683bd38052146f6dd6fdaf8c94db6efa62de63c3e852637338e52",
+            "rgba": "967e51fe3634525f097e73fefe710d0d718c39331621dcac86465260097a6837",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 3
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 6617,
+        "source_rgba": "a2c0dff94885e942ecb6f652d2257799e5d1f462e464787b0629b3f581ca3271",
+        "saved_rgba": "a2c0dff94885e942ecb6f652d2257799e5d1f462e464787b0629b3f581ca3271"
+      }
+    },
+    {
+      "id": 88,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "7f6550c7d9fa27fa989583b81e16e73189178d8c1aa13ba59cddfaeee3262b09",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 89,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "5d506441b9430f4b4b622bee36c501672e3a5593fb3b186e4ce6da5ce7492bd5",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 90,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "residual",
+      "source_sha256": "6298248f996d6055ed80c18e6e1d5d75e65aaca9afea2b79c0f243b5aa22908f",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_nonmanifold",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_degenerate",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": {
+        "sha256": "5a3b2eb59e3ec60f94c326588cfde9a2454fd6c2b0a1b7174cab9dcf0f2c9e11",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "429bf8e24dfc2c2ae9a4a95bfae9f20fb0f5347574aa49de0f7e55aca1aab26e",
+            "rgba": "84aa07e71a284820dce99f8361a5f87f95c58ffbc71ce81c4962b975f660b725",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "666049a9d019a3e13ec79994db85bedda400f5ac560bb94fb9ff5c5911772f3b",
+            "rgba": "965bd04c55129e09c46d5859935cc61cd23938220cc04602733e061aef4a1aa2",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 6344,
+        "source_rgba": "293045a8256ced794c1606555988d194df58d47d717d8153b1a2018f1723b5b3",
+        "saved_rgba": "293045a8256ced794c1606555988d194df58d47d717d8153b1a2018f1723b5b3"
+      }
+    },
+    {
+      "id": 91,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "75939283bcab8f090038e167a942a6523c964a981dca22d88e6116d99a5b5f87",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 92,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "35b37d8f05495d2ac0244d7680fd161094c9dfe8de8bb2c6f537767ffda91fc1",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 93,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "eee5ed968b76224bd1fcddc23d58a5da919f9badcc426689ce496560f47df334",
+      "status": "ready",
+      "blockers": [],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 6885,
+        "uv_split": 6885,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 7308
+      },
+      "render": {
+        "sha256": "92af52838bd48f36e229e54246a4912398faf5f69364687580374fbecc118ddc",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "d1ff9a3c86dd1079dde02a148cf175012589f94a841ad234fa5b4ef3562419ad",
+            "rgba": "a14c1ca784b5f47390d3537ef43af97bb6d995ab017bba8f46b5a2ee9fef34d2",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "41195e6679bff9167323660e72081b629e5cf958399d0cc1672baaba05f9043f",
+            "rgba": "8832e41c590abdb2b76ec48753a4e9d547b1c83f86cc1b7f156556eddd273897",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": {
+        "sha256": "1703d457f5a3acc0dd68b33c7b34812e6c7ee7d1a7b65540323afc835f25ae0b",
+        "faces": 40000,
+        "vertices": 19998
+      },
+      "intersections": {
+        "status": "pass",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 0
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 4063,
+        "source_rgba": "235fc3d07a543d0e1bb88ec3d9584655edc8c8d372ca4a887df6b36dbeb3af15",
+        "saved_rgba": "235fc3d07a543d0e1bb88ec3d9584655edc8c8d372ca4a887df6b36dbeb3af15"
+      }
+    },
+    {
+      "id": 94,
+      "model": "TRELLIS.2-4B",
+      "bucket": "residual",
+      "source_sha256": "6bc5e642091b0267cfb8d87854416a6123637d312acc26fda46e2749e904e096",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 95,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "629e2315aca77b988fa938fc045dc5c9dd99bb0d700daeaaabe09aa493df3e81",
+      "status": "needs_review",
+      "blockers": [
+        "no_indexed_boundary",
+        "indexed_duplicates",
+        "indexed_degenerate",
+        "positions_duplicates",
+        "positions_degenerate"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 96,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "099a864f922b9ade2e2d06f98349eb1124775a084e8253e60fcd4159b45934b8",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 13275,
+        "uv_split": 13275,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 15595
+      },
+      "render": {
+        "sha256": "9b724bc08114ebf8fb60239ebd9df820096ab78c2b8b14e60ab11a17d5d3b779",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "a33d64402d4cba65f702761d3ed17bb6de5a5d9d67ecebb6b2302f7244fb60de",
+            "rgba": "9639697c0d35d9a0c863077fee51c568e684edc7c7ea4ffdaa243b93297d348e",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "95505c61eb46613abbd5bed73b590de9c44a456a672df36331a37675e2e76b61",
+            "rgba": "0fed5b8923fea7708a26c8920ac508c983fe75dd9c19f6bdde996e6a8dcef9b3",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 74
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 7473,
+        "source_rgba": "4b3bdff832897e42c0d1291f4e93da75d04cc956d4f4cbebef13e582f3aee042",
+        "saved_rgba": "4b3bdff832897e42c0d1291f4e93da75d04cc956d4f4cbebef13e582f3aee042"
+      }
+    },
+    {
+      "id": 97,
+      "model": "TRELLIS.2-4B",
+      "bucket": "other",
+      "source_sha256": "33b9045f5dfa107493e8a4f20b149b2d4fbabae5468a5168591e79eef67b8d5a",
+      "status": "needs_review",
+      "blockers": [
+        "indexed_winding",
+        "indexed_degenerate",
+        "positions_nonmanifold",
+        "positions_duplicates",
+        "positions_degenerate",
+        "unpaired_boundary",
+        "grouped_vertex_defect"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 98,
+      "model": "TripoSG",
+      "bucket": "other",
+      "source_sha256": "16d1bbbd76982846ecf4b8edd8071000396f9adcf90a6d8717bb9409f68e1819",
+      "status": "needs_review",
+      "blockers": [
+        "unpaired_boundary"
+      ],
+      "seams": {
+        "coverage": "not_checked",
+        "checked_pairs": 0
+      },
+      "render": null,
+      "geometry": null
+    },
+    {
+      "id": 99,
+      "model": "Hunyuan3D-2.1",
+      "bucket": "screened",
+      "source_sha256": "03a1e46a622468e11615acb71e4f109a5f9a5b6217200ba7d3da1bf46da5b5cc",
+      "status": "failed",
+      "blockers": [
+        "self_intersections_fail"
+      ],
+      "seams": {
+        "coverage": "complete",
+        "checked_pairs": 6854,
+        "uv_split": 6854,
+        "normal_split": 0,
+        "unclassified": 0,
+        "merged_vertices": 7447
+      },
+      "render": {
+        "sha256": "b227214b1022eafb75e9579271ad52c327be3d5575b8d8ec3805818fd492a68f",
+        "attributes": [
+          "POSITION",
+          "TEXCOORD_0"
+        ],
+        "textures": [
+          {
+            "payload": "61131d37ffd5f3002f93409ae5d817c356c2a201775164b585beefa0de54c981",
+            "rgba": "23f30c6a0068b09210e710bf70df9fbcf72a8aa4eefa29578c4987dc149d545a",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/jpeg"
+          },
+          {
+            "payload": "cc139d228177878beee6bfc8c6eb724b71905669b8788893617c73ebb218bd48",
+            "rgba": "9f7d878a1827e20d71ae516c3255fe49670579f4637a00963e42b7366b35f240",
+            "size": [
+              2048,
+              2048
+            ],
+            "mime": "image/png"
+          }
+        ]
+      },
+      "geometry": null,
+      "intersections": {
+        "status": "fail",
+        "coverage": "complete_float",
+        "search_complete": true,
+        "violation_count_at_least": 3
+      },
+      "corrections": 1,
+      "blender": {
+        "changed_pixels": 0,
+        "opaque_pixels": 9207,
+        "source_rgba": "ec7e7e64ea24220fcbd5cb42a56e7e4edec1e30d7466da58407acdf3ad45602e",
+        "saved_rgba": "ec7e7e64ea24220fcbd5cb42a56e7e4edec1e30d7466da58407acdf3ad45602e"
+      }
+    }
+  ]
+}

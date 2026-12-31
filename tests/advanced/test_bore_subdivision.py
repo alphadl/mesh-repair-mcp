@@ -10,7 +10,7 @@ import numpy as np
 from agentic_mesh.plate_demo import CONTRACT, write_stl
 from mesh_repair_advanced.bores import evaluate_bores
 from mesh_repair_advanced.cad import mesh_check
-from mesh_repair_advanced.io import load_mesh
+from mesh_repair_advanced.io import load_mesh, save_mesh
 from mesh_repair_advanced.models import MeshData
 
 
@@ -104,6 +104,19 @@ class BoreSubdivisionTests(unittest.TestCase):
                 self.assertAlmostEqual(hole["diameter"], 5)
                 self.assertAlmostEqual(hole["upper_rim"]["diameter"], 5.000002)
                 self.assertAlmostEqual(hole["diameter_error"], 2e-6)
+
+    def test_cad_edits_report_the_end_that_failed(self):
+        request = ("60 x 40 x 6 mm mounting plate, two 5 mm through holes, "
+                   "centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.000001 mm.")
+        for triangles in plate_pair(top_radius=2.500001):
+            with TemporaryDirectory() as directory:
+                path = save_mesh(indexed(triangles), Path(directory) / "plate.npz")
+                report = mesh_check(path, requirements=request)
+            self.assertEqual(report["failed_checks"], ["holes"])
+            self.assertEqual(len(report["cad_corrections"]), 2)
+            for item in report["cad_corrections"]:
+                self.assertEqual((item["parameter"], item["rim"]), ("diameter", "upper"))
+                self.assertAlmostEqual(item["measured"], 5.000002)
 
     def test_ambiguous_or_distorted_walls_still_require_review(self):
         for case in (

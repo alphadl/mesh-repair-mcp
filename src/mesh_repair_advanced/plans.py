@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import math
 
 from .intent import extract_requirements
 
@@ -68,6 +69,20 @@ def resolve_drawing(acceptance, profile, plan, requirements, expected_plan_id):
     return checked["acceptance"], {"plan_id": checked["id"], "units": checked["units"]}
 
 
+def _measurement(reading, target, key, *, spacing=None):
+    """Report the rim responsible for this particular tolerance miss."""
+    if "upper_rim" not in reading:
+        return {"measured": reading[key]}
+    lower, upper = reading[key], reading["upper_rim"][key]
+    if spacing is not None:
+        use_upper = spacing["measured_spacing"] != spacing["lower_spacing"]
+    elif key == "center":
+        use_upper = math.dist(upper, target[key]) > math.dist(lower, target[key])
+    else:
+        use_upper = abs(upper - target[key]) > abs(lower - target[key])
+    return {"measured": upper if use_upper else lower, "rim": "upper" if use_upper else "lower"}
+
+
 def corrections(report, options):
     """Suggest edits to declared CAD parameters only. Never rewrite the targets."""
     edits = []
@@ -89,7 +104,7 @@ def corrections(report, options):
                     {
                         "hole_index": i,
                         "parameter": key,
-                        "measured": reading[key],
+                        **_measurement(reading, target, key),
                         "target": target[key],
                         "tolerance": reading["tolerance"],
                     }
@@ -105,7 +120,7 @@ def corrections(report, options):
                 {
                     "hole_index": i,
                     "parameter": "center",
-                    "measured": reading["center"],
+                    **_measurement(reading, targets[i], "center", spacing=holes),
                     "target": targets[i]["center"],
                     "tolerance": reading["tolerance"],
                     "reason": "pair_spacing",

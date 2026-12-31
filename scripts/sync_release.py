@@ -20,7 +20,7 @@ except ModuleNotFoundError:
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = r"\d+\.\d+\.\d+"
 DOCS = (
-    "README.md", "PYPI.md", "docs/auto.md", "docs/clients.md", "docs/cad.md",
+    "README.md", "PYPI.md", "docs/100-models.md", "docs/glb.md", "docs/auto.md", "docs/clients.md", "docs/cad.md",
     "docs/cad-zh.md", "docs/plugins.md", "docs/desktop.md", "docs/action.md",
     "docs/agent-examples.md", "docs/release.md", "docs/install/index.html", "docs/intent.md",
     "examples/plate_demo/quickstart.ipynb", "examples/solidcraft/README.md",
@@ -37,7 +37,7 @@ def version(root=ROOT):
 
 def pinned_text(text, release):
     for prefix in (
-        r"mesh-repair-mcp(?:==|@|%40)",
+        r"mesh-repair-mcp(?:==|@|%40)", r"mesh-repair-mcp\[textures\]==",
         r"/project/mesh-repair-mcp/",
         r"mesh_repair_mcp-",
         r"PyPI(?: version)? ",

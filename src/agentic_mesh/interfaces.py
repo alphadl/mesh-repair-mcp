@@ -201,9 +201,11 @@ _GLB_GUIDE = (
     "Use mesh_glb_audit for a static GLB with input_path and a fresh out_dir. "
     "Default inspection writes reports only. For requested review copies, "
     "call mesh_glb_audit with review=true on the original. Inspect candidate.path "
-    "and candidate.residual_risks. A null candidate means no copy was produced. "
+    "and candidate.residual_risks. A null candidate means no review copy. "
     "For closed geometry use strict=true instead, adding repair=true only if authorized. "
-    "Require delivery_status=ready for that gate. Check appearance separately."
+    "Require delivery_status=ready for that gate. Check appearance separately. "
+    "For separate render and closed geometry GLBs from exact seams, request geometry_copy=true "
+    "alone and require geometry_copy.status=ready for geometry_copy.geometry_path."
 )
 
 

@@ -13,6 +13,46 @@ mesh-repair glb-demo --out glb-demo
 Open `glb-demo/review/report.html` to inspect the included
 `glb-demo/textured.glb` example. Use a fresh output directory.
 
+## Recover a closed geometry copy
+
+If the same surface is split along UV charts or hard normals, request two separate files. Start with `glb-demo/seam.glb` from the command above.
+
+```sh
+mesh-repair glb glb-demo/seam.glb --geometry-copy --out-dir pair
+```
+
+Use a fresh local output directory. The original stays untouched. Open `pair/report.html` or read `pair/report.json`. The top-level `status` and `delivery_status` still describe the input. The copy has its own verdict.
+
+| Output | Intended use | Checks |
+| --- | --- | --- |
+| `render.glb` | View with materials and textures | Original indices, vertex attributes including UVs, materials and embedded image bytes. A ready pair adds an optional `EXT_mesh_manifold` map for compatible readers. |
+| `geometry.glb` | Use the closed surface in geometry software | Positions and indices only. Every oriented triangle corner stays in place. Readback checks closure, winding, duplicate and degenerate faces, vertex links and self-intersections. |
+
+For the GLB or Full MCP profile, call `mesh_glb_audit` with absolute paths.
+
+```json
+{
+  "input_path": "/data/asset.glb",
+  "out_dir": "/data/pair",
+  "geometry_copy": true
+}
+```
+
+Require `geometry_copy.status == "ready"` and use `geometry_copy.geometry_path`. Otherwise inspect `geometry_copy.blockers`. A `render_path` alone never authorizes geometry use. The CLI exits 0 for a ready pair, 1 when geometry is withheld and 2 on a command error. Use this option separately from `--review`, `--strict` and `--repair`. Default inspection is read-only.
+
+**Scope.** One static scene, one opaque indexed triangle primitive, one mesh instance and no reflected transform. The [review scope](#make-an-index-cleanup-copy-for-review) also restricts extensions. An indexed boundary must exist. Every boundary needs a unique opposing edge with exactly coincident positions and a UV or normal split. The mapping must follow from these pairs alone. Grouping must leave a closed surface with clean vertex links. A real hole, ambiguous match, unsupported asset, confirmed self-intersection or incomplete final search prevents geometry output. No snapping, face deletion or hole filling occurs. A ready copy certifies the listed numerical checks only. Verify appearance, clearances, wall thickness and manufacturing requirements independently.
+
+**Optional image correction.** Install the extra in the environment running the tool and opt in explicitly.
+
+```sh
+python -m pip install 'mesh-repair-mcp[textures]==0.13.0'
+mesh-repair glb model.glb --geometry-copy --fix-image-types --out-dir corrected
+```
+
+For MCP, add `"fix_image_types": true` to the call above. This requires `geometry_copy`. For supported mismatches the tool fully decodes the embedded JPEG or PNG and corrects its declaration without re-encoding the image. A successful correction can produce a render-only copy when geometry is blocked. The extension is only added for a verified pair.
+
+[Explore 100 original files](https://liamding.cc/mesh-repair-mcp/seams/) · [Reproduce the Blender comparisons](../benchmarks/generated/README.md#seam-reconstruction-in-013)
+
 ## Run a local inspection
 
 The base Python package includes this command. No Blender process, external

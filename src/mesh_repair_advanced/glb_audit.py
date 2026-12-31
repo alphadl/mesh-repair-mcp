@@ -306,7 +306,7 @@ def vertex_changes(before, after):
     ), groups
 
 
-def audit(asset, *, defect_ids=None):
+def audit(asset, *, defect_ids=None, seam_context=None):
     parts = asset.parts
     v, f = indexed_scene(asset)
     # Affine transforms preserve collinearity, but world-space roundoff
@@ -325,6 +325,8 @@ def audit(asset, *, defect_ids=None):
         unique, inv[f], local_bad, links=True
     )
     del remaining
+    if seam_context is not None:
+        seam_context.update(boundary=boundary, groups=inv)
     seams = _seams(parts, boundary, inv)
     attrs = dict(
         primitives=len(parts),
