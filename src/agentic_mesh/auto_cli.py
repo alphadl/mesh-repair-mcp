@@ -30,6 +30,12 @@ def add_auto_parser(commands):
         "--restore-missing", action="store_true",
         help="Allow adding missing faces from an exactly matching closed --reference only",
     )
+    auto.add_argument("--geometry-copy", action="store_true",
+                      help="GLB only. Verify a separate closed geometry and render pair")
+    auto.add_argument("--untangle", action="store_true",
+                      help="GLB only. Allow bounded local crossing repair on a copy. Implies --geometry-copy")
+    auto.add_argument("--fix-image-types", action="store_true",
+                      help="With a GLB pair, correct verified JPEG/PNG declarations on a copy")
     auto.add_argument("--profile", choices=("solid", "surface"), help="CAD profile (default solid, unavailable for GLB)")
     auto.add_argument(
         "--inspect-only",
@@ -127,6 +133,8 @@ def run_auto(options, read_contract):
         sys.stdout.reconfigure(encoding="utf-8")
 
     try:
+        glb_options = dict(geometry_copy=options.geometry_copy, untangle=options.untangle,
+                           fix_image_types=options.fix_image_types)
         if options.input.suffix.lower() == ".glb":
             from .glb_demo import review
 
@@ -137,7 +145,9 @@ def run_auto(options, read_contract):
             )):
                 raise ValueError("GLB Auto cannot verify CAD constraints or --profile. Use an STL for drawing checks.")
             return review(options.input, options.out_dir, lang=options.lang,
-                          repair=not options.inspect_only, as_json=options.json)
+                          repair=not options.inspect_only, as_json=options.json, **glb_options)
+        if any(glb_options.values()):
+            raise ValueError("--geometry-copy, --untangle and --fix-image-types require a GLB input")
         data = auto_repair(
             options.input,
             output_dir=options.out_dir,

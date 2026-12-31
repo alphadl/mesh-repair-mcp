@@ -94,7 +94,7 @@ locations is to see what changes even when the total goes down.
 With [uv](https://docs.astral.sh/uv/) installed, run this read-only inspection in a fresh output directory. The first invocation downloads the package. The model stays on your machine.
 
 ```sh
-uvx --from mesh-repair-mcp==0.14.0 mesh-repair glb model.glb --out-dir audit
+uvx --from mesh-repair-mcp==0.14.1 mesh-repair glb model.glb --out-dir audit
 ```
 
 Open `audit/report.html`. In `audit/report.json`, compare `indexed.boundary` with `positions.boundary`. Then look at `positions.nonmanifold` and `seams.uv_split`. If one number falls and another rises, inspect the location before authorizing an edit. For a closed-solid requirement, run the command again with `--strict` and a new directory, and read `delivery_status`.

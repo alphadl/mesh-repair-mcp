@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["mesh-repair-mcp==0.13.0", "Pillow>=11.2"]
+# dependencies = ["mesh-repair-mcp==0.14.0", "Pillow>=11.2"]
 # ///
 """One local entry point for conservative Auto checks and portable result cards."""
 import argparse

@@ -6,6 +6,8 @@
 
 The 37 cases came from the [100-file audit](README.md#seam-reconstruction-in-013). Exact position grouping closed their indexed boundaries and passed the initial topology screen. All 12 repair cases came from Hunyuan3D-2.1 and informed development of the solver. This replay tests that same cohort. It cannot estimate success on unseen inputs or on the other 63 models.
 
+[0.14.1 Auto MCP replay](auto-glb.md) · [Fixed-connectivity limit on 096](096.md)
+
 ## Results for the 12 repairs
 
 The repaired copies retained all 480,000 original triangles in order. Local adjustments moved 218 distinct positions across the files, affecting 884 triangles. All 24 embedded images kept both their encoded bytes and decoded pixels. Render indices, UVs and materials were preserved. Each of the 12 input files had a JPEG marked as PNG. The replay corrected those declarations without re-encoding the images.

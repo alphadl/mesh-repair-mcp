@@ -161,7 +161,11 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_auto_repair",
-            "For authorized repair of one local STL, NPZ or plain triangle OBJ. Removes duplicate and degenerate "
+            "For authorized repair of one local static GLB, STL, NPZ or plain triangle OBJ. "
+            "For GLB use untangle=true only for authorized crossing repair. It implies geometry_copy, "
+            "preserves textures and requires the untangle extra for crossings. Return both output_path "
+            "(closed geometry) and render_path (textured view) only for verified ready pairs. "
+            "GLB excludes drawing constraints and references. For STL, NPZ or OBJ removes duplicate and degenerate "
             "faces and corrects winding. Never adds faces unless restore_missing is explicitly authorized against an approved reference. Preserves the source. "
             "Use output_path only when status=ready and export_verified=true after readback. "
             "For already_ready keep the original bytes. Writes report.html and report.json in a unique "
@@ -176,6 +180,18 @@ def list_agent_tools(*, allow_code_execution=False):
                 "reference_path": {
                     **text,
                     "description": "Independent approved local STL, geometry NPZ or plain triangle OBJ. Defaults to zero surface and normal deviation when no limits are supplied. Never use the input itself.",
+                },
+                "geometry_copy": {
+                    **boolean, "default": False,
+                    "description": "GLB repair only. Verify exact seams and write separate geometry and render copies.",
+                },
+                "untangle": {
+                    **boolean, "default": False,
+                    "description": "GLB repair only. Allow local movement to resolve crossings. Implies geometry_copy. Never deliver review files.",
+                },
+                "fix_image_types": {
+                    **boolean, "default": False,
+                    "description": "With geometry_copy or untangle. Verify embedded PNG/JPEG declarations and correct them without re-encoding.",
                 },
                 "restore_missing": {
                     **boolean, "default": False,
@@ -1047,6 +1063,14 @@ def dispatch_agent_tool(
             )
             manager.check_output_path(destination)
             result = auto_repair(**args)
+            if "glb_status" in result:
+                # Regions, raw contacts and vertex samples stay in the offline report.
+                result.pop("regions", None)
+                result.pop("vertex_changes", None)
+                result["seams"].pop("examples", None)
+                for item in (result, result.get("geometry_copy", {})):
+                    if item.get("verification"):
+                        item["verification"]["self_intersections"].pop("pairs", None)
         elif name == "mesh_fix":
             from .cad import mesh_fix
 

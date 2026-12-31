@@ -171,7 +171,17 @@ jobs:
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          python -m pip install --no-cache-dir --only-binary=:all: "mesh-repair-mcp==$VERSION" uv
+          # PyPI's simple index can lag a successful upload. Only retry the install.
+          for attempt in 1 2 3 4 5; do
+            if python -m pip install --no-cache-dir --only-binary=:all: "mesh-repair-mcp==$VERSION" uv; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              exit 1
+            fi
+            echo "Waiting 20 seconds for the published wheel before retrying."
+            sleep 20
+          done
       - name: Exercise the installed package and public uvx launcher
         run: |
           python -I scripts/check_release.py

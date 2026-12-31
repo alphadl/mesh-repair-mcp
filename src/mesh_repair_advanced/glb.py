@@ -303,7 +303,7 @@ def _candidate(asset, directory, strict, report, review, source_hash, source_ids
 
 def run_glb(
     input_path, out_dir=None, *, repair=False, strict=False, review=False, lang="en",
-    geometry_copy=False, fix_image_types=False, untangle=False,
+    geometry_copy=False, fix_image_types=False, untangle=False, _auto_mode=None,
 ):
     """Inspect a local static GLB. No mode publishes a production-ready artifact."""
     if type(repair) is not bool or type(strict) is not bool or lang not in ("en", "zh"):
@@ -328,7 +328,14 @@ def run_glb(
         raise ValueError("Use a local .glb input")
     asset_bytes = _read(source)
     digest = sha256(asset_bytes).hexdigest()
-    asset = parse(asset_bytes)
+    try:
+        asset = parse(asset_bytes)
+    except ValueError as exc:
+        if _auto_mode is None:
+            raise
+        from .cad import GLB_GUIDANCE
+
+        raise ValueError(f"{exc} Re-export a supported static triangle GLB. {GLB_GUIDANCE}") from exc
     source_ids = {} if repair else None
     context = {} if geometry_copy else None
     report, preview = audit(asset, defect_ids=source_ids, seam_context=context)
@@ -423,6 +430,10 @@ def run_glb(
             )
             if sha256(_read(source)).hexdigest() != digest:
                 raise ValueError("Source changed during seam verification")
+        if _auto_mode is not None:
+            from .auto_repair import _glb_result
+
+            _glb_result(report, source, _auto_mode, lang)
         html = render(report, preview, lang)
         with json_path.open("x", encoding="utf-8") as stream:
             written.append(json_path)

@@ -45,7 +45,7 @@ Require `geometry_copy.status == "ready"` and use `geometry_copy.geometry_path`.
 **Optional image correction.** Install the extra in the environment running the tool and opt in explicitly.
 
 ```sh
-python -m pip install 'mesh-repair-mcp[textures]==0.14.0'
+python -m pip install 'mesh-repair-mcp[textures]==0.14.1'
 mesh-repair glb model.glb --geometry-copy --fix-image-types --out-dir corrected
 ```
 
@@ -55,17 +55,19 @@ For MCP, add `"fix_image_types": true` to the call above. This requires `geometr
 
 ## Repair local crossings
 
+For a one-step request, [Auto](auto.md#static-glb-files) accepts `mesh-repair auto model.glb --untangle` or `mesh_auto_repair` with `untangle=true`. The dedicated GLB workflow below exposes the pair verdict separately. Both use the same solver and shape limits.
+
 A verified seam map can still leave the surface intersecting itself. Add `--untangle` to allow bounded local position edits on a separate copy. Run the following example in a fresh directory.
 
 ```sh
-python -m pip install 'mesh-repair-mcp[untangle]==0.14.0'
+python -m pip install 'mesh-repair-mcp[untangle]==0.14.1'
 mesh-repair glb-demo --out local-demo
 mesh-repair glb local-demo/crossing.glb --geometry-copy --untangle --out-dir checked
 ```
 
 Open `checked/report.html`. The sample has three crossing pairs. Compare it with a second run without `--untangle` in a different output directory. The source file stays untouched.
 
-For a GLB-only MCP server, use `uvx --from 'mesh-repair-mcp[untangle]==0.14.0' mesh-repair-mcp --glb` or install the extra in the server's Python environment. Call `mesh_glb_audit` with absolute paths.
+For a GLB-only MCP server, use `uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair-mcp --glb` or install the extra in the server's Python environment. Call `mesh_glb_audit` with absolute paths.
 
 ```json
 {

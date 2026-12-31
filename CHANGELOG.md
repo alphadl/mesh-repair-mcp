@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.14.1 · 2027-01-01
+
+- Use `mesh_auto_repair` with `untangle=true` in Auto, Core or Full, or `mesh-repair auto model.glb --untangle`. Install the optional `mesh-repair-mcp[untangle]` extra. Auto checks a closed geometry copy and a separate render copy with the same 0.14 limits. [One-step example](https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/docs/auto.md#static-glb-files).
+- Read the same Auto verdict in the CLI, MCP response and saved JSON. Only verified ready pairs expose both top-level paths. GLB inspection never moves vertices. Auto refuses CAD constraints on GLB.
+- [Replay 100 original GLBs over MCP](https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/benchmarks/generated/auto-glb.md). The 56 ready pairs include 20 already-closed inputs, 25 seam reconstructions and 11 local repairs. All 74 files from the original 37-case cohort match the 0.14.0 hashes. [Reproduce the 096 obstruction](https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/benchmarks/generated/096.md) for fixed connectivity and the original movement and normal limits.
+
 ## 0.14.0 · 2027-01-01
 
 - Repair local self-intersections on eligible static GLBs with `mesh-repair glb model.glb --geometry-copy --untangle` or `geometry_copy=true` and `untangle=true` on `mesh_glb_audit`. Install the optional `mesh-repair-mcp[untangle]` extra. [Run the textured sample](https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.0/docs/glb.md#repair-local-crossings).

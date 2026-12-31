@@ -15,7 +15,7 @@ from agentic_mesh.geometry import Surface
 from agentic_mesh.blender import _sha
 
 from .acceptance import evaluate, freeze_contract
-from .cad import GLB_GUIDANCE, _file_acceptance, _scope, _summary
+from .cad import _file_acceptance, _scope, _summary
 from .cleanup import cleanup_operations
 from .core import RepairSession
 from .io import load_mesh, save_mesh
@@ -184,6 +184,51 @@ def _repair(data, session, target, contract, reference):
     return _export(data, candidate, target, session.policy, contract, reference)
 
 
+def _glb_result(report, source, mode, language):
+    """Bind Auto outputs to one verified target. Keep the source verdict separate."""
+    pair = report.get("geometry_copy")
+    candidate = report["candidate"]
+    status = report["delivery_status"]
+    output = checksum = render = render_checksum = None
+    operations = []
+    details = []
+    scope = "closed_indexed_geometry"
+    if pair is not None:
+        scope = "closed_geometry_copy"
+        status = pair["status"]
+        details = list(pair["blockers"])
+        if status == "ready":
+            if pair["render"]["image_mime_mismatches"]:
+                status = "needs_review"
+                details.append("image_mime_mismatch")
+            else:
+                output, checksum = pair["geometry_path"], pair["geometry_sha256"]
+                render, render_checksum = pair["render_path"], pair["render_sha256"]
+                operations.append("geometry_copy")
+                if pair.get("untangle", {}).get("status") == "repaired":
+                    operations.append("untangle")
+                if pair["render"]["image_types_fixed"]:
+                    operations.append("fix_image_types")
+    elif candidate is not None and status == "ready":
+        output, checksum = candidate["path"], candidate["sha256"]
+        operations.append("index_cleanup")
+    if mode == "inspect":
+        reason = "inspection"
+    elif status == "ready":
+        reason = "repaired" if output else "already_ready"
+    else:
+        reason = "checks_failed" if status == "failed" else "checks_incomplete"
+    report.update(
+        glb_status=report["status"], status=status, reason=reason, mode=mode,
+        language=language, details=details, operations=operations,
+        input_path=str(source), input_sha256=report["source_sha256"],
+        output_path=output, output_sha256=checksum, render_path=render,
+        render_sha256=render_checksum, export_verified=output is not None,
+        report_path=report["report_html"], json_path=report["report_json"],
+        glb_scope=report["scope"], scope=scope,
+    )
+
+
 def auto_repair(
     input_path,
     *,
@@ -197,8 +242,15 @@ def auto_repair(
     profile="solid",
     mode="repair",
     language="en",
+    geometry_copy=False,
+    untangle=False,
+    fix_image_types=False,
 ) -> dict:
-    """Inspect a local STL, geometry NPZ or plain triangle OBJ in a new directory.
+    """Inspect a local STL, geometry NPZ, plain triangle OBJ or static GLB.
+
+    GLB runs strict checks unless a separate geometry copy is requested.
+    Explicit untangle implies geometry_copy and permits bounded local motion.
+    CAD contracts and reference operations are unavailable for GLB.
 
     Default repair tries cleanup and winding correction. Only explicit
     restore_missing permits adding faces from an independently checked solid.
@@ -218,6 +270,27 @@ def auto_repair(
         raise ValueError("restore_missing must be a boolean")
     if restore_missing and (reference_path is None or mode != "repair" or profile != "solid"):
         raise ValueError("restore_missing requires a reference, repair mode and the solid profile")
+    if any(type(flag) is not bool for flag in (geometry_copy, untangle, fix_image_types)):
+        raise ValueError("geometry_copy, untangle and fix_image_types must be booleans")
+    source = _local_path(input_path)
+    extension = source.suffix.lower()
+    if extension == ".glb":
+        from .glb import run_glb
+
+        if profile != "solid" or any(value is not None for value in (
+            reference_path, acceptance, plan, requirements, expected_plan_id
+        )):
+            raise ValueError("GLB Auto cannot verify CAD constraints, references or a surface profile")
+        paired = geometry_copy or untangle
+        if mode == "inspect" and (paired or fix_image_types):
+            raise ValueError("GLB copy options require repair mode")
+        return run_glb(
+            source, output_dir, lang=language, strict=not paired,
+            repair=mode == "repair" and not paired, geometry_copy=paired,
+            untangle=untangle, fix_image_types=fix_image_types, _auto_mode=mode,
+        )
+    if geometry_copy or untangle or fix_image_types:
+        raise ValueError("geometry_copy, untangle and fix_image_types require a GLB input")
     from .plans import corrections, resolve_drawing
 
     acceptance, binding = resolve_drawing(
@@ -226,10 +299,6 @@ def auto_repair(
     if binding.get("status") == "needs_review":
         return binding
     policy = RepairPolicy.for_profile(profile, allow_fill_holes=False)
-    source = _local_path(input_path)
-    extension = source.suffix.lower()
-    if extension == ".glb":
-        raise ValueError(f"Auto does not support GLB. {GLB_GUIDANCE}")
     if extension not in (".stl", ".npz", ".obj"):
         raise ValueError("Use STL, geometry NPZ or a plain triangle OBJ")
     if not source.is_file():

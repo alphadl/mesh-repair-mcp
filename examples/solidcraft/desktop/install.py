@@ -12,7 +12,7 @@ import tempfile
 import venv
 import webbrowser
 
-VERSION = "0.14.0"
+VERSION = "0.14.1"
 
 # Use the installed wheel's built-in triangulator so setup needs no CAD app or assets.
 SAMPLES = """

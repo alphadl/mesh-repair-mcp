@@ -66,21 +66,25 @@ def textured_sample(*, seam=False, crossing=False):
     return encode(doc, bytes(buf))
 
 
-def review(source, out_dir, *, lang, repair, as_json):
-    """Keep scoped GLB results intact, but use only the strict verdict for Auto."""
-    from mesh_repair_advanced.glb import run_glb
+def review(source, out_dir, *, lang, repair, as_json, **glb_options):
+    """Use the same verified paths and verdict as mesh_auto_repair."""
+    from mesh_repair_advanced.auto_repair import auto_repair
 
-    report = run_glb(source, out_dir, repair=repair, strict=True, lang=lang)
-    verdict = report["delivery_status"]
-    data = {**report, "glb_status": report["status"], "status": verdict}
+    data = auto_repair(source, output_dir=out_dir, mode="repair" if repair else "inspect",
+                       language=lang, **glb_options)
+    verdict = data["status"]
     if as_json:
         print(json.dumps(data, allow_nan=False, indent=2))
     else:
         note = "只验证几何，外观仍需人工检查" if lang == "zh" else "Geometry only. Review appearance separately."
         print(f"{verdict} · {note}")
-        if report["candidate"]:
-            print(report["candidate"]["path"])
-        print(report["report_html"])
+        if data["export_verified"]:
+            print(data["output_path"])
+            if data["render_path"]:
+                print(data["render_path"])
+        if data["details"]:
+            print(", ".join(data["details"]))
+        print(data["report_path"])
     return {"ready": 0, "failed": 1, "needs_review": 3}[verdict]
 
 

@@ -253,7 +253,20 @@ def render(report, preview, lang):
         return zh if lang == "zh" else en
 
     title = tr("Static GLB inspection", "静态 GLB 检查")
-    status = report["status"]
+    status = report.get("glb_status", report["status"])
+    auto = ""
+    if "glb_status" in report:
+        if report["export_verified"]:
+            message = tr("Verified copy. Check appearance separately.",
+                         "副本通过几何验收。外观仍需另行检查。")
+        elif report["status"] == "ready":
+            message = tr("Keep the original file.", "请保留原文件。")
+        else:
+            message = tr("No approved output. Do not deliver review files.",
+                         "没有通过验收的输出。请勿交付复核文件。")
+        if "image_mime_mismatch" in report["details"]:
+            message += tr(" Recheck with --fix-image-types.", " 请加 --fix-image-types 重新检查。")
+        auto = f'<aside><strong>Auto · {report["status"]}</strong> · {message}</aside>'
     attrs = report["attributes"]
     seams = report["seams"]
     rows = []
@@ -466,6 +479,7 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
         status
     }</strong><h1>{escape(report["source_name"])}</h1>
 <small>SHA-256　{report["source_sha256"]}</small></header>
+{auto}
 {_geometry_section(pair, tr)}
 <h2>{gate} · {report["delivery_status"]}</h2>
 <p>{escape(detail)}</p>

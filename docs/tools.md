@@ -22,11 +22,11 @@ Use `--auto` for just `mesh_check` and `mesh_auto_repair`. The full server inclu
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |
-| [`mesh_auto_repair`](tool-examples.md#user-content-demo-mesh-auto-repair) | `input_path` | Accepts a local STL, geometry NPZ or plain triangle OBJ. Set `mode` to `repair` (default) or `inspect`. Use `reference_path` for comparison. Only explicit `restore_missing=true` can [restore verified missing faces](auto.md#restore-known-missing-faces). Optional `acceptance`, `profile`, new `output_dir` and `language` (`en` or `zh`). Writes HTML and JSON. A changed mesh is published only after verification on readback. |
+| [`mesh_auto_repair`](tool-examples.md#user-content-demo-mesh-auto-repair) | `input_path` | Accepts a local static GLB, STL, geometry NPZ or plain triangle OBJ. For [GLB Auto](auto.md#static-glb-files), `untangle=true` includes a geometry copy. Use both top-level paths only when ready and verified. Drawing and reference options apply to non-GLB inputs. Set `mode` to `repair` (default) or `inspect`. Use `reference_path` for comparison. Only explicit `restore_missing=true` can [restore verified missing faces](auto.md#restore-known-missing-faces). Optional `acceptance`, `profile`, new `output_dir` and `language` (`en` or `zh`). Writes HTML and JSON. A changed mesh is published only after verification on readback. |
 
 ## Static GLB inspection
 
-Use `mesh-repair setup codex --mode glb` for this one tool, or use Full. The Auto MCP profile handles STL, NPZ and plain triangle OBJ. For GLBs through the command line, `mesh-repair auto model.glb` runs strict checks and requests cleanup on a copy. The [GLB guide](glb.md) explains which assets support an optional cleanup copy and what the readback proves.
+Use `mesh-repair setup codex --mode glb` for this one tool, or use Full. Auto, Core and Full can also use `mesh_auto_repair` for static GLB. For GLBs through the command line, `mesh-repair auto model.glb` runs strict checks and requests cleanup on a copy. The [GLB guide](glb.md) explains which assets support an optional cleanup copy and what the readback proves.
 
 | Tool | Required arguments | Result |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 ---
 name: auto-repair
-description: Check a local STL, geometry NPZ or plain triangle OBJ, or repair it conservatively and return an HTML report and a verified copy when possible. 用户要求检查、清理或修复本地 STL、NPZ 或纯三角面 OBJ 网格，或生成检查报告时使用。只检查时保留原件且不写文件。
+description: Check a local static GLB, STL, geometry NPZ or plain triangle OBJ, or repair it conservatively and return an HTML report and a verified copy when possible. 用户要求检查、清理或修复本地静态 GLB、STL、NPZ 或纯三角面 OBJ 网格，或生成检查报告时使用。只检查时保留原件且不写文件。
 ---
 
 # Repair a mesh in one request / 一句话修复网格
@@ -24,6 +24,20 @@ export and recheck once. If it still fails, report the discrepancy.
 | 只检查 part.stl，不要修改。 | `mesh_check` | `{}` |
 | Save an inspection report for part.stl without repairing it. | `mesh_auto_repair` | `{"mode":"inspect","language":"en"}` |
 | 给 part.stl 生成一份检查报告，别修复。 | `mesh_auto_repair` | `{"mode":"inspect","language":"zh"}` |
+
+## Static GLB / 静态 GLB
+
+For authorized GLB crossing repair, use `mesh_auto_repair` with
+`untangle=true`. It includes a separate geometry copy. For exact seam
+reconstruction without position edits, use `geometry_copy=true` alone.
+Add `fix_image_types=true` when asked to correct JPEG/PNG declarations.
+If the solver is missing, explain that the server needs the optional
+`mesh-repair-mcp[untangle]` installation. Never discard UVs to work around it.
+Only return the closed `output_path` and visual `render_path` when
+`status=ready` and `export_verified=true`. Otherwise report the blockers
+and report path. Keep the source unchanged. Do not apply CAD constraints
+or references to GLB. 用户要求修复静态 GLB 自交时启用 `untangle=true`。
+仅在验收通过后交付两份副本。复核文件不得当成成品。
 
 ## Choose the file and checks / 确认文件与检查项
 

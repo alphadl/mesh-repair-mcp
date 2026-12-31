@@ -123,7 +123,9 @@ def dependency_report(backend="numpy"):
                 ),
             },
             "mesh_auto_repair": {
-                "input": ["npz", "obj", "stl"],
+                "input": ["glb", "npz", "obj", "stl"],
+                "glb": "Strict static GLB checks. geometry_copy requests a closed pair. "
+                       "untangle implies geometry_copy and requires the untangle extra for local crossings.",
                 "builtin_obj": "plain triangles only",
             },
             "mesh_glb_audit": {

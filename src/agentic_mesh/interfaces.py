@@ -197,6 +197,13 @@ TOOLS = {
 }
 
 
+_AUTO_GLB_GUIDE = (
+    "For a static GLB use mesh_auto_repair. For authorized local crossing repair "
+    "use untangle=true with the untangle extra. This requests separate closed geometry "
+    "and textured render copies. Use output_path and render_path only when status=ready "
+    "and export_verified=true. Never deliver review-only files. "
+)
+
 _GLB_GUIDE = (
     "Use mesh_glb_audit for a static GLB with input_path and a fresh out_dir. "
     "Default inspection writes reports only. For requested review copies, "
@@ -340,6 +347,8 @@ class StdioSession:
             }
             if self.glb:
                 result["instructions"] = _GLB_GUIDE
+            elif self.auto or self.core:
+                result["instructions"] = _AUTO_GLB_GUIDE
             elif self.subset is None:
                 result["instructions"] = (
                     "For a local STL or geometry NPZ, mesh_check is read-only. "
@@ -348,7 +357,7 @@ class StdioSession:
                     "Keep the original profile and drawing constraints. Use output_path only "
                     "when ready and export_verified=true. Preserve already-ready files. "
                     "Review unknown checks and return design errors to CAD. "
-                    + _GLB_GUIDE
+                    + _AUTO_GLB_GUIDE + _GLB_GUIDE
                 )
         elif self.phase != "ready":
             return _rpc_error(
