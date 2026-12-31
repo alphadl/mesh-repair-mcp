@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#103743">
-<meta name="description" content="Inspect local repairs on 12 textured GLBs. Check each model's self-intersections, triangle deformation and Blender pixel differences, then replay the example locally.">
+<meta name="description" content="Explore 100 GLB checks in MCP Auto, inspect 12 local repairs and their Blender comparisons, and try a textured sample locally.">
 <link rel="canonical" href="https://liamding.cc/mesh-repair-mcp/untangle/">
 <title data-zh="带贴图 GLB 的自相交修复 · Mesh Repair MCP">Repairing self-intersections in textured GLBs · Mesh Repair MCP</title>
 <style>
@@ -93,28 +93,179 @@ footer .links{margin:0}
 @media(max-width:785px){.hero{grid-template-columns:1fr;padding:25px 0}.method{grid-template-columns:1fr}.stats p{font-size:13px}section,footer{padding:25px 0}nav{gap:12px}table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:12px;border-bottom:1px solid var(--rule)}tr:last-child{border:0}td{padding:0;border:0;text-align:right;font-size:13px}td:first-child{min-width:0}td:last-child{grid-column:2;grid-row:1}td:not(:first-child,:last-child){grid-column:1/-1;display:flex;justify-content:space-between;gap:12px}td:not(:first-child,:last-child):before{content:attr(data-label);color:var(--muted);font-weight:400}td button{max-width:100%;white-space:normal}.file{padding:0;font-size:14px}}
 @media(max-width:550px){.brand{font-size:15px}header{padding:13px 0}nav>a{display:none}.stats{grid-template-columns:1fr;gap:10px;padding:18px 0}.stats div{display:grid;grid-template-columns:119px 1fr;gap:7px;align-items:center;border:0;padding:0}.stats p{margin:0}figure{padding:16px}.legend{gap:6px 12px}.command{flex-wrap:wrap;padding:11px 14px}pre{flex:1 1 100%;font-size:12px}dialog{padding:14px}dialog h2{font-size:18px}.row{gap:7px}dialog dt,dialog dd{font-size:13px}}
 @media print{header nav,.command button{display:none}figure{print-color-adjust:exact}tr,.method{break-inside:avoid}}
+
+#cohort{min-width:0;align-self:start}
+#cohort .legend{margin:12px 0;gap:3px 11px;justify-content:space-between}
+@media(min-width:786px) and (max-width:1120px),(max-width:530px){#cohort .legend{display:grid;grid-template-columns:repeat(2,1fr);font-size:12px}}
+#cohort .row{font-weight:650}
+#cohort figcaption{min-height:71px}
+#cohort output{display:block;overflow-wrap:anywhere}
+#cohort output strong{font-size:14px;color:white;letter-spacing:0}
+#board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+#board button{min-height:25px;font:600 12px ui-monospace,monospace;letter-spacing:-.03em;background:var(--aqua);padding:0;border:0;border-radius:4px;color:#082d39;transition:opacity .12s}
+#board .review{background:var(--orange)}
+#board .seam,.key.seam:before{background:#a4d5ef}
+#board .closed,.key.closed:before{background:#cededf}
+#board button[aria-checked=true]{box-shadow:0 0 0 1px var(--dark),0 0 0 2px white}
+#board button:hover{opacity:.8}
+#board button:focus-visible{outline:2px dashed #fff;outline-offset:1px}
+#auto .note{margin:16px 0}
+#checks{margin:0 0 26px}
+#previous{border-top:1px solid var(--rule)}
+#previous h2{margin:10px 0}
+#proof{margin-top:24px;border-radius:10px;padding:14px 18px;background:#fbf0e3}
+#proof h3{font-size:17px}
+#proof p{color:#553919;font-size:14px;margin-top:6px}
+#proof a{display:inline-block;margin-top:8px;font-size:14px}
+@media(max-width:920px){#cohort{padding:16px}#board{gap:3px}}
+@media(max-width:370px){#cohort{padding:12px}#board{gap:3px 2px}#board button{font-size:11px}}
 </style>
 </head>
 <body>
 <main>
 <header>
 <a class="brand local" href="../"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path fill="#00796b" d="M13 0 25 7v12L13 26 1 19V7Z"/><path d="M1 7l12 6 12-6M13 13v13M1 19 13 0l12 19" fill="none" stroke="#fff" stroke-width="1.1"/></svg>Mesh Repair MCP</a>
-<nav><a href="#files" data-zh="逐件查看">Files</a><a href="#method" data-zh="验证方法">Method</a><a href="#try" data-zh="本地试用">Run locally</a><button id="language" type="button">中文</button></nav>
+<nav><a href="#files" data-zh="12 份修复">12 repairs</a><a href="#method" data-zh="验证方法">Method</a><a href="#try" data-zh="本地试用">Run locally</a><button id="language" type="button">中文</button></nav>
 </header>
-<div class="hero">
+
+<div class="hero" id="auto">
 <div>
-<div class="eyebrow" data-zh="0.14.0 实测 · 3D Arena · Hunyuan3D-2.1">v0.14.0 · 3D Arena · Hunyuan3D-2.1</div>
-<h1 data-zh="修复自相交，保留原贴图">Untangle a mesh and keep its textures</h1>
+<div class="eyebrow" data-zh="0.14.1 · MCP Auto · 3D Arena">v0.14.1 · MCP Auto · 3D Arena</div>
+<h1 data-zh="用 Auto 修复 GLB，保留贴图和几何细节">Keep textures during GLB repair</h1>
+<p data-zh="我们通过 MCP 调用 mesh_auto_repair，复测了来自 3 种生成器的 100 份 GLB。56 份通过，获得闭合几何和渲染两份副本。其余 44 份需复核。">We called mesh_auto_repair over MCP on 100 GLBs from three generators. Auto returned verified geometry and render copies for 56 files and flagged 44 for review.</p>
+<p class="note" data-zh="通过的 56 份中，11 份修复了自相交，25 份只重建了接缝。另有 20 份 TripoSG 模型原本就闭合且没有贴图，不计入修复或纹理验证数量。">Of the 56 approved files, 11 needed local repairs and 25 needed only seam reconstruction. The other 20 were already closed TripoSG meshes with no textures. We excluded those 20 from the repair and texture totals.</p>
+<p data-zh="0.14.0 的 37 对副本在这次测试中逐字节一致，包括仅供复核的 096 号模型。038 号模型的自相交检查受数值精度限制，结论不确定。另有 42 份因其他几何问题需复核。">All 37 pairs from 0.14.0 matched byte for byte, including the review copies for 096. Limited numerical precision left the intersection check inconclusive on 038. Other geometry issues held back 42 files.</p>
+<div class="links"><a class="primary" href="#try" data-zh="本地试用">Try Auto locally</a><a href="#mcp" data-zh="配置 MCP">Set up MCP</a><a href="#proof" data-zh="为什么 096 需要复核？">Why review 096?</a></div>
+<div class="links"><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/benchmarks/generated/auto-glb.md" data-zh="复测方法 ↗">Replay method ↗</a><a href="auto-glb-0.14.1.json" download data-zh="下载 100 份记录 ↓">100 records with hashes ↓</a></div>
+</div>
+<figure id="cohort">
+<div class="row"><span id="pick" data-zh="点选模型编号查看结果">Select a file to inspect</span><strong data-zh="56 / 100 通过">56 / 100 ready</strong></div>
+<div class="legend"><span class="key" data-zh="11 局部修复">11 repaired</span><span class="key seam" data-zh="25 仅接缝">25 seams only</span><span class="key closed" data-zh="20 原本闭合">20 closed</span><span class="key review" data-zh="44 待复核">44 review</span></div>
+<div role="radiogroup" aria-labelledby="pick" id="board">
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">000</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">001</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">002</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">003</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">004</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">005</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">006</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">007</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">008</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">009</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">010</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">011</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">012</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">013</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">014</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">015</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">016</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">017</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">018</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">019</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">020</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">021</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">022</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">023</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">024</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">025</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">026</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">027</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">028</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">029</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">030</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">031</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">032</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">033</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">034</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">035</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">036</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">037</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">038</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">039</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">040</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">041</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">042</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">043</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">044</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">045</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">046</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">047</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">048</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">049</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">050</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">051</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">052</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">053</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">054</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">055</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">056</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">057</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">058</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">059</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">060</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">061</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">062</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">063</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">064</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">065</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">066</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">067</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">068</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">069</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">070</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">071</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">072</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">073</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">074</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">075</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">076</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">077</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">078</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">079</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">080</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">081</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">082</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">083</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">084</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">085</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">086</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">087</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">088</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">089</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">090</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">091</button>
+<button type="button" class="closed" role="radio" aria-checked="false" tabindex="-1">092</button>
+<button type="button" class="seam" role="radio" aria-checked="false" tabindex="-1">093</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">094</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">095</button>
+<button type="button" class="review" role="radio" aria-checked="true" tabindex="0">096</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">097</button>
+<button type="button" class="review" role="radio" aria-checked="false" tabindex="-1">098</button>
+<button type="button" class="local" role="radio" aria-checked="false" tabindex="-1">099</button>
+</div>
+<figcaption><output id="outcome" aria-live="polite" aria-atomic="true">096 · Hunyuan3D-2.1 · Review<br>Face 38936’s normal turned 43.13° after repair. The limit is 30°.</output></figcaption>
+</figure>
+</div>
+
+<details id="checks">
+<summary data-zh="独立验证 · 115 个 GLB、72 张贴图">Independent checks · 115 GLBs and 72 images</summary>
+<p data-zh="56 对通过的副本合计 26,373,540 个三角面。渲染索引、材质和 UV 均匹配，72 张嵌入图片的原始字节和解码像素保持一致。用 libigl/CGAL 独立回读包括复核副本在内的 57 份几何，均为流形且自相交为零。">The 56 approved pairs contained 26,373,540 triangles. Render indices, materials and UVs matched. All 72 embedded images matched in both original bytes and decoded pixels. Independent libigl/CGAL checks found manifold geometry and no self-intersections in all 57 geometry files, including the review copy.</p>
+<p data-zh="共写出 115 个 GLB，其中 112 个通过，2 个仅供复核，另有 090 号模型仅纠正图片类型声明，生成了渲染副本。Khronos glTF Validator 报告 0 个错误，34 份渲染副本仍有来自原件的 102 个警告。038、090 和 096 均未返回可交付路径。">The 115 GLBs comprised 112 approved files, two review files and one render-only image type correction for 090. The Khronos glTF Validator reported zero errors and 102 inherited warnings across 34 render files. Auto withheld delivery paths for 038, 090 and 096.</p>
+</details>
+<div class="hero" id="previous">
+<div>
+<div class="eyebrow" data-zh="0.14.0 实测 · 12 份 Hunyuan3D-2.1 模型">v0.14.0 · 12 Hunyuan3D-2.1 files</div>
+<h2 data-zh="回看 12 份自相交模型">Revisiting the 12 meshes with crossings</h2>
 <p data-zh="上次未通过的 12 个 GLB，局部修复后全部消除了自相交。11 个通过保真检查。096 号模型仍有一个面的法线转角超限，需人工复核。">Local repairs cleared every crossing on the 12 GLBs blocked in the previous study. Eleven passed the shape limits. One face on model 096 turned too far, so the pair still needs review.</p>
-<div class="links"><a class="primary" href="#try" data-zh="试用带贴图样例">Try the textured sample</a><a href="#files" data-zh="查看 12 份结果">See all 12 results</a></div>
+<div class="links"><a href="#files" data-zh="查看 12 份结果">See all 12 results</a></div>
 </div>
 <figure>
 <div class="row"><span data-zh="0.13 · 接缝重建">0.13 · Seam reconstruction</span><strong>25 / 37</strong></div>
 <div class="strip" aria-hidden="true"><i class="blocked"></i><i></i><i></i><i class="blocked"></i><i></i><i></i><i class="blocked"></i><i class="blocked"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="blocked"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="blocked"></i><i class="blocked"></i><i></i><i class="blocked"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="blocked"></i><i class="blocked"></i><i></i><i class="blocked"></i><i class="blocked"></i></div>
-<div class="row"><span data-zh="0.14 · 增加局部修复">0.14 · With local repair</span><strong>36 / 37</strong></div>
+<div class="row"><span data-zh="0.14.0 · 增加局部修复">0.14.0 · With local repair</span><strong>36 / 37</strong></div>
 <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="review"></i><i></i></div>
 <div class="legend"><span class="key" data-zh="通过">Ready</span><span class="key review" data-zh="待复核">Review</span><span class="key blocked" data-zh="未通过">Blocked</span></div>
-<figcaption data-zh="每格对应一个候选文件，按原始编号排列。原先通过的 25 份全部保持不变。本次仅复测这 37 份，未纳入最初 100 份中的其余 63 份。">One mark per file in ID order. All 25 previously approved pairs stayed unchanged. We reran these 37 candidates only. The other 63 files in the original study were outside this test.</figcaption>
+<figcaption data-zh="每格对应一个候选文件，按原始编号排列。原先通过的 25 份全部保持不变。0.14.0 仅复测这 37 份，未纳入最初 100 份中的其余 63 份。">One mark per file in ID order. All 25 previously approved pairs stayed unchanged. Version 0.14.0 reran these 37 candidates only. The other 63 files in the original study were outside this test.</figcaption>
 </figure>
 </div>
 <div class="stats">
@@ -143,7 +294,15 @@ footer .links{margin:0}
 </table>
 </div>
 <p class="note" data-zh="像素差异按 6 个视角累计，任一 RGB 通道差值须超过 8/255。表中橙色数字超出局部变形限制。破折号表示没有可供测量的修复副本。">RGB changes count pixels with any channel differing by more than 8/255 across six views. Orange values exceed local limits. A dash means there was no repaired pair to measure.</p>
-<div class="links"><a href="untangle-0.14.0.json" download data-zh="下载 37 份复测记录 ↓">37 records with hashes ↓</a><a class="local" href="../seams/" data-zh="0.13 原始 100 份结果 →">Original 100-file study →</a></div>
+<div class="links"><a href="untangle-0.14.0.json" download data-zh="下载 37 份复测记录 ↓">37 records with hashes ↓</a><a class="local" href="0.14.0.html" data-zh="0.14.0 归档页 →">0.14.0 archive →</a><a class="local" href="../seams/" data-zh="0.13 原始 100 份结果 →">Original 100-file study →</a></div>
+
+<div id="proof">
+<h3 data-zh="096 号机器人为何无法同时达标？">Why can’t the robot in 096 meet every limit?</h3>
+<p data-zh="局部修复消除了 74 对自相交，但 38936 号面的法线转角达到 43.13°。我们在原始模型的 11 个位置上验证了 119 条约束，证明以下条件无法同时满足。">Local repair removed all 74 crossings, but the normal of face 38936 turned 43.13°. A check of 119 constraints on 11 original positions proves that no solution can meet all of the following conditions.</p>
+<p data-zh="保留原三角面的连接和朝向，UV 接缝处同位点一起移动。每点位移不超过原包围盒对角线的 0.1%，每面法线转角不超过 30°。三角面不得退化，不共享顶点的边与面不得接触。">Keep the original triangle connectivity and winding. Move coincident positions together across UV seams. Limit each move to 0.1% of the original bounding box diagonal and each face normal’s turn to 30°. Triangles must stay nondegenerate. An edge may not touch a face with which it shares no vertex.</p>
+<p data-zh="证明仅适用于这份原件和上述限制。重新划分网格、拆分接缝或放宽限制均不在证明范围内。43.13° 是实测值，并非理论最小值。">This result is specific to this input and these constraints. It leaves open remeshing, splitting seams or changing the limits. The 43.13° measurement does not establish a minimum.</p>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/benchmarks/generated/096.md" data-zh="查看证明并独立复核 ↗">Read the proof and run the checker ↗</a>
+</div>
 </section>
 <section id="method">
 <h2><span class="num">02</span><span data-zh="检查形状和外观">Check both shape and appearance</span></h2>
@@ -161,7 +320,7 @@ footer .links{margin:0}
 <div class="links"><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.0/benchmarks/generated/untangle.md" data-zh="实验方法与复现命令 ↗">Method and replay commands ↗</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.0/benchmarks/generated/untangle_trial.py" data-zh="验证脚本 ↗">Verification script ↗</a></div>
 </section>
 <section id="try">
-<h2><span class="num">03</span><span data-zh="在本地试用">Try it locally</span></h2>
+<h2><span class="num">03</span><span data-zh="0.14.1 · 用 Auto 修复 GLB">0.14.1 · Repair a GLB with Auto</span></h2>
 <p data-zh="这个带贴图的合成示例包含两个四面体。下方尖顶略微穿过上方底面，形成 3 对自相交。下图沿尖顶剖切，修复后的图放大后可以看到修复产生的微小间隙。">In this synthetic textured example, the tip of one tetrahedron pokes through the base of another. Three pairs of triangles intersect. Each section cuts through the tip. The second view is magnified to reveal the gap after repair.</p>
 <div class="cuts"><figure><div class="row"><span data-zh="修复前 · 3 对自相交">Before · 3 crossings</span><small data-zh="比例尺 · 模型单位">Scale in model units</small></div>
 <svg viewBox="0 0 320 168" aria-hidden="true">
@@ -180,32 +339,40 @@ footer .links{margin:0}
 <circle cx="160" cy="106.000" r="3.4" fill="#64e6c6"/>
 <path d="M12 148v4H56v-4" fill="none" stroke="#a2c9d1" stroke-width="1.5"/><text x="12" y="141" fill="#d7eeee" font-family="monospace" font-size="12">0.00000670</text></svg>
 <figcaption><span data-zh="间隙">Gap</span> ≈ <b>0.00000670</b></figcaption></figure></div>
-<div class="links"><a href="crossing.glb" download class="primary" data-zh="下载 crossing.glb ↓">Download crossing.glb ↓</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.0/docs/glb.md" data-zh="GLB 使用说明 ↗">GLB guide ↗</a></div>
-<p data-zh="安装 uv 后，在下载目录运行。完成后打开 checked/report.html。换用自己的模型时请替换文件名，并使用新的输出目录。">With uv installed, run this in the download folder. Open checked/report.html. To check your own GLB, change the file name and use a fresh output directory.</p>
-<div class="command"><pre id="sample">uvx --from 'mesh-repair-mcp[untangle]==0.14.0' mesh-repair glb crossing.glb --geometry-copy --untangle --out-dir checked</pre><button data-zh="复制">Copy</button></div>
-<p data-zh="只在 geometry_copy.status 为 ready 时使用通过检查的副本。render.glb 包含贴图和材质，geometry.glb 是闭合几何。形变超限时，请单独检查 review-render.glb 和 review-geometry.glb，暂停交付。若未产出这对文件，请查看 geometry_copy.blockers。">Require geometry_copy.status=ready. Open render.glb to see the textures and materials. Use geometry.glb for the closed surface. If distortion exceeds a limit, hold delivery and inspect review-render.glb and review-geometry.glb. If there is no pair, check geometry_copy.blockers.</p>
+<div class="links"><a href="crossing.glb" download class="primary" data-zh="下载 crossing.glb ↓">Download crossing.glb ↓</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/docs/auto.md" data-zh="Auto 使用说明 ↗">Auto guide ↗</a></div>
+<p data-zh="安装 uv 后，在下载目录运行下方命令。也可以将 crossing.glb 换成自己的静态 GLB。请使用新输出目录。">With uv installed, run this in your download folder. You can replace crossing.glb with your own static GLB. Choose a fresh output directory.</p>
+<div class="command"><pre id="sample">uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair auto crossing.glb --untangle --fix-image-types --out-dir checked</pre><button data-zh="复制">Copy</button></div>
+<p data-zh="打开 checked/report.html。指定 --untangle 后，Auto 会尝试局部修复并复查两份副本。--fix-image-types 为可选项，允许在解码后纠正图片类型声明，保留贴图字节。">Open checked/report.html. With --untangle, Auto attempts a local repair and rechecks both copies. The optional --fix-image-types flag corrects supported image type declarations after decoding, preserving the image bytes.</p>
+<p class="note" data-zh="Auto 仅在 status 为 ready 且 export_verified 为 true 时通过验收。此时 output_path 指向闭合几何，render_path 指向带材质和贴图的副本。否则请暂停交付并检查报告。">Require both status=ready and export_verified=true from Auto. Then use output_path for the closed geometry and render_path for the textured copy. Otherwise hold delivery and inspect the report.</p>
 <details id="mcp">
-<summary data-zh="使用 MCP 调用">Use MCP</summary>
-<p data-zh="配置 GLB 工具时，使用下面的命令启动本地 stdio 服务。普通的 Auto、CAD 和基础版安装均未默认安装此扩展。">Use this command to launch a local stdio server with the GLB tool. Default Auto, CAD and base installs omit the optional solver.</p>
-<div class="command"><pre>uvx --from 'mesh-repair-mcp[untangle]==0.14.0' mesh-repair-mcp --glb</pre><button data-zh="复制">Copy</button></div>
-<p data-zh="调用 mesh_glb_audit 时请换成绝对路径。fix_image_types 允许在解码后修正图片类型声明。">Call mesh_glb_audit with your absolute paths. The fix_image_types option permits correcting image type declarations after decoding.</p>
+<summary data-zh="通过 MCP 调用 mesh_auto_repair">Call mesh_auto_repair over MCP</summary>
+<p data-zh="用这条命令启动本地 stdio 服务。标准安装不含可选求解器。也可在 Core 或 Full 模式的服务环境安装同一扩展。">Use this command to launch your local stdio server. Standard installers omit the solver. You can also install the same extra in the server environment for Core or Full mode.</p>
+<div class="command"><pre>uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair-mcp --auto</pre><button data-zh="复制">Copy</button></div>
+<p data-zh="将以下参数中的路径换成绝对路径，再调用 mesh_auto_repair。开启 untangle 后，Auto 会自动请求几何和渲染副本。">Call mesh_auto_repair with the following arguments, replacing the paths with your absolute paths. Auto requests the geometry and render copies when untangle is enabled.</p>
 <div class="command"><pre id="args">{
   "input_path": "/project/model.glb",
-  "out_dir": "/project/checked",
-  "geometry_copy": true,
+  "output_dir": "/project/checked",
   "untangle": true,
   "fix_image_types": true
 }</pre><button data-zh="复制">Copy</button></div>
 </details>
-<p class="note" data-zh="仅适用于单个静态、不透明、带索引的三角面图元。要求变换为恒等、UV 接缝可精确配对、原件没有显式法线和切线。遇到真实孔洞、模糊接触或超过求解预算时，工具会停止修复。">Use one static opaque indexed triangle primitive with identity transform, exactly paired UV seams and no authored normals or tangents. Real holes, ambiguous contacts and exceeded search budgets can prevent a repair.</p>
-<p class="note"><span data-zh="可选扩展使用 SciPy、Pillow 和 libigl 的 CGAL 模块。再分发前请检查各依赖的许可证，包括 copyleft 条款。">The optional extra uses SciPy, Pillow and libigl’s CGAL module. Review the dependency licenses, including copyleft terms, before redistribution.</span> <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.0/docs/dependencies.md" data-zh="依赖说明 ↗">Dependencies ↗</a></p>
+<details id="glb">
+<summary data-zh="使用独立 GLB 命令或 mesh_glb_audit">Use the separate GLB command or mesh_glb_audit</summary>
+<p data-zh="也可在独立的 GLB 工作流中使用 --geometry-copy 和 --untangle。请为这次运行使用另一个新目录。">For the separate GLB workflow, request --geometry-copy and --untangle together. Use a different fresh output directory.</p>
+<div class="command"><pre id="manual">uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair glb crossing.glb --geometry-copy --untangle --out-dir glb-pair</pre><button data-zh="复制">Copy</button></div>
+<p data-zh="在 GLB 或 Full 服务中安装同一扩展。调用 mesh_glb_audit 时指定 input_path、out_dir、geometry_copy=true 和 untangle=true。仅当 geometry_copy.status 为 ready 时才可使用这对副本。">Install the same extra in a GLB or Full server. Call mesh_glb_audit with input_path, out_dir, geometry_copy=true and untangle=true. Require geometry_copy.status=ready before using the pair.</p>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/docs/glb.md" data-zh="GLB 使用说明 ↗">GLB guide ↗</a>
+</details>
+<p class="note" data-zh="仅支持单个静态、不透明、带索引的三角面图元。已闭合的网格也可检查。若有接缝，需要精确配对。移动顶点要求变换为恒等，且原件没有显式法线或切线。真实孔洞、模糊接触或超出求解预算可能阻止修复。">Use a single static opaque indexed triangle primitive. Already closed meshes are eligible. Any seam edges must pair exactly. Moving vertices requires an identity transform and no authored normals or tangents. Real holes, ambiguous contacts or a search budget limit can prevent repair.</p>
+<p class="note"><span data-zh="可选扩展使用 SciPy、threadpoolctl、Pillow 和 libigl 的 CGAL 模块。再分发前请检查各依赖的许可证，包括 copyleft 条款。">The optional extra uses SciPy, threadpoolctl, Pillow and libigl’s CGAL module. Review the dependency licenses, including copyleft terms, before redistribution.</span> <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/docs/dependencies.md" data-zh="依赖说明 ↗">Dependencies ↗</a></p>
 </section>
-<footer><a class="local" href="../">Mesh Repair MCP</a><div class="links"><a class="local" href="../install/" data-zh="安装">Install</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/v0.14.0" data-zh="查看源码 ↗">Source ↗</a><a href="#files" data-zh="回到表格 ↑">Back to files ↑</a></div></footer>
+<footer><a class="local" href="../">Mesh Repair MCP</a><div class="links"><a class="local" href="../install/" data-zh="安装">Install</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/v0.14.1" data-zh="查看源码 ↗">Source ↗</a><a href="#files" data-zh="回到表格 ↑">Back to files ↑</a></div></footer>
 </main>
 <dialog aria-labelledby="name" id="detail">
 <div class="row"><h2 id="name"></h2><button id="close" data-zh="关闭">Close</button></div>
 <div id="evidence"></div>
 </dialog>
+<script id="cases" type="application/json">[["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_duplicates","positions_nonmanifold","positions_duplicates","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_degenerate"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","seam",[]],["TripoSG","review",["indexed_degenerate","positions_degenerate"]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_nonmanifold","indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","review",["indexed_degenerate","positions_degenerate"]],["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","review",["indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","review",["indexed_degenerate","positions_degenerate"]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["positions_nonmanifold","grouped_vertex_defect"]],["TripoSG","review",["unpaired_boundary"]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","seam",[]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["positions_nonmanifold","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","review",["self_intersections_unknown"]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","review",["indexed_duplicates","indexed_degenerate","positions_duplicates","positions_degenerate"]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","seam",[]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","review",["indexed_degenerate","positions_degenerate","unpaired_boundary"]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_winding","indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","seam",[]],["TripoSG","closed",[]],["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","review",["indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","review",["indexed_duplicates","indexed_degenerate","positions_duplicates","positions_degenerate"]],["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","review",["indexed_nonmanifold","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","review",["indexed_nonmanifold","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_duplicates","positions_nonmanifold","positions_duplicates","grouped_vertex_defect"]],["TripoSG","review",["indexed_degenerate","positions_degenerate"]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["positions_nonmanifold","positions_duplicates","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["positions_nonmanifold","positions_duplicates","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_nonmanifold","indexed_winding","indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","review",["unpaired_boundary"]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","review",["indexed_degenerate","positions_degenerate"]],["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","review",["indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","local",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","review",["indexed_nonmanifold","indexed_degenerate","positions_nonmanifold","positions_degenerate","grouped_vertex_defect"]],["TRELLIS.2-4B","review",["indexed_duplicates","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","closed",[]],["Hunyuan3D-2.1","seam",[]],["TRELLIS.2-4B","review",["indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","grouped_vertex_defect"]],["TripoSG","review",["indexed_duplicates","indexed_degenerate","positions_duplicates","positions_degenerate"]],["Hunyuan3D-2.1","review",["fidelity_limit_exceeded"]],["TRELLIS.2-4B","review",["indexed_winding","indexed_degenerate","positions_nonmanifold","positions_duplicates","positions_degenerate","unpaired_boundary","grouped_vertex_defect"]],["TripoSG","review",["unpaired_boundary"]],["Hunyuan3D-2.1","local",[]]]</script>
 <script id="metrics" type="application/json">{"000":{"before":3,"after":0,"status":"verified","moves":5,"faces":22,"over":[],"images":2,"views":[["+A",2,26893],["-A",3,26917],["+B",0,43838],["-B",1,43845],["+C",5,44363],["-C",4,44357]],"silhouette":2},"009":{"before":11,"after":0,"status":"verified","moves":14,"faces":57,"over":[],"images":2,"views":[["+A",0,51291],["-A",0,51286],["+B",0,48377],["-B",0,48370],["+C",0,46040],["-C",0,46033]],"silhouette":0},"015":{"before":23,"after":0,"status":"verified","moves":34,"faces":133,"over":[],"images":2,"views":[["+A",13,92353],["-A",2,92341],["+B",5,88617],["-B",2,88603],["+C",0,80958],["-C",7,80966]],"silhouette":0},"018":{"before":3,"after":0,"status":"verified","moves":6,"faces":20,"over":[],"images":2,"views":[["+A",0,59939],["-A",0,59950],["+B",0,51457],["-B",0,51454],["+C",1,64640],["-C",0,64641]],"silhouette":0},"036":{"before":3,"after":0,"status":"verified","moves":5,"faces":18,"over":[],"images":2,"views":[["+A",0,37555],["-A",0,37551],["+B",0,33150],["-B",0,33143],["+C",0,38415],["-C",0,38413]],"silhouette":0},"054":{"before":3,"after":0,"status":"verified","moves":6,"faces":21,"over":[],"images":2,"views":[["+A",0,56671],["-A",0,56671],["+B",0,42779],["-B",0,42763],["+C",0,26811],["-C",0,26825]],"silhouette":0},"057":{"before":5,"after":0,"status":"verified","moves":8,"faces":24,"over":[],"images":2,"views":[["+A",5,29098],["-A",5,29115],["+B",0,41888],["-B",6,41885],["+C",4,43796],["-C",7,43798]],"silhouette":2},"063":{"before":6,"after":0,"status":"verified","moves":12,"faces":45,"over":[],"images":2,"views":[["+A",0,43930],["-A",0,43956],["+B",0,64514],["-B",0,64486],["+C",0,59536],["-C",0,59545]],"silhouette":0},"084":{"before":6,"after":0,"status":"verified","moves":11,"faces":44,"over":[],"images":2,"views":[["+A",1,45547],["-A",1,45549],["+B",0,43836],["-B",0,43891],["+C",1,35066],["-C",1,35066]],"silhouette":0},"087":{"before":3,"after":0,"status":"verified","moves":6,"faces":21,"over":[],"images":2,"views":[["+A",0,43260],["-A",0,43279],["+B",0,55859],["-B",4,55854],["+C",2,56044],["-C",0,56021]],"silhouette":0},"096":{"before":74,"after":0,"status":"review","moves":105,"faces":457,"over":[38936],"images":2,"views":[["+A",14,54643],["-A",15,54660],["+B",0,54408],["-B",6,54387],["+C",12,53873],["-C",0,53872]],"silhouette":0},"099":{"before":3,"after":0,"status":"verified","moves":6,"faces":22,"over":[],"images":2,"views":[["+A",0,90808],["-A",0,90835],["+B",0,63488],["-B",0,63489],["+C",0,77542],["-C",0,77534]],"silhouette":0}}</script>
 <script>
 'use strict';
@@ -216,16 +383,72 @@ for (const node of langs) node.dataset.en = node.textContent;
 let zh = new URLSearchParams(location.search).get('lang') === 'zh';
 const t = (en,cn) => zh ? cn : en;
 const format = n => n.toLocaleString('en-US');
-const command = $('sample').textContent;
+const commands = [$('sample'), $('manual')].map(el => [el, el.textContent]);
 const args = JSON.parse($('args').textContent);
+
+const records = JSON.parse($('cases').textContent);
+const tiles = Array.from($('board').children);
+const groups = {
+  local:['Ready · local repair','通过 · 局部修复'],
+  seam:['Ready · seams only','通过 · 仅接缝重建'],
+  closed:['Ready · already closed','通过 · 原网格已闭合'],
+  review:['Review','待复核']
+};
+const issues = {
+  fidelity_limit_exceeded:['Face 38936’s normal turned 43.13° after repair. The limit is 30°.','修复后 38936 号面的法线转角为 43.13°，上限为 30°。'],
+  indexed_degenerate:['degenerate faces','退化面'],
+  indexed_nonmanifold:['non-manifold edges','非流形边'],
+  indexed_duplicates:['duplicate faces','重复面'],
+  indexed_winding:['inconsistent winding','面朝向不一致'],
+  positions_nonmanifold:['non-manifold edges after grouping','同位点合并后有非流形边'],
+  positions_duplicates:['duplicate faces after grouping','同位点合并后有重复面'],
+  positions_degenerate:['degenerate faces after grouping','同位点合并后有退化面'],
+  positions_winding:['inconsistent winding after grouping','同位点合并后面朝向不一致'],
+  unpaired_boundary:['unpaired boundary edges','边界无法配对'],
+  grouped_vertex_defect:['vertex defects after grouping','同位点合并后有顶点缺陷'],
+  self_intersections_unknown:['inconclusive intersection check','自相交检查未得出结论'],
+  self_intersections_fail:['self-intersections','存在自相交']
+};
+let current = 96;
+function showRecord(i) {
+  current = i;
+  const [model,group,codes] = records[i];
+  const result = $('outcome');
+  const heading = document.createElement('strong');
+  heading.textContent = [tiles[i].textContent, model, t(...groups[group])].join(' · ');
+  let note;
+  if (group === 'review') note = codes.map(c => issues[c] ? t(...issues[c]) : c).join(t(', ','、'));
+  if (group === 'local') note = t('Crossings removed. Both copies match the 0.14.0 files.', '自相交已消除，两份副本均与 0.14.0 文件逐字节一致。');
+  if (group === 'seam') note = t('UV seams joined in the geometry copy. No local moves needed.','几何副本已合并 UV 接缝，无需移动顶点。');
+  if (group === 'closed') note = t('No textures or seam repairs. The original geometry was already closed.','原件无贴图，几何已闭合，无需修复接缝。');
+  result.replaceChildren(heading, document.createElement('br'), document.createTextNode(note));
+  for (const [n,tile] of tiles.entries()) {
+    tile.tabIndex = n === i ? 0 : -1;
+    tile.setAttribute('aria-checked', String(n === i));
+    tile.setAttribute('aria-label', [tile.textContent, records[n][0], t(...groups[records[n][1]])].join(' · '));
+  }
+}
+$('board').addEventListener('click', e => {
+  const i = tiles.indexOf(e.target);
+  if (i !== -1) showRecord(i);
+});
+$('board').addEventListener('keydown', e => {
+  const next = {ArrowLeft:current-1, ArrowRight:current+1, ArrowUp:current-10, ArrowDown:current+10, Home:0, End:99}[e.key];
+  if (!Number.isInteger(next)) return;
+  e.preventDefault();
+  showRecord((next+tiles.length)%tiles.length);
+  tiles[current].focus();
+});
+
 function language() {
+  showRecord(current);
   document.documentElement.lang = t('en','zh-CN');
   for (const node of langs) node.textContent = t(node.dataset.en,node.dataset.zh);
-  for (const a of document.querySelectorAll('.local')) a.search = t('', '?lang=zh');
+  for (const a of document.querySelectorAll('a.local')) a.search = t('', '?lang=zh');
   const columns = Array.from(document.querySelectorAll('th'), el => el.textContent);
   for (const td of document.querySelectorAll('tbody td')) td.dataset.label = columns[td.cellIndex];
-  $('sample').textContent = command + t('', ' --lang zh');
-  $('args').textContent = JSON.stringify(zh ? {...args, lang:'zh'} : args, null, 2);
+  for (const [el, command] of commands) el.textContent = command + t('', ' --lang zh');
+  $('args').textContent = JSON.stringify(zh ? {...args, language:'zh'} : args, null, 2);
   $('language').textContent = t('中文','English');
 }
 $('language').onclick = () => {
@@ -290,7 +513,13 @@ for (const button of document.querySelectorAll('.command button')) {
     setTimeout(() => { button.textContent = t('Copy','复制'); },1800);
   };
 }
+function openGuide() {
+  const guide = $(location.hash.slice(1));
+  if (guide && guide.tagName === 'DETAILS') guide.open = true;
+}
+window.addEventListener('hashchange', openGuide);
 language();
+openGuide();
 </script>
 </body>
 </html>
