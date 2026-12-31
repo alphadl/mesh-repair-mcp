@@ -159,6 +159,7 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule)}
 <div class="links"><a id="sample" href="sample-en.html" data-zh="查看带纹理四面体的修复报告 →">Inspect the textured tetrahedron report →</a><a id="alternate" href="sample-zh.html" data-zh="English report">中文报告</a><a id="previousStudy" href="../generated/" data-zh="原始拓扑审计与局部测试">Original topology audit and patch tests</a></div>
 </section>
 <section id="vertex-links">
+<p><a id="untangle" href="../untangle/" data-zh="0.14 逐件实测 · 修复 12 份 GLB 的自相交并检查保真度 →">0.14 replay · Self-intersections and fidelity checks on 12 GLBs →</a></p>
 <p><a href="../seams/" data-zh="0.13 逐件实测 · 25 份闭合几何副本和 38 份渲染副本 →">0.13 replay · 25 closed geometry copies and 38 render copies →</a> · <a href="../seams/?lang=zh">中文</a></p>
 <div class="row"><h2 data-zh="0.12.0 · 边都正常，角点仍可能有问题">0.12.0 · When edge checks miss a corner contact</h2>
 <a href="../100-models/#vertex-links" data-zh="100 个模型的逐项结果（英文） →">Explore all 100 files →</a></div>
@@ -548,6 +549,7 @@ function render(){
     node.textContent=tr(node.dataset.en,node.dataset.zh);
   }
   el("language").textContent=tr("中文","English");
+  el("untangle").href="../untangle/"+tr("","?lang=zh");
   el("home").href="../"+tr("","?lang=zh");
   el("previousStudy").href="../generated/"+tr("","?lang=zh");
   el("sample").href=tr("sample-en.html","sample-zh.html");
