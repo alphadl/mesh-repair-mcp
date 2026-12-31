@@ -306,6 +306,7 @@ details p {margin-top:4px}
     <p data-zh="将 model.glb 换成自己的文件，使用新目录。这个可选步骤仅在相交处附近移动顶点，保留渲染索引和 UV。它会重新检查闭合几何、局部变形与贴图。">Replace model.glb with your file and use a fresh folder. This optional step moves vertices near crossings, keeps render indices and UVs, then checks the surface, local distortion and textures.</p>
     <pre><code data-zh="uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair glb model.glb --geometry-copy --untangle --fix-image-types --out-dir checked --lang zh">uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair glb model.glb --geometry-copy --untangle --fix-image-types --out-dir checked</code></pre>
     <p data-zh="仅在 geometry_copy.status 为 ready 时使用已验证副本。即使自相交全部清零，形变超限的副本也会标为待复核。">Require geometry_copy.status=ready. A copy with no remaining intersections can still need review if a local change exceeds the limits.</p>
+    <div class="row"><a href="generated-glb/" data-zh="同一条提示词，两只猫，为什么只有一个通过？（英文）">Hunyuan3D and TRELLIS.2 made two cats. Why did only one pass?</a></div>
     <a id="untangle-results" href="untangle/" data-zh="查看 Auto 的 100 份结果与 12 份修复细节 →">Explore 100 Auto results and 12 local repairs →</a>
     <h2 style="margin-top:14px" data-zh="试用严格几何检查">Try strict geometry checks</h2>
     <p data-zh="生成示例副本后，独立复查 geometry.glb 的顶点邻域和自相交。请用渲染器检查 render.glb 的外观。">Once the pair is saved, recheck geometry.glb for vertex defects and self-intersections. Inspect render.glb in your renderer.</p>
