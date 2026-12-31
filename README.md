@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-[![PyPI v0.12.1](https://img.shields.io/badge/PyPI-v0.12.1-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.12.1/)
+[![PyPI v0.13.0](https://img.shields.io/badge/PyPI-v0.13.0-2463A1?logo=pypi&logoColor=white)](https://pypi.org/project/mesh-repair-mcp/0.13.0/)
 [![Main branch CI](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alphadl/mesh-repair-mcp/actions/workflows/test.yml)
 [![Official MCP Registry listing for io.github.alphadl/mesh-repair-mcp](https://img.shields.io/badge/MCP-Registry-16665B)](https://registry.modelcontextprotocol.io/?q=mesh-repair-mcp)
 [![Mesh Repair MCP STL Check on GitHub Marketplace](https://img.shields.io/badge/Marketplace-2088FF?logo=github&logoColor=white)](https://github.com/marketplace/actions/mesh-repair-mcp-stl-check)
@@ -225,21 +225,21 @@ After checkout and CAD export on a Linux runner with Python 3.10+ and `venv`, ad
 ```yaml
 - name: Verify the exported plate
   id: plate
-  uses: alphadl/mesh-repair-mcp@12f2b1366bb3de845381a192eaff0a9940439957
+  uses: alphadl/mesh-repair-mcp@e9f0858ba5477f1c106bf0a4ecf64a4d745568e8
   with:
     stl: out/plate.stl
     contract: cad/plate.json
 ```
 
-Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.12.1 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
+Pin the action to a reviewed commit SHA for production. The pinned action above installs Mesh Repair MCP 0.13.0 in a temporary environment, prints the JSON verdict and fails on `failed`, `needs_review` or an error. Omit `contract` for basic solid checks without drawing dimensions. [Check limits and exit codes](docs/cad.md)
 
 Open the job summary to see drawing targets, measured values and deviations. The action uploads HTML and JSON reports for seven days even when verification blocks delivery. Set `upload: 'false'` for local reports only. To include recoverable model geometry in an interactive offline view, opt in with `preview: 'true'`. [Report examples and outputs](docs/action.md)
 
-The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/12f2b1366bb3de845381a192eaff0a9940439957/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
+The [pinned action](https://github.com/alphadl/mesh-repair-mcp/blob/e9f0858ba5477f1c106bf0a4ecf64a4d745568e8/action.yml) supports the multi-level straight walls in the [default SolidCraft exports](examples/solidcraft/#compare-two-tessellations).
 
 ## Repair coverage
 
-- **[Texture and geometry replay](benchmarks/generated/README.md#seam-reconstruction-in-013)**. The 25 closed copies kept all 2,020,648 triangles at the same coordinates. All 38 render copies, including 13 with image declaration corrections alone, matched the original pixels in one fixed Blender view per model. [Per-file evidence](benchmarks/generated/geometry-0.13.0.json)
+- **[Texture and geometry replay](benchmarks/generated/README.md#seam-reconstruction-in-013)**. The 25 closed copies kept all 2,020,648 triangles at the same coordinates. All 38 render copies, including 13 with image declaration corrections alone, matched the original pixels in [seven Blender views per model](benchmarks/generated/README.md#additional-views-and-independent-geometry-checks). Four inputs were already thin sheets. Check the intended shape separately. [Per-file evidence](benchmarks/generated/geometry-0.13.0.json)
 - **[100 unmodified GLBs](benchmarks/generated/study.json)**. In 52 files, grouping identical coordinates removed all boundary edges. Ten of those also gained non-manifold edges. The scoped audit yielded 21 passes, 44 reviews, 27 unresolved defects and 8 checked copies. Source hashes stayed unchanged. These files lack ground truth for general repair success.
 - **[Intersection search](docs/intersections.md)**. At 20 seconds per file, the indexed search completed 34/100 searches, up from 0/100 with the scalar search. Timeouts rose from 16 to 23. A completed search may still be inconclusive.
 - **[0.10.0 strict replay](https://liamding.cc/mesh-repair-mcp/verification/#strict)**. On 33 byte-identical review copies, **6** cleared the separate strict geometry checks, **16** still needed review and **11** failed. Of the 8 reaching intersection testing, 2 remained unresolved at the chosen tolerance. Earlier checks stopped the other 25. All 264 removed faces were traced back to source triangles. [Scope and reproduction](docs/intersections.md#strict-replay-on-identical-glb-copies-in-010).

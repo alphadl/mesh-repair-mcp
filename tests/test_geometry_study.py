@@ -20,3 +20,36 @@ class TestGeometryStudy(unittest.TestCase):
             "textures": 76, "corrections": 34, "geometry": 25,
             "faces": 2020648, "ready_pairs": 217713,
         })
+
+    def test_supplemental_checks(self):
+        from hashlib import sha256
+        import json
+
+        folder = Path(__file__).resolve().parents[1] / "benchmarks" / "generated"
+        ledger = (folder / "geometry-0.13.0.json").read_text(encoding="utf-8").encode("utf-8")
+        rows = json.loads(ledger)["rows"]
+        views = json.loads((folder / "views-0.13.0.json").read_bytes())
+        solids = json.loads((folder / "solids-0.13.0.json").read_bytes())
+        for replay, key in ((views, "render"), (solids, "geometry")):
+            self.assertEqual(replay["ledger_sha256"], sha256(ledger).hexdigest())
+            self.assertEqual([r["id"] for r in replay["rows"]], [r["id"] for r in rows if r[key]])
+        self.assertEqual((views["pairs"], views["comparisons"], views["changed_pixels"]), (38, 228, 0))
+        self.assertEqual(len(views["directions"]), 6)
+        for item in views["rows"]:
+            self.assertTrue(item["baseline_matches_ledger"])
+            self.assertEqual(set(item["views"]), set(views["directions"]))
+            for shot in item["views"].values():
+                self.assertGreater(shot["opaque_pixels"], 100)
+                self.assertEqual(shot["changed_pixels"], 0)
+                self.assertEqual(shot["source_rgba"], shot["copy_rgba"])
+        thin = []
+        for item in solids["rows"]:
+            self.assertTrue(item["watertight"] and item["winding_consistent"] and item["same_triangles"])
+            record = rows[item["id"]]
+            self.assertEqual(item["faces"], record["geometry"]["faces"])
+            self.assertEqual(item["indexed_boundary_before"], 2 * record["seams"]["checked_pairs"])
+            extent = item["world_bounds_extent"]
+            self.assertEqual(item["shortest_over_longest"], min(extent) / max(extent))
+            if item["shortest_over_longest"] < 0.002:
+                thin.append(item["id"])
+        self.assertEqual(thin, [10, 28, 43, 52])

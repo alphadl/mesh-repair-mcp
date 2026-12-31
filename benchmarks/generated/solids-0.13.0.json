@@ -1,0 +1,356 @@
+{
+  "trimesh": "5.2.6",
+  "ledger_sha256": "3ff3649984c74cd0d7ad805cfae98d366a759f2206930498928d097d1927670d",
+  "rows": [
+    {
+      "id": 3,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.7257399559020996,
+        1.6085489988327026,
+        1.9888970255851746
+      ],
+      "shortest_over_longest": 0.8087643443276981,
+      "indexed_boundary_before": 7896,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 6,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.230299949645996,
+        1.9866290092468262,
+        0.8618990182876587
+      ],
+      "shortest_over_longest": 0.4338500113891034,
+      "indexed_boundary_before": 9708,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 10,
+      "faces": 297746,
+      "world_bounds_extent": [
+        1.0014654397964478,
+        1.0014599561691284,
+        0.001977412262931466
+      ],
+      "shortest_over_longest": 0.001974518724613586,
+      "indexed_boundary_before": 67338,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 12,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.8895410299301147,
+        1.9849470257759094,
+        1.7765380144119263
+      ],
+      "shortest_over_longest": 0.8950052527056651,
+      "indexed_boundary_before": 4324,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 21,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.9887980222702026,
+        1.0384880304336548,
+        0.524040013551712
+      ],
+      "shortest_over_longest": 0.26349584406440785,
+      "indexed_boundary_before": 10394,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 24,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.9872960448265076,
+        0.3595460057258606,
+        1.9868090152740479
+      ],
+      "shortest_over_longest": 0.1809222167285344,
+      "indexed_boundary_before": 4964,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 27,
+      "faces": 40000,
+      "world_bounds_extent": [
+        0.9240019917488098,
+        1.9875150322914124,
+        0.9157370030879974
+      ],
+      "shortest_over_longest": 0.4607446928500668,
+      "indexed_boundary_before": 12684,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 28,
+      "faces": 298380,
+      "world_bounds_extent": [
+        1.0014628171920776,
+        1.001460611820221,
+        0.0019758131820708513
+      ],
+      "shortest_over_longest": 0.0019729271503166512,
+      "indexed_boundary_before": 5152,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 30,
+      "faces": 40000,
+      "world_bounds_extent": [
+        0.5510739982128143,
+        1.986024022102356,
+        1.049688994884491
+      ],
+      "shortest_over_longest": 0.2774759983162042,
+      "indexed_boundary_before": 11736,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 33,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.9863210320472717,
+        0.39278601109981537,
+        1.985472023487091
+      ],
+      "shortest_over_longest": 0.19774548260961453,
+      "indexed_boundary_before": 4548,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 39,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.585036039352417,
+        1.622215986251831,
+        1.9868450164794922
+      ],
+      "shortest_over_longest": 0.7977653144586768,
+      "indexed_boundary_before": 9428,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 42,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.821897029876709,
+        1.9856690168380737,
+        0.8508520126342773
+      ],
+      "shortest_over_longest": 0.4284963936180821,
+      "indexed_boundary_before": 7058,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 43,
+      "faces": 285516,
+      "world_bounds_extent": [
+        1.0014687776565552,
+        0.6906384825706482,
+        0.0019853541161864996
+      ],
+      "shortest_over_longest": 0.0019824423491586465,
+      "indexed_boundary_before": 65276,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 45,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.4236680269241333,
+        1.9770309925079346,
+        1.9889259934425354
+      ],
+      "shortest_over_longest": 0.7157973859348962,
+      "indexed_boundary_before": 8938,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 48,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.9860420227050781,
+        1.5162020325660706,
+        1.9853569865226746
+      ],
+      "shortest_over_longest": 0.7634289784568282,
+      "indexed_boundary_before": 8302,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 51,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.3870790004730225,
+        1.9875320196151733,
+        0.7313960194587708
+      ],
+      "shortest_over_longest": 0.36799206867639994,
+      "indexed_boundary_before": 4866,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 52,
+      "faces": 299006,
+      "world_bounds_extent": [
+        1.0014634728431702,
+        1.0014589428901672,
+        0.0019760074792429805
+      ],
+      "shortest_over_longest": 0.001973119871894144,
+      "indexed_boundary_before": 128596,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 60,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.9860150218009949,
+        0.6420150101184845,
+        1.985837996006012
+      ],
+      "shortest_over_longest": 0.3232679526946783,
+      "indexed_boundary_before": 7880,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 66,
+      "faces": 40000,
+      "world_bounds_extent": [
+        0.7073990106582642,
+        1.9875419735908508,
+        0.5998820066452026
+      ],
+      "shortest_over_longest": 0.30182105063240916,
+      "indexed_boundary_before": 6536,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 69,
+      "faces": 40000,
+      "world_bounds_extent": [
+        0.7017629742622375,
+        1.986728012561798,
+        0.6672880053520203
+      ],
+      "shortest_over_longest": 0.33587285281772505,
+      "indexed_boundary_before": 9086,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 72,
+      "faces": 40000,
+      "world_bounds_extent": [
+        0.6790910065174103,
+        0.7206920087337494,
+        1.9864670038223267
+      ],
+      "shortest_over_longest": 0.34185868942736763,
+      "indexed_boundary_before": 7760,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 75,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.9768419861793518,
+        1.9859269857406616,
+        0.927372008562088
+      ],
+      "shortest_over_longest": 0.46697185506858896,
+      "indexed_boundary_before": 6694,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 78,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.26118004322052,
+        1.300176978111267,
+        1.9874230027198792
+      ],
+      "shortest_over_longest": 0.6345805807291842,
+      "indexed_boundary_before": 4964,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 81,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.9858949780464172,
+        1.9575090408325195,
+        1.2043940424919128
+      ],
+      "shortest_over_longest": 0.6064741871076739,
+      "indexed_boundary_before": 7528,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    },
+    {
+      "id": 93,
+      "faces": 40000,
+      "world_bounds_extent": [
+        1.0081949830055237,
+        0.9253230094909668,
+        1.9875620007514954
+      ],
+      "shortest_over_longest": 0.46555680232420577,
+      "indexed_boundary_before": 13770,
+      "watertight": true,
+      "winding_consistent": true,
+      "same_triangles": true
+    }
+  ]
+}

@@ -42,6 +42,20 @@ NODE_PATH=/path/to/project/node_modules node benchmarks/generated/validate_geome
 
 Of the 38 matched originals, 34 had an `INVALID_URI` error. All 63 outputs had zero validator errors. Those 34 render copies retained the same warnings about embedded image URIs and material alpha cutoff. The validator does not understand `EXT_mesh_manifold`. The independent reader above checks its mapping.
 
+### Additional views and independent geometry checks
+
+We repeated the 38 comparisons with [six additional camera directions](views-0.13.0.json) at 384 × 384. All 228 additional pairs matched exactly. Together with the 38 original views this gives **266 image comparisons with zero changed pixels**. The original view was reproduced to check the setup and counted only once. The first trial along world axes showed why camera placement matters. Four nearly flat assets produced no fully opaque pixels in several edge-on views. We excluded that camera layout and used the same rotated orthogonal frame for every pair. The smallest accepted supplemental view contained 5,124 fully opaque pixels.
+
+[Trimesh 5.2.6](solids-0.13.0.json) independently read all 25 closed copies with mesh processing disabled. Each had consistent winding, paired edges and exactly the same oriented triangle corners as its original. In files **010, 028, 043 and 052**, the shortest world-space bounding box extent was below 0.2% of the longest in the input and output. A closed thin sheet can pass these checks even if the intended object was a full sculpture.
+
+Run both checks on the same retained directory as the format check. The runners verify the input and output file hashes against the original ledger. The six-view replay also compares the repeated baseline view against the published pixel hashes, which can vary across environments.
+
+```sh
+python -m pip install trimesh==5.2.6
+python -I benchmarks/generated/check_solids.py --originals /path/to/originals --work retained --output solids.json
+python -I benchmarks/generated/multiview.py --originals /path/to/originals --work retained --output views.json
+```
+
 ## Version 0.8 whole-file verification
 
 [Inspect individual files](https://liamding.cc/mesh-repair-mcp/verification/) · [中文结果](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh) · [Measurements](study.json) · [GLB run](https://github.com/alphadl/mesh-repair-mcp/actions/runs/51814423226) · [Search run](https://github.com/alphadl/mesh-repair-mcp/actions/runs/51814355204)
