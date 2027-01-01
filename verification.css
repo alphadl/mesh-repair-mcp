@@ -281,3 +281,23 @@
   .experiment .cross { display:none }
   .experiment .outcome .status-code { font-size:.73rem; padding-inline:6px }
 }
+
+nav.verify-series {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px 26px;
+  border-top:1px solid var(--rule);
+  padding:20px 0;
+  margin-block:0;
+  font-size:.91rem;
+  color:var(--muted);
+}
+nav.verify-series a { color:inherit; font-weight:600; text-decoration:none }
+nav.verify-series a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+nav.verify-series .family-mark { display:flex; gap:8px; align-items:center; color:var(--ink); margin-right:auto; letter-spacing:-.035em; font-size:1.02rem; font-weight:750 }
+nav.verify-series img { width:27px; height:27px }
+@media(max-width:670px) {
+  nav.verify-series { justify-content:flex-start; gap:9px 16px; font-size:.84rem }
+  nav.verify-series .family-mark { flex-basis:100% }
+}

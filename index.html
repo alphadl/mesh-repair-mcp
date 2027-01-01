@@ -606,6 +606,11 @@ details p {margin-top:4px}
     <div><dt><code class="status-code failed">failed</code></dt><dd data-zh="要求未满足。例如，实测孔距 40.50 毫米，超出图纸要求的 40.00 ± 0.05 毫米。">A requirement failed. A bore spaced 40.50 mm from its neighbour misses a 40.00 ± 0.05 mm target.</dd></div>
   </dl>
 </section>
+<nav class="verify-series" aria-label="AlphaDL Verify">
+  <a class="family-mark" href="https://liamding.cc/verify/"><img src="./alphadl-verify.svg" width="27" height="27" alt="">AlphaDL Verify</a>
+  <a href="https://liamding.cc/verify/benchmarks/#glb-study" data-zh="2D 与 3D 实测">2D &amp; 3D benchmarks</a>
+  <a href="https://liamding.cc/verify/report/v0.1/" data-zh="验收报告规范 v0.1">Report format v0.1</a>
+</nav>
 <footer class="project-end">
   <a class="brand" href="./"><img src="./mark.svg" width="26" height="26" alt="">Mesh Repair <span>MCP</span></a>
   <div class="related" id="related">
@@ -749,6 +754,7 @@ el("language").onclick = () => {
   document.documentElement.lang = language;
   document.querySelector(".mast nav").setAttribute("aria-label", local("Main","导航"));
   el("companion").search = el("hero-inspect").search = local("", "?lang=zh");
+  document.querySelectorAll(".verify-series a").forEach(a => a.search = local("", "?lang=zh"));
   el("language").lang = local("zh-CN", "en");
   if (location.protocol.startsWith("http")) {
     const here = new URL(location.href);
