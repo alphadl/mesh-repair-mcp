@@ -1,0 +1,283 @@
+/* Both projects ship their own copy so demos and guides also work independently. */
+:root {
+  --ink: #122031;
+  --muted: #4e5e6d;
+  --rule: #d6dee3;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --pass: #046346;
+  --pass-bg: #e1f6ed;
+  --hold: #844804;
+  --hold-bg: #fff0d7;
+  --fail: #a83323;
+  --fail-bg: #ffebe8;
+}
+.mast, .brand, .tools, .repo, .mast nav, .project-end, .related, .review-note {
+  display: flex;
+  align-items: center;
+}
+.mast, .project-end { justify-content: space-between }
+.mast { min-height: 82px; border-bottom: 1px solid var(--rule); font-size: .93rem; font-weight: 600; gap: 18px }
+.mast a, .mast button, .project-end a { font: inherit; text-decoration: none; color: inherit }
+.mast a:hover, .mast button:hover, .project-end a:hover { color: var(--accent) }
+.mast .brand, .project-end .brand {
+  font-size: 1.26rem;
+  color: var(--ink);
+  font-weight: 750;
+  letter-spacing: -.047em;
+  gap: 9px;
+  white-space: nowrap;
+}
+.brand span {
+  font: 600 .76rem var(--mono);
+  letter-spacing: .025em;
+  border: 1px solid #c4cfd7;
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+.mast nav { margin: 0; gap: clamp(14px, 2.8vw, 40px); color: var(--muted) }
+.mast nav a { padding-block: 8px; white-space: nowrap }
+.tools { gap: 22px }
+.mast #language {
+  padding: 0;
+  position: static;
+  min-height: 40px;
+  font-size: .88rem;
+  background: transparent;
+  border: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mast .repo { gap: 8px; padding: 7px 13px; border: 1px solid #bac4ce; border-radius: 7px }
+.mast .repo svg { width: 19px; height: 19px }
+.mast .repo:hover { border-color: var(--accent) }
+.review-note { margin: 17px 0 0; gap: 10px; font-size: .875rem; color: var(--muted) }
+.review-note a { font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px }
+.review-note a:hover { color: var(--accent) }
+.review-note::before { content: ""; width: 19px; height: 2px; background: var(--accent) }
+.verification-guide {
+  display: grid;
+  grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 88px);
+  margin-block: 0;
+  padding-block: clamp(42px, 5.7vw, 76px);
+  scroll-margin-top: 8px;
+  color: var(--ink);
+}
+.verification-guide .eyebrow, .related .eyebrow {
+  font: 600 .78rem/1.5 var(--mono);
+  text-transform: uppercase;
+  color: var(--accent);
+  letter-spacing: .075em;
+}
+.verification-guide h2 {
+  font-size: clamp(1.8rem, 2.94vw, 2.62rem);
+  line-height: 1.09;
+  font-weight: 730;
+  margin: 14px 0 16px;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+:lang(zh) .verification-guide h2 { letter-spacing: -.03em; line-height: 1.24 }
+.verification-guide p { color: var(--muted); max-width: 40ch; line-height: 1.62; margin: 0 0 14px }
+.verification-guide a, .project-end a.peer {
+  color: var(--accent);
+  font-size: .95rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.verification-guide a:hover, .project-end a.peer:hover { text-decoration: underline; text-underline-offset: 4px }
+.verification-guide dl, .verification-guide dd { margin: 0 }
+.verification-guide dl > div {
+  display: grid;
+  grid-template-columns: 124px 1fr;
+  gap: 16px;
+  padding-block: 15px;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+.verification-guide dl > div:first-child { border-top: 1px solid var(--rule) }
+.verification-guide dd { font-size: .94rem; line-height: 1.52; color: var(--muted) }
+.status-code {
+  font: 600 .81rem/1.6 var(--mono);
+  background: #edf2f7;
+  color: var(--ink);
+  border-radius: 5px;
+  display: inline-block;
+  padding: 2px 9px;
+}
+.status-code[hidden] { display:none }
+.status-code.ready { background: var(--pass-bg); color: var(--pass) }
+.status-code.needs_review { background: var(--hold-bg); color: var(--hold) }
+.status-code.failed { background: var(--fail-bg); color: var(--fail) }
+.project-end {
+  font-size: .91rem;
+  gap: 16px;
+  padding-block: 25px 33px;
+  margin-block: 0;
+  border-top: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+.project-end .brand { font-size: 1.02rem }
+.related { gap: 6px 16px; flex-wrap: wrap }
+.related .eyebrow { font-size: .73rem; color: var(--muted) }
+.project-end .source-link { font-size: .88rem; color: var(--muted); font-weight: 600 }
+@media (max-width: 900px) {
+  .mast { gap: 12px; font-size: .86rem }
+  .mast nav { gap: 13px }
+  .tools { gap: 14px }
+  .mast .brand { font-size: 1.15rem }
+  .mast .repo { padding-inline: 8px }
+  .verification-guide dl > div { gap: 8px }
+}
+@media (max-width: 800px) {
+  .mast { min-height: 0; padding-block: 13px 5px; flex-wrap: wrap; gap: 4px 8px }
+  .mast nav { flex-basis: 100%; order: 3; justify-content: space-between; gap: 2px 9px; font-size: .83rem; flex-wrap: wrap }
+  .mast .brand { font-size: 1.1rem; gap: 7px }
+  .mast .brand img { width: 30px; height: 30px }
+  .mast .repo { border: none; padding: 8px 2px }
+  .mast .repo span { display: none }
+  .related { gap: 7px 11px }
+  .project-end { padding-block: 20px 28px }
+}
+@media (max-width: 760px) {
+  .verification-guide { grid-template-columns: minmax(0, 1fr); gap: 22px }
+  .verification-guide p { max-width: none }
+  .review-note { display: none }
+}
+@media (max-width: 500px) {
+  .verification-guide dl > div { grid-template-columns: 1fr; gap: 7px }
+  .related .eyebrow { flex-basis: 100% }
+  .related { gap: 4px 18px }
+}
+@media (max-width: 385px) {
+  .mast nav { font-size: .755rem }
+  .mast .brand { font-size: 1rem; gap: 5px }
+  .mast .tools { gap: 9px }
+}
+
+/* Interactive verification examples */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0,.91fr) minmax(0,1.09fr);
+  align-items: center;
+  padding-block: clamp(46px,5.2vw,82px);
+  gap: clamp(32px,6vw,88px);
+}
+.hero .kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 .78rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .085em;
+  color: var(--accent);
+}
+.hero .kicker a {
+  font: inherit;
+  background: var(--wash);
+  letter-spacing: .015em;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-transform: none;
+  text-decoration: none;
+}
+.hero .kicker a:hover { text-decoration: underline }
+.hero h1 {
+  font-size: clamp(2.7rem,5.92vw,4.92rem);
+  font-weight: 730;
+  line-height: 1.025;
+  letter-spacing: -.065em;
+  margin: 26px 0 24px;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.hero h1 em { color: var(--accent); font-style: normal }
+:lang(zh) .hero h1 { font-size: clamp(2.1rem,4.7vw,3.9rem); line-height: 1.22; letter-spacing: -.035em }
+.hero .intro > p { font-size: clamp(1.06rem,1.5vw,1.23rem); max-width: 26em; color: var(--muted); line-height: 1.62 }
+.hero .actions { display:flex; align-items:center; flex-wrap:wrap; gap:14px 28px; margin:32px 0 17px }
+.hero .actions a { text-decoration: none; font-size: 1rem; font-weight: 650 }
+.hero .actions .primary {
+  display: inline-flex;
+  background: var(--accent);
+  color: white;
+  gap: 20px;
+  align-items: center;
+  padding: 12px 21px;
+  border-radius: 7px;
+}
+.hero .actions .primary:hover { background: var(--deep) }
+.arrow-out, .arrow-down { display: inline-block; font: 700 1.17em/1 Arial, sans-serif; transform: rotate(-45deg) }
+.arrow-down { transform: rotate(45deg) }
+.hero .actions .text-link { color: var(--accent) }
+.hero .actions .text-link:hover { text-decoration: underline; text-underline-offset: 4px }
+.hero .intro .aside { font-size: .89rem; margin-top: 14px }
+.experiment {
+  color: var(--ink);
+  border-radius: 14px;
+  background: white;
+  border: 1px solid #c4d1d8;
+  box-shadow: 0 14px 32px -18px #203c5630, 0 1px 3px #1824320b;
+  overflow: hidden;
+}
+.experiment .label { display:flex; align-items:center; gap:11px; padding:12px 20px; font-size:.94rem; min-height:50px; border-bottom:1px solid var(--rule) }
+.experiment .cross { width:14px; height:14px; border:1.5px solid var(--accent); border-radius:50%; display:grid; place-items:center; flex-shrink:0 }
+.experiment .cross::after { content:""; width:6px; height:6px; border-radius:50%; background: var(--accent) }
+.experiment .board {
+  border-bottom:1px solid var(--rule);
+  background-color:#f2f7fa;
+  background-image:linear-gradient(#4670910e 1px,transparent 1px),linear-gradient(90deg,#4670910e 1px,transparent 1px);
+  background-size:20px 20px;
+  background-position:center;
+}
+.experiment.diff .board { background: #102839 }
+.experiment .controls { display:flex; align-items:center; margin:15px 19px 0; padding:4px; gap:3px; border-radius:8px; background:#ebeff3 }
+.experiment .controls button {
+  flex:1;
+  padding:8px 0;
+  font-family:inherit;
+  font-size:.87rem;
+  font-weight:650;
+  line-height:1.4;
+  color: var(--muted);
+  border:0;
+  background:transparent;
+  border-radius:5px;
+}
+.experiment .controls button:hover { color:var(--accent) }
+.experiment .controls button[aria-pressed="true"] {
+  background:white;
+  color:var(--ink);
+  box-shadow:0 1px 4px #1b324421,0 0 0 1px #12263b0a;
+}
+.experiment .outcome { padding: 15px 20px 18px; min-height: 88px }
+.experiment .outcome strong { font-size:.98rem; color:var(--ink) }
+.experiment .outcome p { font-size:.86rem; line-height:1.5; margin:3px 0 0; color:var(--muted) }
+.experiment .outcome .status-code { margin-right: 8px; vertical-align: 1px }
+@media (max-width: 980px) {
+  .hero { gap: 24px }
+  .hero .kicker { letter-spacing:.035em }
+  .hero .actions { gap:12px 19px }
+  .hero .actions .primary { padding:10px 15px; gap:14px }
+  .experiment .controls { margin:12px 11px 0 }
+  .experiment .controls button { font-size:.81rem }
+  .experiment .outcome { padding:13px 15px }
+  .experiment .outcome strong { font-size:.9rem }
+  .experiment .label { padding:12px 14px }
+}
+@media (max-width: 760px) {
+  .hero { grid-template-columns:minmax(0,1fr); gap:25px; padding-block:32px 39px }
+  .hero h1 { font-size:clamp(2.5rem,12.6vw,4.35rem); margin:15px 0 }
+  :lang(zh) .hero h1 { font-size:clamp(2rem,9.8vw,3.6rem) }
+  .hero .intro > p { font-size:1rem; line-height:1.5; max-width:31em }
+  .hero .actions { margin:20px 0 0 }
+  .hero .kicker { font-size:.72rem }
+  .experiment .label { font-size:.87rem }
+}
+@media (max-width: 450px) {
+  .hero .actions { gap:12px 15px }
+  .hero .actions a { font-size:.91rem }
+  .experiment .label { padding:8px 12px; font-size:.81rem; gap:6px; min-height:44px }
+  .experiment .cross { display:none }
+  .experiment .outcome .status-code { font-size:.73rem; padding-inline:6px }
+}
