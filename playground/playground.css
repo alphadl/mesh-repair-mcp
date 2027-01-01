@@ -75,7 +75,14 @@ canvas:active {cursor:grabbing}
 .downloads {gap:8px}
 .scope {margin:12px 3px 18px;color:var(--soft);gap:5px 12px}
 .scope strong {color:var(--ink)}
-.scope a {margin-left:auto}
+#drawing {margin-left:auto}
+#feedback {scroll-margin-top:12px}
+#diagnostics {
+  display:block;width:100%;min-height:10em;resize:vertical;margin:12px 0;padding:12px;
+  border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#f4f8f7;
+  overflow-wrap:anywhere;font:500 .86rem/1.55 ui-monospace,monospace
+}
+.feedbackActions {display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--accent);font-size:.9rem}
 .metrics {display:grid;grid-template-columns:1fr 1.6fr;gap:32px;padding:22px}
 .metrics p,details p {margin-top:10px}
 #extent {font:550 .84rem/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
@@ -92,8 +99,8 @@ footer {margin-top:23px;padding:0 6px}
   .local {display:none}
   .tray {justify-content:center}
   .drop,.samples {flex:1 1 390px;justify-content:center}
-  .scope a {margin-left:0}
-  .metrics {grid-template-columns:1fr;gap:15px}
+  #drawing {margin-left:0}
+  .metrics {grid-template-columns:minmax(0,1fr);gap:15px}
 }
 @media(max-width:640px) {
   body {width:94%}

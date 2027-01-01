@@ -201,11 +201,11 @@ footer .links{margin:0}
 <h2><span class="num">04</span><span data-zh="在本地试一次">Try a seam locally</span></h2>
 <p data-zh="下载下面的合成示例。这个带贴图的四面体沿 UV 拆分了一个顶点，几何副本把 4 条边界边恢复为 0 条。">Download a small synthetic example. A UV split at one vertex left this textured tetrahedron with four boundary edges. The geometry copy has zero.</p>
 <div class="links"><a href="seam.glb" download data-zh="原件 ↓">Original ↓</a><a href="render.glb" download data-zh="渲染副本 ↓">Render copy ↓</a><a href="geometry.glb" download data-zh="几何副本 ↓">Geometry copy ↓</a><a id="example-report" href="report-en.html" data-zh="打开验证报告 →">Read the report →</a></div>
-<p data-zh="安装 Mesh Repair MCP 0.14.1 后，在空目录中运行这两条命令。第一条生成带 UV 接缝的示例，第二条检查并输出两份副本。">With Mesh Repair MCP 0.14.1 installed, run both commands in an empty directory. The first creates a UV seam example. The second checks it and writes both copies.</p>
+<p data-zh="安装 Mesh Repair MCP 0.14.2 后，在空目录中运行这两条命令。第一条生成带 UV 接缝的示例，第二条检查并输出两份副本。">With Mesh Repair MCP 0.14.2 installed, run both commands in an empty directory. The first creates a UV seam example. The second checks it and writes both copies.</p>
 <div class="command"><pre>mesh-repair glb-demo --out demo
 mesh-repair glb demo/seam.glb --geometry-copy</pre><button class="copy" data-zh="复制">Copy</button></div>
 <p data-zh="要检查自己的静态 GLB，可在本地使用 uvx。以下命令允许在完整解码后修正内嵌 PNG 和 JPEG 的类型声明。原始图片数据保持不变。">To check your own static GLB with uvx, this optional command also allows corrections to embedded PNG and JPEG declarations after full decoding. Image bytes stay unchanged.</p>
-<div class="command"><pre>uvx --from 'mesh-repair-mcp[textures]==0.14.1' mesh-repair glb model.glb --geometry-copy --fix-image-types</pre><button class="copy" data-zh="复制">Copy</button></div>
+<div class="command"><pre>uvx --from 'mesh-repair-mcp[textures]==0.14.2' mesh-repair glb model.glb --geometry-copy --fix-image-types</pre><button class="copy" data-zh="复制">Copy</button></div>
 <p class="note"><span data-zh="自动化流程请读取报告中的">For automation, check</span> <code>geometry_copy.status</code><span data-zh="。只有 ready 才有通过验证的几何副本。渲染副本可单独生成。">. Only ready means a verified geometry copy exists. A textured copy can be saved separately.</span></p>
 </section>
 <footer><a class="local" href="../">Mesh Repair MCP</a><div class="links"><a class="local" href="../install/" data-zh="安装">Install</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/v0.13.0" data-zh="查看源码 ↗">Source ↗</a><a href="#files" data-zh="回到表格 ↑">Back to files ↑</a></div></footer>

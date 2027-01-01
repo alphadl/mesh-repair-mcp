@@ -320,7 +320,7 @@ footer .links{margin:0}
 <div class="links"><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.0/benchmarks/generated/untangle.md" data-zh="实验方法与复现命令 ↗">Method and replay commands ↗</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.0/benchmarks/generated/untangle_trial.py" data-zh="验证脚本 ↗">Verification script ↗</a></div>
 </section>
 <section id="try">
-<h2><span class="num">03</span><span data-zh="0.14.1 · 用 Auto 修复 GLB">0.14.1 · Repair a GLB with Auto</span></h2>
+<h2><span class="num">03</span><span data-zh="0.14.2 · 用 Auto 修复 GLB">0.14.2 · Repair a GLB with Auto</span></h2>
 <p data-zh="这个带贴图的合成示例包含两个四面体。下方尖顶略微穿过上方底面，形成 3 对自相交。下图沿尖顶剖切，修复后的图放大后可以看到修复产生的微小间隙。">In this synthetic textured example, the tip of one tetrahedron pokes through the base of another. Three pairs of triangles intersect. Each section cuts through the tip. The second view is magnified to reveal the gap after repair.</p>
 <div class="cuts"><figure><div class="row"><span data-zh="修复前 · 3 对自相交">Before · 3 crossings</span><small data-zh="比例尺 · 模型单位">Scale in model units</small></div>
 <svg viewBox="0 0 320 168" aria-hidden="true">
@@ -339,15 +339,15 @@ footer .links{margin:0}
 <circle cx="160" cy="106.000" r="3.4" fill="#64e6c6"/>
 <path d="M12 148v4H56v-4" fill="none" stroke="#a2c9d1" stroke-width="1.5"/><text x="12" y="141" fill="#d7eeee" font-family="monospace" font-size="12">0.00000670</text></svg>
 <figcaption><span data-zh="间隙">Gap</span> ≈ <b>0.00000670</b></figcaption></figure></div>
-<div class="links"><a href="crossing.glb" download class="primary" data-zh="下载 crossing.glb ↓">Download crossing.glb ↓</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/docs/auto.md" data-zh="Auto 使用说明 ↗">Auto guide ↗</a></div>
+<div class="links"><a href="crossing.glb" download class="primary" data-zh="下载 crossing.glb ↓">Download crossing.glb ↓</a><a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.2/docs/auto.md" data-zh="Auto 使用说明 ↗">Auto guide ↗</a></div>
 <p data-zh="安装 uv 后，在下载目录运行下方命令。也可以将 crossing.glb 换成自己的静态 GLB。请使用新输出目录。">With uv installed, run this in your download folder. You can replace crossing.glb with your own static GLB. Choose a fresh output directory.</p>
-<div class="command"><pre id="sample">uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair auto crossing.glb --untangle --fix-image-types --out-dir checked</pre><button data-zh="复制">Copy</button></div>
+<div class="command"><pre id="sample">uvx --from 'mesh-repair-mcp[untangle]==0.14.2' mesh-repair auto crossing.glb --untangle --fix-image-types --out-dir checked</pre><button data-zh="复制">Copy</button></div>
 <p data-zh="打开 checked/report.html。指定 --untangle 后，Auto 会尝试局部修复并复查两份副本。--fix-image-types 为可选项，允许在解码后纠正图片类型声明，保留贴图字节。">Open checked/report.html. With --untangle, Auto attempts a local repair and rechecks both copies. The optional --fix-image-types flag corrects supported image type declarations after decoding, preserving the image bytes.</p>
 <p class="note" data-zh="Auto 仅在 status 为 ready 且 export_verified 为 true 时通过验收。此时 output_path 指向闭合几何，render_path 指向带材质和贴图的副本。否则请暂停交付并检查报告。">Require both status=ready and export_verified=true from Auto. Then use output_path for the closed geometry and render_path for the textured copy. Otherwise hold delivery and inspect the report.</p>
 <details id="mcp">
 <summary data-zh="通过 MCP 调用 mesh_auto_repair">Call mesh_auto_repair over MCP</summary>
 <p data-zh="用这条命令启动本地 stdio 服务。标准安装不含可选求解器。也可在 Core 或 Full 模式的服务环境安装同一扩展。">Use this command to launch your local stdio server. Standard installers omit the solver. You can also install the same extra in the server environment for Core or Full mode.</p>
-<div class="command"><pre>uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair-mcp --auto</pre><button data-zh="复制">Copy</button></div>
+<div class="command"><pre>uvx --from 'mesh-repair-mcp[untangle]==0.14.2' mesh-repair-mcp --auto</pre><button data-zh="复制">Copy</button></div>
 <p data-zh="将以下参数中的路径换成绝对路径，再调用 mesh_auto_repair。开启 untangle 后，Auto 会自动请求几何和渲染副本。">Call mesh_auto_repair with the following arguments, replacing the paths with your absolute paths. Auto requests the geometry and render copies when untangle is enabled.</p>
 <div class="command"><pre id="args">{
   "input_path": "/project/model.glb",
@@ -359,12 +359,12 @@ footer .links{margin:0}
 <details id="glb">
 <summary data-zh="使用独立 GLB 命令或 mesh_glb_audit">Use the separate GLB command or mesh_glb_audit</summary>
 <p data-zh="也可在独立的 GLB 工作流中使用 --geometry-copy 和 --untangle。请为这次运行使用另一个新目录。">For the separate GLB workflow, request --geometry-copy and --untangle together. Use a different fresh output directory.</p>
-<div class="command"><pre id="manual">uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair glb crossing.glb --geometry-copy --untangle --out-dir glb-pair</pre><button data-zh="复制">Copy</button></div>
+<div class="command"><pre id="manual">uvx --from 'mesh-repair-mcp[untangle]==0.14.2' mesh-repair glb crossing.glb --geometry-copy --untangle --out-dir glb-pair</pre><button data-zh="复制">Copy</button></div>
 <p data-zh="在 GLB 或 Full 服务中安装同一扩展。调用 mesh_glb_audit 时指定 input_path、out_dir、geometry_copy=true 和 untangle=true。仅当 geometry_copy.status 为 ready 时才可使用这对副本。">Install the same extra in a GLB or Full server. Call mesh_glb_audit with input_path, out_dir, geometry_copy=true and untangle=true. Require geometry_copy.status=ready before using the pair.</p>
-<a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/docs/glb.md" data-zh="GLB 使用说明 ↗">GLB guide ↗</a>
+<a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.2/docs/glb.md" data-zh="GLB 使用说明 ↗">GLB guide ↗</a>
 </details>
 <p class="note" data-zh="仅支持单个静态、不透明、带索引的三角面图元。已闭合的网格也可检查。若有接缝，需要精确配对。移动顶点要求变换为恒等，且原件没有显式法线或切线。真实孔洞、模糊接触或超出求解预算可能阻止修复。">Use a single static opaque indexed triangle primitive. Already closed meshes are eligible. Any seam edges must pair exactly. Moving vertices requires an identity transform and no authored normals or tangents. Real holes, ambiguous contacts or a search budget limit can prevent repair.</p>
-<p class="note"><span data-zh="可选扩展使用 SciPy、threadpoolctl、Pillow 和 libigl 的 CGAL 模块。再分发前请检查各依赖的许可证，包括 copyleft 条款。">The optional extra uses SciPy, threadpoolctl, Pillow and libigl’s CGAL module. Review the dependency licenses, including copyleft terms, before redistribution.</span> <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/docs/dependencies.md" data-zh="依赖说明 ↗">Dependencies ↗</a></p>
+<p class="note"><span data-zh="可选扩展使用 SciPy、threadpoolctl、Pillow 和 libigl 的 CGAL 模块。再分发前请检查各依赖的许可证，包括 copyleft 条款。">The optional extra uses SciPy, threadpoolctl, Pillow and libigl’s CGAL module. Review the dependency licenses, including copyleft terms, before redistribution.</span> <a href="https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.2/docs/dependencies.md" data-zh="依赖说明 ↗">Dependencies ↗</a></p>
 </section>
 <footer><a class="local" href="../">Mesh Repair MCP</a><div class="links"><a class="local" href="../install/" data-zh="安装">Install</a><a href="https://github.com/alphadl/mesh-repair-mcp/tree/v0.14.1" data-zh="查看源码 ↗">Source ↗</a><a href="#files" data-zh="回到表格 ↑">Back to files ↑</a></div></footer>
 </main>
