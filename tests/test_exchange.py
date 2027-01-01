@@ -35,6 +35,26 @@ class ExchangeContracts(unittest.TestCase):
             save_mesh(self.mesh, source)
         self.assertEqual(source.read_text(), text)
 
+    def test_plain_obj_relative_indices_resolve_at_each_face(self):
+        source = self.directory / "interleaved.obj"
+        text = (
+            "v 0 0 0\n"
+            "v 1 0 0\n"
+            "v 0 1 0\n"
+            "f -3 -2 -1\n"
+            "v 0 0 1\n"
+            "f 1 3 -1\n"
+        )
+        source.write_text(text)
+        mesh = load_mesh(source)
+        self.assertEqual(len(mesh.points), 4)
+        self.assertEqual([tuple(face) for face in mesh.triangles], [(0, 1, 2), (0, 2, 3)])
+
+        invalid = text.replace("f -3 -2 -1", "f -4 -2 -1", 1)
+        source.write_text(invalid)
+        with self.assertRaisesRegex(ValueError, r"OBJ line 4: vertex index out of range"):
+            load_mesh(source)
+
     def test_attributed_obj_refuses_flattening(self):
         source = self.directory / "coloured.obj"
         source.write_text("v 0 0 0\nv 0 1 0\nv 1 0 0\nvt 0.1 0.9\nf 1/1 2/1 3/1\n")
