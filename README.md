@@ -53,6 +53,8 @@ Open `part-review/report.html`. Use a fresh directory for another run with `--ou
 
 Inspect the input, repair a copy, compare the changes and reopen the export. Use the verdict for the requested operation. For a new output, check its path and export verification before delivery.
 
+For a shared [Asset Verification Report v0.1](https://liamding.cc/verify/report/v0.1/#mesh-pair), download the optional [converter](https://liamding.cc/verify/report/v0.1/convert.py) and run `python convert.py mesh report.json` on a Mesh Auto report. For paired GLB exports, keep the geometry and render roles separate. The converter reads the saved report locally and leaves the original unchanged.
+
 | Auto result | What to do |
 | --- | --- |
 | `ready` (exit 0) | A new copy needs `export_verified=true` and a populated output path. If no copy was needed, keep the original. |
@@ -330,5 +332,7 @@ A minimal counterexample is welcome. In [#20](https://github.com/alphadl/mesh-re
 </details>
 
 ## Related projects
+
+[**AlphaDL Verify**](https://liamding.cc/verify/) · [2D and 3D benchmarks](https://liamding.cc/verify/benchmarks/#glb-study) · [Report schema v0.1](https://liamding.cc/verify/report/v0.1/schema.json)
 
 **Working with a 2D drawing?** [SVG Verify MCP](https://github.com/alphadl/svg-verify-mcp) tests an edit on a copy, flags changes outside the selected region and checks that the saved object can still be edited. [Try the SVG demo](https://liamding.cc/svg-verify-mcp/) · [Installation](https://github.com/alphadl/svg-verify-mcp#install)
