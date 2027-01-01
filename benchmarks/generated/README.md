@@ -1,5 +1,7 @@
 # Auditing 100 generated GLBs
 
+[1,000 additional GLBs across 20 generators](../glb1000/) use 50 matched prompts excluded from this original set. [Inspect the new results](https://liamding.cc/mesh-repair-mcp/glb-1000/).
+
 [0.14.1 Auto MCP replay](auto-glb.md) covers all 100 original files. Of 56 verified pairs, 20 were already closed, 25 needed seam reconstruction and 11 passed after local crossing repair. [Why 096 stays in review](096.md).
 
 [0.14 local crossing repair](untangle.md) revisits the same 37 seam candidates with paired geometry checks and six Blender views per repaired model.

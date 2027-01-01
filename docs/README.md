@@ -6,6 +6,7 @@ To try Mesh Repair MCP on a small mesh, start with the [project README](../READM
 
 | I want to… | Read |
 | --- | --- |
+| Compare generated GLBs across 20 generators | [1,000-file benchmark](../benchmarks/glb1000/) · [Interactive per-file report](https://liamding.cc/mesh-repair-mcp/glb-1000/) |
 | Repair crossings on textured copies | [Local shape limits and review paths](glb.md#repair-local-crossings) · [37-model replay](../benchmarks/generated/untangle.md) |
 | Preserve GLB textures and reconstruct closed geometry | [Exact seam workflow](glb.md#recover-a-closed-geometry-copy) |
 | Recover known missing faces from an approved solid | [Reference checks and restoration](auto.md#restore-known-missing-faces) |

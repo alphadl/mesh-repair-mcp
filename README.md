@@ -12,8 +12,8 @@
 [![Companion nodes listed in ComfyUI-Manager](https://img.shields.io/badge/ComfyUI--Manager-Listed-6366F1)](https://github.com/Comfy-Org/ComfyUI-Manager/pull/3797)
 [![Vidimus Cloud — 10 uncached calls on synthetic meshes with v0.11.0](https://img.shields.io/badge/Vidimus-Cloud_tested-4F46B0)](https://liamding.cc/mesh-repair-mcp/cases/#vidimus "10 uncached Vidimus Cloud calls on synthetic meshes with v0.11.0")
 [![Repair verified by reopening the exported STL in Blender 4.3.2](https://img.shields.io/badge/Blender-4.3.2_tested-C35A16)](docs/blender-user-asset.md#open-cascade-propeller)
-[![100 AI-generated GLB files audited](https://img.shields.io/badge/GLB_audit-100-087F8C)](docs/100-models.md)
-[![58,627,353 triangles in the 100 audited GLBs](https://img.shields.io/badge/Triangles-58.6M-087F8C)](benchmarks/generated/study.json)
+[![1,000 GLBs from 20 generators](https://img.shields.io/badge/GLB_benchmark-1%2C000-087F8C)](https://liamding.cc/mesh-repair-mcp/glb-1000/)
+[![288,379,184 input triangles across 1,000 GLBs](https://img.shields.io/badge/Triangles-288.4M-087F8C)](benchmarks/glb1000/report.json)
 [![CAD acceptance tested with three MCP clients and seven cases each](https://img.shields.io/badge/CAD-3_clients_%C3%97_7_cases-2563EB)](examples/integrations/cad_acceptance/README.md)
 
 **AI can generate a 3D model. Can you trust the exported file?**
@@ -26,12 +26,13 @@ Check a model locally, repair a copy and reopen it to verify the saved geometry.
 
 *The collar gets 96 missing triangles back from an approved reference. Its center bore stays open.* [Rotate 32 pairs](https://liamding.cc/mesh-repair-mcp/gallery/) · [View a share card](https://liamding.cc/mesh-repair-mcp/share/)
 
-**[We made 366,469 boundary edges disappear without fixing a single triangle](https://liamding.cc/mesh-repair-mcp/100-models/)**
+**[1,000 GLBs, 20 generators, the same 50 prompts](https://liamding.cc/mesh-repair-mcp/glb-1000/)**
 
-100 AI-generated GLBs · 58,627,353 triangles · [Read on GitHub](docs/100-models.md) · [Recount the data](benchmarks/generated/recount.py)
+We ran Auto on 288,379,184 triangles from 3D Arena, including Hunyuan3D-2.1, TRELLIS.2, TripoSG and TripoSR. **377 files passed both geometry and render checks.** Of these, 96 were already closed, 244 needed seam reconstruction without moving vertices and 37 passed after local crossing repair.
 
-[126 non-manifold vertices became one. The remaining one was new.](docs/100-models.md#vertex-links)
-See how exact position grouping changed vertex links on the same 100 GLBs.
+[Why an owl with zero crossings stayed in review](https://liamding.cc/mesh-repair-mcp/glb-1000/#file-044) · [See results by generator](benchmarks/glb1000/#per-generator-counts) · [Recount all 1,000 files](benchmarks/glb1000/recount.py)
+
+[Original 100-file study](docs/100-models.md) · [Why 366,469 boundary edges disappeared](https://liamding.cc/mesh-repair-mcp/100-models/) · [What changed at non-manifold vertices](docs/100-models.md#vertex-links)
 
 <a name="repair-your-own-model-in-011"></a>
 
