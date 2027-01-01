@@ -1,13 +1,51 @@
 """Exercise an installed wheel from outside the source tree."""
 
 from importlib.metadata import distribution
+from hashlib import sha256
 import json
+import runpy
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 
 from agentic_mesh.io import load_mesh
+
+
+def check_glb_handoff(root):
+    """Run the installed package with only its base dependencies, including on a release dry run."""
+    from agentic_mesh.glb_demo import textured_sample
+
+    runner = Path(__file__).resolve().parents[1] / "skills/mesh-repair/scripts/repair.py"
+    card = runpy.run_path(str(runner))
+    for name, sample, status, code in (
+        ("seam", textured_sample(seam=True), "ready", 0),
+        ("crossing", textured_sample(crossing=True), "failed", 1),
+        ("duplicate", textured_sample(), "needs_review", 3),
+    ):
+        source = root / (name + ".glb")
+        source.write_bytes(sample)
+        result = subprocess.run(
+            [sys.executable, "-I", "-m", "agentic_mesh", "auto", str(source),
+             "--geometry-copy", "--out-dir", str(root / name), "--json"],
+            cwd=root, capture_output=True, timeout=30,
+        )
+        assert result.returncode == code, (name, result.stderr, result.stdout[:500])
+        record = json.loads((root / name / "report.json").read_bytes())
+        assert json.loads(result.stdout) == record and record["status"] == status
+        assert source.read_bytes() == sample
+        assert card["summary"](record)[0] == status
+        page = (root / name / "report.html").read_text(encoding="utf-8")
+        assert f"Auto · {status}" in page
+        assert record["export_verified"] is (status == "ready")
+        for k in ("output", "render"):
+            if status == "ready":
+                assert record["delivery_status"] == "needs_review"
+                path = Path(record[k + "_path"])
+                assert sha256(path.read_bytes()).hexdigest() == record[k + "_sha256"]
+            else:
+                assert record[k + "_path"] is None
+    print("GLB source, pair, CLI, JSON, offline report and card verdicts verified.")
 
 
 def main():
@@ -50,6 +88,7 @@ def main():
                for ep in release.entry_points)
     assert {"LICENSE", "PROVENANCE.md"} <= {p.name for p in release.files}
     with tempfile.TemporaryDirectory() as temp:
+        check_glb_handoff(Path(temp).resolve())
         for mode in ("auto", "cad", "core", "glb", "full"):
             probe = subprocess.run(
                 [sys.executable, "-I", "-m", "agentic_mesh", "doctor", "--mcp",

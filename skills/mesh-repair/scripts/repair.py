@@ -33,30 +33,126 @@ def count(value):
     return value
 
 
-def summary(data):
-    """Allow only bounded numbers and fixed labels into shareable output."""
-    glb = "indexed" in data
-    verified = False
-    if glb:
-        before = data["indexed"]
+def _strict_evidence(checks, target, digest):
+    """Check the recorded verification target without reading any referenced file."""
+    links = checks["vertex_links"]
+    intersections = checks["self_intersections"]
+    if (checks["status"] != "ready" or checks["target"] != target
+            or not re.fullmatch("[0-9a-f]{64}", digest) or checks["sha256"] != digest
+            or links["status"] != "pass" or count(links["non_manifold_vertices"])
+            or intersections["status"] != "pass" or intersections["search_complete"] is not True
+            or intersections["coverage"] != "complete_float" or count(intersections["violation_count"])
+            or count(intersections["violation_count_at_least"]) or count(intersections["uncertain_pairs"])):
+        raise ValueError("Missing strict GLB evidence")
+
+
+def _pair_summary(data, auto):
+    """A geometry copy has its own readback. delivery_status belongs to the input."""
+    pair = data["geometry_copy"]
+    original = data["delivery_status"]
+    if (original not in ("needs_review", "failed") or data["strict"] or data["review"]
+            or data["candidate"] is not None or pair["scope"] != "closed_geometry_copy"):
+        raise ValueError("Conflicting GLB copy modes")
+    status = pair["status"]
+    notes = [f"The original {original.replace('_', ' ')}. The verdict above applies to the requested pair."]
+    # A geometry check alone cannot clear a pair with broken texture declarations.
+    if status == "ready" and count(pair["render"]["image_mime_mismatches"]):
+        status = "needs_review"
+        notes.append("Review the embedded image types before using the render copy.")
+    ready = status == "ready"
+    if auto:
+        if (data["status"] != status or data["export_verified"] is not ready
+                or data["mode"] != "repair" or data["scope"] != "closed_geometry_copy"):
+            raise ValueError("Inconsistent Auto pair verdict")
+        for name, key in (("geometry", "output"), ("render", "render")):
+            for suffix in ("_path", "_sha256"):
+                if data[key + suffix] != (pair[name + suffix] if ready else None):
+                    raise ValueError("Inconsistent Auto pair output")
+    if not ready:
+        # Failed staging can include readback statistics or a render-only file.
+        # Neither represents a delivered geometry copy.
+        return status, "Pair withheld", None, notes
+
+    readback, render = pair["readback"], pair["render"]
+    _strict_evidence(pair["verification"], "geometry_copy", pair["geometry_sha256"])
+    for view in ("indexed", "positions"):
+        topology = readback[view]
+        if (not count(topology["faces"]) or topology["faces"] != count(data["indexed"]["faces"])
+                or topology["vertex_links"]["status"] != "complete"
+                or any(count(topology[k]) for k in ("boundary", "nonmanifold", "nonmanifold_vertices",
+                                                    "duplicates", "degenerate", "winding"))):
+            raise ValueError("Unverified geometry readback")
+    if (pair["blockers"] != [] or pair.get("review_geometry_path") or pair.get("review_render_path")
+            or not all(isinstance(pair[k], str) and pair[k] for k in ("geometry_path", "render_path"))
+            or pair["geometry_path"] == pair["render_path"]
+            or not re.fullmatch("[0-9a-f]{64}", pair["render_sha256"])
+            or readback["oriented_corners_equal"] is not True
+            or not all(render[k] is True for k in ("manifold_extension", "texture_bytes_equal",
+                                                   "materials_equal", "render_indices_equal"))):
+        raise ValueError("Incomplete GLB pair evidence")
+    adjustment = pair.get("untangle", {})
+    if adjustment.get("status") == "repaired":
+        if (adjustment["metrics"]["passes"] is not True or adjustment["cgal_clear"] is not True
+                or render["position_changed"] is not True
+                or render["non_position_attributes_equal"] is not True):
+            raise ValueError("Missing local repair evidence")
+    elif (adjustment.get("status", "not_needed") != "not_needed"
+          or render.get("position_changed") or render["attributes_equal"] is not True):
+        raise ValueError("Inconsistent GLB attribute evidence")
+    return status, "Pair rechecked", readback["indexed"], notes
+
+
+def _glb_summary(data):
+    if type(data["strict"]) is not bool or type(data["review"]) is not bool:
+        raise ValueError("Invalid GLB check mode")
+    auto = any(k in data for k in ("glb_status", "export_verified", "output_path", "glb_scope", "mode"))
+    if "geometry_copy" in data:
+        status, outcome, after, notes = _pair_summary(data, auto)
+        scope = "GLB / geometry and render"
+    else:
+        status = data["delivery_status"]
         candidate = data.get("candidate")
         after = candidate["readback"]["indexed"] if candidate else None
-        status = data["delivery_status"]
-        if not isinstance(data.get("strict"), bool):
-            raise ValueError("Invalid GLB check mode")
-        if status == "ready" and (not data["strict"] or data.get("review")
-                                  or (data.get("verification") or {}).get("status") != "ready"):
-            raise ValueError("Missing strict GLB evidence")
+        if status == "ready":
+            if not data["strict"] or data["review"] or not data.get("verification"):
+                raise ValueError("Missing strict GLB evidence")
+            if candidate is not None and (not after or not candidate["path"]):
+                raise ValueError("Missing verified candidate")
+            target = "candidate" if candidate else "source"
+            digest = candidate["sha256"] if candidate else data["source_sha256"]
+            _strict_evidence(data["verification"], target, digest)
+        if auto:
+            verified = bool(candidate and status == "ready")
+            if (data["status"] != status or data["export_verified"] is not verified
+                    or data["scope"] != "closed_indexed_geometry" or not data["strict"]
+                    or data["output_path"] != (candidate["path"] if verified else None)
+                    or data["output_sha256"] != (candidate["sha256"] if verified else None)):
+                raise ValueError("Inconsistent Auto geometry verdict")
         scope = "GLB / strict geometry" if data["strict"] else "GLB / index review only"
+        outcome = "Source only"
         if candidate:
             outcome = "Copy rechecked" if status == "ready" else "Review copy only"
-        else:
-            outcome = "Source only"
-        notes = ["Appearance, design intent and printability remain unchecked."]
+        notes = []
         if not data["strict"]:
             notes.append("No strict clearance. Check vertex links and intersections.")
         if candidate and candidate.get("residual_risks"):
             notes.append(f"Residual warnings: {len(candidate['residual_risks'])}.")
+    notes.append("Appearance, design intent and printability remain unchecked.")
+    return status, scope, outcome, after, notes
+
+
+def summary(data):
+    """Allow only bounded numbers and fixed labels into shareable output."""
+    if not isinstance(data, dict):
+        raise ValueError("Expected a report object")
+    glb = "indexed" in data
+    verified = False
+    if glb:
+        before = data["indexed"]
+        try:
+            status, scope, outcome, after, notes = _glb_summary(data)
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise ValueError("Malformed GLB evidence") from exc
     else:
         before = data["before"]["topology"]
         after = data["after"]["topology"] if data.get("after") else None
@@ -91,6 +187,8 @@ def summary(data):
     if status != "ready":
         notes.insert(0, "Do not release. Review the full local report.")
     right = "Input only" if not after else "Copy" if glb or verified else "Withheld"
+    if glb and after and "geometry_copy" in data:
+        right = "Geometry copy"
     return status, scope, outcome, right, rows, notes
 
 
@@ -111,6 +209,8 @@ def previews(data, directory, source):
         first = geometry(source, data["source_sha256"])
         copy = data.get("candidate")
         last = geometry(directory / "candidate.glb", copy["sha256"]) if copy else None
+        if "geometry_copy" in data and data["export_verified"]:
+            last = geometry(directory / "geometry.glb", data["output_sha256"])
         uris = [uri.split(",", 1)[1] for uri, _ in projections(first, last)[0]]
     else:
         html = (directory / "report.html").read_text(encoding="utf-8")
@@ -257,12 +357,15 @@ def main(argv=None):
     p.add_argument("--lang", choices=["en", "zh"], default="en")
     p.add_argument("--restore-missing", action="store_true")
     p.add_argument("--inspect-only", action="store_true")
+    p.add_argument("--geometry-copy", action="store_true",
+                   help="Static GLB only. Reconstruct exact seams on a separate geometry copy")
     p.add_argument("--metrics-only", action="store_true")
     p.add_argument("--from-report", action="store_true", help="Export counts from an existing report.json")
     args = p.parse_args(argv)
     source = _local_path(args.input)
     if args.from_report:
-        if args.out_dir or args.contract or args.reference or args.profile or args.restore_missing or args.inspect_only:
+        if (args.out_dir or args.contract or args.reference or args.profile or args.restore_missing
+                or args.inspect_only or args.geometry_copy):
             p.error("Report mode takes only report.json")
         directory = source.parent
         data = json.loads(source.read_text(encoding="utf-8"))
@@ -281,6 +384,8 @@ def main(argv=None):
             command.append("--inspect-only")
         if args.restore_missing:
             command.append("--restore-missing")
+        if args.geometry_copy:
+            command.append("--geometry-copy")
         code = cli(command)
         if code not in CODES.values() or not (directory / "report.json").is_file():
             return code

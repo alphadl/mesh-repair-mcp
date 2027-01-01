@@ -24,7 +24,7 @@ EXAMPLE = (
 
 
 _FEEDBACK = {
-    "cad-regression.yml": ("Report a mesh issue", "反馈网格问题"),
+    "mesh-report.yml": ("Report a mesh issue", "反馈网格问题"),
     "integration.yml": ("Share an integration", "分享接入案例"),
     "missing-tool.yml": ("Request a tool", "建议新增工具"),
 }

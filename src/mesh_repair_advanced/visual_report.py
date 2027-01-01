@@ -3,6 +3,7 @@
 from html import escape
 
 from ._report_views import projections
+from ._report_help import feedback
 
 
 _STYLE = """
@@ -41,6 +42,7 @@ thead th{background:#f3f7f8;font-size:13px}tbody th{font-weight:550}
 td:last-child{text-align:right}th:last-child{text-align:right}tr{break-inside:avoid}
 code{font-size:13px}footer{padding:0 2px}
 .feedback{margin-top:16px;border-top:1px solid #cbd8df;padding-top:12px;font-size:14px}
+.feedback summary{cursor:pointer;color:#05675e;font-weight:600;margin-bottom:10px}
 .feedback nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 .feedback a{color:#05675e;text-underline-offset:3px}
 .feedback small{display:block;margin-top:6px}
@@ -649,11 +651,5 @@ def render_report(data, before, after=None) -> str:
 <section><h2>{t("Geometry details", "网格详情")}</h2>{log}{geometry}</section>
 <footer><span>{t("Offline report · Rounded display values", "离线报告 · 显示值经过舍入")}</span>
 <span>{t("Full precision and diagnostics", "完整精度与诊断数据")} · report.json</span></footer>
-<div class=feedback>
-<nav><b>{t("Feedback on GitHub", "在 GitHub 反馈")}</b>
-<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml" rel="noreferrer noopener">{t("Report a mesh issue", "反馈网格问题")}</a>
-<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" rel="noreferrer noopener">{t("Share an integration", "分享接入案例")}</a>
-<a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml" rel="noreferrer noopener">{t("Request a tool", "建议新增工具")}</a></nav>
-<small>{t("Issues are public. These links send no report data. Share a synthetic example only.", "反馈内容将公开展示。链接不会发送报告数据，请只分享合成示例。")}</small>
-</div>
+{feedback(data, t)}
 </main></body></html>"""

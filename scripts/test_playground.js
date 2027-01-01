@@ -48,6 +48,24 @@ const bare = report.html(open,'unresolved.stl',[],false);
 assert.match(bare,/Open edges remain/);
 assert.doesNotMatch(bare,/Reopened copy/);
 
+// A diagnostic can be copied by choice without including the private report.
+const summary = report.diagnostics(job);
+assert.match(summary,/status=verified\nbefore faces=481 duplicate=1 flat=0 wind=40/);
+assert.match(summary,/\nafter faces=480 duplicate=0 flat=0 wind=0/);
+assert.match(report.diagnostics(open),/status=blocked\nblockers=open\nbefore faces=478 .*open=4/);
+assert.doesNotMatch(report.diagnostics(open),/\nafter /);
+const tagged = {
+  status:'private.stl', name:'private.stl',
+  before:{...open.before,blockers:['private.stl','open'],format:'private.stl',
+          size:[1234.56789,1,2],stats:{...open.before.stats,
+          faces:'private.stl',dimension:1234.56789,wind:-5,flat:Infinity,duplicate:0.75}}
+};
+const redacted = report.diagnostics(tagged);
+assert.match(redacted,/status=unknown\nblockers=open\nbefore faces=n\/a duplicate=n\/a flat=n\/a wind=n\/a/);
+assert.doesNotMatch(redacted,/private|1234|XYZ|dimension|\.stl|Infinity/);
+assert.match(report.diagnostics(null,'timeout'),/error=timeout$/);
+assert.equal(report.diagnostics(null,'Could not read private.stl'),'STL Playground (topology only)\nerror=unknown');
+
 // One consistent component must face outwards. Preserve decimal ASCII vertices.
 const a = [0,0,0], b = [1,0,0], c = [0,1,0], d = [0,0,1];
 const shell = [a,c,b,a,b,d,a,d,c,b,c,d].flat();
@@ -88,7 +106,8 @@ for (const malformed of ['solid a\nendsolid a','solid a\nfoo','solid a\nfacet no
 const second = shell.map(n => n+4);
 blocked(core.write(shell.concat(second),false),'shells');
 blocked(core.write(shell.concat(shell.map(n => -n)),false),'pinch');
-blocked(core.write(shell.concat([...a,...b,0,-2,1]),false),'crowded');
+const crowded = blocked(core.write(shell.concat([...a,...b,0,-2,1]),false),'crowded');
+assert.match(report.diagnostics(crowded),/wind=n\/a .*crowded=1 pinch=n\/a/);
 blocked(core.write(thin,false),'empty');
 blocked(core.write(shell.concat([2,0,0,3,0,0,4,0,0]),false),'extent');
 const one = new TextDecoder().decode(core.write(new Float64Array(shell),true));

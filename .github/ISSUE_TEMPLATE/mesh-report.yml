@@ -1,0 +1,50 @@
+name: Unexpected mesh result · 反馈网格结果
+description: Report a wrong verdict, a blocked repair or a changed model. 误判、修复受阻或模型意外变化。
+title: "[Mesh] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use a synthetic example or a short description. Omit original meshes, textures, drawings, private paths, personal information, credentials and full reports. Review any summary before posting.
+
+        这里的内容会公开。可使用合成样例或简述现象。请勿粘贴原模型、贴图、图纸、本地路径、个人信息、凭据或完整报告。提交前请检查摘要。
+  - type: dropdown
+    id: format
+    attributes:
+      label: Input format · 输入格式
+      options:
+        - GLB
+        - STL
+        - OBJ
+        - NPZ
+        - Other or unsure · 其他或不确定
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect and what happened? · 预期与实际结果
+      description: What should stay unchanged? If there is a copy, distinguish it from the input. 请说明应保留哪些特征，并区分原件和副本的结果。
+      placeholder: The part should have a through-hole. The input had one, but the exported copy did not.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this? · 复现步骤
+      description: Describe the app steps, a command or MCP arguments, or a tiny synthetic example. No upload needed. 可简述操作、命令、MCP 参数或最小合成样例，无需上传文件。
+      placeholder: "mesh-repair auto sample.glb --geometry-copy"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: App and versions (optional) · 应用和版本（选填）
+      description: Include the OS, app and Mesh Repair MCP version if known. 如方便，请提供系统、应用和工具版本。
+      placeholder: Blender, ComfyUI, CLI, MCP, Playground…
+  - type: textarea
+    id: summary
+    attributes:
+      label: Redacted summary (optional) · 脱敏摘要（选填）
+      description: Share only safe counts and status labels. 仅粘贴可以公开的统计数字和状态。
+      placeholder: "Input boundary edges 4, output boundary edges 0, needs_review"

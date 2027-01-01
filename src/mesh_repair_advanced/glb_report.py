@@ -4,6 +4,8 @@ from html import escape
 
 import numpy as np
 
+from ._report_help import feedback, glb_advice
+
 
 def _projection(preview, axes, removed_ids, witnesses):
     geometry = [v.reshape(-1, 3) for v in preview.values()]
@@ -256,16 +258,7 @@ def render(report, preview, lang):
     status = report.get("glb_status", report["status"])
     auto = ""
     if "glb_status" in report:
-        if report["export_verified"]:
-            message = tr("Verified copy. Check appearance separately.",
-                         "副本通过几何验收。外观仍需另行检查。")
-        elif report["status"] == "ready":
-            message = tr("Keep the original file.", "请保留原文件。")
-        else:
-            message = tr("No approved output. Do not deliver review files.",
-                         "没有通过验收的输出。请勿交付复核文件。")
-        if "image_mime_mismatch" in report["details"]:
-            message += tr(" Recheck with --fix-image-types.", " 请加 --fix-image-types 重新检查。")
+        message = glb_advice(report, lang == "zh")
         auto = f'<aside><strong>Auto · {report["status"]}</strong> · {message}</aside>'
     attrs = report["attributes"]
     seams = report["seams"]
@@ -465,13 +458,18 @@ def render(report, preview, lang):
 main{max-width:950px;margin:3em auto;padding:0 4vw}h1{font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere;margin:5px 0}
 h2{font-size:21px;margin:1.6em 0 .5em}header{border-top:4px solid #007378;padding-top:1em}
 small,code{overflow-wrap:anywhere;color:#415c64}strong{color:#075d62}aside{padding:16px;background:#e1eeeb;margin:16px 0}
+.feedback{margin:1.5em 0;font-size:14px}.feedback nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.feedback summary{cursor:pointer;color:#075d62;font-weight:600;margin-bottom:10px}
+@media print{.feedback{display:none}}
 a{color:#075d62}.faces{overflow:auto}.faces table{white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px;border-bottom:1px solid #c5d3d6}th{color:white;background:#203e48}
 td:first-child,th:first-child{text-align:left}section{display:flex;text-align:center;background:white}section div{width:33.33%}
 svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-top:1px solid #c5d3d6}
 @media(max-width:600px){section{display:block}section div{width:100%}td,th{padding:5px;font-size:14px}}"""
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{
         title
     }</title><style>{style}</style></head>
@@ -533,4 +531,4 @@ svg{width:100%;display:block}span{font-weight:600}footer{margin-top:2em;border-t
             "Rendered appearance, design intent and printability remain unchecked. See report.json for edge examples, verification limits and copy evidence.",
             "未检查渲染外观、设计意图和可打印性。边样例、验证限制和副本复验记录见 report.json。",
         )
-    }</p></footer></main></body></html>"""
+    }</p></footer>{feedback(report, tr)}</main></body></html>"""

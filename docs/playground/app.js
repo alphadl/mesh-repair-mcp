@@ -5,6 +5,35 @@ const PlaygroundReport = (() => {
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   })[c]);
 
+  function unavailable(key, stats) {
+    return (key === 'pinch' && stats.crowded) || (key === 'wind' && (stats.crowded || stats.pinch));
+  }
+
+  // This text may be pasted into a public issue. Build it only from fixed
+  // codes and bounded integer counts. Never stringify a job or raw exception.
+  function diagnostics(job, error) {
+    const lines = ['STL Playground (topology only)'];
+    const errors = ['size','multiple','format','empty','range','worker','timeout','read'];
+    const states = ['clean','blocked','fixable','verified'];
+    const blockers = ['metadata','open','crowded','pinch','orient','volume',
+      'empty','shells','precision','extent','recheck'];
+    if (!job) return lines[0] + '\nerror=' + (errors.includes(error) ? error : 'unknown');
+    lines.push('status=' + (states.includes(job.status) ? job.status : 'unknown'));
+    const codes = blockers.filter(code => job.before.blockers.includes(code));
+    if (codes.length) lines.push('blockers=' + codes.join(', '));
+    for (const part of ['before','after']) {
+      if (!job[part]) continue;
+      const stats = job[part].stats;
+      const counts = ['faces','duplicate','flat','wind','open','crowded','pinch','shells'].map(key => {
+        const n = stats[key];
+        const known = !unavailable(key, stats) && Number.isSafeInteger(n) && n >= 0 && n <= 180000;
+        return key + '=' + (known ? n : 'n/a');
+      });
+      lines.push(part + ' ' + counts.join(' '));
+    }
+    return lines.join('\n');
+  }
+
   function describe(job, zh) {
     const t = (en,cn) => zh ? cn : en;
     const titles = {
@@ -39,7 +68,7 @@ const PlaygroundReport = (() => {
       ['pinch',t('Disconnected vertex fans','扇区分离的顶点')], ['shells',t('Connected shells','连通壳体')]
     ];
     const cell = (key,stats) => {
-      if ((key === 'pinch' && stats.crowded) || (key === 'wind' && (stats.crowded || stats.pinch))) return '<td>—</td>';
+      if (unavailable(key,stats)) return '<td>—</td>';
       const warn = key !== 'faces' && (key === 'shells' ? stats[key] !== 1 : stats[key] !== 0);
       return (warn ? '<td class="flag">' : '<td>') + stats[key] + '</td>';
     };
@@ -78,7 +107,7 @@ const PlaygroundReport = (() => {
       '<small>MESH REPAIR MCP · STL PLAYGROUND</small><h1>'+title+'</h1><bdi>'+escape(filename)+'</bdi><p>'+d.extent+'</p><h2>'+d.title+'</h2><p>'+d.next+'</p>' +
       '<p><strong>'+d.scope+'</strong></p><main>'+pictures+'</main><p>'+t('Orange marks visible affected faces.','橙色标记可见缺陷面。')+'</p><table>'+d.stats+'</table><p>'+d.method+'</p></body></html>';
   }
-  return {describe,html};
+  return {describe,html,diagnostics};
 })();
 
 if (typeof module !== 'undefined') module.exports = PlaygroundReport;
@@ -115,6 +144,9 @@ if (typeof document !== 'undefined') {
       error ? (errors[error] || t('Could not inspect this file. Try local Auto.','无法检查此文件，请尝试本地 Auto。')) : '';
     for (const key of ['bracket','open']) $(key).setAttribute('aria-pressed', String(example===key));
     $('viewer').hidden = $('result').hidden = !job;
+    $('feedback').hidden = !job && !error;
+    $('diagnostics').value = $('feedback').hidden ? '' : PlaygroundReport.diagnostics(job,error);
+    $('copyStatus').textContent = '';
     $('save').hidden = job?.status !== 'verified';
     $('repair').hidden = job?.status !== 'fixable';
     if (!job) return;
@@ -157,6 +189,7 @@ if (typeof document !== 'undefined') {
     name = filename;
     example = key;
     job = input = error = null;
+    $('feedback').open = false;
     busy = true;
     controller.set(null,null);
     update();
@@ -232,6 +265,23 @@ if (typeof document !== 'undefined') {
   }
 
   $('browse').onclick = () => $('file').click();
+  $('feedbackLink').onclick = () => {
+    $('feedback').open = true;
+    $('feedback').querySelector('summary').focus();
+  };
+  $('copyDiagnostics').onclick = async () => {
+    const field = $('diagnostics'), id = generation;
+    if (!field.value || busy) return;
+    try {
+      await navigator.clipboard.writeText(field.value);
+      if (id === generation) $('copyStatus').textContent = t('Summary copied.','已复制摘要。');
+    } catch {
+      if (id !== generation) return;
+      field.focus();
+      field.select();
+      $('copyStatus').textContent = t('Text selected. Use Copy.','已选中文字，请手动复制。');
+    }
+  };
   $('file').onchange = () => {
     const files = Array.from($('file').files);
     $('file').value = '';

@@ -2,18 +2,27 @@
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
 
-**Can your CAD agent catch a mounting hole that is 0.5 mm out of place?**
-Check the STL on disk against the drawing, preview repairs on copies and
-verify the exported mesh. The core checks run locally with Python 3.10+
-and NumPy. They require no model upload, API key or Blender installation.
+**Verify a 3D model locally, repair a copy and reopen it before delivery.** Try a sample with Python 3.10+ and NumPy. No model upload, API key or Blender installation is needed.
 
-**New in 0.14** · [Repair self-intersections on a textured GLB](https://liamding.cc/mesh-repair-mcp/untangle/). The optional local solver moves vertices near crossings, preserves render indices, UVs, materials and image bytes, and checks the exported surface again. Of 12 previously blocked 3D Arena models, 11 passed the shape limits. One stayed in review after its crossings cleared. [Replay the measured cases](https://github.com/alphadl/mesh-repair-mcp/blob/main/benchmarks/generated/untangle.md)
+[Try an STL](https://liamding.cc/mesh-repair-mcp/playground/) · [Compare two textured GLBs](https://liamding.cc/mesh-repair-mcp/generated-glb/) · [Connect an agent](https://liamding.cc/mesh-repair-mcp/auto/) · [中文](https://liamding.cc/mesh-repair-mcp/?lang=zh)
+
+```sh
+python -m pip install mesh-repair-mcp==0.14.2
+mesh-repair glb-demo --out example
+mesh-repair auto example/seam.glb --geometry-copy --out-dir pair
+```
+
+Open `pair/report.html`. In this example, the original still needs review and the pair passes. Use `geometry.glb` for closed geometry and `render.glb` to check appearance. Use fresh directories to repeat the demo. [Understand the verdicts](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/compatibility.md) · [Contribute a small test](https://github.com/alphadl/mesh-repair-mcp/contribute)
+
+**New in 0.14.2** · Use the optional diagnostic summary in offline reports to [report a problem](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=mesh-report.yml). Review all counts before sharing. The updated [share card runner](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/share.md) distinguishes the original and its verified copies.
+
+**Optional GLB solver** · [Repair self-intersections on a textured GLB](https://liamding.cc/mesh-repair-mcp/untangle/). The optional local solver moves vertices near crossings, preserves render indices, UVs, materials and image bytes, and checks the exported surface again. Of 12 previously blocked 3D Arena models, 11 passed the shape limits. One stayed in review after its crossings cleared. [Replay the measured cases](https://github.com/alphadl/mesh-repair-mcp/blob/main/benchmarks/generated/untangle.md)
 
 **Reference checks** · Use `mesh-repair auto damaged.stl --reference approved.stl --inspect-only` to compare a file with an approved export. Replace `--inspect-only` with `--restore-missing` only to recover known missing faces on existing vertices. The saved copy must match the full oriented reference and pass all declared checks. [Try the files](https://liamding.cc/mesh-repair-mcp/#repair) · [Read the report](https://liamding.cc/mesh-repair-mcp/auto/collar-en.html) · [Reopen in Blender](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/blender-user-asset.md)
 
 Run `mesh-repair doctor --json` to check your [installed readers and optional backends](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/dependencies.md). Auto accepts plain triangle OBJ in the base installation. Install `mesh-repair-mcp[assets]` for general OBJ, PLY, GLB and glTF geometry in Python sessions. The optional `[native]` extra installs MeshLib only. That backend also needs separately supplied pymeshutils. NumPy now reports bounded triangle intersections. Check [face IDs and displacements](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/face-changes.md) in the repair report.
 
-**Inspect a static GLB locally.** Run `mesh-repair glb model.glb --out-dir review` to compare indexed edges, exact position groups and UV seam evidence. Open `review/report.html` or read `report.json`. Add `--review` to remove exact zero-area faces and repeated oriented index triples on a review copy. The report lists remaining risks. This mode supports embedded WebP textures on eligible assets and never marks a copy ready for delivery. The conservative `--repair` option withholds copies with unresolved geometry flags. Use `--strict` for vertex links and self-intersections, or `mesh-repair auto model.glb` for strict cleanup. Check `delivery_status` and review appearance separately. Run `mesh-repair glb-demo --out glb-demo` for a textured example. Install one MCP tool with `mesh-repair setup codex --mode glb`. [100 whole GLBs and 12 delivery tasks](https://liamding.cc/mesh-repair-mcp/verification/) · [中文报告](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh)
+**Inspect a static GLB locally.** Run `mesh-repair glb model.glb --out-dir review` to compare indexed edges, exact position groups and UV seam evidence. Open `review/report.html` or read `report.json`. Add `--review` to remove exact zero-area faces and repeated oriented index triples on a review copy. The report lists remaining risks. This mode supports embedded WebP textures on eligible assets and never marks a copy ready for delivery. The conservative `--repair` option withholds copies with unresolved geometry flags. Use `--strict` for vertex links and self-intersections, or `mesh-repair auto model.glb` for strict cleanup. For a standalone strict GLB check, read `delivery_status`. For Auto, read `status` and `export_verified`. Review appearance separately. Run `mesh-repair glb-demo --out glb-demo` for a textured example. Install one MCP tool with `mesh-repair setup codex --mode glb`. [100 whole GLBs and 12 delivery tasks](https://liamding.cc/mesh-repair-mcp/verification/) · [中文报告](https://liamding.cc/mesh-repair-mcp/verification/?lang=zh)
 
 **[Try an STL in your browser](https://liamding.cc/mesh-repair-mcp/playground/)** · [免安装试用](https://liamding.cc/mesh-repair-mcp/playground/?lang=zh) · [Compare six CAD exports](https://liamding.cc/mesh-repair-mcp/integrations/) · [30-case benchmark](https://liamding.cc/mesh-repair-mcp/benchmark/)
 
@@ -22,7 +31,7 @@ Run `mesh-repair doctor --json` to check your [installed readers and optional ba
 [Download the two sample parts](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip) and run this command in the unzipped folder with [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uvx --from mesh-repair-mcp==0.14.1 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.14.2 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html` to compare the original and the verified export. The same folder contains `report.json` and `repaired.stl`. Try `offset.stl` to see a failed drawing check. Auto leaves the original intact and withholds the copy.
@@ -51,7 +60,7 @@ Open `pair/report.html`. A ready pair contains a textured `render.glb` and a sep
 ### Repair local crossings on a copy
 
 ```sh
-python -m pip install 'mesh-repair-mcp[untangle]==0.14.1'
+python -m pip install 'mesh-repair-mcp[untangle]==0.14.2'
 mesh-repair glb-demo --out local-demo
 mesh-repair auto local-demo/crossing.glb --untangle --out-dir checked
 ```
@@ -62,7 +71,7 @@ For the dedicated GLB mode, follow its separate handoff rules. Use `geometry_cop
 
 ## Check a CAD export
 
-Installing 0.14.1 also provides `mesh-repair-view`. Send it an STL to open a local measurement report. Add `--contract=plate.json` to compare against your own drawing. A model can be closed and still miss a tolerance.
+Installing 0.14.2 also provides `mesh-repair-view`. Send it an STL to open a local measurement report. Add `--contract=plate.json` to compare against your own drawing. A model can be closed and still miss a tolerance.
 
 [SolidCraft desktop and panel](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/solidcraft/desktop) · [FreeCAD macro](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/freecad) · [CadQuery and two MCP servers](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/cadquery) · [build123d pin clearance](https://github.com/alphadl/mesh-repair-mcp/tree/main/examples/build123d)
 
@@ -124,7 +133,7 @@ Hole measurements cover straight circular through-bores along Z on a single flat
 This command starts with the right hole 0.5 mm too far out. It checks the STL, corrects the CAD parameter once and checks a fresh export against the same drawing. No input file or external CAD engine is required.
 
 ```sh
-uvx --from mesh-repair-mcp==0.14.1 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
+uvx --from mesh-repair-mcp==0.14.2 mesh-repair plate-loop --requirements '60 x 40 x 6 mm mounting plate, two 5 mm through holes, centers (-20,0) and (20,0) mm, spacing 40 mm, tolerance ±0.05 mm.' --right-x 20.5 --out trial
 ```
 
 Open the two reports linked from `trial/trace.json`. The measured spacing changes from **40.50 mm (blocked)** to **40.00 mm (accepted)**. The [English and Chinese planning guide](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/intent.md) explains how to keep the drawing fixed. Automatic regeneration is limited to this two-bore plate recipe. For other parts, use your own CAD source and check each export.

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.14.2 · 2027-01-01
+
+- Show the requested GLB pair and the original verdict separately on share cards. A verified seam copy can be ready while its source still needs review. Refresh the [standalone skill](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/share.md) to get the fix and the new explicit `--geometry-copy` option.
+- Keep incomplete evidence and review-only outputs out of delivery. Check the installed wheel against ready, failed and review cases before release. Geometry limits are unchanged.
+- Explain the next step in English and Chinese in Auto CLI and GLB reports. Preview selected counts and status locally before opening the new [mesh feedback form](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=mesh-report.yml). No automatic submission.
+- Try the [two cats](https://liamding.cc/mesh-repair-mcp/generated-glb/), [run a first test](https://github.com/alphadl/mesh-repair-mcp/blob/main/CONTRIBUTING.md) or [pick a contributor task](https://github.com/alphadl/mesh-repair-mcp/contribute).
+
 ## 0.14.1 · 2027-01-01
 
 - Use `mesh_auto_repair` with `untangle=true` in Auto, Core or Full, or `mesh-repair auto model.glb --untangle`. Install the optional `mesh-repair-mcp[untangle]` extra. Auto checks a closed geometry copy and a separate render copy with the same 0.14 limits. [One-step example](https://github.com/alphadl/mesh-repair-mcp/blob/v0.14.1/docs/auto.md#static-glb-files).

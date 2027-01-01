@@ -1,8 +1,10 @@
 # Repair a copy and review the result
 
+[Read an Auto verdict](compatibility.md) · [Report an unexpected result](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=mesh-report.yml)
+
 **[Set up Auto](https://liamding.cc/mesh-repair-mcp/auto/)** · [中文安装](https://liamding.cc/mesh-repair-mcp/auto/?lang=zh) · [Download the two samples](https://liamding.cc/mesh-repair-mcp/auto/sample-parts.zip)
 
-Auto and [CAD mode](clients.md) use the same [0.14.1 package on PyPI](https://pypi.org/project/mesh-repair-mcp/0.14.1/). Choose Auto for one request with an offline report, or CAD for separate control over the candidate, comparison and export. Enable one setup per client.
+Auto and [CAD mode](clients.md) use the same [0.14.2 package on PyPI](https://pypi.org/project/mesh-repair-mcp/0.14.2/). Choose Auto for one request with an offline report, or CAD for separate control over the candidate, comparison and export. Enable one setup per client.
 
 ## Restore known missing faces
 
@@ -38,11 +40,11 @@ Auto accepts a static GLB through the CLI, Python and `mesh_auto_repair` in Auto
 For an authorized local crossing repair, run the following commands in a fresh folder.
 
 ```sh
-uvx --from mesh-repair-mcp==0.14.1 mesh-repair glb-demo --out demo
-uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair auto demo/crossing.glb --untangle --fix-image-types --out-dir checked
+uvx --from mesh-repair-mcp==0.14.2 mesh-repair glb-demo --out demo
+uvx --from 'mesh-repair-mcp[untangle]==0.14.2' mesh-repair auto demo/crossing.glb --untangle --fix-image-types --out-dir checked
 ```
 
-Start an MCP server with `uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair-mcp --auto --project-dir /absolute/project`. The default base installation keeps the solver optional. For a file under that project, call `mesh_auto_repair` with these arguments.
+Start an MCP server with `uvx --from 'mesh-repair-mcp[untangle]==0.14.2' mesh-repair-mcp --auto --project-dir /absolute/project`. The default base installation keeps the solver optional. For a file under that project, call `mesh_auto_repair` with these arguments.
 
 ```json
 {
@@ -82,7 +84,7 @@ For your own part, try “Fix part.stl and give me a report.” Without declared
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run this command in the unzipped folder. The first run downloads the package and its dependencies from PyPI.
 
 ```sh
-uvx --from mesh-repair-mcp==0.14.1 mesh-repair auto bracket.stl --contract drawing.json
+uvx --from mesh-repair-mcp==0.14.2 mesh-repair auto bracket.stl --contract drawing.json
 ```
 
 Open `bracket-review/report.html` offline to compare views and measurements. The same folder contains `report.json` and, for this example, `repaired.stl`. Repeating the command creates `bracket-review-2`, then `bracket-review-3`. Use `--out-dir PATH` to choose a new directory. Avoid symlinks.
@@ -98,17 +100,17 @@ For [Codex](https://liamding.cc/mesh-repair-mcp/auto/#codex) and [Claude Code](h
 With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run this command in your project folder. Replace `codex` with `claude`, `cursor` or `vscode` as needed. Append `--dry-run` to preview the settings without starting the server or editing the project.
 
 ```sh
-uvx --from mesh-repair-mcp==0.14.1 mesh-repair setup codex --mode auto --launcher uvx
+uvx --from mesh-repair-mcp==0.14.2 mesh-repair setup codex --mode auto --launcher uvx
 ```
 
 The installer starts a temporary server and checks two plates against the same drawing. It then repairs a third mesh, verifies the exported copy and checks the reports before writing [client settings](clients.md#install-for-one-project). The `uvx` launcher keeps the registered server on the same package version. Review and approve the server in your client.
 
-Reinstalling the same entry repeats the checks. To update a recognized installation or switch from Auto to Core, use `setup codex --upgrade --mode core --launcher uvx --dry-run`, then repeat without `--dry-run`. The new server is tested before replacing the configuration, and the result links a backup of the original file. [Upgrade rules and rollback](clients.md#upgrade-a-project-or-change-its-mode) explain how receipts protect hand-edited settings. Unknown configurations still require a manual merge. To test the new server without writing project settings, run `uvx --from mesh-repair-mcp==0.14.1 mesh-repair doctor --mcp --mode auto --launcher uvx`.
+Reinstalling the same entry repeats the checks. To update a recognized installation or switch from Auto to Core, use `setup codex --upgrade --mode core --launcher uvx --dry-run`, then repeat without `--dry-run`. The new server is tested before replacing the configuration, and the result links a backup of the original file. [Upgrade rules and rollback](clients.md#upgrade-a-project-or-change-its-mode) explain how receipts protect hand-edited settings. Unknown configurations still require a manual merge. To test the new server without writing project settings, run `uvx --from mesh-repair-mcp==0.14.2 mesh-repair doctor --mcp --mode auto --launcher uvx`.
 
 To remove the unchanged project entry, use the same folder, client and `uvx` installation. For an editor link, plugin or desktop extension, remove it in the client that installed it.
 
 ```sh
-uvx --from mesh-repair-mcp==0.14.1 mesh-repair uninstall codex --mode auto --launcher uvx
+uvx --from mesh-repair-mcp==0.14.2 mesh-repair uninstall codex --mode auto --launcher uvx
 ```
 
 ## Scope and safeguards

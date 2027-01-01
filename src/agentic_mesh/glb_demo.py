@@ -76,8 +76,9 @@ def review(source, out_dir, *, lang, repair, as_json, **glb_options):
     if as_json:
         print(json.dumps(data, allow_nan=False, indent=2))
     else:
-        note = "只验证几何，外观仍需人工检查" if lang == "zh" else "Geometry only. Review appearance separately."
-        print(f"{verdict} · {note}")
+        from mesh_repair_advanced._report_help import glb_advice
+
+        print(f"{verdict} · {glb_advice(data, lang == 'zh')}")
         if data["export_verified"]:
             print(data["output_path"])
             if data["render_path"]:

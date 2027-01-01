@@ -1,5 +1,7 @@
 # Documentation
 
+[Which file passed?](compatibility.md) · [Version compatibility](compatibility.md#upgrading-an-integration) · [First contribution](../CONTRIBUTING.md)
+
 [Set up Auto](https://liamding.cc/mesh-repair-mcp/auto/) · [Explore the 3D comparisons](visual-guide.md) · [Check a CAD export](cad.md) · [中文入门](cad-zh.md)
 
 To try Mesh Repair MCP on a small mesh, start with the [project README](../README.md). The [repair gallery](gallery.md) shows the defects and what changed in each case. The [examples directory](../examples/README.md) has the commands to reproduce them.

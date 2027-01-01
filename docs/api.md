@@ -1,5 +1,7 @@
 # Python API
 
+For verified exports use [Auto](auto.md). The [decision guide](compatibility.md) explains when to use the original, the geometry copy or the render file.
+
 For the same cleanup and orientation checks as `mesh-repair run`, call `run_file` from a checkout with the package installed. Choose a new output directory for each run.
 
 ```python

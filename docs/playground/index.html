@@ -85,7 +85,7 @@
         <button id="report" data-zh="下载 HTML 报告">Save HTML report</button>
       </div>
     </div>
-    <div class="scope"><strong data-zh="检查范围">Scope</strong><span id="scope"></span><a id="drawing" href="../auto/" data-zh="按图纸验收 ↗">Check a drawing ↗</a></div>
+    <div class="scope"><strong data-zh="检查范围">Scope</strong><span id="scope"></span><a id="drawing" href="../auto/" data-zh="按图纸验收 ↗">Check a drawing ↗</a><a id="feedbackLink" href="#feedback" data-zh="报告误判">Unexpected result?</a></div>
     <div class="metrics">
       <div>
         <h2 data-zh="拓扑检查">Topology checks</h2>
@@ -95,6 +95,17 @@
       <table id="counts"></table>
     </div>
   </section>
+  <details id="feedback" hidden>
+    <summary data-zh="反馈检查结果 · 先在本地预览">Report a result · Preview locally</summary>
+    <p id="privacy" data-zh="摘要仅含检查状态、原因代码和计数。文件名、尺寸、坐标与预览图均已省略。计数也可能敏感，请先核对。">This summary contains only status, reason codes and counts. It omits names, dimensions, coordinates and images. Review the counts too. They can be sensitive.</p>
+    <textarea id="diagnostics" rows="5" aria-label="Local diagnostic summary" data-label="本地检查摘要" aria-describedby="privacy" readonly autocomplete="off" translate="no" spellcheck="false"></textarea>
+    <div class="feedbackActions">
+      <button id="copyDiagnostics" type="button" data-zh="复制摘要">Copy summary</button>
+      <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=mesh-report.yml" target="_blank" rel="noopener noreferrer" data-zh="打开空白反馈表单 ↗">Open blank GitHub issue ↗</a>
+      <span role="status" id="copyStatus"></span>
+    </div>
+    <p data-zh="不会自动提交。GitHub 问题公开可见。可自行粘贴摘要并说明预期结果，请勿附上私有文件或完整报告。">Nothing is sent automatically. GitHub issues are public. Paste the summary only if you choose and tell us what you expected. Keep private files and full reports off the issue.</p>
+  </details>
   <details>
     <summary data-zh="哪些问题可以自动修复？">What can I repair here?</summary>
     <p data-zh="只对单个闭合壳体清除完全重复面、严格零面积面并统一朝外绕序。处理后重新读取 STL，逐个对比三角形坐标并复查拓扑。保留原件，输出沿用原编码。">For one closed shell, remove exact duplicate and zero-area triangles and orient the surface outward. The browser rereads the new STL, compares each triangle's coordinates with the planned copy and repeats topology checks. The original stays intact and the copy keeps its encoding.</p>
@@ -104,7 +115,8 @@
 </main>
 <footer>
   <a id="gallery" href="../gallery/" data-zh="3D 案例库">3D gallery</a>
-  <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml" data-zh="报告网格问题">Report a mesh issue</a>
+  <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=mesh-report.yml" target="_blank" rel="noopener noreferrer" data-zh="报告网格问题">Report a mesh issue</a>
+  <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=cad-regression.yml" data-zh="报告 CAD 问题">Report a CAD issue</a>
   <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml" data-zh="分享接入经验">Share your integration</a>
   <a href="https://github.com/alphadl/mesh-repair-mcp/issues/new?template=missing-tool.yml" data-zh="建议新工具">Request a tool</a>
 </footer>

@@ -17,3 +17,4 @@ recursive-include benchmarks/tool_selection *.py *.md
 recursive-include benchmarks/asset_regression *.py *.json *.md
 recursive-include benchmarks/agent_delivery *.py *.md *.json *.html
 recursive-include benchmarks/generated *.py *.md *.json *.txt *.html
+include skills/mesh-repair/SKILL.md skills/mesh-repair/scripts/repair.py

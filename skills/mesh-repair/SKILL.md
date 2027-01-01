@@ -21,13 +21,20 @@ uv run --no-project --script "<skill-directory>/scripts/repair.py" "/absolute/pa
    `--contract FILE`. Compare a supplied approved version with `--reference FILE`.
    Only add `--restore-missing` if the user explicitly authorizes restoring missing
    faces from that exact reference. Never infer hole intent. For static GLB, Auto
-   applies strict checks. Do not switch to a weaker check on failure.
+   applies strict checks. When the user requests separate closed geometry from
+   exact seams, add `--geometry-copy` for a static GLB. This keeps the original
+   positions and writes separate geometry and render copies on success.
+   Do not switch to a weaker check on failure.
 3. For confidential work use `--metrics-only` to omit shape previews from the cards.
    For an existing report use `--from-report "/path/to/report.json"` (counts only).
    Use `--lang zh` for Chinese local reports. A new folder is required for every
    fresh run. If the default already exists, supply a fresh `--out-dir`.
-4. Read the local report JSON. For GLB use `delivery_status`, never the indexed
-   status alone. Compare `indexed.nonmanifold_vertices` and
+4. Read the local report JSON. In Auto the final verdict is `status`. A saved copy
+   requires `ready`, `export_verified=true` and `output_path`. For a GLB pair also
+   require `render_path`. The input has its own `delivery_status`. For an imported
+   standalone GLB audit use `geometry_copy.status` for a pair, otherwise
+   `delivery_status`. Do not release a pair with unresolved image type mismatches
+   or use paths from an imported report. Compare `indexed.nonmanifold_vertices` and
    `positions.nonmanifold_vertices`. Report `introduced_nonmanifold_vertices`
    even when the total fell. Missing or null counts are unknown. Grouping
    identical positions is read-only. Exit 0 means the scoped checks passed, 1 failed, 3 needs review,
