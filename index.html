@@ -215,9 +215,9 @@ details p {margin-top:4px}
 <a href="#repair-title" data-zh="修复我的模型">Repair my model</a>
 <a href="#skill" data-zh="接入 AI 助手">Add to my agent</a>
 </div>
-<a href="untangle/" id="feature">
-<span><small data-zh="0.14.1 新功能 · 通过 Auto 修复带贴图的 GLB">New in 0.14.1  /  Textured GLB repairs in Auto</small>
-<strong data-zh="用一条命令修复自相交，检查贴图和几何细节">Repair crossings and check textures and shape in one command</strong></span>
+<a href="glb-1000/" id="feature">
+<span><small data-zh="实测 1,000 个 GLB · 20 个生成器版本 × 50 道相同题目">1,000 GLB exports / 20 generators × 50 matched prompts</small>
+<strong data-zh="377 份通过几何与渲染文件检查，逐件查看结果（英文）">377 passed both geometry and render checks. Explore every file.</strong></span>
 <span aria-hidden="true" class="go">↗</span></a>
 <section id="repair" aria-labelledby="repair-title">
   <div class="guide">
@@ -307,6 +307,7 @@ details p {margin-top:4px}
     <pre><code data-zh="uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair glb model.glb --geometry-copy --untangle --fix-image-types --out-dir checked --lang zh">uvx --from 'mesh-repair-mcp[untangle]==0.14.1' mesh-repair glb model.glb --geometry-copy --untangle --fix-image-types --out-dir checked</code></pre>
     <p data-zh="仅在 geometry_copy.status 为 ready 时使用已验证副本。即使自相交全部清零，形变超限的副本也会标为待复核。">Require geometry_copy.status=ready. A copy with no remaining intersections can still need review if a local change exceeds the limits.</p>
     <div class="row"><a href="generated-glb/" data-zh="同一条提示词，两只猫，为什么只有一个通过？（英文）">Hunyuan3D and TRELLIS.2 made two cats. Why did only one pass?</a></div>
+    <div class="row"><a href="glb-1000/#generators" data-zh="按生成器查看 1,000 个 GLB 的测试结果（英文） →">Compare 1,000 GLBs by generator →</a></div>
     <a id="untangle-results" href="untangle/" data-zh="查看 Auto 的 100 份结果与 12 份修复细节 →">Explore 100 Auto results and 12 local repairs →</a>
     <h2 style="margin-top:14px" data-zh="试用严格几何检查">Try strict geometry checks</h2>
     <p data-zh="生成示例副本后，独立复查 geometry.glb 的顶点邻域和自相交。请用渲染器检查 render.glb 的外观。">Once the pair is saved, recheck geometry.glb for vertex defects and self-intersections. Inspect render.glb in your renderer.</p>
@@ -598,7 +599,7 @@ el("overlay").onchange = event => {
 el("language").onclick = () => {
   language = local("zh","en");
   document.documentElement.lang = language;
-  el("untangle-results").search = el("feature").search = el("seam-results").search = el("start-browser").search = el("get-mcp").search = local("", "?lang=zh");
+  el("untangle-results").search = el("seam-results").search = el("start-browser").search = el("get-mcp").search = local("", "?lang=zh");
   el("examples").href = local("integrations/", "integrations/zh.html");
   el("glb-setup").href = local("install/#glb", "install/?lang=zh#glb");
   el("face-changes").href = local("auto/bracket-en.html", "auto/bracket-zh.html");

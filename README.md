@@ -10,6 +10,7 @@ This branch hosts static assets only. The four synthetic STL files and the measu
 
 ## Field notes and local sharing
 
+- [1,000 generated GLBs](https://liamding.cc/mesh-repair-mcp/glb-1000/) covers 20 generators on 50 matched prompts outside the original study. 377 files passed both checks. 96 were already closed, 244 needed seam reconstruction and 37 passed after local crossing repair. [All outcomes](https://liamding.cc/mesh-repair-mcp/glb-1000/report.json) · [Reproduce the run](https://github.com/alphadl/mesh-repair-mcp/tree/main/benchmarks/glb1000)
 - [100 AI-generated GLBs](https://liamding.cc/mesh-repair-mcp/100-models/) compares the same triangles with two different definitions of vertex identity. Inspect all 100 records.
 - [Mesh repair skill](https://github.com/alphadl/mesh-repair-mcp/blob/main/docs/share.md) generates a separate local share directory. [Sample card](https://liamding.cc/mesh-repair-mcp/share/). Preview shape can be confidential. Use `--metrics-only` to omit it.
 
