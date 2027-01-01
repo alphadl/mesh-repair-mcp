@@ -1,3 +1,5 @@
+<img align="right" src="docs/mesh-mark.svg" width="60" height="60" alt="">
+
 # Mesh Repair MCP
 
 <!-- mcp-name: io.github.alphadl/mesh-repair-mcp -->
@@ -24,6 +26,8 @@
 
 *The collar gets 96 missing triangles back from an approved reference. Its center bore stays open.* [Rotate 32 pairs](https://liamding.cc/mesh-repair-mcp/gallery/) · [View a share card](https://liamding.cc/mesh-repair-mcp/share/)
 
+**AI generates. We verify.** The collar has zero boundary edges after repair. Its [recorded result](https://liamding.cc/mesh-repair-mcp/gallery/cases/missing-collar/recipe.json) still says `needs_review` because self-intersections were not checked. [Rotate the mesh and inspect the patch](https://liamding.cc/mesh-repair-mcp/#collar-demo).
+
 | Start with | First step | What to look for |
 | --- | --- | --- |
 | Your own model | [STL, OBJ or NPZ](#repair-your-own-model) · [Static GLB](#check-a-generated-glb) | Which copy passed and what still needs review |
@@ -44,6 +48,10 @@ uvx --from mesh-repair-mcp==0.14.2 mesh-repair auto part.stl
 ```
 
 Open `part-review/report.html`. Use a fresh directory for another run with `--out-dir`. Add `--inspect-only` to skip repair or `--lang zh` for Chinese. [Install uv](https://docs.astral.sh/uv/) or use `python -m pip install mesh-repair-mcp` with Python 3.10+.
+
+### Read the evidence
+
+Inspect the input, repair a copy, compare the changes and reopen the export. Use the verdict for the requested operation. For a new output, check its path and export verification before delivery.
 
 | Auto result | What to do |
 | --- | --- |
@@ -320,3 +328,7 @@ A minimal counterexample is welcome. In [#20](https://github.com/alphadl/mesh-re
 [The textured Avocado example and mirrored-instance winding checks](https://huggingface.co/posts/alphadl/220133064229494) · [Share a result / 分享使用结果](https://github.com/alphadl/mesh-repair-mcp/issues/new?template=integration.yml)
 
 </details>
+
+## Related projects
+
+**Working with a 2D drawing?** [SVG Verify MCP](https://github.com/alphadl/svg-verify-mcp) tests an edit on a copy, flags changes outside the selected region and checks that the saved object can still be edited. [Try the SVG demo](https://liamding.cc/svg-verify-mcp/) · [Installation](https://github.com/alphadl/svg-verify-mcp#install)
