@@ -115,16 +115,22 @@ def _images(h, binary):
                 )
             head = b64decode(encoded, validate=True)[:12]
             declared = prefix[5:].split(";")[0]
+            mime_type = image.get("mimeType")
+            has_mime_type = "mimeType" in image
         else:
             view = _get(h["bufferViews"], image["bufferView"])
             start = view.get("byteOffset", 0)
             head = bytes(binary[start : start + min(12, view["byteLength"])])
             declared = image.get("mimeType", "missing")
+            mime_type = None
+            has_mime_type = False
         actual = _image_type(head)
-        if actual != declared or image.get("mimeType", declared) != declared:
-            mismatches.append(
-                dict(image=i, declared=str(declared)[:64], signature=actual)
-            )
+        mime_conflict = has_mime_type and mime_type != declared
+        if actual != declared or mime_conflict:
+            entry = dict(image=i, declared=str(declared)[:64], signature=actual)
+            if mime_conflict:
+                entry["mime_type"] = str(mime_type)[:64]
+            mismatches.append(entry)
     for texture in h.get("textures", []):
         refs = [texture["source"]] if "source" in texture else []
         for name in ("EXT_texture_webp", "KHR_texture_basisu"):
