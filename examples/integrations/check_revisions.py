@@ -10,11 +10,26 @@ from mesh_repair_advanced.cad import mesh_check
 from mesh_repair_advanced.models import RepairPolicy
 
 
+class _DuplicateKeyError(ValueError):
+    pass
+
+
+def _unique_keys(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise _DuplicateKeyError("duplicate contract key")
+        obj[key] = value
+    return obj
+
+
 def load_contract(path):
     """Read and validate a JSON drawing contract before checking any STL files."""
     try:
-        raw = Path(path).read_text(encoding="utf-8")
-        data = json.loads(raw)
+        raw = Path(path).read_text(encoding="utf-8-sig")
+        data = json.loads(raw, object_pairs_hook=_unique_keys)
+    except _DuplicateKeyError as exc:
+        raise ValueError("duplicate contract key") from exc
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError("unreadable contract") from exc
     if not isinstance(data, dict):
