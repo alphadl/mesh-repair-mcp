@@ -1,5 +1,6 @@
 """STL describes ordered triangle corners, with no explicit vertex indices."""
 
+from functools import partial
 from pathlib import Path
 import struct
 import tempfile
@@ -16,18 +17,18 @@ POINTS = np.array([[0.0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]])
 TETRA = POINTS[[[1, 2, 3], [0, 3, 2], [0, 2, 1], [0, 1, 3]]]
 
 
-def ascii_stl(triangles):
+def ascii_stl(triangles, *, normal=(0, 0, 0)):
     lines = ["solid part"]
     for triangle in triangles:
-        lines.extend(["facet normal 0 0 0", "outer loop"])
+        lines.extend(["facet normal {} {} {}".format(*normal), "outer loop"])
         lines.extend(f"vertex {x} {y} {z}" for x, y, z in triangle)
         lines.extend(["endloop", "endfacet"])
     return ("\n".join(lines) + "\nendsolid part\n").encode("ascii")
 
 
-def binary_stl(triangles, header=b"solid binary"):
+def binary_stl(triangles, header=b"solid binary", *, normal=(0, 0, 0)):
     return struct.pack("<80sI", header, len(triangles)) + b"".join(
-        struct.pack("<12fH", 0, 0, 0, *triangle.flat, 0) for triangle in triangles
+        struct.pack("<12fH", *normal, *triangle.flat, 0) for triangle in triangles
     )
 
 
@@ -55,6 +56,20 @@ class StlImportTests(unittest.TestCase):
                     require_closed=True, expected_components=1, expected_genus=0
                 )
                 self.assertEqual(verify_mesh(mesh, options=checks)["status"], "pass")
+
+    def test_stale_facet_normals_do_not_override_triangle_winding(self):
+        reversed_winding = TETRA.copy()
+        reversed_winding[0] = reversed_winding[0, ::-1]
+
+        for encode in (ascii_stl, binary_stl):
+            with self.subTest(encoding=encode.__name__):
+                # The same stale normal is written for every facet, even when
+                # only one triangle's actual winding changes.
+                with_normals = partial(encode, normal=(0, 0, 1))
+                mesh = self.read_pair(TETRA, with_normals)
+                self.assertEqual(verify_mesh(mesh)["checks"]["topology"]["status"], "pass")
+                mesh = self.read_pair(reversed_winding, with_normals)
+                self.assertEqual(verify_mesh(mesh)["checks"]["topology"]["status"], "fail")
 
     def test_a_real_crack_is_not_welded(self):
         cracked = TETRA.copy()
