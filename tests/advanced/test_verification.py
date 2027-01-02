@@ -230,6 +230,36 @@ class VerificationTests(unittest.TestCase):
         self.assertEqual(report["status"], "fail")
         self.assertEqual(report["metrics"]["intersections"]["coverage"], "limited")
 
+    def test_signed_volume_stable_across_distant_closed_shells_and_unused_vertices(self):
+        from mesh_repair_advanced.backends.numpy_backend import NumpyBackend
+
+        backend = NumpyBackend()
+        base = tetra()
+        v, f = base.vertices, base.faces
+
+        pair = MeshData(np.vstack([v, v + 1e8]), np.vstack([f, f + 4]))
+        pair_stats = backend.inspect_topology(pair)
+        self.assertAlmostEqual(pair_stats["signed_volume"], 1 / 3, places=12)
+        self.assertEqual(pair_stats["inward_components"], 0)
+
+        cancelled = MeshData(
+            np.vstack([v, v + 1e8]), np.vstack([f, f[:, [0, 2, 1]] + 4])
+        )
+        cancelled_stats = backend.inspect_topology(cancelled)
+        self.assertAlmostEqual(cancelled_stats["signed_volume"], 0.0, places=12)
+        self.assertEqual(cancelled_stats["inward_components"], 1)
+
+        with_unused = MeshData(
+            np.vstack([v, [[1e8, 1e8, 1e8]]]), f.copy()
+        )
+        unused_stats = backend.inspect_topology(with_unused)
+        self.assertAlmostEqual(unused_stats["signed_volume"], 1 / 6, places=12)
+        self.assertEqual(unused_stats["unused_vertices"], 1)
+
+        opened = tetra()
+        opened.faces = opened.faces[:-1]
+        self.assertIsNone(backend.inspect_topology(opened)["signed_volume"])
+
 
 if __name__ == "__main__":
     unittest.main()
