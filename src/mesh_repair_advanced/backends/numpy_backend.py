@@ -5,6 +5,7 @@ Inspection includes bounded triangle clipping. Partial negatives stay unknown.
 
 from __future__ import annotations
 from collections import defaultdict, deque
+import math
 import numpy as np
 from ..models import MeshData
 
@@ -150,6 +151,28 @@ class NumpyBackend:
         consistent = all(len(x) != 2 or x[0][1] != x[1][1] for x in edges.values())
         volume = None
         inward_components = 0
+        non_closed_faces = {
+            face
+            for incident in edges.values()
+            if len(incident) != 2
+            for face, _ in incident
+        }
+        component_volumes = []
+        if not conflicts and not non_manifold:
+            valid_triangles = f[valid]
+            for component in face_components:
+                if any(i in non_closed_faces for i in component):
+                    continue
+                tri = valid_triangles[component]
+                local = v[tri]
+                # Shift each closed shell to its own origin so distant shells or
+                # unused vertices do not cancel out signed volume in float64.
+                a, b, c = (local - local[0, 0]).transpose(1, 0, 2)
+                component_volume = float(
+                    np.einsum("ij,ij->i", a, np.cross(b, c)).sum() / 6
+                )
+                component_volumes.append(component_volume)
+                inward_components += component_volume < 0
         if (
             boundary == 0
             and non_manifold == 0
@@ -158,32 +181,7 @@ class NumpyBackend:
             and consistent
             and not conflicts
         ):
-            # Translation-invariant origin for numerical stability.
-            q = v - v.mean(axis=0)
-            volume = float(
-                np.einsum(
-                    "ij,ij->i", q[f[:, 0]], np.cross(q[f[:, 1]], q[f[:, 2]])
-                ).sum()
-                / 6
-            )
-        non_closed_faces = {
-            face
-            for incident in edges.values()
-            if len(incident) != 2
-            for face, _ in incident
-        }
-        if not conflicts and not non_manifold:
-            valid_triangles = f[valid]
-            for component in face_components:
-                if any(i in non_closed_faces for i in component):
-                    continue
-                tri = valid_triangles[component]
-                local = v[tri]
-                a, b, c = (local - local[0, 0]).transpose(1, 0, 2)
-                component_volume = float(
-                    np.einsum("ij,ij->i", a, np.cross(b, c)).sum() / 6
-                )
-                inward_components += component_volume < 0
+            volume = float(math.fsum(component_volumes))
         return {
             "num_vertices": len(v),
             "num_faces": len(f),
