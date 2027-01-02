@@ -399,6 +399,46 @@ class TestGLB(unittest.TestCase):
         self.out = self.root / "strict"
         self.assertEqual("needs_review", self.run_case(h, b, strict=True)["delivery_status"])
 
+    def test_image_mime_type_field_conflict_is_reported(self):
+        h, b, _ = fixture()
+        h["images"] = [{
+            "uri": "data:image/png;base64," + b64encode(PNG).decode("ascii"),
+            "mimeType": "image/jpeg",
+        }]
+        for lang, sentence in (
+            ("en", "image 0: mimeType says image/jpeg, but the file signature is image/png"),
+            ("zh", "图像 0：mimeType 声明为 image/jpeg，但文件签名为 image/png"),
+        ):
+            with self.subTest(lang=lang):
+                self.out = self.root / lang
+                r = self.run_case(h, b, strict=True, lang=lang)
+                self.assertEqual(0, r["indexed"]["nonmanifold"])
+                self.assertEqual(0, r["positions"]["nonmanifold"])
+                self.assertEqual(0, r["indexed"]["boundary"])
+                self.assertEqual("needs_review", r["delivery_status"])
+                self.assertEqual(1, r["attributes"]["image_mime_mismatches"])
+                self.assertEqual(
+                    [{
+                        "image": 0,
+                        "declared": "image/png",
+                        "signature": "image/png",
+                        "field": "mimeType",
+                        "mimeType": "image/jpeg",
+                    }],
+                    r["attributes"]["image_mime_examples"],
+                )
+                html = Path(r["report_html"]).read_text(encoding="utf-8")
+                self.assertIn(sentence, html)
+                for text in (html, json.dumps(r)):
+                    self.assertNotIn("data:image/png", text)
+                    self.assertNotIn(b64encode(PNG).decode("ascii"), text)
+        h["images"][0]["mimeType"] = "image/png"
+        self.out = self.root / "aligned"
+        r = self.run_case(h, b, strict=True)
+        self.assertEqual(0, r["attributes"]["image_mime_mismatches"])
+        self.assertEqual([], r["attributes"]["image_mime_examples"])
+        self.assertNotEqual("needs_review", r["delivery_status"])
+
     def test_read_only_and_refused_repairs(self):
         for face, attr, repair in [
             ([0, 2, 1], {}, False),

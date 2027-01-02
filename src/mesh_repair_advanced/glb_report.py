@@ -7,6 +7,13 @@ import numpy as np
 from ._report_help import feedback, glb_advice
 
 
+def _field_type(row):
+    """Short type text from the conflicting declaration field, never the URI."""
+    if row["field"] == "mimeType" and "mimeType" in row:
+        return str(row["mimeType"])[:64]
+    return str(row["declared"])[:64]
+
+
 def _projection(preview, axes, removed_ids, witnesses):
     geometry = [v.reshape(-1, 3) for v in preview.values()]
     geometry.extend(points for _, points in witnesses)
@@ -350,9 +357,24 @@ def render(report, preview, lang):
             f"坐标分组后新增 {introduced:,} 处非流形顶点。其中 {isolated:,} 处的面扇互不连通，且相邻边均未超过两面共用。焊接前请检查这些接触点。",
         )
     if attrs["image_mime_mismatches"]:
+        examples = attrs["image_mime_examples"]
+        if any(x["signature"] != x["declared"] for x in examples):
+            action += " " + tr(
+                "Image type and file signature disagree. Check the original texture metadata.",
+                "图像类型与文件签名不符，请检查原始纹理元数据。",
+            )
+        described = "; ".join(
+            tr(
+                f"image {x['image']}: {x['field']} says {_field_type(x)}, "
+                f"but the file signature is {x['signature']}",
+                f"图像 {x['image']}：{x['field']} 声明为 {_field_type(x)}，"
+                f"但文件签名为 {x['signature']}",
+            )
+            for x in examples
+        )
         action += " " + tr(
-            "Image type and file signature disagree. Check the original texture metadata.",
-            "图像类型与文件签名不符，请检查原始纹理元数据。",
+            f"Conflicting image declarations: {described}. Check which field needs to change.",
+            f"图像声明冲突：{described}。请检查需要修改的字段。",
         )
     if verification:
         target = tr("Source", "源文件")
