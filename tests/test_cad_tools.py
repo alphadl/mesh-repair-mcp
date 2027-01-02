@@ -333,6 +333,55 @@ class CadToolsTests(unittest.TestCase):
         self.assertEqual(report["status"], "failed")
         self.assertIn("surface_distance", report["failed_checks"])
 
+    def test_repair_branch_comparison_rejects_repeated_ids(self):
+        self.write([self.faces[0][::-1], *self.faces[1:]])
+        server = self.server()
+        fixed = self.rpc(
+            server, "mesh_fix", input_path=str(self.input), acceptance={"expected_genus": 0}
+        )["result"]
+        self.assertFalse(fixed["isError"])
+        fixed = fixed["structuredContent"]
+        self.assertEqual(fixed["status"], "ready")
+        parent = fixed["original_session_id"]
+        candidate = fixed["session_id"]
+        paths = list((self.workspace / "advanced" / "jobs").glob("*.jsonl"))
+        self.assertEqual(len(paths), 1)
+        log = paths[0]
+
+        for ids in ([candidate, candidate], [parent, candidate, parent]):
+            with self.subTest(ids=ids):
+                before = log.read_bytes()
+                reply = self.rpc(server, "mesh_compare", session_ids=ids)["result"]
+                # Reject without adding any finalize event or other audit record.
+                self.assertEqual((reply["isError"], log.read_bytes() == before), (True, True))
+                self.assertIn(
+                    "distinct session IDs", reply["structuredContent"]["error"]["message"]
+                )
+
+        # The normal, distinct parent/candidate comparison still records delivery verdicts.
+        before = log.read_bytes()
+        comparison = self.rpc(
+            server, "mesh_compare", session_ids=[parent, candidate]
+        )["result"]
+        self.assertFalse(comparison["isError"])
+        by_id = {
+            row["session_id"]: row for row in comparison["structuredContent"]["candidates"]
+        }
+        self.assertEqual(by_id[parent]["delivery_status"], "failed")
+        self.assertEqual(by_id[candidate]["delivery_status"], "ready")
+        added = [json.loads(line) for line in log.read_bytes()[len(before):].splitlines()]
+        self.assertCountEqual(
+            [row["session_id"] for row in added if row["kind"] == "finalize"],
+            [parent, candidate],
+        )
+
+    def test_repair_branch_comparison_schema_requires_distinct_ids(self):
+        for tools in (tool_catalog(), tool_catalog(cad=True), tool_catalog(core=True)):
+            compare = next(tool for tool in tools if tool["name"] == "mesh_compare")
+            schema = compare["inputSchema"]["properties"]["session_ids"]
+            self.assertEqual((schema["minItems"], schema["maxItems"]), (2, 16))
+            self.assertTrue(schema.get("uniqueItems"))
+
     def test_repair_branch_comparison_and_version_bound_delivery(self):
         self.write([self.faces[0][::-1], *self.faces[1:]])
         source = self.input.read_bytes()
