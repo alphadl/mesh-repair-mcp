@@ -48,6 +48,15 @@ def check(stl, contract):
     return {"status": "error", "error": message or "No consistent verdict from mesh-repair."}
 
 
+def _error_and_tolerance(error, tolerance):
+    """Format error/tolerance, adding precision only if distinct values look equal."""
+    for precision in range(5, 11):
+        shown = (f"{error:.{precision}g}", f"{tolerance:.{precision}g}")
+        if error == tolerance or shown[0] != shown[1]:
+            return shown
+    return shown
+
+
 def summary(report):
     if report["status"] == "error":
         return report["error"]
@@ -78,8 +87,8 @@ def panel_summary(report, run):
         if report[key]:
             fields.append(label + "=" + ", ".join(report[key]))
     if "spacing_status" in holes:
-        fields.extend([f"Abs. error={holes['spacing_error']:.5g}",
-                       f"Tolerance={holes['spacing_tolerance']:.5g}"])
+        error, tolerance = _error_and_tolerance(holes["spacing_error"], holes["spacing_tolerance"])
+        fields.extend([f"Abs. error={error}", f"Tolerance={tolerance}"])
     stats = report["topology"]
     fields.extend([f"Triangles={stats['num_faces']}", f"Open edges={stats['boundary_edges']}"])
     measurements = holes.get("measurements", [])
@@ -119,8 +128,8 @@ def page(stl, contract, report):
         metrics.append(("Hole spacing", f"{holes['measured_spacing']:.7g}"))
     if "spacing_status" in holes:
         metrics.extend([
-            ("Absolute error", f"{holes['spacing_error']:.5g}"),
-            ("Tolerance", f"{holes['spacing_tolerance']:.5g}"),
+            ("Absolute error", _error_and_tolerance(holes["spacing_error"], holes["spacing_tolerance"])[0]),
+            ("Tolerance", _error_and_tolerance(holes["spacing_error"], holes["spacing_tolerance"])[1]),
         ])
     labels = "".join(f"<div>{k}<b>{escape(str(v))}</b></div>" for k, v in metrics)
     rows = "".join(
