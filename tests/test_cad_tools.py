@@ -809,3 +809,54 @@ class CheckRevisionsExampleTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 2)
                 self.assertEqual(proc.stdout, "")
                 self.assertNotIn(str(self.root), proc.stderr)
+
+    def test_duplicate_contract_keys_rejected_before_checking_files(self):
+        import importlib.util
+
+        _, nominal = self._make_plates()
+        dup_top = self.root / "dup_top.json"
+        dup_top.write_text(
+            '{"expected_components":2,"expected_components":1}', encoding="utf-8"
+        )
+        dup_hole = self.root / "dup_hole.json"
+        dup_hole.write_text(
+            '{"expected_holes":[{"center":[-20,0],"diameter":5,"diameter":6,"tolerance":0.05}]}',
+            encoding="utf-8",
+        )
+
+        spec = importlib.util.spec_from_file_location("check_revisions", self.script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        for contract_path, secret in (
+            (dup_top, "expected_components"),
+            (dup_hole, "diameter"),
+        ):
+            with self.subTest(contract=contract_path.name):
+                with patch.object(module, "mesh_check") as mock_check:
+                    code = module.main(["--contract", str(contract_path), str(nominal)])
+                self.assertEqual(code, 2)
+                mock_check.assert_not_called()
+                proc = self._run(contract_path, nominal)
+                self.assertEqual(proc.returncode, 2)
+                self.assertEqual(proc.stdout, "")
+                self.assertNotIn(str(self.root), proc.stderr)
+                self.assertNotIn(secret, proc.stderr)
+
+        two_holes = self.root / "two_holes.json"
+        two_holes.write_text(
+            json.dumps(
+                {
+                    "expected_components": 1,
+                    "expected_holes": [
+                        {"center": [-20, 0], "diameter": 5, "tolerance": 0.05},
+                        {"center": [20, 0], "diameter": 5, "tolerance": 0.05},
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        proc = self._run(two_holes, nominal)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        rows = [json.loads(line) for line in proc.stdout.splitlines()]
+        self.assertEqual(rows[0]["verdict"], "ready")

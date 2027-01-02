@@ -215,3 +215,58 @@ class InterfaceTests(unittest.TestCase):
             self.assertEqual(config["command"], sys.executable)
             self.assertEqual(config["args"][-1], str(path.resolve()))
             self.assertFalse(path.exists())
+
+    def test_stdio_rejects_duplicate_json_keys_and_stays_alive(self):
+        with tempfile.TemporaryDirectory() as place:
+            root = Path(place)
+            config = self.run_cli("mcp-config", "--workspace", root / "ws")[
+                "mcpServers"
+            ]["mesh-repair-mcp"]
+            from agentic_mesh.plate_demo import plate, write_stl
+
+            stl = root / "nominal.stl"
+            write_stl(stl, plate())
+            dup_top = (
+                '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"mesh_check",'
+                f'"arguments":{{"input_path":{json.dumps(str(stl))},'
+                '"acceptance":{"expected_components":2,"expected_components":1}}}}'
+            )
+            dup_hole = (
+                '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"mesh_check",'
+                f'"arguments":{{"input_path":{json.dumps(str(stl))},'
+                '"acceptance":{"expected_holes":[{"center":[-20,0],"diameter":5,"diameter":6,"tolerance":0.05}]}}}}'
+            )
+            valid_two_holes = (
+                '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"mesh_check",'
+                f'"arguments":{{"input_path":{json.dumps(str(stl))},'
+                '"acceptance":{"expected_components":1,"expected_holes":['
+                '{"center":[-20,0],"diameter":5,"tolerance":0.05},'
+                '{"center":[20,0],"diameter":5,"tolerance":0.05}]}}}}'
+            )
+            raw_lines = [
+                json.dumps(HELLO),
+                json.dumps(INITIALIZED),
+                dup_top,
+                dup_hole,
+                valid_two_holes,
+                json.dumps(_request(5, "ping")),
+            ]
+            output = subprocess.run(
+                [config["command"], *config["args"]],
+                input="\n".join(raw_lines) + "\n",
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=25,
+            )
+            replies = [json.loads(line) for line in output.stdout.splitlines()]
+            self.assertEqual(len(replies), 5)
+            self.assertEqual(replies[0]["id"], 1)
+            self.assertEqual(replies[1]["error"]["code"], -32700)
+            self.assertIsNone(replies[1]["id"])
+            self.assertEqual(replies[2]["error"]["code"], -32700)
+            self.assertIsNone(replies[2]["id"])
+            self.assertEqual(replies[3]["id"], 4)
+            self.assertFalse(replies[3]["result"]["isError"])
+            self.assertEqual(replies[4]["id"], 5)
+            self.assertEqual(replies[4]["result"], {})
