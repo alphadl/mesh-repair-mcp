@@ -151,6 +151,9 @@ def load_mesh(path: str | Path, *, geometry_only: bool = False) -> MeshData:
     if source.suffix.lower() == ".npz":
         try:
             with np.load(source, allow_pickle=False) as data:
+                names = data.files
+                if len(set(names)) != len(names):
+                    raise ValueError("Repeated array names in NPZ")
                 vertices, faces = _arrays(data["vertices"], data["faces"])
                 metadata = (
                     json.loads(str(data["metadata_json"].item()))

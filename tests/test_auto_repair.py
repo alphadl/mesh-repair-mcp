@@ -1,10 +1,13 @@
 """File-level repair decisions, preservation and independent delivery checks."""
 
 import json
+import unittest
+import warnings
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 import numpy as np
 
@@ -12,7 +15,7 @@ from agentic_mesh import io as plain_io
 from mesh_repair_advanced.auto_repair import auto_repair
 from mesh_repair_advanced.backends.numpy_backend import NumpyBackend
 from mesh_repair_advanced.cad import mesh_check
-from mesh_repair_advanced.io import load_mesh, save_mesh
+from mesh_repair_advanced.io import AssetIOError, load_mesh, save_mesh
 from mesh_repair_advanced.stl import write_stl
 
 
@@ -280,6 +283,45 @@ class AutoRepairTests(unittest.TestCase):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 auto_repair(self.source)
             self.assertEqual(set(self.root.iterdir()), {self.source})
+
+    def test_repeated_npz_array_names_rejected_before_creating_reports(self):
+        def append_array(archive_path, name, array):
+            buffer = BytesIO()
+            np.save(buffer, array, allow_pickle=False)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                with ZipFile(archive_path, "a") as archive:
+                    archive.writestr(name + ".npy", buffer.getvalue())
+
+        for name, extra in [
+            ("vertices", self.vertices * 10),
+            ("faces", self.faces[:, ::-1]),
+            ("metadata_json", np.asarray('{"units": "mm"}')),
+        ]:
+            with self.subTest(name=name):
+                np.savez(
+                    self.source,
+                    vertices=self.vertices,
+                    faces=self.faces,
+                    metadata_json="{}",
+                )
+                append_array(self.source, name, extra)
+                original = self.source.read_bytes()
+                for geometry_only in (False, True):
+                    with self.assertRaisesRegex(
+                        AssetIOError, "Repeated array names in NPZ"
+                    ):
+                        load_mesh(self.source, geometry_only=geometry_only)
+                with self.assertRaisesRegex(
+                    AssetIOError, "Repeated array names in NPZ"
+                ):
+                    auto_repair(self.source)
+                self.assertEqual(self.source.read_bytes(), original)
+                self.assertEqual(set(self.root.iterdir()), {self.source})
+        np.savez(self.source, vertices=self.vertices, faces=self.faces)
+        np.testing.assert_array_equal(
+            load_mesh(self.source).vertices, self.vertices
+        )
 
     def test_validation_and_existing_output_fail_without_overwriting(self):
         saved = self.source.read_bytes()
