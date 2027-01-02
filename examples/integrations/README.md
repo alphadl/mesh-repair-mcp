@@ -92,3 +92,21 @@ python examples/integrations/check_exports.py --native
 
 Both tests check exit codes, JSON verdicts, hole spacing and unchanged STL
 bytes in a temporary directory.
+
+## Check several revisions against one drawing
+
+To check a batch of local STL revisions in order without a CAD application,
+run `check_revisions.py` with one explicit contract:
+
+```sh
+mesh-repair cad-demo --generate-only --out mesh-run-revisions
+python examples/integrations/check_revisions.py \
+  --contract examples/cad/plate.json \
+  mesh-run-revisions/offset.stl \
+  mesh-run-revisions/nominal.stl
+```
+
+The script validates the contract before reading any STL files, emits one JSON
+line per input (`ordinal`, `verdict`, `failed_checks`, `unknown_checks`) without
+full paths or raw exception messages, keeps all source bytes unchanged, and
+exits 0 only when every item is `ready`.

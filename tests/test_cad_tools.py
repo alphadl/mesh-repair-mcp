@@ -680,3 +680,132 @@ class CadToolsTests(unittest.TestCase):
         )["result"]["structuredContent"]
         self.assertEqual(result["output_path"], str(self.root.resolve() / "export.stl"))
         self.assertEqual(result["status"], "ready")
+
+
+class CheckRevisionsExampleTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+
+        self.temp = tempfile.TemporaryDirectory(prefix="check-revisions-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.repo = Path(__file__).resolve().parents[1]
+        self.script = self.repo / "examples" / "integrations" / "check_revisions.py"
+        self.contract = self.repo / "examples" / "cad" / "plate.json"
+
+    def _make_plates(self):
+        from agentic_mesh.plate_demo import plate, write_stl
+
+        offset = self.root / "offset.stl"
+        nominal = self.root / "nominal.stl"
+        write_stl(offset, plate(dx=0.5))
+        write_stl(nominal, plate())
+        return offset, nominal
+
+    def _run(self, contract, *inputs):
+        import subprocess
+
+        return subprocess.run(
+            [
+                sys.executable,
+                str(self.script),
+                "--contract",
+                str(contract),
+                *[str(item) for item in inputs],
+            ],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_mixed_batch_reports_failed_error_ready_in_order(self):
+        offset, nominal = self._make_plates()
+        malformed = self.root / "malformed.stl"
+        malformed.write_bytes(b"not a valid stl file\x00")
+        before = {p: p.read_bytes() for p in (offset, malformed, nominal)}
+
+        proc = self._run(self.contract, offset, malformed, nominal)
+        self.assertNotEqual(proc.returncode, 0)
+        rows = [json.loads(line) for line in proc.stdout.splitlines()]
+        self.assertEqual(len(rows), 3)
+        self.assertEqual([row["ordinal"] for row in rows], [1, 2, 3])
+        self.assertEqual([row["verdict"] for row in rows], ["failed", "error", "ready"])
+        self.assertIn("holes", rows[0]["failed_checks"])
+        self.assertEqual(rows[1]["failed_checks"], [])
+        self.assertEqual(rows[1]["unknown_checks"], [])
+        self.assertEqual(rows[2]["failed_checks"], [])
+        self.assertEqual(rows[2]["unknown_checks"], [])
+
+        # Keep full paths and raw exception details out of stdout and stderr.
+        combined = proc.stdout + proc.stderr
+        for secret in (str(self.root), str(offset), str(malformed), str(nominal)):
+            self.assertNotIn(secret, combined)
+
+        # All source bytes remain unchanged.
+        for path, content in before.items():
+            self.assertEqual(path.read_bytes(), content)
+
+    def test_all_ready_batch_exits_zero(self):
+        _, nominal = self._make_plates()
+        copy_nominal = self.root / "nominal_copy.stl"
+        copy_nominal.write_bytes(nominal.read_bytes())
+        before = nominal.read_bytes()
+
+        proc = self._run(self.contract, nominal, copy_nominal)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        rows = [json.loads(line) for line in proc.stdout.splitlines()]
+        self.assertEqual([row["ordinal"] for row in rows], [1, 2])
+        self.assertEqual([row["verdict"] for row in rows], ["ready", "ready"])
+        self.assertEqual(nominal.read_bytes(), before)
+        self.assertEqual(copy_nominal.read_bytes(), before)
+
+    def test_preserves_needs_review_verdict_and_exits_nonzero(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("check_revisions", self.script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        fake_reply = {
+            "status": "needs_review",
+            "failed_checks": [],
+            "unknown_checks": ["self_intersection"],
+        }
+        with patch.object(module, "mesh_check", return_value=fake_reply):
+            rows = module.check_revisions({"require_closed": True}, ["part.stl"])
+            code = module.main(["--contract", str(self.contract), "part.stl"])
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            rows,
+            [
+                {
+                    "ordinal": 1,
+                    "verdict": "needs_review",
+                    "failed_checks": [],
+                    "unknown_checks": ["self_intersection"],
+                }
+            ],
+        )
+
+    def test_unreadable_contract_rejected_before_checking_files(self):
+        import importlib.util
+
+        missing = self.root / "missing.json"
+        bad_json = self.root / "bad.json"
+        bad_json.write_text("{not valid json", encoding="utf-8")
+        not_object = self.root / "list.json"
+        not_object.write_text("[1, 2, 3]", encoding="utf-8")
+
+        spec = importlib.util.spec_from_file_location("check_revisions", self.script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        for contract_path in (missing, bad_json, not_object):
+            with self.subTest(contract=contract_path.name):
+                with patch.object(module, "mesh_check") as mock_check:
+                    code = module.main(["--contract", str(contract_path), "a.stl", "b.stl"])
+                self.assertEqual(code, 2)
+                mock_check.assert_not_called()
+                proc = self._run(contract_path, self.root / "a.stl")
+                self.assertEqual(proc.returncode, 2)
+                self.assertEqual(proc.stdout, "")
+                self.assertNotIn(str(self.root), proc.stderr)
