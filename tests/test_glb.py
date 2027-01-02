@@ -161,6 +161,26 @@ class TestGLB(unittest.TestCase):
         self.assertEqual(16, r["positions"]["vertices"])
         self.assertEqual(0, r["positions"]["nonmanifold_vertices"])
 
+    def test_edge_touching_cubes(self):
+        h, b = corner_cubes()
+        h["nodes"][1]["translation"] = [1, 1, 0]
+        r = self.run_case(h, b, strict=True, repair=True)
+
+        for view, vertices, edges, bad_vertices in (
+            ("indexed", 16, 0, 0), ("positions", 14, 1, 2)
+        ):
+            with self.subTest(view=view):
+                stats = r[view]
+                self.assertEqual(vertices, stats["vertices"])
+                self.assertEqual(24, stats["faces"])
+                self.assertEqual(0, stats["boundary"])
+                self.assertEqual(edges, stats["nonmanifold"])
+                self.assertEqual(bad_vertices, stats["nonmanifold_vertices"])
+
+        self.assertEqual("needs_review", r["delivery_status"])
+        self.assertIsNone(r["candidate"])
+        self.assertFalse((self.out / "candidate.glb").exists())
+
     def test_incomplete_links_are_unknown_and_never_certify(self):
         h, b, _ = fixture()
         with patch("mesh_repair_advanced.glb_audit._MAX_LINK_FACES", 3):
