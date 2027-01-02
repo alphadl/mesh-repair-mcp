@@ -115,16 +115,26 @@ def _images(h, binary):
                 )
             head = b64decode(encoded, validate=True)[:12]
             declared = prefix[5:].split(";")[0]
+            declared_by = "uri"
         else:
             view = _get(h["bufferViews"], image["bufferView"])
             start = view.get("byteOffset", 0)
             head = bytes(binary[start : start + min(12, view["byteLength"])])
             declared = image.get("mimeType", "missing")
+            declared_by = "mimeType"
         actual = _image_type(head)
         if actual != declared or image.get("mimeType", declared) != declared:
-            mismatches.append(
-                dict(image=i, declared=str(declared)[:64], signature=actual)
+            row = dict(
+                image=i,
+                declared=str(declared)[:64],
+                signature=actual,
+                # Name the field a fixer has to edit: the URI media type or
+                # the separate mimeType declaration. URI text stays out.
+                field=declared_by if declared != actual else "mimeType",
             )
+            if "mimeType" in image:
+                row["mimeType"] = str(image["mimeType"])[:64]
+            mismatches.append(row)
     for texture in h.get("textures", []):
         refs = [texture["source"]] if "source" in texture else []
         for name in ("EXT_texture_webp", "KHR_texture_basisu"):
