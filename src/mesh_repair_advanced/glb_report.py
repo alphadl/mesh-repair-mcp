@@ -350,10 +350,42 @@ def render(report, preview, lang):
             f"坐标分组后新增 {introduced:,} 处非流形顶点。其中 {isolated:,} 处的面扇互不连通，且相邻边均未超过两面共用。焊接前请检查这些接触点。",
         )
     if attrs["image_mime_mismatches"]:
-        action += " " + tr(
-            "Image type and file signature disagree. Check the original texture metadata.",
-            "图像类型与文件签名不符，请检查原始纹理元数据。",
+        examples = attrs.get("image_mime_examples", [])[:8]
+        has_sig_mismatch = (not examples) or any(
+            ex.get("declared") != ex.get("signature") for ex in examples
         )
+        mime_conflicts = [ex for ex in examples if "mime_type" in ex]
+        if has_sig_mismatch:
+            action += " " + tr(
+                "Image type and file signature disagree. Check the original texture metadata.",
+                "图像类型与文件签名不符，请检查原始纹理元数据。",
+            )
+        if mime_conflicts:
+            en_parts = []
+            zh_parts = []
+            for ex in mime_conflicts:
+                idx = ex["image"]
+                declared = str(ex.get("declared", ""))[:64]
+                sig = str(ex.get("signature", ""))[:64]
+                mime = str(ex.get("mime_type", ""))[:64]
+                if declared == sig:
+                    en_parts.append(
+                        f"image {idx}: mimeType {mime} conflicts with data URI and bytes ({sig})"
+                    )
+                    zh_parts.append(
+                        f"图像 {idx}：mimeType {mime} 与数据 URI 及文件签名（{sig}）冲突"
+                    )
+                else:
+                    en_parts.append(
+                        f"image {idx}: data URI {declared}, mimeType {mime}, signature {sig}"
+                    )
+                    zh_parts.append(
+                        f"图像 {idx}：数据 URI {declared}、mimeType {mime}、文件签名 {sig}"
+                    )
+            action += " " + tr(
+                f"Conflicting image mimeType field ({'; '.join(en_parts)}). Check the original texture metadata.",
+                f"图像 mimeType 字段冲突（{'；'.join(zh_parts)}），请检查原始纹理元数据。",
+            )
     if verification:
         target = tr("Source", "源文件")
         if verification["target"] == "candidate":

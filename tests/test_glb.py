@@ -399,6 +399,70 @@ class TestGLB(unittest.TestCase):
         self.out = self.root / "strict"
         self.assertEqual("needs_review", self.run_case(h, b, strict=True)["delivery_status"])
 
+    def test_image_data_uri_and_mime_type_conflict_reports_conflicting_field(self):
+        encoded = b64encode(PNG).decode("ascii")
+        uri = "data:image/png;base64," + encoded
+        h, b, _ = fixture()
+        h["images"] = [{"uri": uri, "mimeType": "image/jpeg"}]
+        for lang in ("en", "zh"):
+            self.out = self.root / f"mime-conflict-{lang}"
+            r = self.run_case(h, b, strict=True, lang=lang)
+            self.assertEqual(r["status"], "pass")
+            self.assertEqual(r["delivery_status"], "needs_review")
+            self.assertEqual(r["attributes"]["image_mime_mismatches"], 1)
+            self.assertEqual(
+                r["attributes"]["image_mime_examples"],
+                [
+                    {
+                        "image": 0,
+                        "declared": "image/png",
+                        "signature": "image/png",
+                        "mime_type": "image/jpeg",
+                    }
+                ],
+            )
+            html = Path(r["report_html"]).read_text(encoding="utf-8")
+            self.assertIn("mimeType image/jpeg", html)
+            self.assertIn("image/png", html)
+            if lang == "zh":
+                self.assertIn("冲突", html)
+            else:
+                self.assertIn("conflicts with data URI", html)
+            for text in (html, json.dumps(r)):
+                self.assertNotIn(encoded, text)
+                self.assertNotIn("data:image/png;base64", text)
+
+        # Escaping and length capping on untrusted mimeType values.
+        h_xss, b_xss, _ = fixture()
+        raw_mime = "<img src=x>" + "a" * 100
+        h_xss["images"] = [{"uri": uri, "mimeType": raw_mime}]
+        for lang in ("en", "zh"):
+            self.out = self.root / f"xss-{lang}"
+            r_xss = self.run_case(h_xss, b_xss, strict=True, lang=lang)
+            self.assertEqual(
+                len(r_xss["attributes"]["image_mime_examples"][0]["mime_type"]), 64
+            )
+            xss_html = Path(r_xss["report_html"]).read_text(encoding="utf-8")
+            self.assertNotIn("<img src=x>", xss_html)
+            self.assertIn("&lt;img src=x&gt;", xss_html)
+
+        # Eight-example limit preserved when more than 8 images conflict.
+        h_many, b_many, _ = fixture()
+        h_many["images"] = [{"uri": uri, "mimeType": "image/jpeg"} for _ in range(10)]
+        self.out = self.root / "many"
+        r_many = self.run_case(h_many, b_many)
+        self.assertEqual(r_many["attributes"]["image_mime_mismatches"], 10)
+        self.assertEqual(len(r_many["attributes"]["image_mime_examples"]), 8)
+
+        # Matching mimeType clears the warning.
+        h_ok, b_ok, _ = fixture()
+        h_ok["images"] = [{"uri": uri, "mimeType": "image/png"}]
+        self.out = self.root / "ok"
+        r_ok = self.run_case(h_ok, b_ok, strict=True)
+        self.assertEqual(r_ok["attributes"]["image_mime_mismatches"], 0)
+        self.assertEqual(r_ok["attributes"]["image_mime_examples"], [])
+        self.assertEqual(r_ok["delivery_status"], "ready")
+
     def test_read_only_and_refused_repairs(self):
         for face, attr, repair in [
             ([0, 2, 1], {}, False),
