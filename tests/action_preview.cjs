@@ -19,9 +19,45 @@ vm.runInNewContext(script, {
   document: {getElementById: el, querySelector: () => canvas}, window: {},
   requestAnimationFrame: fn => { draw = fn; return 1; }
 });
-for (const view of ["top","iso","front"]) {
+function render(label) {
+  assert.ok(draw, label + " should schedule a frame");
+  const frame = draw;
+  draw = null;
   pixels = null;
+  frame();
+  assert.ok(pixels?.some(x => x), label);
+  // Copy the pixels before the next frame reuses the buffer.
+  return Buffer.from(pixels);
+}
+
+function arrow(key, modifiers = {}) {
+  let prevented = false;
+  canvas.onkeydown({key, ...modifiers, preventDefault() { prevented = true; }});
+  return prevented;
+}
+
+for (const view of ["top","iso"]) {
   controls[view].onclick();
-  draw();
-  assert.ok(pixels.some(x => x), view);
+  render(view);
+}
+controls.front.onclick();
+const front = render("front");
+assert.ok(arrow("ArrowRight"));
+const rotated = render("ArrowRight");
+assert.ok(!rotated.equals(front), "an arrow should rotate the plate");
+
+assert.ok(arrow("ArrowUp", {shiftKey: true}));
+const panned = render("Shift + ArrowUp");
+// Both edges must move up. Zooming in would move the bottom edge down.
+const row = byte => Math.floor(byte / (4 * canvas.width));
+assert.ok(row(panned.findIndex(Boolean)) < row(rotated.findIndex(Boolean)), "top edge should rise");
+assert.ok(row(panned.findLastIndex(Boolean)) < row(rotated.findLastIndex(Boolean)), "bottom edge should rise");
+controls.fit.onclick();
+assert.ok(render("Fit").equals(rotated), "Fit should undo the pan and keep the rotation");
+
+for (const modifier of ["ctrlKey","altKey","metaKey"]) {
+  for (const shiftKey of [false, true]) {
+    assert.equal(arrow("ArrowLeft", {[modifier]: true, shiftKey}), false, modifier);
+    assert.equal(draw, null, modifier + " should leave the view alone");
+  }
 }
