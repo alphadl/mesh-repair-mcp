@@ -30,6 +30,41 @@ class WorkspaceTests(unittest.TestCase):
         self.manager = WorkspaceManager(self.root / "work")
         self.sid = self.manager.open(str(self.input), backend="numpy")["session_id"]
 
+    def test_compare_requires_distinct_session_ids(self):
+        child = self.manager.fork(self.sid)["session_id"]
+        manifest = self.manager._read(self.sid)
+        log = self.manager.root / "jobs" / (manifest["job_id"] + ".jsonl")
+        before = log.read_bytes()
+        for ids in ([child, child], [self.sid, child, self.sid]):
+            with self.subTest(ids=ids):
+                with self.assertRaisesRegex(ValueError, "distinct session IDs"):
+                    self.manager.compare(ids)
+                self.assertEqual(log.read_bytes(), before)
+
+        # An unchanged fork is a distinct branch, even with identical geometry.
+        self.assertNotEqual(self.sid, child)
+        comparison = self.manager.compare([self.sid, child])
+        candidates = comparison["candidates"]
+        self.assertEqual({row["session_id"] for row in candidates}, {self.sid, child})
+        self.assertEqual(len(candidates), 2)
+        self.assertEqual(candidates[0]["quality_key"], candidates[1]["quality_key"])
+        self.assertEqual(log.read_bytes(), before)
+
+    def test_compare_keeps_existing_input_validation(self):
+        other = self.manager.open(str(self.input), backend="numpy")["session_id"]
+        for ids in ([], [self.sid], [self.sid] * 17, (self.sid, other)):
+            with self.subTest(ids=ids), self.assertRaisesRegex(ValueError, r"2\.\.16"):
+                self.manager.compare(ids)
+        for invalid in ([], {}, 1, "not-an-id"):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(
+                ValueError, "32-character identifier"
+            ):
+                self.manager.compare([self.sid, invalid])
+        with self.assertRaisesRegex(ValueError, "unknown session_id"):
+            self.manager.compare([self.sid, "0" * 32])
+        with self.assertRaisesRegex(ValueError, "one task"):
+            self.manager.compare([self.sid, other])
+
     def test_persistence_versions_and_stale_guard(self):
         manager = WorkspaceManager(self.root / "work")
         result = manager.apply(self.sid, "orient", expected_version=0)

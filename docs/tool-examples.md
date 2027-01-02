@@ -346,6 +346,8 @@ The one-shot examples use a mesh with a duplicate face. The session examples fol
 | --- | --- | --- |
 | `mesh_compare`<a id="demo-mesh-compare" name="user-content-demo-mesh-compare"></a> | The parent and the patched branch each have their own inspection. | One comparison shows 3 open edges on the parent and 0 on the branch. Its geometric ranking favors the branch. |
 
+Pass both the parent and the branch in `session_ids`. Each ID must be distinct, even if the two branches contain identical geometry. A repeated ID is rejected without recording new delivery evidence.
+
 </details>
 
 <details>

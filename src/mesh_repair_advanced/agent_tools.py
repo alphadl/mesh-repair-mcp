@@ -367,16 +367,17 @@ def list_agent_tools(*, allow_code_execution=False):
         ),
         tool(
             "mesh_compare",
-            "Rank 2–16 branches of the same task by geometry. Returns sorted candidates and geometric_preference. "
+            "Rank 2–16 distinct branches of the same task by geometry. Returns sorted candidates and geometric_preference. "
             "For mesh_fix branches this also records delivery evidence. Check delivery_status separately from rank. "
-            "Does not edit or export geometry. Unrelated sessions are rejected.",
+            "Does not edit or export geometry. Unrelated or repeated sessions are rejected.",
             {
                 "session_ids": {
                     "type": "array",
                     "items": sid,
                     "minItems": 2,
                     "maxItems": 16,
-                    "description": "Related session IDs with one original reference. Pass the session_ids array from one mesh_fix call.",
+                    "uniqueItems": True,
+                    "description": "Distinct related session IDs with one original reference. Pass the session_ids array from one mesh_fix call.",
                 }
             },
             ["session_ids"],

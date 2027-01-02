@@ -754,6 +754,8 @@ class WorkspaceManager:
         if not isinstance(session_ids, list) or not 2 <= len(session_ids) <= 16:
             raise ValueError("compare needs 2..16 session IDs")
         manifests = [self._read(sid) for sid in session_ids]
+        if len(set(session_ids)) != len(session_ids):
+            raise ValueError("compare needs distinct session IDs for separate branches")
         if len({m["job_id"] for m in manifests}) != 1:
             raise ValueError(
                 "compare branches of one task, with a common original reference"

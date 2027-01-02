@@ -85,7 +85,7 @@ Use `mesh_file_inspect` or `mesh_repair` for a single file. For several edits, o
 | --- | --- | --- |
 | [`mesh_set_backend`](tool-examples.md#user-content-demo-mesh-set-backend) | `session_id`, `backend` | Reinspects the candidate using another installed kernel. |
 | [`mesh_branch`](tool-examples.md#user-content-demo-mesh-branch) | `session_id` | Forks a version and returns the child session ID. Branches share the task's action budget. |
-| [`mesh_compare`](tool-examples.md#user-content-demo-mesh-compare) | `session_ids` | Compares measured defects across two to sixteen candidates. |
+| [`mesh_compare`](tool-examples.md#user-content-demo-mesh-compare) | `session_ids` | Compares measured defects across two to sixteen distinct session IDs from one task. Repeated IDs are rejected before recording delivery evidence. |
 | [`mesh_restore`](tool-examples.md#user-content-demo-mesh-restore) | `session_id`, `version` | Restores the selected version as the latest candidate and retains history. |
 | [`mesh_sessions_list`](tool-examples.md#user-content-demo-mesh-sessions-list) | None | Lists sessions, current versions and parent relationships. |
 | [`mesh_operation_status`](tool-examples.md#user-content-demo-mesh-operation-status) | `operation_id` | Recovers the original result of a keyed advanced edit or reports a pending or unknown operation. See [edit recovery](operation-recovery.md). |
