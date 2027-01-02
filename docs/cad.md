@@ -58,6 +58,47 @@ the input without creating a session or writing a mesh.
 | 2 | error | Correct the path, format, dependency or contract. |
 | 3 | needs_review | Inspect `unknown_checks`, `coverage` and `review_reasons`. Block unattended delivery. |
 
+### Confirm the export unit
+
+An STL stores numbers without a unit. A closed plate exported in metres is still
+closed, so a check with no drawing returns `ready` for it. The example writes the
+demo plate twice in a temporary directory. The second copy multiplies every
+coordinate by 0.001, as a CAD export in metres would. Run it with the base
+install.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from agentic_mesh.plate_demo import plate, write_stl
+from mesh_repair_advanced.cad import mesh_check
+
+drawing = {"expected_dimensions": [60, 40, 6], "dimension_tolerance": 0.05}
+with TemporaryDirectory() as folder:
+    for name, scale in (("plate-mm.stl", 1), ("plate-m.stl", 0.001)):
+        path = Path(folder, name)
+        write_stl(path, plate() * scale)
+        bare = mesh_check(str(path))
+        drawn = mesh_check(str(path), acceptance=drawing)
+        extents = [round(v, 6) for v in drawn["checks"]["dimensions"]["actual"]]
+        print(name, bare["status"], drawn["status"], drawn["failed_checks"], extents)
+```
+
+Expected output:
+
+```text
+plate-mm.stl ready ready [] [60.0, 40.0, 6.0]
+plate-m.stl ready failed ['dimensions'] [0.06, 0.04, 0.006]
+```
+
+Without a drawing, both files are `ready`. With `expected_dimensions` of
+`[60, 40, 6]` and `dimension_tolerance` of 0.05, only the millimetre file
+passes. The metre file measures 0.06 x 0.04 x 0.006, a factor of 1,000 smaller,
+so the `dimensions` check fails. Do not loosen the tolerance or rescale the file
+to make it pass. Confirm the unit in the CAD export settings or the part's
+documentation, then export again in the unit the drawing uses. Keep the
+coordinates, dimensions and tolerances in one unit.
+
 ### Express the design requirements
 
 Start with [plate.json](../examples/cad/plate.json). The same object works as a
