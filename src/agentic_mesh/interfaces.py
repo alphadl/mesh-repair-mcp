@@ -472,7 +472,11 @@ def serve(workspace: Workspace, **options) -> None:
     session = StdioSession(workspace, **options)
     for line in sys.stdin.buffer:
         try:
-            request = json.loads(line.decode("utf-8"), parse_constant=_reject_nonfinite)
+            request = json.loads(
+                line.decode("utf-8"),
+                object_pairs_hook=_unique_keys,
+                parse_constant=_reject_nonfinite,
+            )
         except (ValueError, RecursionError):
             response = _rpc_error(None, -32700, "Invalid UTF-8 JSON message")
         else:
