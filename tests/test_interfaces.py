@@ -206,6 +206,42 @@ class InterfaceTests(unittest.TestCase):
             self.assertEqual(ws.surface(sid).digest, origin.digest)
             self.assertTrue(invoke("mesh_trace")["structuredContent"]["events"])
 
+    def test_repeated_drawing_field_rejected_before_dispatch(self):
+        with tempfile.TemporaryDirectory() as place:
+            root = Path(place)
+            report = self.run_cli("demo", "--out-dir", root / "repeated")
+            config = self.run_cli("mcp-config", "--workspace", report["workspace"])[
+                "mcpServers"
+            ]["mesh-repair-mcp"]
+            ambiguous = (
+                '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":'
+                '{"name":"mesh_check","arguments":{"input_path":'
+                + json.dumps(str(root / "plate.stl"))
+                + ',"acceptance":{"expected_components":2,"expected_components":1}}}}'
+            )
+            output = subprocess.run(
+                [config["command"], *config["args"]],
+                input="".join(
+                    line + "\n"
+                    for line in (
+                        json.dumps(HELLO),
+                        json.dumps(INITIALIZED),
+                        ambiguous,
+                        json.dumps(_request(3, "ping")),
+                    )
+                ),
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=25,
+            )
+            replies = [json.loads(line) for line in output.stdout.splitlines()]
+            by_id = {reply["id"]: reply for reply in replies}
+            self.assertEqual(by_id[1]["result"]["protocolVersion"], "2025-06-18")
+            self.assertEqual(by_id[None]["error"]["code"], -32700)
+            self.assertEqual(by_id[3]["result"], {})
+            self.assertEqual(len(replies), 3)
+
     def test_configuration_generation_creates_no_workspace(self):
         with tempfile.TemporaryDirectory() as place:
             path = Path(place) / "not created"
